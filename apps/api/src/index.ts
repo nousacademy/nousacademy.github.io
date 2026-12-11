@@ -1,13 +1,14 @@
 import { routeNotFound, internalError } from './utils/http';
 import { handleBodymap } from './router/bodymap';
 import { handleSources } from './router/sources';
-import { applyCors } from './utils/cors';
+import { applyCors, type WorkerEnv } from './utils/cors';
 
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+    const environment = env?.ENVIRONMENT;
     try {
       if (request.method === 'OPTIONS') {
-        return applyCors(request, new Response(null, { status: 204 }));
+        return applyCors(request, new Response(null, { status: 204 }), environment);
       }
 
       const url = new URL(request.url);
@@ -28,12 +29,12 @@ export default {
         res = routeNotFound(url.pathname);
       }
 
-      return applyCors(request, res);
+      return applyCors(request, res, environment);
     } catch (err) {
       const res = internalError(
         err instanceof Error ? { name: err.name, message: err.message } : err
       );
-      return applyCors(request, res);
+      return applyCors(request, res, environment);
     }
   }
 };

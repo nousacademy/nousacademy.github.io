@@ -10,10 +10,16 @@ invocation_logs = true
 
 # public API, no bindings needed yet
 
+[vars]
+ENVIRONMENT = "production"
+
 # Development worker: deployed from the `dev` branch.
 # Production is the top-level worker above (deployed from `master`).
 [env.dev]
 name = "bodymap-api-dev"
+
+[env.dev.vars]
+ENVIRONMENT = "dev"
 
 [env.dev.observability]
 enabled = true
