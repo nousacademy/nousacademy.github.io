@@ -37,7 +37,8 @@ apps/
 │   │   │                    homer_odyssey.ts, orphic.ts, dionysian.ts, eleusinian.ts,
 │   │   │                    egyptian_book_of_the_dead.ts (id: book_of_the_dead),
 │   │   │                    tibetan_book_of_the_dead.ts, qigong.ts,
-│   │   │                    plutarch_isis_osiris.ts
+│   │   │                    plutarch_isis_osiris.ts, neoplatonism.ts
+│   │   │                    (id: neoplatonism_microcosm)
 │   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
@@ -110,9 +111,10 @@ Use the helpers in `src/utils/http.ts` (`missingParam`, `invalidParam`, `notFoun
   (`{ id, label, font?, entities }`). All current datasets declare only the `front`
   region. `sefer_yetzirah`, `phaedrus`, `hekhalot`, `homer_odyssey`, `orphic`,
   `dionysian`, `eleusinian`, `book_of_the_dead`, `tibetan_book_of_the_dead`, `qigong`,
-  `plutarch_isis_osiris` are the eleven ids. Filenames need not match ids
-  (`egyptian_book_of_the_dead.ts` → `book_of_the_dead`).
-- The tag vocabulary (424 distinct `key:value` tags across 190 entities, free-form, rendered as UI pills) is
+  `plutarch_isis_osiris`, `neoplatonism_microcosm` are the twelve ids. Filenames need
+  not match ids (`egyptian_book_of_the_dead.ts` → `book_of_the_dead`,
+  `neoplatonism.ts` → `neoplatonism_microcosm`).
+- The tag vocabulary (440 distinct `key:value` tags across 201 entities, free-form, rendered as UI pills) is
   documented in **`src/sources/data/TAGS.md`** — update it when changing tags.
 - **`src/schema/bodymap.ts` is stale** (it still lists source id `'odyssey'`). Do not
   import it; use `src/schema/bodymap.zod.ts`.

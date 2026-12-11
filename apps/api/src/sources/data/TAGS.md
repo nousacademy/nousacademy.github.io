@@ -34,7 +34,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-424 distinct tags, 618 instances, across 190 entities in 11 datasets.
+440 distinct tags, 649 instances, across 201 entities in 12 datasets.
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|
@@ -119,8 +119,11 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `essence:` | Essence (jing) | qigong | 1 |
 | `limbs:` | Limbs | qigong | 1 |
 | `orifice:` | Sensory orifice (qi qiao) | qigong | 1 |
-| `figure:` | Mythic figure | plutarch_isis_osiris | 6 |
-| `motif:` | Mythic motif keyword | plutarch_isis_osiris | 4 |
+| `figure:` | Mythic figure | plutarch_isis_osiris, neoplatonism_microcosm | 7 |
+| `motif:` | Mythic motif keyword | plutarch_isis_osiris, neoplatonism_microcosm | 11 |
+| `layer:` | Microcosmic stratum | neoplatonism_microcosm | 4 |
+| `tradition:` | Philosophical tradition | neoplatonism_microcosm | 2 |
+| `vehicle:` | Subtle vehicle | neoplatonism_microcosm | 2 |
 | `force:` `eros:` `logos:` `alignment:` `desire:` `mirror:` `pleasure:` | Phaedrus-only concept keywords (one value each) | phaedrus | 7 |
 | `oath:` `gate:` `vitality:` `grief:` `sight:` `necessity:` `torment:` `strength:` | Odyssey-only concept keywords | homer_odyssey | 11 |
 
@@ -209,8 +212,13 @@ Values per namespace:
   shen, shou, wei, xia-dantian, xiao-chang, xin, zhong-dantian, zu
 - `zang:` fei, gan, pi-wei, shen, xin-fei
 - `source:` huangdi-neijing, huangting-jing, plutarch, suwen
-- `figure:` harpocrates, harpocrates-set, horus-set, isis, osiris, osiris-isis
-- `motif:` breath-revival, eye-of-horus, sovereignty-memory, weak-lower-limbs
+- `figure:` harpocrates, harpocrates-set, horus-set, isis, osiris, osiris-isis, psyche
+- `motif:` breath-revival, embodied-contact, eye-of-horus, formative-heat,
+  noetic-clarity, nutritive-process, pneuma-breath, sovereignty-memory,
+  vision-ascent, vital-center, weak-lower-limbs
+- `layer:` corporeal, corporeal-logoi, intellective-luminous, psychic-pneumatic
+- `tradition:` neoplatonism, platonism
+- `vehicle:` augoeides, pneumatikon
 - `practice:` saliva, xingqi
 - `function:` convey-waste, course-qi, decision, separate-pure-impure,
   store-discharge-fluid, transport-qi
@@ -577,6 +585,34 @@ that are not defined, so those `contains` entries were removed to satisfy makeSo
 | `lungs` | node | `source:plutarch`, `figure:isis`, `motif:breath-revival` | Lungs — Breath & Restorative Animation |
 | `left_foot` | node | `source:plutarch`, `figure:harpocrates`, `motif:weak-lower-limbs` | Left Foot — Harpocrates & Frailty of the Lower Limbs |
 | `right_foot` | node | `source:plutarch`, `figure:harpocrates`, `motif:weak-lower-limbs` | Right Foot — Grounding & Untimely Birth |
+
+## Neoplatonism — Microcosm (`neoplatonism.ts`)
+
+11 entities (3 regions + 8 nodes), 31 tag instances, 16 distinct tags, on the front view.
+Every entity carries `tradition:neoplatonism` plus a `motif:`/`layer:`/`vehicle:` keyword.
+The filename/export is `neoplatonism` but the source **id** is
+`neoplatonism_microcosm`. New namespaces: `layer`, `tradition`, `vehicle`.
+
+Breakdown of 16: new namespaces 8 (`layer:` 4, `tradition:` 2, `vehicle:` 2); new
+values in existing namespaces 8 (`motif:` 7, `figure:psyche`).
+
+The dataset defines stomach and liver for the torso; its draft also referenced gall
+bladder, spleen, intestines, bladder, kidneys and hands, which are not defined, so those
+`contains` entries were removed.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `tradition:neoplatonism`, `tradition:platonism`, `layer:intellective-luminous` | Head — Intellect (Nous), Vision & Luminous Vehicle |
+| `diaphragm` | region | `tradition:neoplatonism`, `layer:psychic-pneumatic` | Thoracic / Vital Center — Soul (Psyche) & Pneumatic Vehicle |
+| `torso` | region | `tradition:neoplatonism`, `layer:corporeal-logoi` | Torso & Limbs — Corporeal Order, Logoi & Appetitive Matter |
+| `left_eyebrow` | node | `tradition:neoplatonism`, `motif:vision-ascent`, `vehicle:augoeides` | Left Brow / Upper Eye Arch — Perception as Threshold to Intellect |
+| `right_eyebrow` | node | `tradition:neoplatonism`, `motif:noetic-clarity`, `vehicle:augoeides` | Right Brow / Upper Eye Arch — Clarity & Contemplative Focus |
+| `heart` | node | `tradition:neoplatonism`, `motif:vital-center`, `figure:psyche` | Heart — Vital Core & Animating Principle |
+| `lungs` | node | `tradition:neoplatonism`, `motif:pneuma-breath`, `vehicle:pneumatikon` | Lungs — Pneuma & Breath Mediation |
+| `stomach` | node | `tradition:neoplatonism`, `motif:nutritive-process`, `layer:corporeal` | Stomach — Assimilation & Lower Appetitive Function |
+| `liver` | node | `tradition:neoplatonism`, `motif:formative-heat`, `layer:corporeal-logoi` | Liver — Formative Vitality & Bodily Sustenance |
+| `left_foot` | node | `tradition:neoplatonism`, `motif:embodied-contact`, `layer:corporeal` | Left Foot — Grounding & Sensible Contact |
+| `right_foot` | node | `tradition:neoplatonism`, `motif:embodied-contact`, `layer:corporeal` | Right Foot — Stance & Spatial Movement |
 
 ## Gotchas
 
