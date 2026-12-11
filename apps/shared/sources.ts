@@ -22,7 +22,8 @@ export const SOURCE_IDS = [
   'eleusinian',
   'book_of_the_dead',
   'tibetan_book_of_the_dead',
-  'qigong'
+  'qigong',
+  'plutarch_isis_osiris'
 ] as const;
 
 export type SourceId = (typeof SOURCE_IDS)[number];
@@ -73,6 +74,10 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
   },
   qigong: {
     label: 'Classical Chinese Qigong & Yangsheng',
+    regions: ['front']
+  },
+  plutarch_isis_osiris: {
+    label: 'Plutarch — Isis & Osiris',
     regions: ['front']
   }
 };

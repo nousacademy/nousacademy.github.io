@@ -34,7 +34,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-411 distinct tags, 591 instances, across 181 entities in 10 datasets.
+424 distinct tags, 618 instances, across 190 entities in 11 datasets.
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|
@@ -68,7 +68,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `purity:` | Ritual purity | orphic | 2 |
 | `dismemberment:` | Titanic dismemberment | orphic | 1 |
 | `nature:` | Wild / elemental nature | orphic, dionysian, eleusinian | 4 |
-| `myth:` | Mythic motif | orphic, eleusinian | 3 |
+| `myth:` | Mythic motif | orphic, eleusinian, plutarch_isis_osiris | 4 |
 | `motion:` | Movement / dance | homer_odyssey, dionysian, book_of_the_dead | 4 |
 | `scent:` | Scent / olfaction | homer_odyssey, dionysian, eleusinian | 3 |
 | `libation:` | Wine / pouring ritual | dionysian, eleusinian | 5 |
@@ -85,7 +85,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `emotion:` | Sacred affect | eleusinian, tibetan_book_of_the_dead | 3 |
 | `silence:` | Secrecy / silence | eleusinian | 2 |
 | `purification:` | Purification | eleusinian, book_of_the_dead | 4 |
-| `symbol:` | Cult symbol | eleusinian, book_of_the_dead | 2 |
+| `symbol:` | Cult symbol | eleusinian, book_of_the_dead, plutarch_isis_osiris | 3 |
 | `procession:` | Pilgrim route | eleusinian | 1 |
 | `egyptian:` | Transliterated Egyptian anatomical/funerary term | book_of_the_dead | 14 |
 | `hieroglyph:` | Lowercase Gardiner sign code (`d1`, `f34`, `d10`, …) | book_of_the_dead | 14 |
@@ -113,12 +113,14 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `transference:` | Transference (phowa) | tibetan_book_of_the_dead | 1 |
 | `pinyin:` | Hanyu Pinyin term (organ, dantian, orifice) | qigong | 20 |
 | `zang:` | Zang / Fu organ pairing | qigong | 5 |
-| `source:` | Classical text cited | qigong | 3 |
+| `source:` | Classical text cited | qigong, plutarch_isis_osiris | 4 |
 | `practice:` | Qigong practice | qigong | 2 |
 | `function:` | Physiological function | qigong | 6 |
 | `essence:` | Essence (jing) | qigong | 1 |
 | `limbs:` | Limbs | qigong | 1 |
 | `orifice:` | Sensory orifice (qi qiao) | qigong | 1 |
+| `figure:` | Mythic figure | plutarch_isis_osiris | 6 |
+| `motif:` | Mythic motif keyword | plutarch_isis_osiris | 4 |
 | `force:` `eros:` `logos:` `alignment:` `desire:` `mirror:` `pleasure:` | Phaedrus-only concept keywords (one value each) | phaedrus | 7 |
 | `oath:` `gate:` `vitality:` `grief:` `sight:` `necessity:` `torment:` `strength:` | Odyssey-only concept keywords | homer_odyssey | 11 |
 
@@ -160,7 +162,7 @@ Values per namespace:
 - `purity:` abstinence, diet
 - `dismemberment:` sevenfold
 - `nature:` harvest, spring, titanic, wild
-- `myth:` kore, mirror, zagreus
+- `myth:` isis-osiris, kore, mirror, zagreus
 - `motion:` advance, choreia, oreibasia, stride
 - `scent:` fermentation, omen, smoke
 - `libation:` krater, kykeon, offering, oinos, symposium
@@ -177,7 +179,7 @@ Values per namespace:
 - `emotion:` anger, awe, phrike
 - `silence:` arrheton, key
 - `purification:` libation, natron, sea, water
-- `symbol:` wedjat, wheat-ear
+- `symbol:` lunar, wedjat, wheat-ear
 - `egyptian:` drt, fnd, ggt, ib, inh, irt, khet, mht, mist, msdr, r, rd, taw, tp
 - `hieroglyph:` d1, d4, d10, d19, d21, d46, d52, d58, f21, f32, f34, f44, f51, p5
 - `deity:` atum, horus, imsety, isis, osiris, ptah, qebehsenuef, ra, thoth
@@ -206,7 +208,9 @@ Values per namespace:
 - `pinyin:` bi, da-chang, dan, er, fei, gan, kou, mei, mu, pang-guang, pi, shang-dantian,
   shen, shou, wei, xia-dantian, xiao-chang, xin, zhong-dantian, zu
 - `zang:` fei, gan, pi-wei, shen, xin-fei
-- `source:` huangdi-neijing, huangting-jing, suwen
+- `source:` huangdi-neijing, huangting-jing, plutarch, suwen
+- `figure:` harpocrates, harpocrates-set, horus-set, isis, osiris, osiris-isis
+- `motif:` breath-revival, eye-of-horus, sovereignty-memory, weak-lower-limbs
 - `practice:` saliva, xingqi
 - `function:` convey-waste, course-qi, decision, separate-pure-impure,
   store-discharge-fluid, transport-qi
@@ -547,6 +551,32 @@ namespaces 5 (`breath:` 2, `element:` 2, `vision:` 1); 3 values already existed 
 | `left_hand` | node | `pinyin:shou`, `practice:xingqi`, `limbs:si-zhi` | Left Shou — Upper Limb in Circulating Breath |
 | `right_foot` | node | `pinyin:zu`, `limbs:si-zhi`, `source:huangdi-neijing` | Right Zu — Lower Limb & Grounded Circulation |
 | `left_foot` | node | `pinyin:zu`, `practice:xingqi`, `limbs:si-zhi` | Left Zu — Lower Limb & Bipedal Balance |
+
+## Plutarch — Isis & Osiris (`plutarch_isis_osiris.ts`)
+
+9 entities (3 regions + 6 nodes), 27 tag instances, 13 distinct tags, all on the front
+view. Tags pair a `source:` reference with one `figure:` or `motif:` (plus a `symbol:` /
+`myth:` keyword). Namespaces new here: `figure`, `motif`. Note the source id is
+`plutarch_isis_osiris` while the export is `plutarchIsisOsiris`.
+
+Breakdown of 13: new namespaces 10 (`figure:` 6, `motif:` 4); new values in existing
+namespaces 3 (`myth:isis-osiris`, `source:plutarch`, `symbol:lunar`).
+
+The dataset only defines lower-body nodes for the torso; its original draft referenced
+extra organs (stomach, liver, gall bladder, spleen, intestines, bladder, kidneys, hands)
+that are not defined, so those `contains` entries were removed to satisfy makeSource.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `source:plutarch`, `myth:isis-osiris`, `figure:horus-set` | Head — Perception, Sight & Lunar Waning/Waxing |
+| `diaphragm` | region | `source:plutarch`, `myth:isis-osiris`, `figure:osiris-isis` | Thoracic / Vital Center — Breath, Devotion & Renewal |
+| `torso` | region | `source:plutarch`, `myth:isis-osiris`, `figure:harpocrates-set` | Torso & Lower Limbs — Premature Birth & Bodily Vulnerability |
+| `left_eyebrow` | node | `source:plutarch`, `motif:eye-of-horus`, `symbol:lunar` | Left Brow / Upper Eye Arch — Lunar & Sight Motif |
+| `right_eyebrow` | node | `source:plutarch`, `motif:eye-of-horus`, `symbol:lunar` | Right Brow / Upper Eye Arch — Restoration & Vigilance |
+| `heart` | node | `source:plutarch`, `figure:osiris`, `motif:sovereignty-memory` | Heart — Enduring Principle & Memory of Osiris |
+| `lungs` | node | `source:plutarch`, `figure:isis`, `motif:breath-revival` | Lungs — Breath & Restorative Animation |
+| `left_foot` | node | `source:plutarch`, `figure:harpocrates`, `motif:weak-lower-limbs` | Left Foot — Harpocrates & Frailty of the Lower Limbs |
+| `right_foot` | node | `source:plutarch`, `figure:harpocrates`, `motif:weak-lower-limbs` | Right Foot — Grounding & Untimely Birth |
 
 ## Gotchas
 
