@@ -1,21 +1,20 @@
 <script lang="ts">
 	import { mobileSidebarOpen } from '$lib/stores/ui';
+	import SourceSelect from './SourceSelect.svelte';
 	import './header.styles.css';
 </script>
 
-<header class="header site-header">
-	<a href="/" class="logo">
-		<img src="img/i-exist.jpg" alt="I Exist Logo" />
-	</a>
-
+<header class="site-header">
 	<button
-		id="menu-button"
-		class="menu-button"
+		id="nav-toggle"
+		class="logo-button"
 		type="button"
 		aria-label="Open navigation"
 		aria-expanded={$mobileSidebarOpen}
-		on:click={() => mobileSidebarOpen.set(true)}
+		on:click={() => mobileSidebarOpen.update((open) => !open)}
 	>
-		<span aria-hidden="true">☰</span>
+		<img src="img/i-exist.jpg" alt="" />
 	</button>
+
+	<SourceSelect />
 </header>

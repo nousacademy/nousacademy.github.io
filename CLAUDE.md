@@ -186,23 +186,25 @@ importing other `.svelte`-shipping packages.
   replaced with a vector SVG whose classes match entity ids (like the front asset).
 - `+layout.ts` — server load of `/api/v1/sources`; its result is unused (the Header
   refetches client-side). Both relative loads rely on the dev proxy described below.
-- `+layout.svelte` — app shell: a 260px `Sidebar` column plus a column holding
-  `Header`, the main slot, and the footer; imports global `bodymap.css`. It is the only
-  runes-mode component (`$props`, `$effect`): its `$effect` mirrors the `?source=` URL
-  param into `bodymapSource` (validated against `SOURCE_IDS`, falling back to
-  `DEFAULT_SOURCE`). Effects never run during SSR, so the module-singleton store can't
-  leak between requests. The shell collapses to one column at `max-width: 900px`.
-- `Header.svelte` — mobile-only: logo plus a hamburger button that opens the drawer
-  (`mobileSidebarOpen` from `stores/ui.ts`). Hidden on desktop, where the sidebar shows
-  the brand.
-- `sidebar/Sidebar.svelte` — desktop `<aside class="sidebar">` plus a bits-ui `Dialog`
-  drawer for mobile (themed as a left sheet). Both render the same
-  `SidebarContent.svelte`: brand, Front/Back links with `aria-current`, and the
-  "Knowledge set" `<select>`. The select seeds from `SOURCE_META`, refreshes from
-  `fetchSources()` (absolute `PUBLIC_API_BASE` URL), and calls `goto(?source=...)`;
-  `bodymapSource` then updates from the layout effect so both routes reload. Closing the
-  drawer restores focus to the hamburger. Styling is in `sidebar/sidebar.styles.css`
-  (plain global CSS; the drawer is portalled, so no scoped styles).
+- `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,
+  original full-width footer, then `Sidebar`. It resets `body { margin: 0 }`, imports
+  global `bodymap.css`, and is the only runes-mode component (`$props`, `$effect`): its
+  `$effect` mirrors the `?source=` URL param into `bodymapSource` (validated against
+  `SOURCE_IDS`, falling back to `DEFAULT_SOURCE`). Effects never run during SSR, so the
+  module-singleton store can't leak between requests.
+- `Header.svelte` — the app bar (56px, sticky, white, bottom border). The logo image is
+  a button (`#nav-toggle`) that toggles the navigation drawer
+  (`mobileSidebarOpen` from `stores/ui.ts`); the "Knowledge set" select sits at the
+  right, rendered by `header/SourceSelect.svelte`. That select seeds from `SOURCE_META`,
+  refreshes from `fetchSources()` (absolute `PUBLIC_API_BASE` URL), and calls
+  `goto(?source=...)`; `bodymapSource` then updates from the layout effect so both
+  routes reload.
+- `sidebar/Sidebar.svelte` — a bits-ui `Dialog` drawer only: slides in from the left
+  below the app bar (top 56px, `calc(100dvh - 56px)` tall) over a dimmed overlay, with
+  Front/Back links (`aria-current`) and no branding or select. Closes on link click,
+  overlay, or Escape; closing restores focus to `#nav-toggle`. Styling is
+  `sidebar/sidebar.styles.css` (plain global CSS; the drawer is portalled, so scoped
+  styles would not match).
 
 ### Data flow and the SVG contract
 

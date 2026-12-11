@@ -31,48 +31,35 @@
 </svelte:head>
 
 <div class="app-shell">
+	<Header />
+
+	<main class="site-main">
+		{@render children()}
+	</main>
+
+	<footer class="site-footer">
+		<small>
+			© {new Date().getFullYear()} Nous Academy · An atlas of symbolic anatomy
+		</small>
+	</footer>
+
 	<Sidebar />
-
-	<div class="app-column">
-		<Header />
-
-		<main class="site-main">
-			{@render children()}
-		</main>
-
-		<footer class="site-footer">
-			<small>
-				© {new Date().getFullYear()} Nous Academy · An atlas of symbolic anatomy
-			</small>
-		</footer>
-	</div>
 </div>
 
 <style>
 	:global(body) {
-		background: #f6f3ee;
+		margin: 0;
 	}
 
 	.app-shell {
-		--sidebar-width: 260px;
-		display: grid;
-		grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
-		gap: 12px;
-		padding: 12px;
-		box-sizing: border-box;
-		min-height: 100vh;
-		background: #f6f3ee;
-	}
-
-	.app-column {
 		display: flex;
 		flex-direction: column;
-		min-width: 0;
-		min-height: calc(100vh - 24px);
+		min-height: 100vh;
 	}
 
 	.site-main {
 		flex: 1;
+		min-height: calc(100vh - 96px);
 	}
 
 	.site-footer {
@@ -89,22 +76,5 @@
 		align-items: center;
 		justify-content: center;
 		border-top: 1px solid #eee;
-	}
-
-	@media (max-width: 900px) {
-		:global(body) {
-			background: #fff;
-		}
-
-		.app-shell {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 0;
-			padding: 0;
-			background: #fff;
-		}
-
-		.app-column {
-			min-height: 100vh;
-		}
 	}
 </style>

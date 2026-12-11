@@ -1,38 +1,40 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
 	import { browser } from '$app/environment';
+	import { page } from '$app/stores';
 	import { mobileSidebarOpen } from '$lib/stores/ui';
-	import SidebarContent from './SidebarContent.svelte';
+	import './sidebar.styles.css';
 
-	// SidebarContent lives in the desktop aside and in the mobile drawer, so it
-	// is rendered twice; both stay in sync through the URL and the store.
+	$: pathname = $page.url.pathname;
+	$: isFront = pathname === '/' || pathname === '/front';
+	$: isBack = pathname === '/back';
+
+	function close() {
+		mobileSidebarOpen.set(false);
+	}
 
 	function handleOpenChange(open: boolean) {
 		mobileSidebarOpen.set(open);
 		if (!open && browser) {
-			// The drawer is opened programmatically (no Dialog.Trigger), so
-			// return focus to the menu button. Defer so it runs after the
-			// dialog's own focus restoration.
-			setTimeout(() => {
-				const button = document.getElementById('menu-button');
-				if (button instanceof HTMLElement) button.focus();
-			}, 0);
+			// The drawer is opened from the header button, not a Dialog.Trigger,
+			// so return focus to it after the dialog's own restoration runs.
+			setTimeout(() => document.getElementById('nav-toggle')?.focus(), 0);
 		}
 	}
 </script>
 
-<aside class="sidebar sidebar-desktop" aria-label="Site navigation">
-	<SidebarContent />
-</aside>
-
 <Dialog.Root open={$mobileSidebarOpen} onOpenChange={handleOpenChange}>
 	<Dialog.Portal>
-		<Dialog.Overlay class="sidebar-drawer-overlay" />
-		<Dialog.Content class="sidebar-drawer" aria-label="Site navigation">
-			<Dialog.Close class="sidebar-drawer-close" aria-label="Close navigation">✕</Dialog.Close>
-			<div class="sidebar">
-				<SidebarContent onNavigate={() => mobileSidebarOpen.set(false)} />
-			</div>
+		<Dialog.Overlay class="drawer-overlay" />
+		<Dialog.Content class="drawer" aria-label="Site navigation">
+			<nav class="drawer-nav" aria-label="Primary">
+				<a href="/front" aria-current={isFront ? 'page' : undefined} on:click={close}>
+					Front of the body
+				</a>
+				<a href="/back" aria-current={isBack ? 'page' : undefined} on:click={close}>
+					Back of the body
+				</a>
+			</nav>
 		</Dialog.Content>
 	</Dialog.Portal>
 </Dialog.Root>
