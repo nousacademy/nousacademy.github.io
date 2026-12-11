@@ -1,4 +1,4 @@
-import type { BodymapDataset } from './types';
+import type { BodymapDataset } from '../types';
 
 // Converted from the original `title`/`view`/`regions`+`nodes` draft to the
 // BodymapDataset shape. The torso region originally also listed organs that

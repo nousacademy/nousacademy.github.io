@@ -7,6 +7,11 @@ export function getSelectedSource(url: URL): string {
 	return url.searchParams.get('source') ?? '';
 }
 
+/** The bodymap view a route belongs to. /back is back; everything else is front. */
+export function getRegion(pathname: string): 'front' | 'back' {
+	return pathname === '/back' ? 'back' : 'front';
+}
+
 export async function setSourceInUrl(page: Page, source: string) {
 	const url = new URL(page.url);
 	url.searchParams.set('source', source);

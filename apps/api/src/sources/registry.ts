@@ -10,22 +10,22 @@ export { SOURCE_META };
 // Typed as Record<SourceId, ...> so TS fails if SOURCE_IDS gains an id
 // without a loader.
 export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = {
-  sefer_yetzirah: async () => (await import('./data/sefer_yetzirah')).seferYetzirah,
-  hekhalot: async () => (await import('./data/hekhalot')).hekhalot,
-  phaedrus: async () => (await import('./data/phaedrus')).phaedrus,
-  homer_odyssey: async () => (await import('./data/homer_odyssey')).homerOdyssey,
-  orphic: async () => (await import('./data/orphic')).orphic,
-  dionysian: async () => (await import('./data/dionysian')).dionysian,
-  eleusinian: async () => (await import('./data/eleusinian')).eleusinian,
+  sefer_yetzirah: async () => (await import('./data/front/sefer_yetzirah')).seferYetzirah,
+  hekhalot: async () => (await import('./data/front/hekhalot')).hekhalot,
+  phaedrus: async () => (await import('./data/front/phaedrus')).phaedrus,
+  homer_odyssey: async () => (await import('./data/front/homer_odyssey')).homerOdyssey,
+  orphic: async () => (await import('./data/front/orphic')).orphic,
+  dionysian: async () => (await import('./data/front/dionysian')).dionysian,
+  eleusinian: async () => (await import('./data/front/eleusinian')).eleusinian,
   book_of_the_dead: async () =>
-    (await import('./data/egyptian_book_of_the_dead')).egyptianBookOfTheDead,
+    (await import('./data/front/egyptian_book_of_the_dead')).egyptianBookOfTheDead,
   tibetan_book_of_the_dead: async () =>
-    (await import('./data/tibetan_book_of_the_dead')).tibetanBookOfTheDead,
-  qigong: async () => (await import('./data/qigong')).qigong,
+    (await import('./data/front/tibetan_book_of_the_dead')).tibetanBookOfTheDead,
+  qigong: async () => (await import('./data/front/qigong')).qigong,
   plutarch_isis_osiris: async () =>
-    (await import('./data/plutarch_isis_osiris')).plutarchIsisOsiris,
-  neoplatonism_microcosm: async () => (await import('./data/neoplatonism')).neoplatonism,
-  mysteries_of_isis: async () => (await import('./data/mysteries_of_isis')).mysteriesOfIsis
+    (await import('./data/front/plutarch_isis_osiris')).plutarchIsisOsiris,
+  neoplatonism_microcosm: async () => (await import('./data/front/neoplatonism')).neoplatonism,
+  mysteries_of_isis: async () => (await import('./data/front/mysteries_of_isis')).mysteriesOfIsis
 };
 
 // Cache built SourceModules per isolate

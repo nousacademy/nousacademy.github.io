@@ -1,4 +1,4 @@
-import type { BodymapDataset } from './types';
+import type { BodymapDataset } from '../types';
 
 export const tibetanBookOfTheDead: BodymapDataset = {
     id: 'tibetan_book_of_the_dead',

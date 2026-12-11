@@ -1,4 +1,4 @@
-import type { BodymapDataset } from './types';
+import type { BodymapDataset } from '../types';
 
 export const qigong: BodymapDataset = {
     id: 'qigong',

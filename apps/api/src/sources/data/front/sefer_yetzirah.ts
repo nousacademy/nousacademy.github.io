@@ -1,4 +1,4 @@
-import type { BodymapDataset } from './types';
+import type { BodymapDataset } from '../types';
 
 export const seferYetzirah: BodymapDataset = {
     id: 'sefer_yetzirah',

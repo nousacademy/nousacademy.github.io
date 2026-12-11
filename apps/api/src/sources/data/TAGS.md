@@ -1,6 +1,7 @@
 # Dataset tag vocabulary
 
-Every entity in a dataset carries a `tags: string[]` array. This file documents every
+All datasets currently live in `data/front/` (front view); back-view datasets would go in
+`data/back/`. Every entity in a dataset carries a `tags: string[]` array. This file documents every
 tag currently used, what each namespace means, and the conventions to follow when
 adding more.
 

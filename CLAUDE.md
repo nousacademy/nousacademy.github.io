@@ -33,12 +33,12 @@ apps/
 │   │   │   ├── registry.ts  lazy loaders + cache
 │   │   │   ├── types.ts     SourceModule
 │   │   │   ├── utils/makeSource.ts
-│   │   │   └── data/        sefer_yetzirah.ts, phaedrus.ts, hekhalot.ts,
-│   │   │                    homer_odyssey.ts, orphic.ts, dionysian.ts, eleusinian.ts,
-│   │   │                    egyptian_book_of_the_dead.ts (id: book_of_the_dead),
-│   │   │                    tibetan_book_of_the_dead.ts, qigong.ts,
-│   │   │                    plutarch_isis_osiris.ts, neoplatonism.ts
-│   │   │                    (id: neoplatonism_microcosm), mysteries_of_isis.ts
+│   │   │   └── data/        types.ts (BodymapDataset), TAGS.md,
+│   │   │                    front/  all 13 front datasets, e.g. sefer_yetzirah.ts,
+│   │   │                    phaedrus.ts, egyptian_book_of_the_dead.ts
+│   │   │                    (id book_of_the_dead), neoplatonism.ts
+│   │   │                    (id neoplatonism_microcosm); add a sibling back/
+│   │   │                    for back-view datasets
 │   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
@@ -107,9 +107,10 @@ Use the helpers in `src/utils/http.ts` (`missingParam`, `invalidParam`, `notFoun
 - `makeSource(dataset)` (in `utils/makeSource.ts`) Zod-validates entities, rejects
   duplicate ids, rejects `region.contains` references to unknown ids, and builds the
   `byId` map. Validation runs once, on first load of that source.
-- Datasets live in `src/sources/data/*.ts` and export a `BodymapDataset`
-  (`{ id, label, font?, entities }`). All current datasets declare only the `front`
-  region. `sefer_yetzirah`, `phaedrus`, `hekhalot`, `homer_odyssey`, `orphic`,
+- Datasets live in `src/sources/data/front/*.ts` (front view) and export a
+  `BodymapDataset` (`{ id, label, font?, entities }`); back-view datasets would go in
+  `src/sources/data/back/`. All current datasets declare only the `front` region.
+  `sefer_yetzirah`, `phaedrus`, `hekhalot`, `homer_odyssey`, `orphic`,
   `dionysian`, `eleusinian`, `book_of_the_dead`, `tibetan_book_of_the_dead`, `qigong`,
   `plutarch_isis_osiris`, `neoplatonism_microcosm`, `mysteries_of_isis` are the thirteen
   ids. Filenames need not match ids (`egyptian_book_of_the_dead.ts` →
@@ -215,7 +216,10 @@ importing other `.svelte`-shipping packages.
   right, rendered by `header/SourceSelect.svelte`. That select seeds from `SOURCE_META`,
   refreshes from `fetchSources()` (absolute `PUBLIC_API_BASE` URL), and calls
   `goto(?source=...)`; `bodymapSource` then updates from the layout effect so both
-  routes reload.
+  routes reload. Options are **filtered by the current view** (`getRegion(pathname)`:
+  `/back` = back, everything else front) using each source's `regions`; when none match
+  it renders a disabled "No knowledge sets for this view" control (today /back has no
+  back sources).
 - `sidebar/Sidebar.svelte` — a bits-ui `Dialog` drawer only: slides in from the left
   below the app bar (top 56px, `calc(100dvh - 56px)` tall) over a dimmed overlay, with
   Front/Back links (`aria-current`) and no branding or select. Closes on link click,
@@ -357,10 +361,12 @@ working.
 ## Change recipes
 
 **Add a dataset source**
-1. Create `apps/api/src/sources/data/<id>.ts` exporting a `BodymapDataset`.
-2. Add the id to `SOURCE_IDS` and its label/regions to `SOURCE_META` in
-   **`apps/shared/sources.ts`** (the single source of truth — the API's `SourceId` and
-   `SourceIdSchema` and the web's dropdown/type all derive from it).
+1. Create `apps/api/src/sources/data/front/<id>.ts` (or `data/back/<id>.ts`) exporting
+   a `BodymapDataset`; import shared types from `../types`.
+2. Add the id to `SOURCE_IDS` and its label/regions (`['front']` or `['back']`) to
+   `SOURCE_META` in **`apps/shared/sources.ts`** (the single source of truth — the
+   API's `SourceId` and `SourceIdSchema` and the web's dropdown/type all derive from
+   it; the dropdown only lists sources whose regions include the current view).
 3. Add its lazy loader to `DATASET_LOADERS` in `sources/registry.ts`. Typing is
    `Record<SourceId, …>`, so TS fails until every id has a loader.
 4. No app-specific web change is needed: the dropdown is seeded from the shared

@@ -6,7 +6,7 @@
 
 	import type { SourceItem } from '$lib/types/sources';
 	import { SOURCE_META } from '$lib/constants/sources';
-	import { fetchSources, getSelectedSource, setSourceInUrl } from './header.logic';
+	import { fetchSources, getRegion, getSelectedSource, setSourceInUrl } from './header.logic';
 
 	// Seed from the shared registry, refresh from the API.
 	const sharedSources: SourceItem[] = Object.entries(SOURCE_META).map(([id, meta]) => ({
@@ -20,6 +20,9 @@
 
 	// searchParams is unavailable during prerendering; read it on the client.
 	$: if (browser) selected = getSelectedSource($page.url);
+	$: region = getRegion($page.url.pathname);
+	// Only offer sources that declare the current view.
+	$: visibleSources = sources.filter((s) => s.regions?.includes(region));
 
 	onMount(async () => {
 		try {
@@ -38,10 +41,16 @@
 
 <div class="source-control">
 	<label class="source-label" for="source-select">Knowledge set</label>
-	<select id="source-select" class="source-select" on:change={onChange} bind:value={selected}>
-		<option value="" disabled>Select…</option>
-		{#each sources as s}
-			<option value={s.id}>{s.label}</option>
-		{/each}
-	</select>
+	{#if visibleSources.length === 0}
+		<select id="source-select" class="source-select" disabled aria-label="Knowledge set">
+			<option>No knowledge sets for this view</option>
+		</select>
+	{:else}
+		<select id="source-select" class="source-select" on:change={onChange} bind:value={selected}>
+			<option value="" disabled>Select…</option>
+			{#each visibleSources as s}
+				<option value={s.id}>{s.label}</option>
+			{/each}
+		</select>
+	{/if}
 </div>

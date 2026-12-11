@@ -1,4 +1,4 @@
-import { BodymapDataset } from "./types";
+import { BodymapDataset } from "../types";
 
 export const hekhalot: BodymapDataset = {
     id: 'hekhalot',
