@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
 	import { get } from 'svelte/store';
 
@@ -15,9 +16,10 @@
 	}));
 
 	let sources: SourceItem[] = sharedSources;
-	let selected = getSelectedSource($page.url);
+	let selected = '';
 
-	$: selected = getSelectedSource($page.url);
+	// searchParams is unavailable during prerendering; read it on the client.
+	$: if (browser) selected = getSelectedSource($page.url);
 
 	onMount(async () => {
 		try {

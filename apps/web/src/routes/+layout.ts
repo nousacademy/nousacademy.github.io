@@ -1,12 +1,4 @@
-import type { LayoutLoad } from "./$types";
-import type { SourcesResponse } from "$lib/types/sources";
-
-export const load: LayoutLoad = async ({ fetch }) => {
-    const res = await fetch('/api/v1/sources');
-    if (!res.ok) {
-        return { sources: [] };
-    }
-
-    const json = (await res.json()) as SourcesResponse;
-    return { sources: json.sources }
-}
+// Static deployment: prerender every route. The pages are client-side shells
+// that fetch bodymap data from PUBLIC_API_BASE at runtime; there are no
+// server-side loads to run (the old /api loads were unused).
+export const prerender = true;

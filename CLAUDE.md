@@ -14,7 +14,7 @@ workspace tooling — install, run, and deploy each app from its own directory.
 | Runtime | Cloudflare Workers (`wrangler dev`, port 8787) | SvelteKit / Vite dev server (port 5173) |
 | Language | TypeScript (ESM), Zod | TypeScript, Svelte components |
 | Tests | Vitest (unit + HTTP integration) | none (use `npm run check` / manual) |
-| Deployed by | GitHub Actions → Cloudflare Workers | no workflow in repo (`adapter-auto`) |
+| Deployed by | GitHub Actions → Cloudflare Workers | GitHub Actions → GitHub Pages (static) |
 
 Data flow: dataset modules → `makeSource` (Zod validation + lookup map) → registry
 cache → routers → JSON. The web app fetches a collection, builds an id → entity map,
@@ -177,15 +177,15 @@ importing other `.svelte`-shipping packages.
 - `/` (`src/routes/+page.svelte`) — fetches `/svg/human-body-front.svg`, injects it with
   `{@html}`, loads the collection, wires nodes. Uses the `bodymapSource` store.
 - `/front` (`src/routes/front/+page.svelte`) — same via `<BodymapView>` +
-  `bindBodymapSvg`. Accepts `?source=`, and its `+page.ts` load fetches a collection,
-  **but the page never reads that `data`**.
+  `bindBodymapSvg`. There is no `+page.ts`; the old (unused) load was removed so the
+  route can be prerendered.
 - `/back` (`src/routes/back/+page.svelte`) — `<BodymapView svgPath="/svg/human-body-back.svg"
   region="back" />`, same store-driven reload and dropdown. Caveat:
   `static/svg/human-body-back.svg` is currently a single raster `<image>` with **no
   vector paths or class names**, so it renders but has zero hotspots until it is
   replaced with a vector SVG whose classes match entity ids (like the front asset).
-- `+layout.ts` — server load of `/api/v1/sources`; its result is unused (the Header
-  refetches client-side). Both relative loads rely on the dev proxy described below.
+- `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
+  client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,
   original full-width footer, then `Sidebar`. It resets `body { margin: 0 }`, imports
   global `bodymap.css`, and is the only runes-mode component (`$props`, `$effect`): its
@@ -239,9 +239,8 @@ Reduced-motion safe; the close button receives initial focus.
 - `apps/web/.env` (gitignored) currently holds `PUBLIC_API_BASE=http://localhost:8787`.
   In production it must be the worker URL
   (e.g. `https://bodymap-api.alex-elkan5-6b9.workers.dev`).
-- `vite.config.ts` proxies same-origin `/api/*` to `http://localhost:8787`, so relative
-  fetches in `+layout.ts` and `front/+page.ts` also work in local dev. Production would
-  need equivalent same-origin routing, or those loads must switch to `PUBLIC_API_BASE`.
+- `vite.config.ts` proxies same-origin `/api/*` to `http://localhost:8787`; the app's
+  own fetches use `PUBLIC_API_BASE`, so the proxy is only a dev convenience.
 
 ### Styling
 
@@ -255,8 +254,7 @@ re-enabled. `InfoModal` uses component-scoped styles.
 ```sh
 npm ci
 npm run dev        # vite dev, http://localhost:5173
-npm run build      # vite build (adapter-auto prints "could not detect a supported
-                   # production environment" — no final adapter is configured)
+npm run build      # static build via adapter-static → apps/web/build/
 npm run preview
 npm run check      # svelte-check
 npm run lint       # prettier --check . && eslint .
@@ -265,6 +263,26 @@ npm run format
 
 Formatting: tabs, single quotes, no trailing commas, print width 100
 (`.prettierrc`). `engine-strict=true` in `.npmrc`.
+
+### Deploying the web app
+
+- Adapter: `@sveltejs/adapter-static` (v3, for Kit 2), output in `apps/web/build/`,
+  `fallback: '404.html'`. `+layout.ts` sets `prerender = true`, and
+  `svelte.config.js` sets `prerender.entries = ['*']` because `/front` and `/back` are
+  not linked from prerendered HTML.
+- Workflow: `.github/workflows/deploy-web.yml` builds and deploys to GitHub Pages on
+  pushes to **master** (or manual `workflow_dispatch`). The repo's Pages site is set to
+  `build_type: workflow`; the old legacy `master` branch build is no longer used.
+- Build-time env: `PUBLIC_API_BASE` is set in the workflow to the deployed worker URL
+  (`https://bodymap-api.alex-elkan5-6b9.workers.dev`). It is inlined into the bundle, so
+  changing the API host needs a rebuild. CORS in `apps/api/src/utils/cors.ts` must
+  allow the Pages origin (`https://nousacademy.github.io`) — already listed.
+- Prerender constraint: do **not** read `url.searchParams` during SSR. The app is a
+  client-side shell, so URL-dependent state (the selected source) is read only when
+  `browser` is true (see `header/SourceSelect.svelte`); the layout's `$effect` also runs
+  client-side only.
+- Pages routing: `/front` and `/back` resolve to `front.html` / `back.html`; unknown
+  paths get `404.html`.
 
 ---
 
@@ -315,8 +333,6 @@ working.
 - **CORS is origin-allowlisted**; serving the web app from any other origin requires
   editing `apps/api/src/utils/cors.ts`.
 - **`deploy-worker.yml` targets `main`**, but the repo's production branch is `master`.
-- Web SSR load fetches are relative; they only work locally because of the Vite proxy,
-  and are currently unused by their pages.
 - `apps/web` has no tests; `apps/api` has the one known failing unit test described above.
 
 ## Change recipes
