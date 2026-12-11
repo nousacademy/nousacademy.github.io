@@ -49,18 +49,26 @@
 </div>
 
 <style>
+	:global(body) {
+		background: #f6f3ee;
+	}
+
 	.app-shell {
 		--sidebar-width: 260px;
 		display: grid;
 		grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+		gap: 12px;
+		padding: 12px;
+		box-sizing: border-box;
 		min-height: 100vh;
+		background: #f6f3ee;
 	}
 
 	.app-column {
 		display: flex;
 		flex-direction: column;
 		min-width: 0;
-		min-height: 100vh;
+		min-height: calc(100vh - 24px);
 	}
 
 	.site-main {
@@ -84,8 +92,19 @@
 	}
 
 	@media (max-width: 900px) {
+		:global(body) {
+			background: #fff;
+		}
+
 		.app-shell {
 			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+			padding: 0;
+			background: #fff;
+		}
+
+		.app-column {
+			min-height: 100vh;
 		}
 	}
 </style>

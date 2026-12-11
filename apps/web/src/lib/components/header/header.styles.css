@@ -52,6 +52,12 @@
 	outline: none;
 }
 
+@media (min-width: 901px) {
+	.site-header {
+		display: none;
+	}
+}
+
 @media (max-width: 900px) {
 	.logo {
 		display: block;
