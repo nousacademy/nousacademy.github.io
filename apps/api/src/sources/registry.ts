@@ -27,7 +27,11 @@ export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = 
   neoplatonism_microcosm: async () => (await import('./data/front/neoplatonism')).neoplatonism,
   mysteries_of_isis: async () => (await import('./data/front/mysteries_of_isis')).mysteriesOfIsis,
   pythagoreanism_harmony: async () =>
-    (await import('./data/front/pythagoreanism_harmony')).pythagoreanHarmony
+    (await import('./data/front/pythagoreanism_harmony')).pythagoreanHarmony,
+  mithraism_mysteries: async () =>
+    (await import('./data/front/mithraic_mysteries')).mithraismMysteriesDataset,
+  gnosticism_pleroma_kenoma: async () =>
+    (await import('./data/front/gnosticism_pleroma_kenoma')).gnosticismPleromaKenoma
 };
 
 // Cache built SourceModules per isolate

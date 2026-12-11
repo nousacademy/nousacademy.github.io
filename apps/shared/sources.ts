@@ -26,7 +26,9 @@ export const SOURCE_IDS = [
   'plutarch_isis_osiris',
   'neoplatonism_microcosm',
   'mysteries_of_isis',
-  'pythagoreanism_harmony'
+  'pythagoreanism_harmony',
+  'mithraism_mysteries',
+  'gnosticism_pleroma_kenoma'
 ] as const;
 
 export type SourceId = (typeof SOURCE_IDS)[number];
@@ -93,6 +95,14 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
   },
   pythagoreanism_harmony: {
     label: 'Pythagoreanism — Harmonia & Ratio',
+    regions: ['front']
+  },
+  mithraism_mysteries: {
+    label: 'Mithraism — Seven Grades & Tauroctony',
+    regions: ['front']
+  },
+  gnosticism_pleroma_kenoma: {
+    label: 'Gnosticism — Pneuma, Psyche & Hyle',
     regions: ['front']
   }
 };

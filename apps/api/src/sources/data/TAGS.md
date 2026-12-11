@@ -35,7 +35,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-474 distinct tags, 723 instances, across 225 entities in 14 datasets.
+517 distinct tags, 819 instances, across 253 entities in 16 datasets.
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|
@@ -114,138 +114,156 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `transference:` | Transference (phowa) | tibetan_book_of_the_dead | 1 |
 | `pinyin:` | Hanyu Pinyin term (organ, dantian, orifice) | qigong | 20 |
 | `zang:` | Zang / Fu organ pairing | qigong | 5 |
-| `source:` | Classical text cited | qigong, plutarch_isis_osiris, mysteries_of_isis, pythagoreanism_harmony | 10 |
+| `source:` | Classical text cited | qigong, plutarch_isis_osiris, mysteries_of_isis, pythagoreanism_harmony, mithraism_mysteries, gnosticism_pleroma_kenoma | 22 |
 | `practice:` | Qigong practice | qigong | 2 |
 | `function:` | Physiological function | qigong | 6 |
 | `essence:` | Essence (jing) | qigong | 1 |
 | `limbs:` | Limbs | qigong | 1 |
 | `orifice:` | Sensory orifice (qi qiao) | qigong | 1 |
 | `figure:` | Mythic figure | plutarch_isis_osiris, neoplatonism_microcosm | 7 |
-| `motif:` | Mythic motif keyword | plutarch_isis_osiris, neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony | 23 |
-| `layer:` | Microcosmic stratum | neoplatonism_microcosm | 4 |
-| `tradition:` | Philosophical tradition | neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony | 4 |
+| `motif:` | Mythic motif keyword | plutarch_isis_osiris, neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony, mithraism_mysteries, gnosticism_pleroma_kenoma | 41 |
+| `layer:` | Microcosmic stratum | neoplatonism_microcosm, gnosticism_pleroma_kenoma | 7 |
+| `tradition:` | Philosophical tradition | neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony, mithraism_mysteries, gnosticism_pleroma_kenoma | 6 |
 | `vehicle:` | Subtle vehicle | neoplatonism_microcosm | 2 |
 | `emblem:` | Ritual emblem | mysteries_of_isis | 2 |
 | `concept:` | Philosophical concept | pythagoreanism_harmony | 2 |
 | `systoichia:` | Pythagorean column pair | pythagoreanism_harmony | 6 |
+| `grade:` | Mithraic grade | mithraism_mysteries | 8 |
 | `force:` `eros:` `logos:` `alignment:` `desire:` `mirror:` `pleasure:` | Phaedrus-only concept keywords (one value each) | phaedrus | 7 |
 | `oath:` `gate:` `vitality:` `grief:` `sight:` `necessity:` `torment:` `strength:` | Odyssey-only concept keywords | homer_odyssey | 11 |
 
 Values per namespace:
 
-- `letter:` aleph, bet, dalet, he, mem, peh, shin
-- `value:` 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400
-- `glyph:` blade, door, enclosure, eye, fish, hand / point, head, hook, house, leg, mark,
-  monkey, mouth, ox, ox-goad, palm of hand, support, tooth, water, wheel with mark, window
-- `mother:` air, fire, water
-- `planet:` sun, moon, mercury, venus, mars, jupiter, saturn
-- `zodiac:` aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius,
-  capricorn, aquarius, pisces
-- `merkabah:` human, lion, ox, eagle
-- `psyche:` intellect, thumos, epithumia
-- `greek:` cheir, choreia, enthousiasmos, epopteia, gaster, gounata, hepar, kardia,
-  kephale, kradie, nesteia, ophthalmos, ouas, phrenes, pneuma, pous, prosopon, psyche,
-  rhines, soma, stoma
-- `faculty:` vision, deliberation, concealment, vigilance, counsel, omen, craft, defense
-- `breath:` calm, descent, ether, exit, intake, life, motion, north-wind, pneuma, qi,
-  release, thumos, vital-force, xingqi
-- `thumos:` courage, counsel, endurance
-- `speech:` catharsis, euoi, heka, hieros-logos, iacchus, kleos, legomena, mantra,
-  restraint, rhythm, synthema
-- `appetite:` weight, hunger, necessity
-- `ascent:` divine, purification, pure-land, release, telesterion
-- `descent:` gravity, samsara, threshold, underworld
-- `memory:` anamnesis, lethe, mnemosyne, truth
-- `song:` chorus, dithyramb, enchantment, hymn
-- `ritual:` amulet, bell, gephyrismos, incense, invocation, kantharos, kernos, libation,
-  mudra, offering, opening-mouth, supplication, tablet, thyrsus, torch
-- `passion:` desire, ecstasy, heat, restraint, vitality
-- `vision:` darkness, deiknymena, epiphany, illusion, inner-sight, light, mirage, mirror,
-  reflection, revelation
+- `afterlife:` akhet, gates, nourishment, reed-fields, sustenance, wholeness
+- `alignment:` obedience
+- `appetite:` hunger, necessity, weight
+- `ascent:` divine, pure-land, purification, release, telesterion
+- `bardo:` chikhai, chonyid, sidpa
+- `breath:` calm, descent, ether, exit, intake, life, motion, north-wind, pneuma, qi, release,
+  thumos, vital-force, xingqi
+- `buddha:` amitabha, vairocana
+- `canopic:` guardian
+- `channel:` rkang-ma, ro-ma
+- `compassion:` skillful-means
+- `concept:` harmonia-ratio, rhythmic-attunement
 - `cosmos:` earth, heaven, phanes, sun
-- `rebirth:` continuity, hope, maa-kheru, seed
-- `underworld:` guide, password, path, spring
 - `cycle:` generation, liberation, seed
-- `purity:` abstinence, diet
+- `deities:` peaceful, wrathful
+- `deity:` atum, horus, imsety, isis, osiris, ptah, qebehsenuef, ra, thoth
+- `descent:` gravity, samsara, threshold, underworld
+- `desire:` image
 - `dismemberment:` sevenfold
-- `nature:` harvest, spring, titanic, wild
-- `myth:` isis-osiris, kore, mirror, zagreus
-- `motion:` advance, choreia, oreibasia, stride
-- `scent:` fermentation, omen, smoke
-- `libation:` krater, kykeon, offering, oinos, symposium
-- `release:` ekstasis, inhibition, lysios
-- `rhythm:` step, tympanon
-- `sound:` aulos, bromios, gong, thunder
+- `dissolution:` breath, dryness, elements, warmth
 - `earth:` pennyroyal, seed, vine, womb
+- `egyptian:` drt, fnd, ggt, ib, inh, irt, khet, mht, mist, msdr, r, rd, taw, tp
+- `element:` earth, fire, metal, water, wind, wood
+- `emblem:` libation-vessel, sistrum
+- `emotion:` anger, awe, phrike
+- `energy:` lunar, solar
+- `eros:` awakening
+- `essence:` jing
+- `faculty:` concealment, counsel, craft, defense, deliberation, omen, vigilance, vision
+- `figure:` harpocrates, harpocrates-set, horus-set, isis, osiris, osiris-isis, psyche
+- `force:` motion
+- `function:` convey-waste, course-qi, decision, separate-pure-impure, store-discharge-fluid,
+  transport-qi
+- `gate:` perception
+- `glyph:` blade, door, enclosure, eye, fish, hand / point, head, hook, house, leg, mark, monkey,
+  mouth, ox, ox-goad, palm of hand, support, tooth, water, wheel with mark, window
+- `grade:` corax, heliodromus, heliodromus-pater, leo, leo-perses, miles, pater, perses
+- `greek:` cheir, choreia, enthousiasmos, epopteia, gaster, gounata, hepar, kardia, kephale,
+  kradie, nesteia, ophthalmos, ouas, phrenes, pneuma, pous, prosopon, psyche, rhines, soma,
+  stoma
+- `grief:` tears
+- `hieroglyph:` d1, d10, d19, d21, d4, d46, d52, d58, f21, f32, f34, f44, f51, p5
+- `instruction:` thodol
+- `judgment:` hearing, maat, scale
+- `karma:` wandering
+- `layer:` corporeal, corporeal-logoi, hylic-archontic, intellective-luminous, pneumatic-nous,
+  psychic-anima, psychic-pneumatic
+- `letter:` aleph, bet, dalet, he, mem, peh, shin
+- `libation:` krater, kykeon, offering, oinos, symposium
+- `liberation:` hearing
+- `limbs:` si-zhi
+- `logos:` judgment
+- `luminosity:` clear-light, five-lights
 - `madness:` mania
 - `mask:` persona
 - `measure:` temperance
-- `theater:` mimesis
-- `trance:` awakening
-- `rite:` dromena, nesteia, password, purification, synthema, threshold,
-  voluntary-death
-- `emotion:` anger, awe, phrike
-- `silence:` arrheton, key
-- `purification:` libation, natron, sea, water
-- `symbol:` lunar, renewal, wedjat, wheat-ear
-- `egyptian:` drt, fnd, ggt, ib, inh, irt, khet, mht, mist, msdr, r, rd, taw, tp
-- `hieroglyph:` d1, d4, d10, d19, d21, d46, d52, d58, f21, f32, f34, f44, f51, p5
-- `deity:` atum, horus, imsety, isis, osiris, ptah, qebehsenuef, ra, thoth
-- `afterlife:` akhet, gates, nourishment, reed-fields, sustenance, wholeness
-- `soul:` ba, ka
-- `judgment:` hearing, maat, scale
-- `canopic:` guardian
-- `protection:` spell-42
-- `threshold:` passage
-- `tibetan:` byung-ba, dung-khang, kha, mchin-pa, mig, pho-ba, phyag, rlung, rna-ba,
-  smin-ma, snying-ga, thig-le, zhabs
-- `bardo:` chikhai, chonyid, sidpa
-- `deities:` peaceful, wrathful
-- `buddha:` amitabha, vairocana
-- `luminosity:` clear-light, five-lights
-- `channel:` rkang-ma, ro-ma
-- `dissolution:` breath, dryness, elements, warmth
-- `element:` earth, fire, metal, water, wind, wood
-- `energy:` lunar, solar
-- `wisdom:` emptiness, mirror-like
-- `compassion:` skillful-means
-- `instruction:` thodol
-- `karma:` wandering
-- `liberation:` hearing
-- `transference:` phowa
-- `pinyin:` bi, da-chang, dan, er, fei, gan, kou, mei, mu, pang-guang, pi, shang-dantian,
-  shen, shou, wei, xia-dantian, xiao-chang, xin, zhong-dantian, zu
-- `zang:` fei, gan, pi-wei, shen, xin-fei
-- `source:` apuleius, aristotle-metaphysics-1-5, aristoxenus, huangdi-neijing,
-  huangting-jing, iamblichus-vp, nicomachus, philolaus, plutarch, suwen
-- `figure:` harpocrates, harpocrates-set, horus-set, isis, osiris, osiris-isis, psyche
-- `motif:` breath-revival, brow-disc-serpent, devotion-revelation, embodied-contact,
-  eye-of-horus, formative-heat, guarded-secret, initiation-renewal, katharsis-regimen,
-  limit-unlimited, noetic-clarity, nutritive-process, palm-slippers,
-  posture-threshold, prayer-invocation, pneuma-breath, ritual-emblem,
-  solar-crown-initiate, sovereignty-memory, upright-posture, vision-ascent,
+- `memory:` anamnesis, lethe, mnemosyne, truth
+- `merkabah:` eagle, human, lion, ox
+- `mirror:` illusion
+- `mother:` air, fire, water
+- `motif:` archontic-melothesia, ascent-past-archons, breath-revival, bridal-chamber-seal,
+  brow-disc-serpent, cautes-ascent, cautopates-descent, cult-banquet, descent-into-hyle,
+  devotion-revelation, dexiosis-dagger, dexiosis-pact, embodied-contact, epinoia-illumination,
+  eye-of-horus, formative-heat, guarded-secret, hylic-appetite, inbreathed-pneuma,
+  initiation-renewal, inner-spark, katharsis-regimen, kenoma-action, limit-unlimited,
+  luna-nocturnal, noetic-clarity, nutritive-process, palm-slippers, pneuma-breath,
+  posture-threshold, prayer-invocation, ritual-emblem, sleep-oblivion, solar-crown-initiate,
+  sovereignty-memory, tauroctony-dadophoroi, tauroctony-grip, upright-posture, vision-ascent,
   vital-center, weak-lower-limbs
-- `layer:` corporeal, corporeal-logoi, intellective-luminous, psychic-pneumatic
-- `tradition:` mysteries-of-isis, neoplatonism, platonism, pythagoreanism
-- `concept:` harmonia-ratio, rhythmic-attunement
+- `motion:` advance, choreia, oreibasia, stride
+- `myth:` isis-osiris, kore, mirror, zagreus
+- `nature:` harvest, spring, titanic, wild
+- `necessity:` wandering
+- `oath:` identity
+- `orifice:` qi-qiao
+- `passion:` desire, ecstasy, heat, restraint, vitality
+- `pinyin:` bi, da-chang, dan, er, fei, gan, kou, mei, mu, pang-guang, pi, shang-dantian, shen,
+  shou, wei, xia-dantian, xiao-chang, xin, zhong-dantian, zu
+- `planet:` jupiter, mars, mercury, moon, saturn, sun, venus
+- `pleasure:` gravity
+- `practice:` saliva, xingqi
+- `procession:` hiera-hodos
+- `protection:` spell-42
+- `psyche:` epithumia, intellect, thumos
+- `purification:` libation, natron, sea, water
+- `purity:` abstinence, diet
+- `rebirth:` continuity, hope, maa-kheru, seed
+- `release:` ekstasis, inhibition, lysios
+- `rhythm:` step, tympanon
+- `rite:` dromena, nesteia, password, purification, synthema, threshold, voluntary-death
+- `ritual:` amulet, bell, gephyrismos, incense, invocation, kantharos, kernos, libation, mudra,
+  offering, opening-mouth, supplication, tablet, thyrsus, torch
+- `scent:` fermentation, omen, smoke
+- `seven:` doubles
+- `sight:` recognition
+- `silence:` arrheton, key
+- `song:` chorus, dithyramb, enchantment, hymn
+- `soul:` ba, ka
+- `sound:` aulos, bromios, gong, thunder
+- `source:` apocryphon-of-john, apuleius, aristotle-metaphysics-1-5, aristoxenus,
+  gospel-of-philip, gospel-of-thomas, gospel-of-truth, hippolytus-refutatio, huangdi-neijing,
+  huangting-jing, iamblichus-vp, jerome-ep-107, nicomachus, ostia-felicissimus, philolaus,
+  pistis-sophia, plutarch, porphyry-de-antro, santa-prisca, suwen, tertullian,
+  tripartite-tractate
+- `speech:` catharsis, euoi, heka, hieros-logos, iacchus, kleos, legomena, mantra, restraint,
+  rhythm, synthema
+- `strength:` bow
+- `symbol:` lunar, renewal, wedjat, wheat-ear
 - `systoichia:` left-crooked-even, limit-unity, motion, rest, right-straight-odd,
   unlimited-plurality
-- `emblem:` libation-vessel, sistrum
+- `theater:` mimesis
+- `threshold:` passage
+- `thumos:` counsel, courage, endurance
+- `tibetan:` byung-ba, dung-khang, kha, mchin-pa, mig, pho-ba, phyag, rlung, rna-ba, smin-ma,
+  sna, snying-ga, thig-le, zhabs
+- `torment:` hubris
+- `tradition:` gnosticism, mithraism, mysteries-of-isis, neoplatonism, platonism, pythagoreanism
+- `trance:` awakening
+- `transference:` phowa
+- `twelve:` elementals
+- `underworld:` guide, password, path, spring
+- `value:` 1, 10, 100, 2, 20, 200, 3, 30, 300, 4, 40, 400, 5, 50, 6, 60, 7, 70, 8, 80, 9, 90
 - `vehicle:` augoeides, pneumatikon
-- `practice:` saliva, xingqi
-- `function:` convey-waste, course-qi, decision, separate-pure-impure,
-  store-discharge-fluid, transport-qi
-- `essence:` jing
-- `limbs:` si-zhi
-- `orifice:` qi-qiao
-- `procession:` hiera-hodos
-- Phaedrus singletons: `force:motion`, `eros:awakening`, `logos:judgment`,
-  `alignment:obedience`, `desire:image`, `mirror:illusion`, `pleasure:gravity`
-- Odyssey-only values: `oath:identity`, `gate:perception`, `vitality:limbs`,
-  `vitality:mortal`, `vitality:strength`, `vitality:endurance`, `grief:tears`,
-  `sight:recognition`, `scent:omen`, `necessity:wandering`, `torment:hubris`,
-  `strength:bow`, `motion:advance`, `song:enchantment`, `ritual:supplication`,
-  `passion:restraint`, `passion:desire`
+- `vision:` darkness, deiknymena, epiphany, illusion, inner-sight, light, mirage, mirror,
+  reflection, revelation
+- `vitality:` endurance, limbs, mortal, strength
+- `wisdom:` emptiness, mirror-like
+- `zang:` fei, gan, pi-wei, shen, xin-fei
+- `zodiac:` aquarius, aries, cancer, capricorn, gemini, leo, libra, pisces, sagittarius, scorpio,
+  taurus, virgo
 
 ## Sefer Yetzirah (`sefer_yetzirah.ts`)
 
@@ -683,6 +701,67 @@ intestines, bladder, kidneys); only stomach, liver, hands and feet remain in `co
 | `right_hand` | node | `tradition:pythagoreanism`, `source:aristotle-metaphysics-1-5`, `systoichia:right-straight-odd` | Right Hand — Right / Odd / Direct Pole |
 | `left_foot` | node | `tradition:pythagoreanism`, `source:aristotle-metaphysics-1-5`, `systoichia:motion` | Left Foot — Motion Pole (Systoichia) |
 | `right_foot` | node | `tradition:pythagoreanism`, `source:aristotle-metaphysics-1-5`, `systoichia:rest` | Right Foot — Rest Pole (Systoichia) |
+
+## Mithraism — Seven Grades & Tauroctony (`mithraic_mysteries.ts`)
+
+12 entities (3 regions + 9 nodes), 43 tag instances, 26 distinct tags, on the front view.
+Every entity carries `tradition:mithraism` plus `source:` citations and a
+`grade:`/`planet:`/`motif:` keyword. The source **id** is `mithraism_mysteries`.
+New namespace: `grade`.
+
+Breakdown of 26: new namespace 8 (`grade:`); new values in existing namespaces 14
+(`motif:` 8, `source:` 5, `tradition:mithraism`); plus 4 already-existing planet values
+(`moon`, `sun`, `jupiter`, `mercury`).
+
+The torso draft referenced organs this dataset does not define (liver, gall bladder,
+spleen, intestines, bladder, kidneys); only stomach, hands and feet remain in
+`contains`.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `tradition:mithraism`, `source:tertullian`, `source:ostia-felicissimus`, `grade:heliodromus-pater` | Head — Brow Branding, Crown Refusal & Solar/Saturnian Apex |
+| `diaphragm` | region | `tradition:mithraism`, `source:santa-prisca`, `source:porphyry-de-antro`, `grade:leo-perses` | Thoracic / Vital Center — Fire Purification, Honey & Oath |
+| `torso` | region | `tradition:mithraism`, `source:jerome-ep-107`, `source:ostia-felicissimus`, `motif:tauroctony-dadophoroi` | Torso, Hands & Feet — Seven-Rung Ladder & Ascending/Descending Poles |
+| `left_eyebrow` | node | `tradition:mithraism`, `grade:perses`, `planet:moon`, `motif:luna-nocturnal` | Left Brow — Perses (Moon) & Nocturnal Sight |
+| `right_eyebrow` | node | `tradition:mithraism`, `grade:heliodromus`, `planet:sun`, `source:tertullian` | Right Brow — Heliodromus (Sun) & Forehead Seal |
+| `heart` | node | `tradition:mithraism`, `grade:leo`, `planet:jupiter`, `motif:dexiosis-pact` | Heart — Leo (Jupiter), Fire & Sacred Pact |
+| `lungs` | node | `tradition:mithraism`, `grade:corax`, `planet:mercury`, `source:santa-prisca` | Lungs — Corax (Mercury) & Ritual Acclamation |
+| `stomach` | node | `tradition:mithraism`, `motif:cult-banquet`, `source:porphyry-de-antro` | Stomach — Cultic Banquet & Honey Purification |
+| `left_hand` | node | `tradition:mithraism`, `motif:tauroctony-grip`, `grade:miles` | Left Hand — Restraining Grip & Shield |
+| `right_hand` | node | `tradition:mithraism`, `motif:dexiosis-dagger`, `grade:pater` | Right Hand — Dexiosis Handshake, Dagger & Pater’s Staff |
+| `left_foot` | node | `tradition:mithraism`, `motif:cautopates-descent`, `source:porphyry-de-antro` | Left Foot — Cautopates & Soul Descent |
+| `right_foot` | node | `tradition:mithraism`, `motif:cautes-ascent`, `source:ostia-felicissimus` | Right Foot — Cautes & Stepping Up the Seven-Rung Aisle |
+
+## Gnosticism — Pneuma, Psyche & Hyle (`gnosticism_pleroma_kenoma.ts`)
+
+16 entities (3 regions + 13 nodes), 53 tag instances, 21 distinct tags, on the front
+view. Every entity carries `tradition:gnosticism`, a `layer:` or `motif:` keyword, and
+one or more `source:` citations.
+
+Breakdown of 21: new values in existing namespaces — `motif:` 10, `source:` 7,
+`layer:` 3, `tradition:gnosticism`.
+
+The torso draft referenced organs this dataset does not define (gall bladder, small
+intestine, large intestine, bladder); the remaining defined nodes stay in `contains`.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `tradition:gnosticism`, `source:apocryphon-of-john`, `source:gospel-of-truth`, `layer:pneumatic-nous` | Head — Nous, Pneuma & Awakening from Oblivion |
+| `diaphragm` | region | `tradition:gnosticism`, `source:tripartite-tractate`, `source:apocryphon-of-john`, `layer:psychic-anima` | Thoracic / Vital Center — Psychic Soul (Psyche) & Demiurgic Breath |
+| `torso` | region | `tradition:gnosticism`, `source:apocryphon-of-john`, `source:hippolytus-refutatio`, `layer:hylic-archontic` | Torso, Viscera & Limbs — Hylic Garment & Archontic Melothesia |
+| `left_eyebrow` | node | `tradition:gnosticism`, `source:gospel-of-truth`, `motif:sleep-oblivion` | Left Brow — Sensory Veil & Archontic Sleep |
+| `right_eyebrow` | node | `tradition:gnosticism`, `source:apocryphon-of-john`, `motif:epinoia-illumination` | Right Brow — Luminous Epinoia & Recognition |
+| `heart` | node | `tradition:gnosticism`, `source:gospel-of-thomas`, `source:tripartite-tractate`, `motif:inner-spark` | Heart — Hidden Spark & Psychic Pivot |
+| `lungs` | node | `tradition:gnosticism`, `source:apocryphon-of-john`, `motif:inbreathed-pneuma` | Lungs — Dual Breath (Demiurgic vs. Pneumatic) |
+| `liver` | node | `tradition:gnosticism`, `source:apocryphon-of-john`, `motif:archontic-melothesia` | Liver — Archontic Visceral Fashioning |
+| `stomach` | node | `tradition:gnosticism`, `source:apocryphon-of-john`, `motif:hylic-appetite` | Stomach — Appetitive Bondage & Material Sustenance |
+| `spleen` | node | `tradition:gnosticism`, `source:apocryphon-of-john`, `motif:archontic-melothesia` | Spleen — Melancholic & Earthly Humoral Tie |
+| `left_kidney` | node | `tradition:gnosticism`, `source:apocryphon-of-john`, `motif:archontic-melothesia` | Left Kidney — Lower Psychic / Passional Seat |
+| `right_kidney` | node | `tradition:gnosticism`, `source:apocryphon-of-john`, `motif:archontic-melothesia` | Right Kidney — Paired Visceral Governance |
+| `left_hand` | node | `tradition:gnosticism`, `source:apocryphon-of-john`, `motif:kenoma-action` | Left Hand — Action Within the Kenoma (Deficiency) |
+| `right_hand` | node | `tradition:gnosticism`, `source:gospel-of-philip`, `motif:bridal-chamber-seal` | Right Hand — Sacramental Seal & Gesture of Gnosis |
+| `left_foot` | node | `tradition:gnosticism`, `source:pistis-sophia`, `motif:descent-into-hyle` | Left Foot — Descent into Materiality |
+| `right_foot` | node | `tradition:gnosticism`, `source:pistis-sophia`, `source:gospel-of-thomas`, `motif:ascent-past-archons` | Right Foot — Ascent & Passing the Toll-Collectors |
 
 ## Gotchas
 
