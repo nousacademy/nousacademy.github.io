@@ -34,7 +34,7 @@ apps/
 │   │   │   ├── types.ts     SourceModule
 │   │   │   ├── utils/makeSource.ts
 │   │   │   └── data/        types.ts (BodymapDataset), TAGS.md,
-│   │   │                    front/  all 13 front datasets, e.g. sefer_yetzirah.ts,
+│   │   │                    front/  all 14 front datasets, e.g. sefer_yetzirah.ts,
 │   │   │                    phaedrus.ts, egyptian_book_of_the_dead.ts
 │   │   │                    (id book_of_the_dead), neoplatonism.ts
 │   │   │                    (id neoplatonism_microcosm); add a sibling back/
@@ -112,10 +112,11 @@ Use the helpers in `src/utils/http.ts` (`missingParam`, `invalidParam`, `notFoun
   `src/sources/data/back/`. All current datasets declare only the `front` region.
   `sefer_yetzirah`, `phaedrus`, `hekhalot`, `homer_odyssey`, `orphic`,
   `dionysian`, `eleusinian`, `book_of_the_dead`, `tibetan_book_of_the_dead`, `qigong`,
-  `plutarch_isis_osiris`, `neoplatonism_microcosm`, `mysteries_of_isis` are the thirteen
-  ids. Filenames need not match ids (`egyptian_book_of_the_dead.ts` →
-  `book_of_the_dead`, `neoplatonism.ts` → `neoplatonism_microcosm`).
-- The tag vocabulary (458 distinct `key:value` tags across 212 entities, free-form, rendered as UI pills) is
+  `plutarch_isis_osiris`, `neoplatonism_microcosm`, `mysteries_of_isis`,
+  `pythagoreanism_harmony` are the fourteen ids. Filenames need not match ids
+  (`egyptian_book_of_the_dead.ts` → `book_of_the_dead`, `neoplatonism.ts` →
+  `neoplatonism_microcosm`).
+- The tag vocabulary (474 distinct `key:value` tags across 225 entities, free-form, rendered as UI pills) is
   documented in **`src/sources/data/TAGS.md`** — update it when changing tags.
 - **`src/schema/bodymap.ts` is stale** (it still lists source id `'odyssey'`). Do not
   import it; use `src/schema/bodymap.zod.ts`.

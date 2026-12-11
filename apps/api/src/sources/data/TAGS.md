@@ -35,7 +35,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-458 distinct tags, 682 instances, across 212 entities in 13 datasets.
+474 distinct tags, 723 instances, across 225 entities in 14 datasets.
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|
@@ -114,18 +114,20 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `transference:` | Transference (phowa) | tibetan_book_of_the_dead | 1 |
 | `pinyin:` | Hanyu Pinyin term (organ, dantian, orifice) | qigong | 20 |
 | `zang:` | Zang / Fu organ pairing | qigong | 5 |
-| `source:` | Classical text cited | qigong, plutarch_isis_osiris, mysteries_of_isis | 5 |
+| `source:` | Classical text cited | qigong, plutarch_isis_osiris, mysteries_of_isis, pythagoreanism_harmony | 10 |
 | `practice:` | Qigong practice | qigong | 2 |
 | `function:` | Physiological function | qigong | 6 |
 | `essence:` | Essence (jing) | qigong | 1 |
 | `limbs:` | Limbs | qigong | 1 |
 | `orifice:` | Sensory orifice (qi qiao) | qigong | 1 |
 | `figure:` | Mythic figure | plutarch_isis_osiris, neoplatonism_microcosm | 7 |
-| `motif:` | Mythic motif keyword | plutarch_isis_osiris, neoplatonism_microcosm, mysteries_of_isis | 21 |
+| `motif:` | Mythic motif keyword | plutarch_isis_osiris, neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony | 23 |
 | `layer:` | Microcosmic stratum | neoplatonism_microcosm | 4 |
-| `tradition:` | Philosophical tradition | neoplatonism_microcosm, mysteries_of_isis | 3 |
+| `tradition:` | Philosophical tradition | neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony | 4 |
 | `vehicle:` | Subtle vehicle | neoplatonism_microcosm | 2 |
 | `emblem:` | Ritual emblem | mysteries_of_isis | 2 |
+| `concept:` | Philosophical concept | pythagoreanism_harmony | 2 |
+| `systoichia:` | Pythagorean column pair | pythagoreanism_harmony | 6 |
 | `force:` `eros:` `logos:` `alignment:` `desire:` `mirror:` `pleasure:` | Phaedrus-only concept keywords (one value each) | phaedrus | 7 |
 | `oath:` `gate:` `vitality:` `grief:` `sight:` `necessity:` `torment:` `strength:` | Odyssey-only concept keywords | homer_odyssey | 11 |
 
@@ -214,15 +216,20 @@ Values per namespace:
 - `pinyin:` bi, da-chang, dan, er, fei, gan, kou, mei, mu, pang-guang, pi, shang-dantian,
   shen, shou, wei, xia-dantian, xiao-chang, xin, zhong-dantian, zu
 - `zang:` fei, gan, pi-wei, shen, xin-fei
-- `source:` apuleius, huangdi-neijing, huangting-jing, plutarch, suwen
+- `source:` apuleius, aristotle-metaphysics-1-5, aristoxenus, huangdi-neijing,
+  huangting-jing, iamblichus-vp, nicomachus, philolaus, plutarch, suwen
 - `figure:` harpocrates, harpocrates-set, horus-set, isis, osiris, osiris-isis, psyche
 - `motif:` breath-revival, brow-disc-serpent, devotion-revelation, embodied-contact,
-  eye-of-horus, formative-heat, guarded-secret, initiation-renewal, noetic-clarity,
-  nutritive-process, palm-slippers, posture-threshold, prayer-invocation,
-  pneuma-breath, ritual-emblem, solar-crown-initiate, sovereignty-memory,
-  upright-posture, vision-ascent, vital-center, weak-lower-limbs
+  eye-of-horus, formative-heat, guarded-secret, initiation-renewal, katharsis-regimen,
+  limit-unlimited, noetic-clarity, nutritive-process, palm-slippers,
+  posture-threshold, prayer-invocation, pneuma-breath, ritual-emblem,
+  solar-crown-initiate, sovereignty-memory, upright-posture, vision-ascent,
+  vital-center, weak-lower-limbs
 - `layer:` corporeal, corporeal-logoi, intellective-luminous, psychic-pneumatic
-- `tradition:` mysteries-of-isis, neoplatonism, platonism
+- `tradition:` mysteries-of-isis, neoplatonism, platonism, pythagoreanism
+- `concept:` harmonia-ratio, rhythmic-attunement
+- `systoichia:` left-crooked-even, limit-unity, motion, rest, right-straight-odd,
+  unlimited-plurality
 - `emblem:` libation-vessel, sistrum
 - `vehicle:` augoeides, pneumatikon
 - `practice:` saliva, xingqi
@@ -648,6 +655,34 @@ bladder, spleen, intestines, bladder, kidneys); only the hand and foot nodes rem
 | `right_hand` | node | `source:apuleius`, `motif:ritual-emblem`, `emblem:sistrum` | Right Hand — Sistrum & Rhythmic Motion |
 | `left_foot` | node | `source:apuleius`, `motif:upright-posture`, `rite:threshold` | Left Foot — Upright Stance & Sanctuary Threshold |
 | `right_foot` | node | `source:apuleius`, `motif:palm-slippers`, `rite:threshold` | Right Foot — Grounded Step & Victory Emblem |
+
+## Pythagoreanism — Harmonia & Ratio (`pythagoreanism_harmony.ts`)
+
+13 entities (3 regions + 10 nodes), 41 tag instances, 16 distinct tags, on the front view.
+Every entity carries `tradition:pythagoreanism` plus `source:` citations and a
+`systoichia:`/`concept:`/`motif:` keyword. New namespaces: `concept`, `systoichia`.
+
+Breakdown of 16: new namespaces 8 (`systoichia:` 6, `concept:` 2); new values in
+existing namespaces 8 (`source:` 5, `motif:` 2, `tradition:pythagoreanism`).
+
+The torso draft referenced organs this dataset does not define (gall bladder, spleen,
+intestines, bladder, kidneys); only stomach, liver, hands and feet remain in `contains`.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `tradition:pythagoreanism`, `source:aristotle-metaphysics-1-5`, `source:nicomachus` | Head — Numerical Ratio & Discernible Measure |
+| `diaphragm` | region | `tradition:pythagoreanism`, `source:philolaus`, `source:iamblichus-vp` | Thoracic / Vital Center — Harmonic Fitting (Harmonia) |
+| `torso` | region | `tradition:pythagoreanism`, `source:aristotle-metaphysics-1-5`, `source:philolaus`, `source:iamblichus-vp` | Torso & Limbs — Limiters, Unlimiteds & Systoichia Pairs |
+| `left_eyebrow` | node | `tradition:pythagoreanism`, `source:aristotle-metaphysics-1-5`, `systoichia:unlimited-plurality` | Left Brow — Unbounded / Plural Pole (Systoichia) |
+| `right_eyebrow` | node | `tradition:pythagoreanism`, `source:aristotle-metaphysics-1-5`, `systoichia:limit-unity` | Right Brow — Limiting / Unity Pole (Systoichia) |
+| `heart` | node | `tradition:pythagoreanism`, `source:philolaus`, `concept:harmonia-ratio` | Heart — Proportional Pulse & Concord |
+| `lungs` | node | `tradition:pythagoreanism`, `source:iamblichus-vp`, `concept:rhythmic-attunement` | Lungs — Measured Breath & Temperament |
+| `stomach` | node | `tradition:pythagoreanism`, `source:aristoxenus`, `source:iamblichus-vp`, `motif:katharsis-regimen` | Stomach — Regimen & Measure of Intake |
+| `liver` | node | `tradition:pythagoreanism`, `source:philolaus`, `motif:limit-unlimited` | Liver — Visceral Flux & Structural Bound |
+| `left_hand` | node | `tradition:pythagoreanism`, `source:aristotle-metaphysics-1-5`, `systoichia:left-crooked-even` | Left Hand — Left / Even / Divergent Pole |
+| `right_hand` | node | `tradition:pythagoreanism`, `source:aristotle-metaphysics-1-5`, `systoichia:right-straight-odd` | Right Hand — Right / Odd / Direct Pole |
+| `left_foot` | node | `tradition:pythagoreanism`, `source:aristotle-metaphysics-1-5`, `systoichia:motion` | Left Foot — Motion Pole (Systoichia) |
+| `right_foot` | node | `tradition:pythagoreanism`, `source:aristotle-metaphysics-1-5`, `systoichia:rest` | Right Foot — Rest Pole (Systoichia) |
 
 ## Gotchas
 

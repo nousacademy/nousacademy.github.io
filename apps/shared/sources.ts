@@ -25,7 +25,8 @@ export const SOURCE_IDS = [
   'qigong',
   'plutarch_isis_osiris',
   'neoplatonism_microcosm',
-  'mysteries_of_isis'
+  'mysteries_of_isis',
+  'pythagoreanism_harmony'
 ] as const;
 
 export type SourceId = (typeof SOURCE_IDS)[number];
@@ -88,6 +89,10 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
   },
   mysteries_of_isis: {
     label: 'Mysteries of Isis',
+    regions: ['front']
+  },
+  pythagoreanism_harmony: {
+    label: 'Pythagoreanism — Harmonia & Ratio',
     regions: ['front']
   }
 };

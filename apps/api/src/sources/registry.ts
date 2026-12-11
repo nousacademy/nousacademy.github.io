@@ -25,7 +25,9 @@ export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = 
   plutarch_isis_osiris: async () =>
     (await import('./data/front/plutarch_isis_osiris')).plutarchIsisOsiris,
   neoplatonism_microcosm: async () => (await import('./data/front/neoplatonism')).neoplatonism,
-  mysteries_of_isis: async () => (await import('./data/front/mysteries_of_isis')).mysteriesOfIsis
+  mysteries_of_isis: async () => (await import('./data/front/mysteries_of_isis')).mysteriesOfIsis,
+  pythagoreanism_harmony: async () =>
+    (await import('./data/front/pythagoreanism_harmony')).pythagoreanHarmony
 };
 
 // Cache built SourceModules per isolate
