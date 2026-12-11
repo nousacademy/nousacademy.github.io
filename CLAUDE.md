@@ -48,7 +48,7 @@ apps/
     │   └── lib/
     │       ├── api/         bodymap.ts (PUBLIC_API_BASE client)
     │       ├── bodymap/     helpers.ts, svg.ts (wireSvg/resetSvg)
-    │       ├── components/  InfoModal.svelte, bodymap/, header/, InfoPanel.svelte (DEAD)
+    │       ├── components/  InfoModal.svelte, bodymap/, header/
     │       ├── constants/   sources.ts re-exports the shared registry
     │       ├── stores/      bodymap.ts (writable source id)
     │       ├── styles/      bodymap.css
@@ -213,8 +213,6 @@ element never render a hotspot. `region` entities are clickable too (handling of
 `src/lib/components/InfoModal.svelte` is the active detail UI, used by both routes:
 dimmed fixed backdrop, centered white card, title/tags/description, close button,
 backdrop click and Escape to close, focus trap, body scroll lock, reduced-motion safe.
-`src/lib/components/InfoPanel.svelte` is **dead code** and imports a non-existent
-`$lib/bodymap/types`; do not use or copy it.
 
 ### API base URL and dev proxy
 
@@ -287,8 +285,6 @@ working.
 ## Gotchas / known issues
 
 - **Stale duplicate schema** in `apps/api/src/schema/bodymap.ts` (`'odyssey'`).
-- **`InfoPanel.svelte` is broken/dead** (bad import path). It is the only
-  `npm run check` error; deleting that file gives a clean check.
 - **Route name is `entities`** (plural) despite an old integration test hitting
   `/api/v1/bodymap/entity/liver`; the handler 404s for that path once `source` is
   supplied.

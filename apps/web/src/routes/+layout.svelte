@@ -29,7 +29,10 @@
 </footer>
 
 <style>
-	.site-header,
+	.site-main {
+		min-height: calc(100vh - 96px);
+	}
+
 	.site-footer {
 		font-family:
 			'Roboto',
@@ -38,45 +41,7 @@
 			BlinkMacSystemFont,
 			'Segoe UI',
 			sans-serif;
-
 		font-size: 0.875rem; /* MUI default-ish */
-	}
-	.site-header {
-		position: sticky;
-		top: 0;
-		z-index: 100;
-		height: 56px;
-		display: grid;
-		grid-template-columns: auto 1fr auto;
-		align-items: center;
-		padding: 0 1rem;
-		background: white;
-		border-bottom: 1px solid #eee;
-	}
-
-	.logo img {
-		height: 50px;
-		border-radius: 50%;
-	}
-
-	.knowledge-select {
-		font-weight: 400;
-		padding: 6px 10px;
-		border-radius: 4px;
-		border: none;
-    	background: yellow;
-	}
-
-	.center a {
-		margin: 0 0.75rem;
-		text-decoration: none;
-	}
-
-	.site-main {
-		min-height: calc(100vh - 96px);
-	}
-
-	.site-footer {
 		height: 40px;
 		display: flex;
 		align-items: center;
