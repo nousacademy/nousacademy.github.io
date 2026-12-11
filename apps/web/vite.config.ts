@@ -8,6 +8,8 @@ export default defineConfig({
 		noExternal: ['bits-ui']
 	},
 	server: {
+		// Bind both IPv4 and IPv6 so localhost and 127.0.0.1 both work.
+		host: '::',
 		// Allow importing apps/shared/sources.ts, the shared source registry.
 		fs: {
 			allow: ['.', '..']
