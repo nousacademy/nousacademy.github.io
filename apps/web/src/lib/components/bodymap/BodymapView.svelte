@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { bindBodymapSvg } from './bodymapView.logic';
+	import InfoModal from '$lib/components/InfoModal.svelte';
+	import { bodymapSource } from '$lib/stores/bodymap';
 	import './bodymapView.styles.css';
 
 	import type { BodyEntity, RegionId } from '$lib/types/bodymap';
@@ -18,11 +20,14 @@
 	});
 
 	$: (async () => {
+		const source = $bodymapSource;
+		selected = null;
 		if (!container || !svgHtml) return;
 
 		await bindBodymapSvg(
 			container,
 			svgHtml,
+			source,
 			region,
 			(entity) => (selected = entity)
 		);
@@ -35,18 +40,6 @@
 	</div>
 
 	{#if selected}
-		<aside class="panel">
-			<button class="close" on:click={() => (selected = null)} aria-label="Close">✕</button>
-			<h2>{selected.title}</h2>
-			<p>{selected.description}</p>
-
-			{#if selected.tags?.length}
-				<div class="tags">
-					{#each selected.tags as tag}
-						<span class="tag">{tag}</span>
-					{/each}
-				</div>
-			{/if}
-		</aside>
+		<InfoModal entity={selected} onClose={() => (selected = null)} />
 	{/if}
 </div>

@@ -1,7 +1,9 @@
+import type { SourceId } from '$lib/constants/sources';
+
 export type RegionId = 'front' | 'back';
 
-// match your API source ids
-export type SourceId = 'sefer_yetzirah' | 'phaedrus' | 'hekhalot';
+// Source ids are defined once in apps/shared/sources.ts and re-exported here.
+export type { SourceId };
 
 export type BodyEntityType = 'node' | 'region';
 

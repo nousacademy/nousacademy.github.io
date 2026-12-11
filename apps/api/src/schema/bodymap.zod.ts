@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { SOURCE_IDS, type SourceId } from '../sources/constants';
 
-export const SourceIdSchema = z.enum(['sefer_yetzirah', 'phaedrus', 'hekhalot']);
-export type SourceId = z.infer<typeof SourceIdSchema>;
+export const SourceIdSchema = z.enum([...SOURCE_IDS] as [SourceId, ...SourceId[]]);
+export type { SourceId };
 
 export const RegionIdSchema = z.enum(['front', 'back']);
 export type RegionId = z.infer<typeof RegionIdSchema>;

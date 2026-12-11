@@ -1,0 +1,331 @@
+# CLAUDE.md
+
+Guidance for working in this repository (`nousacademy/nousacademy.github.io`).
+Default branch: `master`. Active development happens on `dev`.
+
+## What this is
+
+A monorepo of **two independent npm apps**. There is no root `package.json` and no
+workspace tooling — install, run, and deploy each app from its own directory.
+
+| | `apps/api` | `apps/web` |
+|---|---|---|
+| Role | JSON API for symbolic-anatomy "bodymap" datasets | SvelteKit site rendering an anatomical SVG wired to that data |
+| Runtime | Cloudflare Workers (`wrangler dev`, port 8787) | SvelteKit / Vite dev server (port 5173) |
+| Language | TypeScript (ESM), Zod | TypeScript, Svelte components |
+| Tests | Vitest (unit + HTTP integration) | none (use `npm run check` / manual) |
+| Deployed by | GitHub Actions → Cloudflare Workers | no workflow in repo (`adapter-auto`) |
+
+Data flow: dataset modules → `makeSource` (Zod validation + lookup map) → registry
+cache → routers → JSON. The web app fetches a collection, builds an id → entity map,
+and attaches click handlers to SVG elements whose **class names match entity ids**.
+
+```
+apps/
+├── shared/sources.ts         SOURCE_IDS / SourceId / SOURCE_META (single source of truth)
+├── api/                     Cloudflare Worker
+│   ├── src/
+│   │   ├── index.ts         entrypoint + manual router + central CORS
+│   │   ├── router/          bodymap.ts, sources.ts
+│   │   ├── schema/          bodymap.zod.ts, bodymap.ts (STALE)
+│   │   ├── sources/
+│   │   │   ├── constants.ts re-exports apps/shared/sources.ts
+│   │   │   ├── registry.ts  lazy loaders + cache
+│   │   │   ├── types.ts     SourceModule
+│   │   │   ├── utils/makeSource.ts
+│   │   │   └── data/        sefer_yetzirah.ts, phaedrus.ts, hekhalot.ts,
+│   │   │                    homer_odyssey.ts, orphic.ts, dionysian.ts, eleusinian.ts,
+│   │   │                    egyptian_book_of_the_dead.ts (id: book_of_the_dead),
+│   │   │                    tibetan_book_of_the_dead.ts, qigong.ts
+│   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
+│   ├── tests/               unit/, integration/, test-utils/
+│   ├── wrangler.toml        name=bodymap-api
+│   ├── tsconfig.json        typecheck; includes src + ../shared
+│   └── vitest.config.ts
+└── web/                     SvelteKit app
+    ├── src/
+    │   ├── routes/          +layout.(svelte|ts), +page.svelte, front/, back/
+    │   └── lib/
+    │       ├── api/         bodymap.ts (PUBLIC_API_BASE client)
+    │       ├── bodymap/     helpers.ts, svg.ts (wireSvg/resetSvg)
+    │       ├── components/  InfoModal.svelte, bodymap/, header/, InfoPanel.svelte (DEAD)
+    │       ├── constants/   sources.ts re-exports the shared registry
+    │       ├── stores/      bodymap.ts (writable source id)
+    │       ├── styles/      bodymap.css
+    │       └── types/       bodymap.ts, sources.ts
+    ├── static/svg/          human-body-front.svg (class names are the API contract)
+    └── vite.config.ts       dev proxy /api → :8787; fs.allow for apps/shared
+```
+
+---
+
+## apps/api — Cloudflare Worker
+
+**Stack:** Cloudflare Workers, Wrangler 3.78.9, TypeScript ESM, Zod 4, Vitest 2.
+No web framework — `src/index.ts` dispatches manually.
+
+### Endpoints
+
+| Method | Path | Behaviour |
+|---|---|---|
+| GET | `/api/health` | `{ "ok": true }` |
+| GET | `/api/v1/sources` | `{ sources: [{ id, label, regions, regionStats }] }`; sends `ETag`, answers `304` when `If-None-Match` matches; `Cache-Control: public, max-age=0, s-maxage=3600` |
+| GET | `/api/v1/bodymap?source=<id>[&region=front\|back]` | `BodymapCollection`. `source` required; `region` is validated but **does not filter** (all entities are returned — see "Option A" in `makeSource.ts`) |
+| GET | `/api/v1/bodymap/entities/:id?source=<id>` | Single entity; `404` `not_found` if the id is unknown; `source` required |
+| OPTIONS | any | `204` with CORS headers |
+| * | anything else | `404` `route_not_found` |
+
+Every response passes through `applyCors` in `src/index.ts`. Errors use the uniform shape
+from `src/utils/errors.ts`:
+
+```json
+{ "error": { "code": "missing_param | invalid_param | not_found | route_not_found | internal_error", "message": "...", "...": "extra fields" } }
+```
+
+Use the helpers in `src/utils/http.ts` (`missingParam`, `invalidParam`, `notFoundEntity`,
+`routeNotFound`, `json`) rather than constructing responses by hand. Top-level
+`try/catch` converts thrown errors into `500 internal_error`.
+
+### Sources pipeline
+
+- `apps/shared/sources.ts` is the **single source of truth** for source ids: it exports
+  `SOURCE_IDS`, the `SourceId` type, and `SOURCE_META` (label + regions used by
+  `/sources`). The API re-exports it via `src/sources/constants.ts`; the web re-exports
+  it via `$lib/constants/sources`. `SourceIdSchema` is derived from `SOURCE_IDS`, and
+  `DATASET_LOADERS` is typed `Record<SourceId, …>`, so adding an id without a loader is
+  a compile error.
+- `src/sources/registry.ts` holds `DATASET_LOADERS` (lazy `import()` per source) and an
+  in-isolate `Map` cache of built modules. Adding a source means updating
+  `apps/shared/sources.ts` (id + meta), the loader, and adding the dataset file.
+- The web dropdown is **seeded from `SOURCE_META`** (so every source is listed even if
+  the API is unreachable) and refreshed from `/api/v1/sources`. The Header syncs the
+  selected `?source=` into the `bodymapSource` store (client-only, validated against
+  `SOURCE_IDS`) so the map reloads.
+- `makeSource(dataset)` (in `utils/makeSource.ts`) Zod-validates entities, rejects
+  duplicate ids, rejects `region.contains` references to unknown ids, and builds the
+  `byId` map. Validation runs once, on first load of that source.
+- Datasets live in `src/sources/data/*.ts` and export a `BodymapDataset`
+  (`{ id, label, font?, entities }`). All current datasets declare only the `front`
+  region. `sefer_yetzirah`, `phaedrus`, `hekhalot`, `homer_odyssey`, `orphic`,
+  `dionysian`, `eleusinian`, `book_of_the_dead`, `tibetan_book_of_the_dead`, `qigong`
+  are the ten ids. Filenames need not match ids (`egyptian_book_of_the_dead.ts` →
+  `book_of_the_dead`).
+- The tag vocabulary (389 distinct `key:value` tags, free-form, rendered as UI pills) is
+  documented in **`src/sources/data/TAGS.md`** — update it when changing tags.
+- **`src/schema/bodymap.ts` is stale** (it still lists source id `'odyssey'`). Do not
+  import it; use `src/schema/bodymap.zod.ts`.
+- `src/sources/utils/validate.ts` is empty.
+
+### CORS
+
+Allowlist lives in `src/utils/cors.ts`: `http://localhost:5173`,
+`http://127.0.0.1:5173`, `https://nousacademy.github.io`. Unknown origins get no
+`Access-Control-Allow-Origin`. Add new hosted origins there. Note `src/utils/http.ts`'s
+local `json()` sets `Access-Control-Allow-Origin: *`, but `applyCors` rewrites it for
+non-allowlisted origins — do not rely on the permissive value.
+
+### Config / deploy
+
+- `wrangler.toml`: `name = "bodymap-api"`, `main = "src/index.ts"`,
+  `compatibility_date = "2026-01-01"`, observability + invocation logs enabled.
+- `.github/workflows/deploy-worker-dev.yml` deploys the worker on pushes to `dev`.
+- `.github/workflows/deploy-worker.yml` deploys on pushes to `main`. **The repository's
+  production branch is `master` and there is no `main` branch**, so this workflow
+  likely never fires — confirm before relying on it.
+- Both need `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
+
+### Commands (from `apps/api`)
+
+```sh
+npm ci
+npm run dev            # wrangler dev --port 8787
+npm run dev:remote     # runs against Cloudflare's remote runtime
+npm run deploy         # wrangler deploy
+npx tsc -p tsconfig.json  # typecheck (includes apps/shared)
+npm run test:unit      # vitest run tests/unit
+npm run test:integration  # hardcoded to the deployed dev worker URL
+npm test               # vitest run (ALL tests — needs TEST_BASE_URL, see below)
+```
+
+Tests:
+
+- Unit specs cover `makeSource` and `router/sources.ts` (registry mocked).
+  **Known pre-existing failure:** `tests/unit/sources.router.spec.ts` mocks the registry
+  without `loadSourceById`, which `handleSources` now calls, so all sources are skipped
+  and 1 test fails. 10/11 pass.
+- Integration specs read `TEST_BASE_URL`. The `test:integration` script hardcodes the
+  deployed worker, overriding any env you pass. To test the local worker, run:
+  `TEST_BASE_URL=http://localhost:8787 npx vitest run tests/integration`
+
+---
+
+## apps/web — SvelteKit
+
+**Stack:** SvelteKit 2.5.0, Vite 5.4, Svelte 5.48 at runtime, TypeScript strict,
+Prettier + ESLint. Components are written in **legacy Svelte 4 syntax**
+(`export let`, `$:`, `on:click`, writable stores). Keep new components in that style
+rather than mixing runes.
+
+`package.json` is inconsistent: `svelte` appears as both `^5.45.6` (devDependencies)
+and `4.2.19` (dependencies); the lockfile resolves **5.48.0**. Trust the lockfile, and
+use `npm ci`.
+
+### Routes
+
+- `/` (`src/routes/+page.svelte`) — fetches `/svg/human-body-front.svg`, injects it with
+  `{@html}`, loads the collection, wires nodes. Uses the `bodymapSource` store.
+- `/front` (`src/routes/front/+page.svelte`) — same via `<BodymapView>` +
+  `bindBodymapSvg`. Accepts `?source=`, and its `+page.ts` load fetches a collection,
+  **but the page never reads that `data`**.
+- `/back` (`src/routes/back/+page.svelte`) — `<BodymapView svgPath="/svg/human-body-back.svg"
+  region="back" />`, same store-driven reload and dropdown. Caveat:
+  `static/svg/human-body-back.svg` is currently a single raster `<image>` with **no
+  vector paths or class names**, so it renders but has zero hotspots until it is
+  replaced with a vector SVG whose classes match entity ids (like the front asset).
+- `+layout.ts` — server load of `/api/v1/sources`; its result is unused (the Header
+  refetches client-side). Both relative loads rely on the dev proxy described below.
+- `+layout.svelte` — Header, main slot, footer; imports global `bodymap.css`.
+- `Header.svelte` — seeds the "Knowledge set" dropdown from `SOURCE_META` in
+  `apps/shared/sources.ts`, then refreshes options from `fetchSources()` (absolute
+  `PUBLIC_API_BASE` URL). Changing it calls `goto(?source=...)`, and a client-only
+  reactive statement mirrors the URL param into `bodymapSource` (validated against
+  `SOURCE_IDS`, falling back to `DEFAULT_SOURCE`), so both routes reload the map when
+  the selection changes.
+
+### Data flow and the SVG contract
+
+1. `getBodymapCollection(source, region)` (`lib/api/bodymap.ts`) calls
+   `${PUBLIC_API_BASE}/api/v1/bodymap`.
+2. `buildLookups(collection)` → `{ byId }`.
+3. `resetSvg(container)` clears inline styles and clones classed SVG elements to drop old
+   listeners. `wireSvg(container, byId, { onSelect })` walks every `[class]` element,
+   takes the **first class that matches an entity id**, styles `type: 'node'` entities
+   white with a grey stroke, and attaches hover + click handlers.
+4. Click → `selected = entity` → `<InfoModal>`.
+
+**Contract:** SVG class names in `static/svg/human-body-front.svg` must match entity
+`id`s from the API. A class that matches no entity is inert; entities with no matching
+element never render a hotspot. `region` entities are clickable too (handling of
+`contains` is not currently shown in the modal).
+
+### Info modal
+
+`src/lib/components/InfoModal.svelte` is the active detail UI, used by both routes:
+dimmed fixed backdrop, centered white card, title/tags/description, close button,
+backdrop click and Escape to close, focus trap, body scroll lock, reduced-motion safe.
+`src/lib/components/InfoPanel.svelte` is **dead code** and imports a non-existent
+`$lib/bodymap/types`; do not use or copy it.
+
+### API base URL and dev proxy
+
+- `PUBLIC_API_BASE` is imported from `$env/static/public` in `lib/api/bodymap.ts` and
+  `header/header.logic.ts`. It is **inlined at build time** and is required — the app
+  fails to start/build without it.
+- `apps/web/.env` (gitignored) currently holds `PUBLIC_API_BASE=http://localhost:8787`.
+  In production it must be the worker URL
+  (e.g. `https://bodymap-api.alex-elkan5-6b9.workers.dev`).
+- `vite.config.ts` proxies same-origin `/api/*` to `http://localhost:8787`, so relative
+  fetches in `+layout.ts` and `front/+page.ts` also work in local dev. Production would
+  need equivalent same-origin routing, or those loads must switch to `PUBLIC_API_BASE`.
+
+### Styling
+
+Global CSS: `lib/styles/bodymap.css` (legacy `.bodymap-panel*` classes), plus
+component-adjacent CSS files (`header.styles.css`, `bodymapView.styles.css`). Note the
+SVG pointer-events pattern: `svg * { pointer-events: none }` with hit targets
+re-enabled. `InfoModal` uses component-scoped styles.
+
+### Commands (from `apps/web`)
+
+```sh
+npm ci
+npm run dev        # vite dev, http://localhost:5173
+npm run build      # vite build (adapter-auto prints "could not detect a supported
+                   # production environment" — no final adapter is configured)
+npm run preview
+npm run check      # svelte-check
+npm run lint       # prettier --check . && eslint .
+npm run format
+```
+
+Formatting: tabs, single quotes, no trailing commas, print width 100
+(`.prettierrc`). `engine-strict=true` in `.npmrc`.
+
+---
+
+## Running the full stack locally
+
+Terminal 1 — API:
+
+```sh
+cd apps/api
+npm ci
+# npm ci may install workerd's platform package nested where wrangler can't see it:
+#   Error: The package "@cloudflare/workerd-darwin-arm64" could not be found
+# Fix (macOS arm64; adjust for platform/version) without touching the lockfile:
+npm install --no-save --no-package-lock @cloudflare/workerd-darwin-arm64@1.20240909.0
+npm run dev                     # http://localhost:8787
+```
+
+Terminal 2 — web:
+
+```sh
+cd apps/web
+npm ci
+# .env is gitignored; create it if missing:
+echo 'PUBLIC_API_BASE=http://localhost:8787' > .env
+npm run dev                     # http://localhost:5173
+```
+
+Verify: `curl localhost:8787/api/health` → `{"ok":true}`; open `http://localhost:5173`,
+pick a node, and the info modal should open. If npm 11 prints "install scripts not yet
+covered by allowScripts", the native binaries (esbuild, workerd) are still present and
+working.
+
+---
+
+## Gotchas / known issues
+
+- **Stale duplicate schema** in `apps/api/src/schema/bodymap.ts` (`'odyssey'`).
+- **`InfoPanel.svelte` is broken/dead** (bad import path). It is the only
+  `npm run check` error; deleting that file gives a clean check.
+- **Route name is `entities`** (plural) despite an old integration test hitting
+  `/api/v1/bodymap/entity/liver`; the handler 404s for that path once `source` is
+  supplied.
+- **Stale editor diagnostics after adding a source.** The API types derive from
+  `apps/shared/sources.ts`, which sits outside `apps/api`; VS Code's TS server may keep
+  the old union and report the new dataset's `id` as not assignable. `npx tsc -p
+  apps/api/tsconfig.json` will be clean. Fix: restart the TS server, or
+  `touch apps/api/tsconfig.json` to force a project reload.
+- **`apps/api/.wrangler/`** is generated by `wrangler dev` (ignored by
+  `apps/api/.gitignore`); don't commit it.
+- **CORS is origin-allowlisted**; serving the web app from any other origin requires
+  editing `apps/api/src/utils/cors.ts`.
+- **`deploy-worker.yml` targets `main`**, but the repo's production branch is `master`.
+- Web SSR load fetches are relative; they only work locally because of the Vite proxy,
+  and are currently unused by their pages.
+- `apps/web` has no tests; `apps/api` has the one known failing unit test described above.
+
+## Change recipes
+
+**Add a dataset source**
+1. Create `apps/api/src/sources/data/<id>.ts` exporting a `BodymapDataset`.
+2. Add the id to `SOURCE_IDS` and its label/regions to `SOURCE_META` in
+   **`apps/shared/sources.ts`** (the single source of truth — the API's `SourceId` and
+   `SourceIdSchema` and the web's dropdown/type all derive from it).
+3. Add its lazy loader to `DATASET_LOADERS` in `sources/registry.ts`. Typing is
+   `Record<SourceId, …>`, so TS fails until every id has a loader.
+4. No app-specific web change is needed: the dropdown is seeded from the shared
+   `SOURCE_META` and refreshed from `/api/v1/sources`. Just ensure the SVG contains
+   elements whose class names match entity ids, or no hotspots appear.
+
+**Add an API route**
+1. Dispatch it in `src/index.ts` (GET only, unless you extend the method check).
+2. Implement in `src/router/*.ts` using `http.ts` helpers and the uniform error codes.
+3. Add unit coverage and, for HTTP behaviour, an integration spec.
+
+**Add/edit entities**
+Keep ids unique across the dataset, keep `region.contains` pointing at real ids, and
+prefer tags of the form `key:value` (`value:3`, `letter:shin`, `planet:jupiter`) — the UI
+renders them as pills. See `src/sources/data/TAGS.md` for the existing vocabulary before
+introducing new namespaces.

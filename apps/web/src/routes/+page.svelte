@@ -4,6 +4,7 @@
   import { buildLookups } from '$lib/bodymap/helpers';
   import { resetSvg, wireSvg } from '$lib/bodymap/svg';
   import { bodymapSource } from '$lib/stores/bodymap';
+  import InfoModal from '$lib/components/InfoModal.svelte';
 
   import type { BodyEntity } from '$lib/types/bodymap';
 
@@ -23,10 +24,14 @@
 
   // fetch data + bind svg when svg/source/region changes
   $: (async () => {
-    if (!container) return;
-    if (!svgHtml) return;
+    const source = $bodymapSource;
+    selected = null;
+    if (!container || !svgHtml) return;
 
-    const collection = await getBodymapCollection($bodymapSource, 'front');
+    const collection = await getBodymapCollection(source, 'front');
+    // Ignore responses that arrive after a newer source was selected.
+    if (source !== $bodymapSource) return;
+
     const { byId } = buildLookups(collection);
 
     resetSvg(container);
@@ -42,18 +47,7 @@
   </div>
 
   {#if selected}
-    <aside class="panel">
-      <button class="close" on:click={() => (selected = null)} aria-label="Close">✕</button>
-      <h2>{selected.title}</h2>
-      <p>{selected.description}</p>
-      {#if selected.tags?.length}
-        <div class="tags">
-          {#each selected.tags as tag}
-            <span class="tag">{tag}</span>
-          {/each}
-        </div>
-      {/if}
-    </aside>
+    <InfoModal entity={selected} onClose={() => (selected = null)} />
   {/if}
 </section>
 

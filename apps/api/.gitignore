@@ -1,0 +1,14 @@
+# Dependencies
+node_modules
+
+# Wrangler build/dev output
+.wrangler
+dist
+coverage
+
+# Env & local secrets (wrangler reads .dev.vars)
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+!.env.example

@@ -1,13 +1,27 @@
 import { missingParam, invalidParam, internalError } from '../utils/http';
-import type { SourceMeta, SourceModule } from './types';
+import type { SourceModule } from './types';
+import { SOURCE_META, type SourceId } from './constants';
 import type { BodymapDataset } from './data/types';
 import { makeSource } from './utils/makeSource';
 
-// Lazy dataset loaders (only load what’s requested)
-export const DATASET_LOADERS: Record<string, () => Promise<BodymapDataset>> = {
+export { SOURCE_META };
+
+// Lazy dataset loaders (only load what’s requested).
+// Typed as Record<SourceId, ...> so TS fails if SOURCE_IDS gains an id
+// without a loader.
+export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = {
   sefer_yetzirah: async () => (await import('./data/sefer_yetzirah')).seferYetzirah,
   hekhalot: async () => (await import('./data/hekhalot')).hekhalot,
-  phaedrus: async () => (await import('./data/phaedrus')).phaedrus
+  phaedrus: async () => (await import('./data/phaedrus')).phaedrus,
+  homer_odyssey: async () => (await import('./data/homer_odyssey')).homerOdyssey,
+  orphic: async () => (await import('./data/orphic')).orphic,
+  dionysian: async () => (await import('./data/dionysian')).dionysian,
+  eleusinian: async () => (await import('./data/eleusinian')).eleusinian,
+  book_of_the_dead: async () =>
+    (await import('./data/egyptian_book_of_the_dead')).egyptianBookOfTheDead,
+  tibetan_book_of_the_dead: async () =>
+    (await import('./data/tibetan_book_of_the_dead')).tibetanBookOfTheDead,
+  qigong: async () => (await import('./data/qigong')).qigong
 };
 
 // Cache built SourceModules per isolate
@@ -17,19 +31,19 @@ export async function requireSource(searchParams: URLSearchParams): Promise<Sour
   const raw = searchParams.get('source');
   if (!raw) return missingParam('source');
 
-  const key = raw;
+  const key = raw as SourceId;
 
   const cached = cache.get(raw);
   if (cached) return cached;
 
-  const loader = DATASET_LOADERS[key];
+  const loader = DATASET_LOADERS[key] as (() => Promise<BodymapDataset>) | undefined;
   if (!loader) return invalidParam('source', raw, Object.keys(DATASET_LOADERS));
 
   try {
     const dataset = await loader();
     const module = makeSource(dataset);
 
-    cache.set(key, module);
+    cache.set(raw, module);
     return module;
   } catch (err) {
     return internalError(
@@ -42,7 +56,9 @@ export async function loadSourceById(id: string): Promise<SourceModule> {
 	const cached = cache.get(id);
 	if (cached) return cached;
 
-	const loader = DATASET_LOADERS[id as keyof typeof DATASET_LOADERS];
+	const loader = DATASET_LOADERS[id as SourceId] as
+		| (() => Promise<BodymapDataset>)
+		| undefined;
 	if (!loader) {
 		// throw so callers can decide to skip or return 500
 		throw new Error(`Unknown source "${id}"`);
@@ -56,18 +72,5 @@ export async function loadSourceById(id: string): Promise<SourceModule> {
 }
 
 
-export const SOURCE_META: Record<keyof typeof DATASET_LOADERS, SourceMeta> = {
-  sefer_yetzirah: {
-    label: 'Sefer Yetzirah',
-    regions: ['front']
-  },
-  phaedrus: {
-    label: 'Plato — Phaedrus',
-    regions: ['front']
-  },
-  hekhalot: {
-    label: 'Hekhalot Literature',
-    regions: ['front']
-  }
-};
+export type { SourceMeta } from './constants';
 

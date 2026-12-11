@@ -1,0 +1,585 @@
+# Dataset tag vocabulary
+
+Every entity in a dataset carries a `tags: string[]` array. This file documents every
+tag currently used, what each namespace means, and the conventions to follow when
+adding more.
+
+Tags are **free-form strings** — the schema only enforces `z.array(z.string()).default([])`
+(see `schema/bodymap.zod.ts`). Nothing validates the `key:value` format, and nothing in
+the API branches on tag values. They are returned verbatim and rendered as pills in the
+entity modal. This means a typo will never fail validation, so consistency is on us.
+
+## Format
+
+- Written as `key:value`, all lowercase.
+- The **key (namespace) is dataset-scoped**: the same value under different keys does not
+  imply the same thing (`force:motion` vs `breath:motion`,
+  `descent:gravity` vs `pleasure:gravity`).
+- Existing multi-word values use spaces and even a slash (`glyph:palm of hand`,
+  `glyph:hand / point`, `glyph:wheel with mark`). New values should prefer
+  kebab-case (`glyph:ox-goad`) if you don't need to match an existing transliteration.
+- Tag order is conventional but not enforced. Current order:
+  - Sefer Yetzirah mothers: `letter, value, glyph, mother`
+  - Sefer Yetzirah doubles: `value, glyph, planet, seven`
+  - Sefer Yetzirah elementals: `value, glyph, zodiac, twelve`
+  - Hekhalot: `value, glyph, letter, planet|zodiac, merkabah`
+  - Phaedrus: two concept tags per entity
+  - Homer — The Odyssey: `greek, concept, concept`
+  - Orphic Tradition: `greek, concept, concept`
+  - Dionysian Tradition: `greek, concept, concept`
+  - Eleusinian Mysteries: `greek, concept, concept`
+  - Egyptian Book of the Dead: `egyptian, hieroglyph, concept, concept`
+  - Tibetan Book of the Dead: `tibetan, concept, concept`
+  - Qigong & Yangsheng: `pinyin, concept, concept`
+
+## Inventory at a glance
+
+389 distinct tags, 522 instances, across 161 entities in 10 datasets.
+
+| Namespace | Meaning | Datasets | # values |
+|---|---|---|---|
+| `letter:` | Hebrew letter (lowercase transliteration) | sefer_yetzirah, hekhalot | 7 |
+| `value:` | Gematria value of the letter | sefer_yetzirah, hekhalot | 22 |
+| `glyph:` | Proto-Canaanite pictograph / letter meaning | sefer_yetzirah, hekhalot | 21 |
+| `mother:` | Element of a mother letter | sefer_yetzirah | 3 |
+| `seven:` | Membership in the seven doubles | sefer_yetzirah | 1 (`doubles`) |
+| `twelve:` | Membership in the twelve elementals | sefer_yetzirah | 1 (`elementals`) |
+| `planet:` | Classical planet | sefer_yetzirah, hekhalot | 7 |
+| `zodiac:` | Zodiac sign | sefer_yetzirah, hekhalot | 12 |
+| `merkabah:` | One of the four living creatures | hekhalot | 4 |
+| `psyche:` | Tripartite soul (Plato) | phaedrus | 3 |
+| `greek:` | Archaic Greek anatomical/psychic term | homer_odyssey, orphic, dionysian, eleusinian | 21 |
+| `faculty:` | Cognitive/sensory faculty | phaedrus, homer_odyssey | 8 |
+| `breath:` | Breath / vital force | phaedrus, homer_odyssey, orphic, dionysian, eleusinian, book_of_the_dead, qigong | 14 |
+| `thumos:` | Spiritedness | phaedrus, homer_odyssey | 3 |
+| `speech:` | Speech / renown | phaedrus, homer_odyssey, orphic, dionysian, eleusinian, book_of_the_dead, tibetan_book_of_the_dead | 11 |
+| `appetite:` | Appetitive drive | phaedrus, homer_odyssey | 3 |
+| `ascent:` | Upward movement / purification | phaedrus, orphic, eleusinian, tibetan_book_of_the_dead | 5 |
+| `descent:` | Downward movement / threshold | phaedrus, orphic, eleusinian, tibetan_book_of_the_dead | 4 |
+| `memory:` | Memory / recollection | phaedrus, orphic, book_of_the_dead | 4 |
+| `song:` | Song / hymn | homer_odyssey, orphic, dionysian | 4 |
+| `ritual:` | Ritual action | homer_odyssey, orphic, dionysian, eleusinian, book_of_the_dead, tibetan_book_of_the_dead | 15 |
+| `passion:` | Passion / desire | homer_odyssey, orphic, dionysian | 5 |
+| `vision:` | Vision / appearance | orphic, dionysian, eleusinian, tibetan_book_of_the_dead, qigong | 10 |
+| `cosmos:` | Cosmic order | orphic | 4 |
+| `rebirth:` | Rebirth / reconstitution | orphic, eleusinian, book_of_the_dead | 4 |
+| `underworld:` | Underworld topography | orphic | 4 |
+| `cycle:` | Cycle of generation | orphic, eleusinian | 3 |
+| `purity:` | Ritual purity | orphic | 2 |
+| `dismemberment:` | Titanic dismemberment | orphic | 1 |
+| `nature:` | Wild / elemental nature | orphic, dionysian, eleusinian | 4 |
+| `myth:` | Mythic motif | orphic, eleusinian | 3 |
+| `motion:` | Movement / dance | homer_odyssey, dionysian, book_of_the_dead | 4 |
+| `scent:` | Scent / olfaction | homer_odyssey, dionysian, eleusinian | 3 |
+| `libation:` | Wine / pouring ritual | dionysian, eleusinian | 5 |
+| `release:` | Release / loosening | dionysian | 3 |
+| `rhythm:` | Rhythm / percussion | dionysian | 2 |
+| `sound:` | Sound / music | dionysian, eleusinian, tibetan_book_of_the_dead | 4 |
+| `earth:` | Earth / vine / harvest | dionysian, eleusinian | 4 |
+| `madness:` | Divine madness | dionysian | 1 |
+| `mask:` | Mask / persona | dionysian | 1 |
+| `measure:` | Measure / temperance | dionysian | 1 |
+| `theater:` | Theater / mimesis | dionysian | 1 |
+| `trance:` | Trance / awakening | dionysian | 1 |
+| `rite:` | Ritual stage / action | eleusinian | 4 |
+| `emotion:` | Sacred affect | eleusinian, tibetan_book_of_the_dead | 3 |
+| `silence:` | Secrecy / silence | eleusinian | 2 |
+| `purification:` | Purification | eleusinian, book_of_the_dead | 3 |
+| `symbol:` | Cult symbol | eleusinian, book_of_the_dead | 2 |
+| `procession:` | Pilgrim route | eleusinian | 1 |
+| `egyptian:` | Transliterated Egyptian anatomical/funerary term | book_of_the_dead | 11 |
+| `hieroglyph:` | Lowercase Gardiner sign code (`d1`, `f34`, `d10`, …) | book_of_the_dead | 12 |
+| `deity:` | Named Egyptian deity | book_of_the_dead | 8 |
+| `afterlife:` | Afterlife topography / sustenance | book_of_the_dead | 5 |
+| `soul:` | Egyptian soul components | book_of_the_dead | 2 |
+| `judgment:` | Weighing / judgment | book_of_the_dead | 3 |
+| `canopic:` | Canopic guardianship | book_of_the_dead | 1 |
+| `protection:` | Protective spell / ward | book_of_the_dead | 1 |
+| `threshold:` | Gate / passage | book_of_the_dead | 1 |
+| `tibetan:` | Transliterated Tibetan anatomical/doctrinal term | tibetan_book_of_the_dead | 13 |
+| `bardo:` | Bardo stage | tibetan_book_of_the_dead | 3 |
+| `deities:` | Deity class | tibetan_book_of_the_dead | 2 |
+| `buddha:` | Buddha family | tibetan_book_of_the_dead | 2 |
+| `luminosity:` | Clear light / lights | tibetan_book_of_the_dead | 2 |
+| `channel:` | Subtle channel (rtsa) | tibetan_book_of_the_dead | 2 |
+| `dissolution:` | Elemental dissolution | tibetan_book_of_the_dead | 4 |
+| `element:` | Material element | tibetan_book_of_the_dead, qigong | 6 |
+| `energy:` | Lunar / solar energy | tibetan_book_of_the_dead | 2 |
+| `wisdom:` | Wisdom aspect | tibetan_book_of_the_dead | 2 |
+| `compassion:` | Compassion aspect | tibetan_book_of_the_dead | 1 |
+| `instruction:` | Instructional text | tibetan_book_of_the_dead | 1 |
+| `karma:` | Karmic propulsion | tibetan_book_of_the_dead | 1 |
+| `liberation:` | Liberation | tibetan_book_of_the_dead | 1 |
+| `transference:` | Transference (phowa) | tibetan_book_of_the_dead | 1 |
+| `pinyin:` | Hanyu Pinyin term (organ, dantian, orifice) | qigong | 13 |
+| `zang:` | Zang / Fu organ pairing | qigong | 5 |
+| `source:` | Classical text cited | qigong | 3 |
+| `practice:` | Qigong practice | qigong | 2 |
+| `function:` | Physiological function | qigong | 1 |
+| `limbs:` | Limbs | qigong | 1 |
+| `orifice:` | Sensory orifice (qi qiao) | qigong | 1 |
+| `force:` `eros:` `logos:` `alignment:` `desire:` `mirror:` `pleasure:` | Phaedrus-only concept keywords (one value each) | phaedrus | 7 |
+| `oath:` `gate:` `vitality:` `grief:` `sight:` `necessity:` `torment:` `strength:` | Odyssey-only concept keywords | homer_odyssey | 11 |
+
+Values per namespace:
+
+- `letter:` aleph, bet, dalet, he, mem, peh, shin
+- `value:` 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400
+- `glyph:` blade, door, enclosure, eye, fish, hand / point, head, hook, house, leg, mark,
+  monkey, mouth, ox, ox-goad, palm of hand, support, tooth, water, wheel with mark, window
+- `mother:` air, fire, water
+- `planet:` sun, moon, mercury, venus, mars, jupiter, saturn
+- `zodiac:` aries, taurus, gemini, cancer, leo, virgo, libra, scorpio, sagittarius,
+  capricorn, aquarius, pisces
+- `merkabah:` human, lion, ox, eagle
+- `psyche:` intellect, thumos, epithumia
+- `greek:` cheir, choreia, enthousiasmos, epopteia, gaster, gounata, hepar, kardia,
+  kephale, kradie, nesteia, ophthalmos, ouas, phrenes, pneuma, pous, prosopon, psyche,
+  rhines, soma, stoma
+- `faculty:` vision, deliberation, concealment, vigilance, counsel, omen, craft, defense
+- `breath:` calm, descent, ether, exit, intake, life, motion, north-wind, pneuma, qi,
+  release, thumos, vital-force, xingqi
+- `thumos:` courage, counsel, endurance
+- `speech:` catharsis, euoi, heka, hieros-logos, iacchus, kleos, legomena, mantra,
+  restraint, rhythm, synthema
+- `appetite:` weight, hunger, necessity
+- `ascent:` divine, purification, pure-land, release, telesterion
+- `descent:` gravity, samsara, threshold, underworld
+- `memory:` anamnesis, lethe, mnemosyne, truth
+- `song:` chorus, dithyramb, enchantment, hymn
+- `ritual:` amulet, bell, gephyrismos, incense, invocation, kantharos, kernos, libation,
+  mudra, offering, opening-mouth, supplication, tablet, thyrsus, torch
+- `passion:` desire, ecstasy, heat, restraint, vitality
+- `vision:` darkness, deiknymena, epiphany, illusion, inner-sight, light, mirage, mirror,
+  reflection, revelation
+- `cosmos:` earth, heaven, phanes, sun
+- `rebirth:` continuity, hope, maa-kheru, seed
+- `underworld:` guide, password, path, spring
+- `cycle:` generation, liberation, seed
+- `purity:` abstinence, diet
+- `dismemberment:` sevenfold
+- `nature:` harvest, spring, titanic, wild
+- `myth:` kore, mirror, zagreus
+- `motion:` advance, choreia, oreibasia, stride
+- `scent:` fermentation, omen, smoke
+- `libation:` krater, kykeon, offering, oinos, symposium
+- `release:` ekstasis, inhibition, lysios
+- `rhythm:` step, tympanon
+- `sound:` aulos, bromios, gong, thunder
+- `earth:` pennyroyal, seed, vine, womb
+- `madness:` mania
+- `mask:` persona
+- `measure:` temperance
+- `theater:` mimesis
+- `trance:` awakening
+- `rite:` dromena, nesteia, password, synthema
+- `emotion:` anger, awe, phrike
+- `silence:` arrheton, key
+- `purification:` natron, sea, water
+- `symbol:` wedjat, wheat-ear
+- `egyptian:` drt, fnd, ib, irt, khet, mist, msdr, r, rd, taw, tp
+- `hieroglyph:` d1, d4, d10, d19, d21, d46, d58, f21, f32, f34, f44, p5
+- `deity:` atum, horus, imsety, isis, osiris, ptah, ra, thoth
+- `afterlife:` akhet, gates, nourishment, reed-fields, sustenance
+- `soul:` ba, ka
+- `judgment:` hearing, maat, scale
+- `canopic:` guardian
+- `protection:` spell-42
+- `threshold:` passage
+- `tibetan:` byung-ba, dung-khang, kha, mchin-pa, mig, pho-ba, phyag, rlung, rna-ba,
+  snying-ga, thig-le, zhabs
+- `bardo:` chikhai, chonyid, sidpa
+- `deities:` peaceful, wrathful
+- `buddha:` amitabha, vairocana
+- `luminosity:` clear-light, five-lights
+- `channel:` rkang-ma, ro-ma
+- `dissolution:` breath, dryness, elements, warmth
+- `element:` earth, fire, metal, water, wind, wood
+- `energy:` lunar, solar
+- `wisdom:` emptiness, mirror-like
+- `compassion:` skillful-means
+- `instruction:` thodol
+- `karma:` wandering
+- `liberation:` hearing
+- `transference:` phowa
+- `pinyin:` bi, er, fei, gan, kou, mu, shang-dantian, shou, wei, xia-dantian, xin, zhong-dantian, zu
+- `zang:` fei, gan, pi-wei, shen, xin-fei
+- `source:` huangdi-neijing, huangting-jing, suwen
+- `practice:` saliva, xingqi
+- `function:` course-qi
+- `limbs:` si-zhi
+- `orifice:` qi-qiao
+- `procession:` hiera-hodos
+- Phaedrus singletons: `force:motion`, `eros:awakening`, `logos:judgment`,
+  `alignment:obedience`, `desire:image`, `mirror:illusion`, `pleasure:gravity`
+- Odyssey-only values: `oath:identity`, `gate:perception`, `vitality:limbs`,
+  `vitality:mortal`, `vitality:strength`, `vitality:endurance`, `grief:tears`,
+  `sight:recognition`, `scent:omen`, `necessity:wandering`, `torment:hubris`,
+  `strength:bow`, `motion:advance`, `song:enchantment`, `ritual:supplication`,
+  `passion:restraint`, `passion:desire`
+
+## Sefer Yetzirah (`sefer_yetzirah.ts`)
+
+22 entities (3 regions + 19 nodes), 88 tag instances. Tags encode the Sefer Yetzirah
+letter system: 3 mothers, 7 doubles, 12 elementals.
+
+### 3 mothers — regions
+
+| Entity | `letter:` | `value:` | `glyph:` | `mother:` |
+|---|---|---|---|---|
+| `head` | shin | 300 | tooth | fire |
+| `diaphragm` | aleph | 1 | ox | air |
+| `torso` | mem | 40 | water | water |
+
+### 7 doubles — nodes (all carry `seven:doubles`)
+
+The letter is **not** tagged here; it appears only in the human-readable title
+(e.g. "Kaph — Right Ear"). Add a `letter:` tag if you need it machine-readable.
+
+| Entity | Letter (from title) | `value:` | `glyph:` | `planet:` |
+|---|---|---|---|---|
+| `right_ear` | Kaph | 20 | palm of hand | saturn |
+| `right_eye` | Gimel | 3 | leg | jupiter |
+| `right_nostril` | Resh | 200 | head | sun |
+| `mouth` | Bet | 2 | house | mercury |
+| `left_ear` | Pe | 80 | mouth | venus |
+| `left_eye` | Dalet | 4 | door | mars |
+| `left_nostril` | Taw | 400 | mark | moon |
+
+### 12 elementals — nodes (all carry `twelve:elementals`)
+
+The letter is again only in the title.
+
+| Entity | Letter (from title) | `value:` | `glyph:` | `zodiac:` |
+|---|---|---|---|---|
+| `liver` | Ayin | 70 | eye | capricorn |
+| `gall_bladder` | Lamed | 30 | ox-goad | libra |
+| `right_kidney` | Vav | 6 | hook | taurus |
+| `right_hand` | Chet | 8 | enclosure | cancer |
+| `small_intestine` | Nun | 50 | fish | scorpio |
+| `right_foot` | He | 5 | window | aries |
+| `stomach` | Samekh | 60 | support | sagittarius |
+| `spleen` | Qof | 100 | monkey | pisces |
+| `left_kidney` | Tet | 9 | wheel with mark | leo |
+| `large_intestine` | Tsadi | 90 | hook | aquarius |
+| `left_hand` | Yod | 10 | hand / point | virgo |
+| `left_foot` | Zayin | 7 | blade | gemini |
+
+Note `glyph:hook` is shared by `right_kidney` and `left_kidney`/`large_intestine`;
+glyph values are letter meanings, not unique ids.
+
+## Hekhalot (`hekhalot.ts`)
+
+4 node entities, 20 tag instances. Reuses the Sefer Yetzirah letter vocabulary
+(no mothers/doubles/elementals grouping) and adds the `merkabah:` namespace.
+
+| Entity | `letter:` | `value:` | `glyph:` | planet / zodiac | `merkabah:` |
+|---|---|---|---|---|---|
+| `left_ear` | peh | 80 | mouth | `planet:venus` | lion |
+| `left_eye` | dalet | 4 | door | `planet:mars` | eagle |
+| `mouth` | bet | 2 | house | `planet:mercury` | human |
+| `right_foot` | he | 5 | window | `zodiac:aries` | ox |
+
+Inconsistency worth knowing: three nodes use `planet:`, but `right_foot` uses
+`zodiac:aries` and has no planet tag.
+
+## Phaedrus (`phaedrus.ts`)
+
+9 entities (3 regions + 6 nodes), 18 tag instances. Every tag is a unique
+concept keyword pair — these function as prose keywords rather than a faceted
+classification.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `psyche:intellect`, `ascent:divine` | Nous — The Charioteer |
+| `diaphragm` | region | `psyche:thumos`, `force:motion` | Thumos — The Noble Horse |
+| `torso` | region | `psyche:epithumia`, `descent:gravity` | Epithumia — The Wayward Horse |
+| `eyes` | node | `faculty:vision`, `eros:awakening` | Vision — The Gate of Recollection |
+| `brain` | node | `logos:judgment`, `memory:anamnesis` | Anamnesis — Recollection |
+| `heart` | node | `thumos:courage`, `alignment:obedience` | Courage — The Ally of Reason |
+| `lungs` | node | `breath:motion`, `speech:rhythm` | Breath — Vehicle of Logos |
+| `liver` | node | `desire:image`, `mirror:illusion` | Imagination — The Mirror of Appetite |
+| `stomach` | node | `appetite:weight`, `pleasure:gravity` | Appetite — The Pull of the Earth |
+
+## Homer — The Odyssey (`homer_odyssey.ts`)
+
+18 entities (3 regions + 15 nodes), 54 tag instances, 47 distinct tags. Every entity
+carries three tags: one `greek:` transliteration plus two concept keywords (mirroring
+the `phaedrus.ts` keyword convention). Several `greek:` terms recur across bilateral
+pairs (`gaster`, `ophthalmos`, `ouas`, `rhines`, `cheir`, `gounata`), so 18 `greek:`
+instances use only 12 distinct values.
+
+Breakdown: `greek:` 12 distinct; reused concept namespaces 18 new values
+(`faculty:` 7, `breath:` 5, `thumos:` 2, `speech:` 2, `appetite:` 2); Odyssey-specific
+namespaces 17 values. 12 + 18 + 17 = 47.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `greek:kephale`, `oath:identity`, `gate:perception` | Kephalē — Crown of Identity & Sensory Gates |
+| `diaphragm` | region | `greek:phrenes`, `faculty:deliberation`, `breath:thumos` | Phrenes — Midriff of Wit & Command |
+| `torso` | region | `greek:gaster`, `appetite:necessity`, `vitality:limbs` | Gastēr & Guia — Seat of Necessity & Mortal Strength |
+| `heart` | node | `greek:kradie`, `thumos:endurance`, `passion:restraint` | Kradiē / Ētor — Heart of Endurance |
+| `lungs` | node | `greek:psyche`, `breath:vital-force`, `thumos:counsel` | Thumos & Psychē — Breath-Spirit & Shade |
+| `mouth` | node | `greek:stoma`, `speech:restraint`, `breath:exit` | Stoma — Barrier of the Teeth |
+| `left_eye` | node | `greek:ophthalmos`, `faculty:concealment`, `grief:tears` | Left Ophthalmos — Eye of Concealment & Tears |
+| `right_eye` | node | `greek:ophthalmos`, `faculty:vigilance`, `sight:recognition` | Right Ophthalmos — Eye of Vigilance |
+| `left_ear` | node | `greek:ouas`, `faculty:counsel`, `song:enchantment` | Left Ouas — Ear of Persuasion & Song |
+| `right_ear` | node | `greek:ouas`, `faculty:omen`, `speech:kleos` | Right Ouas — Ear of Omens & Kleos |
+| `left_nostril` | node | `greek:rhines`, `breath:release`, `vitality:mortal` | Left Rhis — Portal of Mortal Exhalation |
+| `right_nostril` | node | `greek:rhines`, `breath:intake`, `scent:omen` | Right Rhis — Portal of Sacrificial Savour |
+| `stomach` | node | `greek:gaster`, `appetite:hunger`, `necessity:wandering` | Gastēr — The Tyrannical Belly |
+| `liver` | node | `greek:hepar`, `passion:desire`, `torment:hubris` | Hēpar — Seat of Deep Desire & Torment |
+| `right_hand` | node | `greek:cheir`, `faculty:craft`, `strength:bow` | Right Cheir — Hand of Mastery & the Bow |
+| `left_hand` | node | `greek:cheir`, `faculty:defense`, `ritual:supplication` | Left Cheir — Hand of Defense & Supplication |
+| `right_foot` | node | `greek:gounata`, `vitality:strength`, `motion:advance` | Right Gony & Pous — Hinge of Mortal Strength |
+| `left_foot` | node | `greek:gounata`, `ritual:supplication`, `vitality:endurance` | Left Gony & Pous — Altar of Supplication |
+
+## Orphic Tradition (`orphic.ts`)
+
+18 entities (3 regions + 15 nodes), 54 tag instances, 47 distinct tags. Every entity
+carries one `greek:` transliteration plus two concept tags encoding the dismemberment
+myth, gold-tablet underworld topography, and ritual purity. Bilateral terms repeat
+(`kardia`, `ophthalmos`, `ouas`, `rhines`, `cheir`, `pous`), so 18 `greek:` instances use
+only 12 distinct values.
+
+Breakdown: `greek:` 12 distinct; reused concept namespaces 14 new values (`breath:` 3,
+`ritual:` 3, `ascent:` 2, `memory:` 2, `speech:` 1, `passion:` 1, `descent:` 1,
+`song:` 1); Orphic-specific namespaces 21 (`cosmos:` 4, `underworld:` 4, `vision:` 3,
+`rebirth:` 2, `myth:` 2, `cycle:` 2, `purity:` 2, `dismemberment:` 1, `nature:` 1).
+12 + 14 + 21 = 47.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `greek:kephale`, `vision:mirror`, `cosmos:phanes` | Kephalē — Mirror of Appearance & Cosmic Sight |
+| `diaphragm` | region | `greek:kardia`, `rebirth:seed`, `breath:pneuma` | Kardia & Phrenes — The Preserved Heart |
+| `torso` | region | `greek:soma`, `dismemberment:sevenfold`, `nature:titanic` | Sōma & Melē — The Sevenfold Division |
+| `heart` | node | `greek:kardia`, `myth:zagreus`, `rebirth:continuity` | Kardia — Seed of Reconstitution |
+| `lungs` | node | `greek:pneuma`, `breath:ether`, `song:hymn` | Pneuma — Breath of Cosmic Ether |
+| `left_eye` | node | `greek:ophthalmos`, `vision:reflection`, `myth:mirror` | Left Ophthalmos — Gaze of the Mirror |
+| `right_eye` | node | `greek:ophthalmos`, `vision:light`, `cosmos:sun` | Right Ophthalmos — Eye of Helios & Phanes |
+| `left_ear` | node | `greek:ouas`, `memory:lethe`, `underworld:spring` | Left Ouas — Ear to the Cypress of Forgetfulness |
+| `right_ear` | node | `greek:ouas`, `memory:mnemosyne`, `underworld:password` | Right Ouas — Ear to the Lake of Memory |
+| `left_nostril` | node | `greek:rhines`, `breath:descent`, `cycle:generation` | Left Rhis — Breath of Descent into Flesh |
+| `right_nostril` | node | `greek:rhines`, `ritual:incense`, `ascent:purification` | Right Rhis — Portal of Aromatic Offering |
+| `mouth` | node | `greek:stoma`, `speech:hieros-logos`, `purity:abstinence` | Stoma — Gate of the Sacred Word & Purity |
+| `stomach` | node | `greek:gaster`, `purity:diet`, `nature:titanic` | Gastēr — Crucible of Abstinence |
+| `liver` | node | `greek:hepar`, `passion:heat`, `cosmos:earth` | Hēpar — Seat of Earthly Fervor |
+| `right_hand` | node | `greek:cheir`, `ritual:libation`, `cosmos:heaven` | Right Cheir — Hand of Celestial Invocation |
+| `left_hand` | node | `greek:cheir`, `ritual:tablet`, `underworld:guide` | Left Cheir — Bearer of the Gold Lamella |
+| `right_foot` | node | `greek:pous`, `ascent:release`, `cycle:liberation` | Right Pous — Step Out of the Wheel |
+| `left_foot` | node | `greek:pous`, `descent:threshold`, `underworld:path` | Left Pous — Step Across the Threshold |
+
+## Dionysian Tradition (`dionysian.ts`)
+
+18 entities (3 regions + 15 nodes), 54 tag instances, 47 distinct tags. Every entity
+carries one `greek:` transliteration plus two concept tags covering the mask/persona,
+divine mania, enthousiasmos, dithyrambic song, wine ritual, and the loosened dancing body.
+Bilateral terms repeat (`kardia`, `ophthalmos`, `ouas`, `rhines`, `cheir`, `pous`), so 18
+`greek:` instances use 13 distinct values.
+
+Breakdown: `greek:` 13 distinct; reused concept namespaces 17 values (`ritual:` 3,
+`speech:` 2, `song:` 2, `passion:` 2, `vision:` 2, `motion:` 2, `nature:` 2,
+`breath:` 1, `scent:` 1); new namespaces 17 (`libation:` 4, `release:` 3, `rhythm:` 2,
+`sound:` 2, plus `earth:`, `madness:`, `mask:`, `measure:`, `theater:`, `trance:`
+with one each). 13 + 17 + 17 = 47.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `greek:prosopon`, `mask:persona`, `madness:mania` | Prosōpon & Kephalē — The Mask & Divine Mania |
+| `diaphragm` | region | `greek:enthousiasmos`, `breath:pneuma`, `song:dithyramb` | Phrenes & Kardia — Seat of Enthousiasmos |
+| `torso` | region | `greek:choreia`, `libation:oinos`, `release:lysios` | Sōma & Choreia — The Loosened Body in Dance |
+| `heart` | node | `greek:kardia`, `rhythm:tympanon`, `passion:ecstasy` | Kardia — Pulse of the Tympanon |
+| `lungs` | node | `greek:pneuma`, `speech:euoi`, `song:chorus` | Pneuma — Breath of the Bacchic Cry |
+| `left_eye` | node | `greek:ophthalmos`, `vision:illusion`, `theater:mimesis` | Left Ophthalmos — Gaze Behind the Mask |
+| `right_eye` | node | `greek:ophthalmos`, `vision:epiphany`, `nature:wild` | Right Ophthalmos — Sight of Divine Epiphany |
+| `left_ear` | node | `greek:ouas`, `sound:aulos`, `trance:awakening` | Left Ouas — Ear to the Phrygian Aulos |
+| `right_ear` | node | `greek:ouas`, `sound:bromios`, `song:dithyramb` | Right Ouas — Ear to Bromios (The Roarer) |
+| `left_nostril` | node | `greek:rhines`, `scent:fermentation`, `earth:vine` | Left Rhis — Scent of Crushed Grape & Earth |
+| `right_nostril` | node | `greek:rhines`, `ritual:incense`, `libation:krater` | Right Rhis — Fragrance of the Symposium Krater |
+| `mouth` | node | `greek:stoma`, `libation:oinos`, `speech:catharsis` | Stoma — Portal of Wine & Tragic Speech |
+| `stomach` | node | `greek:gaster`, `libation:symposium`, `measure:temperance` | Gastēr — Vessel of the Mixed Krater |
+| `liver` | node | `greek:hepar`, `passion:vitality`, `release:inhibition` | Hēpar — Seat of Warmth & Unbound Life |
+| `right_hand` | node | `greek:cheir`, `ritual:thyrsus`, `nature:spring` | Right Cheir — Wielder of the Thyrsus |
+| `left_hand` | node | `greek:cheir`, `ritual:kantharos`, `libation:offering` | Left Cheir — Bearer of the Kantharos |
+| `right_foot` | node | `greek:pous`, `motion:choreia`, `rhythm:step` | Right Pous — Step of the Dithyrambic Circle |
+| `left_foot` | node | `greek:pous`, `motion:oreibasia`, `release:ekstasis` | Left Pous — Stride of the Mountain-Roamers |
+
+## Eleusinian Mysteries (`eleusinian.ts`)
+
+18 entities (3 regions + 15 nodes), 54 tag instances, 48 distinct tags. Every entity
+carries one `greek:` transliteration plus two concept tags covering purification,
+fasting and the kykeōn, the Sacred Way procession, the synthema ritual actions, and
+visionary revelation (epopteia). Bilateral terms repeat (`ophthalmos`, `ouas`, `rhines`,
+`cheir`, `pous`), so 18 `greek:` instances use 13 distinct values, 11 of which already
+appear in the Homeric/Orphic/Dionysian datasets.
+
+Breakdown: `greek:` 13; reused concept namespaces 23 values (`vision:` 3, `speech:` 3,
+`ritual:` 3, `earth:` 3, `descent:` 2, `breath:` 1, `ascent:` 1, `scent:` 1, `nature:` 1,
+`cycle:` 1, `libation:` 1, `rebirth:` 1, `myth:` 1, `sound:` 1); new namespaces 12
+(`rite:` 4, `silence:` 2, `emotion:` 2, `purification:` 2, `symbol:` 1, `procession:` 1).
+13 + 23 + 12 = 48.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `greek:epopteia`, `vision:revelation`, `silence:arrheton` | Kephalē & Epopteia — Crown of Vision & Sacred Silence |
+| `diaphragm` | region | `greek:phrenes`, `emotion:awe`, `rite:dromena` | Phrenes & Kardia — Seat of Terror, Awe & Wonder |
+| `torso` | region | `greek:nesteia`, `libation:kykeon`, `earth:seed` | Gastēr & Sōma — Fasting, Kykeōn & Earthly Renewal |
+| `heart` | node | `greek:kardia`, `emotion:phrike`, `rebirth:hope` | Kardia — Heart of Sacred Dread & Consolation |
+| `lungs` | node | `greek:pneuma`, `speech:iacchus`, `breath:calm` | Pneuma — Breath of the Iacchus Chant |
+| `left_eye` | node | `greek:ophthalmos`, `vision:darkness`, `descent:underworld` | Left Ophthalmos — Eye of Veiled Wandering |
+| `right_eye` | node | `greek:ophthalmos`, `vision:deiknymena`, `symbol:wheat-ear` | Right Ophthalmos — Eye of the Revealed Ear of Grain |
+| `left_ear` | node | `greek:ouas`, `speech:legomena`, `rite:password` | Left Ouas — Ear to the Legomena |
+| `right_ear` | node | `greek:ouas`, `sound:gong`, `myth:kore` | Right Ouas — Ear to the Bronze Gong & Persephone’s Call |
+| `left_nostril` | node | `greek:rhines`, `purification:sea`, `scent:smoke` | Left Rhis — Scent of Salt Sea & Torch Smoke |
+| `right_nostril` | node | `greek:rhines`, `earth:pennyroyal`, `nature:harvest` | Right Rhis — Aroma of Glechōn & Threshing Floor |
+| `mouth` | node | `greek:stoma`, `silence:key`, `speech:synthema` | Stoma — Sealed by the Golden Key of Silence |
+| `stomach` | node | `greek:gaster`, `rite:nesteia`, `libation:kykeon` | Gastēr — Crucible of Fast & Kykeōn |
+| `liver` | node | `greek:hepar`, `earth:womb`, `cycle:seed` | Hēpar — Seat of Chthonic Kinship |
+| `right_hand` | node | `greek:cheir`, `ritual:kernos`, `rite:synthema` | Right Cheir — Hand of the Sacred Basket (Kistē) |
+| `left_hand` | node | `greek:cheir`, `ritual:torch`, `purification:water` | Left Cheir — Bearer of the Mystēs Torch & Staff |
+| `right_foot` | node | `greek:pous`, `procession:hiera-hodos`, `ascent:telesterion` | Right Pous — Step Along the Sacred Way |
+| `left_foot` | node | `greek:pous`, `ritual:gephyrismos`, `descent:threshold` | Left Pous — Crossing the Bridge of Gephyrismos |
+
+## Egyptian Book of the Dead (`book_of_the_dead.ts`)
+
+18 entities (3 regions + 15 nodes), 72 tag instances, 58 distinct tags. Every entity
+carries four tags: one `egyptian:` transliteration, one `hieroglyph:` Gardiner sign code,
+and two concept tags. Bilateral terms repeat (`irt`, `msdr`, `fnd`, `drt`, `rd`), so 18
+`egyptian:` instances use 11 distinct values and 18 `hieroglyph:` instances use 12 (the
+two ears share `f21`, the two nostrils `d19`, the two hands `d46`, the two feet `d58`).
+Note the file name is `egyptian_book_of_the_dead.ts` but the source **id** is
+`book_of_the_dead`.
+
+Breakdown of 58: new namespaces 44 (`egyptian:` 11, `hieroglyph:` 12, `deity:` 8,
+`afterlife:` 5, `judgment:` 3, `soul:` 2, `canopic:` 1, `protection:` 1, `threshold:` 1);
+new values in existing namespaces 12 (`ritual:` 4, `breath:` 2, `memory:` 1, `motion:` 1,
+`purification:` 1, `rebirth:` 1, `speech:` 1, `symbol:` 1); plus 2 values that already
+existed verbatim (`vision:light`, `ritual:incense`). 44 + 12 + 2 = 58.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `egyptian:tp`, `hieroglyph:d1`, `deity:atum`, `afterlife:akhet` | Tp — Crown of Light, Sight & True Speech |
+| `diaphragm` | region | `egyptian:ib`, `hieroglyph:f34`, `judgment:maat`, `soul:ba` | Ib & Haty — Seat of Heart, Memory & Judgment |
+| `torso` | region | `egyptian:khet`, `hieroglyph:f32`, `deity:osiris`, `rebirth:maa-kheru` | Khet & Iawt — Glorified Body & Stride in the Duat |
+| `heart` | node | `egyptian:ib`, `hieroglyph:f34`, `judgment:scale`, `memory:truth` | Ib — Heart Weighed Against Ma’at |
+| `lungs` | node | `egyptian:taw`, `hieroglyph:p5`, `breath:life`, `soul:ka` | Taw — Breath of Life & Vital Ka |
+| `left_eye` | node | `egyptian:irt`, `hieroglyph:d10`, `deity:horus`, `symbol:wedjat` | Left Irt — Eye of Horus & Wholeness |
+| `right_eye` | node | `egyptian:irt`, `hieroglyph:d4`, `deity:ra`, `vision:light` | Right Irt — Solar Gaze of Ra |
+| `left_ear` | node | `egyptian:msdr`, `hieroglyph:f21`, `deity:isis`, `ritual:invocation` | Left Msdr — Ear of Lament & Protection |
+| `right_ear` | node | `egyptian:msdr`, `hieroglyph:f21`, `deity:thoth`, `judgment:hearing` | Right Msdr — Ear Attuned to Wisdom & Ma’at |
+| `left_nostril` | node | `egyptian:fnd`, `hieroglyph:d19`, `breath:north-wind`, `afterlife:sustenance` | Left Fnd — Portal of the Sweet North Wind |
+| `right_nostril` | node | `egyptian:fnd`, `hieroglyph:d19`, `ritual:incense`, `purification:natron` | Right Fnd — Scent of Incense & Sacred Resin |
+| `mouth` | node | `egyptian:r`, `hieroglyph:d21`, `ritual:opening-mouth`, `speech:heka` | R — Mouth of Heka & Offering |
+| `stomach` | node | `egyptian:khet`, `hieroglyph:f32`, `deity:imsety`, `afterlife:nourishment` | Khet — Vessel of Sustenance & Canopic Care |
+| `liver` | node | `egyptian:mist`, `hieroglyph:f44`, `deity:imsety`, `canopic:guardian` | Mist — Liver Under Imsety’s Guard |
+| `right_hand` | node | `egyptian:drt`, `hieroglyph:d46`, `ritual:offering`, `deity:ptah` | Right Drt — Hand of Craft & Presentation |
+| `left_hand` | node | `egyptian:drt`, `hieroglyph:d46`, `ritual:amulet`, `protection:spell-42` | Left Drt — Hand of Amulet & Ward |
+| `right_foot` | node | `egyptian:rd`, `hieroglyph:d58`, `afterlife:reed-fields`, `motion:stride` | Right Rd — Step into the Field of Reeds |
+| `left_foot` | node | `egyptian:rd`, `hieroglyph:d58`, `afterlife:gates`, `threshold:passage` | Left Rd — Crossing the Gates of the Duat |
+
+## Tibetan Book of the Dead (`tibetan_book_of_the_dead.ts`)
+
+18 entities (3 regions + 15 nodes), 54 tag instances, 49 distinct tags. Most entities
+carry three tags (`tibetan:` transliteration + two concept tags). Bilateral terms repeat
+(`mig`, `rna-ba`, `sna`, `phyag`, `zhabs`), so 18 `tibetan:` instances use 13 distinct
+values. Namespaces used here and nowhere else: `tibetan`, `bardo`, `buddha`, `channel`,
+`compassion`, `deities`, `dissolution`, `element`, `energy`, `instruction`, `karma`,
+`liberation`, `luminosity`, `transference`, `wisdom`.
+
+Breakdown of 49: new namespaces 41 (`tibetan:` 13, `dissolution:` 4, `element:` 4,
+`bardo:` 3, `buddha:` 2, `channel:` 2, `deities:` 2, `energy:` 2, `luminosity:` 2,
+`wisdom:` 2, `compassion:`/`instruction:`/`karma:`/`liberation:`/`transference:` 1 each);
+new values in existing namespaces 8 (`ritual:` 2, then `ascent:`, `descent:`, `emotion:`,
+`sound:`, `speech:`, `vision:` 1 each). 41 + 8 = 49.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `tibetan:dung-khang`, `bardo:chonyid`, `deities:wrathful` | Dung-Khang — Conch-Shell House of Wrathful Luminosity |
+| `diaphragm` | region | `tibetan:snying-ga`, `bardo:chikhai`, `deities:peaceful` | Snying-Ga — Heart Mandala of the Peaceful Deities |
+| `torso` | region | `tibetan:byung-ba`, `bardo:sidpa`, `dissolution:elements` | Byung-Ba — Elemental Vessel & Karmic Winds |
+| `heart` | node | `tibetan:thig-le`, `luminosity:clear-light`, `buddha:vairocana` | Thig-Le — Indestructible Drop & Ground Clear Light |
+| `lungs` | node | `tibetan:rlung`, `element:wind`, `dissolution:breath` | Rlung — Subtle Winds & Cessation of Outer Breath |
+| `left_eye` | node | `tibetan:mig`, `element:earth`, `vision:mirage` | Left Mig — Dissolution of Earth & Mirage Vision |
+| `right_eye` | node | `tibetan:mig`, `luminosity:five-lights`, `buddha:amitabha` | Right Mig — Beholding the Five Wisdom Lights |
+| `left_ear` | node | `tibetan:rna-ba`, `element:water`, `sound:thunder` | Left Rna-Ba — Hearing the Roar of Dharmata |
+| `right_ear` | node | `tibetan:rna-ba`, `liberation:hearing`, `instruction:thodol` | Right Rna-Ba — Portal of Liberation Through Hearing |
+| `left_nostril` | node | `tibetan:sna`, `channel:rkang-ma`, `energy:lunar` | Left Sna — Lunar Channel (Rkyang-Ma) |
+| `right_nostril` | node | `tibetan:sna`, `channel:ro-ma`, `energy:solar` | Right Sna — Solar Channel (Ro-Ma) |
+| `mouth` | node | `tibetan:kha`, `speech:mantra`, `dissolution:dryness` | Kha — Seat of Mantra & Drying of Fluids |
+| `stomach` | node | `tibetan:pho-ba`, `element:fire`, `dissolution:warmth` | Pho-Ba — Digestive Fire & Withdrawal of Heat |
+| `liver` | node | `tibetan:mchin-pa`, `emotion:anger`, `wisdom:mirror-like` | Mchin-Pa — Transmutation of Anger into Mirror-Like Wisdom |
+| `right_hand` | node | `tibetan:phyag`, `ritual:mudra`, `compassion:skillful-means` | Right Phyag — Gesture of Fearlessness & Skillful Means |
+| `left_hand` | node | `tibetan:phyag`, `ritual:bell`, `wisdom:emptiness` | Left Phyag — Bearer of the Wisdom Bell (Dril-Bu) |
+| `right_foot` | node | `tibetan:zhabs`, `ascent:pure-land`, `transference:phowa` | Right Zhabs — Step Toward Pure Realm Liberation |
+| `left_foot` | node | `tibetan:zhabs`, `descent:samsara`, `karma:wandering` | Left Zhabs — Step Driven by Karmic Winds |
+
+## Classical Chinese Qigong & Yangsheng (`qigong.ts`)
+
+18 entities (3 regions + 15 nodes), 54 tag instances, 34 distinct tags. Every entity
+carries exactly three tags: one `pinyin:` term, then two concept tags. Bilateral terms
+repeat (`mu`, `er`, `bi`, `shou`, `zu`), so 18 `pinyin:` instances use 13 distinct
+values. Namespaces used here and nowhere else: `pinyin`, `zang`, `source`, `practice`,
+`function`, `limbs`, `orifice`.
+
+Breakdown of 34: new namespaces 26 (`pinyin:` 13, `zang:` 5, `source:` 3,
+`practice:` 2, `function:`/`limbs:`/`orifice:` 1 each); new values in existing
+namespaces 5 (`breath:` 2, `element:` 2, `vision:` 1); 3 values already existed verbatim
+(`element:earth`, `element:fire`, `element:water`). 26 + 5 + 3 = 34.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `pinyin:shang-dantian`, `orifice:qi-qiao`, `source:huangting-jing` | Shang Dantian & Qi Qiao — Upper Field & Sensory Orifices |
+| `diaphragm` | region | `pinyin:zhong-dantian`, `zang:xin-fei`, `source:huangdi-neijing` | Zhong Dantian & Chest Zang — Heart and Lung Domain |
+| `torso` | region | `pinyin:xia-dantian`, `practice:xingqi`, `limbs:si-zhi` | Xia Dantian, Zang-Fu & Four Limbs — Core & Circulation |
+| `heart` | node | `pinyin:xin`, `element:fire`, `source:suwen` | Xin — Sovereign Organ & Seat of Shenming |
+| `lungs` | node | `pinyin:fei`, `element:metal`, `breath:qi` | Fei — Canopy Organ Governing Qi & Breath |
+| `left_eye` | node | `pinyin:mu`, `zang:gan`, `element:wood` | Left Mu — Sensory Opening of the Liver (Gan) |
+| `right_eye` | node | `pinyin:mu`, `vision:inner-sight`, `source:huangting-jing` | Right Mu — Contemplative & Inner Vision |
+| `left_ear` | node | `pinyin:er`, `zang:shen`, `element:water` | Left Er — Sensory Opening of the Kidneys (Shen) |
+| `right_ear` | node | `pinyin:er`, `orifice:qi-qiao`, `source:huangdi-neijing` | Right Er — Auditory Gate of Qi Circulation |
+| `left_nostril` | node | `pinyin:bi`, `zang:fei`, `breath:xingqi` | Left Bi — Nasal Gate of Breath & Qi |
+| `right_nostril` | node | `pinyin:bi`, `element:metal`, `source:huangdi-neijing` | Right Bi — Lung Orifice & Scent Discrimination |
+| `mouth` | node | `pinyin:kou`, `zang:pi-wei`, `practice:saliva` | Kou — Mouth of Nourishment & Swallowing Saliva |
+| `stomach` | node | `pinyin:wei`, `element:earth`, `source:huangdi-neijing` | Wei — Stomach & Transformation of Grain Essence |
+| `liver` | node | `pinyin:gan`, `element:wood`, `function:course-qi` | Gan — Liver of Smooth Qi Flow & Sinews |
+| `right_hand` | node | `pinyin:shou`, `limbs:si-zhi`, `source:huangdi-neijing` | Right Shou — Upper Limb & Qi-Blood Flow |
+| `left_hand` | node | `pinyin:shou`, `practice:xingqi`, `limbs:si-zhi` | Left Shou — Upper Limb in Circulating Breath |
+| `right_foot` | node | `pinyin:zu`, `limbs:si-zhi`, `source:huangdi-neijing` | Right Zu — Lower Limb & Grounded Circulation |
+| `left_foot` | node | `pinyin:zu`, `practice:xingqi`, `limbs:si-zhi` | Left Zu — Lower Limb & Bipedal Balance |
+
+## Classical Chinese Qigong & Yangsheng (`qigong.ts`)
+
+18 entities (3 regions + 15 nodes), 54 tag instances. Uses `pinyin:` for classical
+Chinese terms paired with two lowercase kebab-case tags per entity drawn from the
+Huangdi Neijing, Huangting Jing, and early Yangsheng/Xingqi sources.
+
+| Namespace | Meaning | # values |
+|---|---|---|
+| `pinyin:` | Transliterated classical Chinese anatomical or dantian term | 14 |
+| `zang:` `element:` `breath:` `source:` | Reused classical Chinese concept namespaces | 14 |
+| `orifice:` `practice:` `limbs:` `vision:` | Qigong/Yangsheng-specific concept keywords | 10 |
+
+## Gotchas
+
+- **Tags are dataset-local.** `thumos` is a `psyche:` value on the Phaedrus
+  diaphragm and a namespace key on the heart. `motion` appears under both `force:` and
+  `breath:`; `gravity` under both `descent:` and `pleasure:`. Don't assume a tag means
+  the same thing across sources.
+- **Letters are incomplete by design.** Only Sefer's 3 mothers and Hekhalot's nodes
+  carry `letter:`; the 7 doubles and 12 elementals encode the letter in the title only.
+- **Format is unvalidated.** Misspellings and inconsistent casing will pass Zod and
+  reach the UI. `makeSource` validates only unique ids and `region.contains` references.
+- **No tag-based filtering exists.** The API ignores tags when filtering (it doesn't
+  filter at all); the web app only displays them as pills.
+- **Don't rename existing tag values casually.** Consumers (including any external
+  client) receive them verbatim; a rename is a data change, not a schema change.
+- `value:` is a number rendered as a string; there is no numeric validation.
+
+## Adding tags
+
+1. Reuse an existing namespace when the meaning matches; introduce a new namespace only
+   for a genuinely new dimension.
+2. Use `key:value`, lowercase, and prefer kebab-case for multi-word values.
+3. Update this file in the same commit.
+4. If a tag becomes semantically load-bearing (filtering, styling, grouping), add it to
+   the schema/tests instead of leaving it free-form.
