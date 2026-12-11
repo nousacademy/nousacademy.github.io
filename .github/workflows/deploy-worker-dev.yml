@@ -1,4 +1,4 @@
-name: Deploy Worker (dev)
+name: Deploy Worker (dev → bodymap-api-dev)
 
 on:
   push:
@@ -17,4 +17,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: "apps/api"
-          command: "deploy"
+          command: "deploy --env dev"

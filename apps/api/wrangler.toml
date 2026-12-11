@@ -9,3 +9,14 @@ enabled = true
 invocation_logs = true
 
 # public API, no bindings needed yet
+
+# Development worker: deployed from the `dev` branch.
+# Production is the top-level worker above (deployed from `master`).
+[env.dev]
+name = "bodymap-api-dev"
+
+[env.dev.observability]
+enabled = true
+
+[env.dev.observability.logs]
+invocation_logs = true

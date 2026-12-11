@@ -127,13 +127,19 @@ non-allowlisted origins — do not rely on the permissive value.
 
 ### Config / deploy
 
-- `wrangler.toml`: `name = "bodymap-api"`, `main = "src/index.ts"`,
+- `wrangler.toml`: top-level `name = "bodymap-api"` is **production**; the
+  `[env.dev]` block declares **`bodymap-api-dev`**. `main = "src/index.ts"`,
   `compatibility_date = "2026-01-01"`, observability + invocation logs enabled.
-- `.github/workflows/deploy-worker-dev.yml` deploys the worker on pushes to `dev`.
-- `.github/workflows/deploy-worker.yml` deploys on pushes to `main`. **The repository's
-  production branch is `master` and there is no `main` branch**, so this workflow
-  likely never fires — confirm before relying on it.
-- Both need `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
+- `.github/workflows/deploy-worker-dev.yml` — pushes to **dev** run
+  `wrangler deploy --env dev` → `bodymap-api-dev`.
+- `.github/workflows/deploy-worker.yml` — pushes to **master** run `wrangler deploy`
+  → `bodymap-api` (production).
+- Worker URLs:
+  - prod: `https://bodymap-api.alex-elkan5-6b9.workers.dev`
+  - dev: `https://bodymap-api-dev.alex-elkan5-6b9.workers.dev`
+- Both workflows need `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
+- The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
+  uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.
 
 ### Commands (from `apps/api`)
 
@@ -273,10 +279,12 @@ Formatting: tabs, single quotes, no trailing commas, print width 100
 - Workflow: `.github/workflows/deploy-web.yml` builds and deploys to GitHub Pages on
   pushes to **master** (or manual `workflow_dispatch`). The repo's Pages site is set to
   `build_type: workflow`; the old legacy `master` branch build is no longer used.
-- Build-time env: `PUBLIC_API_BASE` is set in the workflow to the deployed worker URL
-  (`https://bodymap-api.alex-elkan5-6b9.workers.dev`). It is inlined into the bundle, so
-  changing the API host needs a rebuild. CORS in `apps/api/src/utils/cors.ts` must
-  allow the Pages origin (`https://nousacademy.github.io`) — already listed.
+- Build-time env: `PUBLIC_API_BASE` is set in the workflow to the **production** worker
+  (`https://bodymap-api.alex-elkan5-6b9.workers.dev`); the dev worker
+  (`https://bodymap-api-dev.alex-elkan5-6b9.workers.dev`) is for testing web builds
+  against unreleased API code. It is inlined into the bundle, so changing the API host
+  needs a rebuild. CORS in `apps/api/src/utils/cors.ts` must allow the Pages origin
+  (`https://nousacademy.github.io`) — already listed.
 - Prerender constraint: do **not** read `url.searchParams` during SSR. The app is a
   client-side shell, so URL-dependent state (the selected source) is read only when
   `browser` is true (see `header/SourceSelect.svelte`); the layout's `$effect` also runs
@@ -332,7 +340,6 @@ working.
   `apps/api/.gitignore`); don't commit it.
 - **CORS is origin-allowlisted**; serving the web app from any other origin requires
   editing `apps/api/src/utils/cors.ts`.
-- **`deploy-worker.yml` targets `main`**, but the repo's production branch is `master`.
 - `apps/web` has no tests; `apps/api` has the one known failing unit test described above.
 
 ## Change recipes

@@ -1,8 +1,8 @@
-name: Deploy Worker (apps/api)
+name: Deploy Worker (production → bodymap-api)
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "master" ]
     paths:
       - "apps/api/**"
       - ".github/workflows/deploy-worker.yml"
