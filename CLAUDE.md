@@ -110,7 +110,7 @@ Use the helpers in `src/utils/http.ts` (`missingParam`, `invalidParam`, `notFoun
   `dionysian`, `eleusinian`, `book_of_the_dead`, `tibetan_book_of_the_dead`, `qigong`
   are the ten ids. Filenames need not match ids (`egyptian_book_of_the_dead.ts` →
   `book_of_the_dead`).
-- The tag vocabulary (389 distinct `key:value` tags, free-form, rendered as UI pills) is
+- The tag vocabulary (411 distinct `key:value` tags across 181 entities, free-form, rendered as UI pills) is
   documented in **`src/sources/data/TAGS.md`** — update it when changing tags.
 - **`src/schema/bodymap.ts` is stale** (it still lists source id `'odyssey'`). Do not
   import it; use `src/schema/bodymap.zod.ts`.

@@ -34,7 +34,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-389 distinct tags, 522 instances, across 161 entities in 10 datasets.
+411 distinct tags, 591 instances, across 181 entities in 10 datasets.
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|
@@ -84,19 +84,19 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `rite:` | Ritual stage / action | eleusinian | 4 |
 | `emotion:` | Sacred affect | eleusinian, tibetan_book_of_the_dead | 3 |
 | `silence:` | Secrecy / silence | eleusinian | 2 |
-| `purification:` | Purification | eleusinian, book_of_the_dead | 3 |
+| `purification:` | Purification | eleusinian, book_of_the_dead | 4 |
 | `symbol:` | Cult symbol | eleusinian, book_of_the_dead | 2 |
 | `procession:` | Pilgrim route | eleusinian | 1 |
-| `egyptian:` | Transliterated Egyptian anatomical/funerary term | book_of_the_dead | 11 |
-| `hieroglyph:` | Lowercase Gardiner sign code (`d1`, `f34`, `d10`, …) | book_of_the_dead | 12 |
-| `deity:` | Named Egyptian deity | book_of_the_dead | 8 |
-| `afterlife:` | Afterlife topography / sustenance | book_of_the_dead | 5 |
+| `egyptian:` | Transliterated Egyptian anatomical/funerary term | book_of_the_dead | 14 |
+| `hieroglyph:` | Lowercase Gardiner sign code (`d1`, `f34`, `d10`, …) | book_of_the_dead | 14 |
+| `deity:` | Named Egyptian deity | book_of_the_dead | 9 |
+| `afterlife:` | Afterlife topography / sustenance | book_of_the_dead | 6 |
 | `soul:` | Egyptian soul components | book_of_the_dead | 2 |
 | `judgment:` | Weighing / judgment | book_of_the_dead | 3 |
 | `canopic:` | Canopic guardianship | book_of_the_dead | 1 |
 | `protection:` | Protective spell / ward | book_of_the_dead | 1 |
 | `threshold:` | Gate / passage | book_of_the_dead | 1 |
-| `tibetan:` | Transliterated Tibetan anatomical/doctrinal term | tibetan_book_of_the_dead | 13 |
+| `tibetan:` | Transliterated Tibetan anatomical/doctrinal term | tibetan_book_of_the_dead | 14 |
 | `bardo:` | Bardo stage | tibetan_book_of_the_dead | 3 |
 | `deities:` | Deity class | tibetan_book_of_the_dead | 2 |
 | `buddha:` | Buddha family | tibetan_book_of_the_dead | 2 |
@@ -111,11 +111,12 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `karma:` | Karmic propulsion | tibetan_book_of_the_dead | 1 |
 | `liberation:` | Liberation | tibetan_book_of_the_dead | 1 |
 | `transference:` | Transference (phowa) | tibetan_book_of_the_dead | 1 |
-| `pinyin:` | Hanyu Pinyin term (organ, dantian, orifice) | qigong | 13 |
+| `pinyin:` | Hanyu Pinyin term (organ, dantian, orifice) | qigong | 20 |
 | `zang:` | Zang / Fu organ pairing | qigong | 5 |
 | `source:` | Classical text cited | qigong | 3 |
 | `practice:` | Qigong practice | qigong | 2 |
-| `function:` | Physiological function | qigong | 1 |
+| `function:` | Physiological function | qigong | 6 |
+| `essence:` | Essence (jing) | qigong | 1 |
 | `limbs:` | Limbs | qigong | 1 |
 | `orifice:` | Sensory orifice (qi qiao) | qigong | 1 |
 | `force:` `eros:` `logos:` `alignment:` `desire:` `mirror:` `pleasure:` | Phaedrus-only concept keywords (one value each) | phaedrus | 7 |
@@ -175,19 +176,19 @@ Values per namespace:
 - `rite:` dromena, nesteia, password, synthema
 - `emotion:` anger, awe, phrike
 - `silence:` arrheton, key
-- `purification:` natron, sea, water
+- `purification:` libation, natron, sea, water
 - `symbol:` wedjat, wheat-ear
-- `egyptian:` drt, fnd, ib, irt, khet, mist, msdr, r, rd, taw, tp
-- `hieroglyph:` d1, d4, d10, d19, d21, d46, d58, f21, f32, f34, f44, p5
-- `deity:` atum, horus, imsety, isis, osiris, ptah, ra, thoth
-- `afterlife:` akhet, gates, nourishment, reed-fields, sustenance
+- `egyptian:` drt, fnd, ggt, ib, inh, irt, khet, mht, mist, msdr, r, rd, taw, tp
+- `hieroglyph:` d1, d4, d10, d19, d21, d46, d52, d58, f21, f32, f34, f44, f51, p5
+- `deity:` atum, horus, imsety, isis, osiris, ptah, qebehsenuef, ra, thoth
+- `afterlife:` akhet, gates, nourishment, reed-fields, sustenance, wholeness
 - `soul:` ba, ka
 - `judgment:` hearing, maat, scale
 - `canopic:` guardian
 - `protection:` spell-42
 - `threshold:` passage
 - `tibetan:` byung-ba, dung-khang, kha, mchin-pa, mig, pho-ba, phyag, rlung, rna-ba,
-  snying-ga, thig-le, zhabs
+  smin-ma, snying-ga, thig-le, zhabs
 - `bardo:` chikhai, chonyid, sidpa
 - `deities:` peaceful, wrathful
 - `buddha:` amitabha, vairocana
@@ -202,11 +203,14 @@ Values per namespace:
 - `karma:` wandering
 - `liberation:` hearing
 - `transference:` phowa
-- `pinyin:` bi, er, fei, gan, kou, mu, shang-dantian, shou, wei, xia-dantian, xin, zhong-dantian, zu
+- `pinyin:` bi, da-chang, dan, er, fei, gan, kou, mei, mu, pang-guang, pi, shang-dantian,
+  shen, shou, wei, xia-dantian, xiao-chang, xin, zhong-dantian, zu
 - `zang:` fei, gan, pi-wei, shen, xin-fei
 - `source:` huangdi-neijing, huangting-jing, suwen
 - `practice:` saliva, xingqi
-- `function:` course-qi
+- `function:` convey-waste, course-qi, decision, separate-pure-impure,
+  store-discharge-fluid, transport-qi
+- `essence:` jing
 - `limbs:` si-zhi
 - `orifice:` qi-qiao
 - `procession:` hiera-hodos
@@ -440,21 +444,9 @@ Breakdown: `greek:` 13; reused concept namespaces 23 values (`vision:` 3, `speec
 | `right_foot` | node | `greek:pous`, `procession:hiera-hodos`, `ascent:telesterion` | Right Pous — Step Along the Sacred Way |
 | `left_foot` | node | `greek:pous`, `ritual:gephyrismos`, `descent:threshold` | Left Pous — Crossing the Bridge of Gephyrismos |
 
-## Egyptian Book of the Dead (`book_of_the_dead.ts`)
+## Egyptian Book of the Dead (`egyptian_book_of_the_dead.ts`)
 
-18 entities (3 regions + 15 nodes), 72 tag instances, 58 distinct tags. Every entity
-carries four tags: one `egyptian:` transliteration, one `hieroglyph:` Gardiner sign code,
-and two concept tags. Bilateral terms repeat (`irt`, `msdr`, `fnd`, `drt`, `rd`), so 18
-`egyptian:` instances use 11 distinct values and 18 `hieroglyph:` instances use 12 (the
-two ears share `f21`, the two nostrils `d19`, the two hands `d46`, the two feet `d58`).
-Note the file name is `egyptian_book_of_the_dead.ts` but the source **id** is
-`book_of_the_dead`.
-
-Breakdown of 58: new namespaces 44 (`egyptian:` 11, `hieroglyph:` 12, `deity:` 8,
-`afterlife:` 5, `judgment:` 3, `soul:` 2, `canopic:` 1, `protection:` 1, `threshold:` 1);
-new values in existing namespaces 12 (`ritual:` 4, `breath:` 2, `memory:` 1, `motion:` 1,
-`purification:` 1, `rebirth:` 1, `speech:` 1, `symbol:` 1); plus 2 values that already
-existed verbatim (`vision:light`, `ritual:incense`). 44 + 12 + 2 = 58.
+27 entities (3 regions + 24 nodes), 108 tag instances, 66 distinct tags. Labels: `Egyptian Book of the Dead`, font `Noto Sans Egyptian Hieroglyphs`.
 
 | Entity | Type | Tags | Title |
 |---|---|---|---|
@@ -470,8 +462,17 @@ existed verbatim (`vision:light`, `ritual:incense`). 44 + 12 + 2 = 58.
 | `left_nostril` | node | `egyptian:fnd`, `hieroglyph:d19`, `breath:north-wind`, `afterlife:sustenance` | Left Fnd — Portal of the Sweet North Wind |
 | `right_nostril` | node | `egyptian:fnd`, `hieroglyph:d19`, `ritual:incense`, `purification:natron` | Right Fnd — Scent of Incense & Sacred Resin |
 | `mouth` | node | `egyptian:r`, `hieroglyph:d21`, `ritual:opening-mouth`, `speech:heka` | R — Mouth of Heka & Offering |
+| `left_eyebrow` | node | `egyptian:inh`, `hieroglyph:d4`, `vision:light`, `protection:spell-42` | Left Inh — Brow Over the Eye of Horus |
+| `right_eyebrow` | node | `egyptian:inh`, `hieroglyph:d4`, `deity:ra`, `afterlife:akhet` | Right Inh — Brow & Solar Gaze Toward the Horizon |
 | `stomach` | node | `egyptian:khet`, `hieroglyph:f32`, `deity:imsety`, `afterlife:nourishment` | Khet — Vessel of Sustenance & Canopic Care |
 | `liver` | node | `egyptian:mist`, `hieroglyph:f44`, `deity:imsety`, `canopic:guardian` | Mist — Liver Under Imsety’s Guard |
+| `gall_bladder` | node | `egyptian:khet`, `hieroglyph:f32`, `protection:spell-42`, `afterlife:wholeness` | Inner Viscera — Gallbladder & Bodily Integrity |
+| `spleen` | node | `egyptian:khet`, `hieroglyph:f32`, `protection:spell-42`, `rebirth:maa-kheru` | Inner Viscera — Spleen & Continuity of Form |
+| `small_intestine` | node | `egyptian:mht`, `hieroglyph:f51`, `deity:qebehsenuef`, `canopic:guardian` | Mht — Small Intestine & Upper Canal Care |
+| `large_intestine` | node | `egyptian:mht`, `hieroglyph:f51`, `deity:qebehsenuef`, `afterlife:sustenance` | Mht — Large Intestine & Lower Canal Care |
+| `bladder` | node | `egyptian:khet`, `hieroglyph:d52`, `purification:libation`, `protection:spell-42` | Inner Viscera — Bladder & Fluid Purification |
+| `left_kidney` | node | `egyptian:ggt`, `hieroglyph:f51`, `protection:spell-42`, `afterlife:wholeness` | Left Ggt — Left Kidney & Vital Preservation |
+| `right_kidney` | node | `egyptian:ggt`, `hieroglyph:f51`, `protection:spell-42`, `rebirth:maa-kheru` | Right Ggt — Right Kidney & Bodily Completeness |
 | `right_hand` | node | `egyptian:drt`, `hieroglyph:d46`, `ritual:offering`, `deity:ptah` | Right Drt — Hand of Craft & Presentation |
 | `left_hand` | node | `egyptian:drt`, `hieroglyph:d46`, `ritual:amulet`, `protection:spell-42` | Left Drt — Hand of Amulet & Ward |
 | `right_foot` | node | `egyptian:rd`, `hieroglyph:d58`, `afterlife:reed-fields`, `motion:stride` | Right Rd — Step into the Field of Reeds |
@@ -479,18 +480,7 @@ existed verbatim (`vision:light`, `ritual:incense`). 44 + 12 + 2 = 58.
 
 ## Tibetan Book of the Dead (`tibetan_book_of_the_dead.ts`)
 
-18 entities (3 regions + 15 nodes), 54 tag instances, 49 distinct tags. Most entities
-carry three tags (`tibetan:` transliteration + two concept tags). Bilateral terms repeat
-(`mig`, `rna-ba`, `sna`, `phyag`, `zhabs`), so 18 `tibetan:` instances use 13 distinct
-values. Namespaces used here and nowhere else: `tibetan`, `bardo`, `buddha`, `channel`,
-`compassion`, `deities`, `dissolution`, `element`, `energy`, `instruction`, `karma`,
-`liberation`, `luminosity`, `transference`, `wisdom`.
-
-Breakdown of 49: new namespaces 41 (`tibetan:` 13, `dissolution:` 4, `element:` 4,
-`bardo:` 3, `buddha:` 2, `channel:` 2, `deities:` 2, `energy:` 2, `luminosity:` 2,
-`wisdom:` 2, `compassion:`/`instruction:`/`karma:`/`liberation:`/`transference:` 1 each);
-new values in existing namespaces 8 (`ritual:` 2, then `ascent:`, `descent:`, `emotion:`,
-`sound:`, `speech:`, `vision:` 1 each). 41 + 8 = 49.
+20 entities (3 regions + 17 nodes), 60 tag instances, 50 distinct tags. Labels: `Tibetan Book of the Dead (Bardo Thödol)`, font `Noto Sans Tibetan`.
 
 | Entity | Type | Tags | Title |
 |---|---|---|---|
@@ -506,6 +496,8 @@ new values in existing namespaces 8 (`ritual:` 2, then `ascent:`, `descent:`, `e
 | `left_nostril` | node | `tibetan:sna`, `channel:rkang-ma`, `energy:lunar` | Left Sna — Lunar Channel (Rkyang-Ma) |
 | `right_nostril` | node | `tibetan:sna`, `channel:ro-ma`, `energy:solar` | Right Sna — Solar Channel (Ro-Ma) |
 | `mouth` | node | `tibetan:kha`, `speech:mantra`, `dissolution:dryness` | Kha — Seat of Mantra & Drying of Fluids |
+| `left_eyebrow` | node | `tibetan:smin-ma`, `bardo:chonyid`, `luminosity:five-lights` | Left Smin-Ma — Brow Arch & Emerging Luminosity |
+| `right_eyebrow` | node | `tibetan:smin-ma`, `deities:wrathful`, `bardo:chonyid` | Right Smin-Ma — Brow Arch & Wrathful Vision |
 | `stomach` | node | `tibetan:pho-ba`, `element:fire`, `dissolution:warmth` | Pho-Ba — Digestive Fire & Withdrawal of Heat |
 | `liver` | node | `tibetan:mchin-pa`, `emotion:anger`, `wisdom:mirror-like` | Mchin-Pa — Transmutation of Anger into Mirror-Like Wisdom |
 | `right_hand` | node | `tibetan:phyag`, `ritual:mudra`, `compassion:skillful-means` | Right Phyag — Gesture of Fearlessness & Skillful Means |
@@ -515,16 +507,16 @@ new values in existing namespaces 8 (`ritual:` 2, then `ascent:`, `descent:`, `e
 
 ## Classical Chinese Qigong & Yangsheng (`qigong.ts`)
 
-18 entities (3 regions + 15 nodes), 54 tag instances, 34 distinct tags. Every entity
-carries exactly three tags: one `pinyin:` term, then two concept tags. Bilateral terms
-repeat (`mu`, `er`, `bi`, `shou`, `zu`), so 18 `pinyin:` instances use 13 distinct
-values. Namespaces used here and nowhere else: `pinyin`, `zang`, `source`, `practice`,
-`function`, `limbs`, `orifice`.
+27 entities (3 regions + 24 nodes), 81 tag instances, 47 distinct tags. Most entities
+carry three tags (`pinyin:` term + two concept tags); the three regions carry four tags.
+Bilateral terms repeat (`mu`, `er`, `bi`, `mei`, `shou`, `zu`, `shen`), so 27 `pinyin:`
+instances use 20 distinct values. Namespaces used here and nowhere else: `pinyin`,
+`zang`, `source`, `practice`, `function`, `essence`, `limbs`, `orifice`.
 
-Breakdown of 34: new namespaces 26 (`pinyin:` 13, `zang:` 5, `source:` 3,
-`practice:` 2, `function:`/`limbs:`/`orifice:` 1 each); new values in existing
+Breakdown of 47: new namespaces 39 (`pinyin:` 20, `function:` 6, `zang:` 5, `source:` 3,
+`practice:` 2, `essence:`/`limbs:`/`orifice:` 1 each); new values in existing
 namespaces 5 (`breath:` 2, `element:` 2, `vision:` 1); 3 values already existed verbatim
-(`element:earth`, `element:fire`, `element:water`). 26 + 5 + 3 = 34.
+(`element:earth`, `element:fire`, `element:water`). 39 + 5 + 3 = 47.
 
 | Entity | Type | Tags | Title |
 |---|---|---|---|
@@ -540,24 +532,21 @@ namespaces 5 (`breath:` 2, `element:` 2, `vision:` 1); 3 values already existed 
 | `left_nostril` | node | `pinyin:bi`, `zang:fei`, `breath:xingqi` | Left Bi — Nasal Gate of Breath & Qi |
 | `right_nostril` | node | `pinyin:bi`, `element:metal`, `source:huangdi-neijing` | Right Bi — Lung Orifice & Scent Discrimination |
 | `mouth` | node | `pinyin:kou`, `zang:pi-wei`, `practice:saliva` | Kou — Mouth of Nourishment & Swallowing Saliva |
+| `left_eyebrow` | node | `pinyin:mei`, `orifice:qi-qiao`, `source:huangting-jing` | Left Mei — Upper Brow Gate & Inner Illumination |
+| `right_eyebrow` | node | `pinyin:mei`, `zang:gan`, `element:wood` | Right Mei — Paired Brow & Wood/Visual Clarity |
 | `stomach` | node | `pinyin:wei`, `element:earth`, `source:huangdi-neijing` | Wei — Stomach & Transformation of Grain Essence |
 | `liver` | node | `pinyin:gan`, `element:wood`, `function:course-qi` | Gan — Liver of Smooth Qi Flow & Sinews |
+| `gall_bladder` | node | `pinyin:dan`, `element:wood`, `function:decision` | Dan — Gallbladder & Upright Resolution |
+| `spleen` | node | `pinyin:pi`, `element:earth`, `function:transport-qi` | Pi — Spleen Governing Transport & Flesh |
+| `small_intestine` | node | `pinyin:xiao-chang`, `element:fire`, `function:separate-pure-impure` | Xiao Chang — Small Intestine & Sorting Essence from Waste |
+| `large_intestine` | node | `pinyin:da-chang`, `element:metal`, `function:convey-waste` | Da Chang — Large Intestine & Conveying Dregs |
+| `bladder` | node | `pinyin:pang-guang`, `element:water`, `function:store-discharge-fluid` | Pang Guang — Bladder & Qi Transformation of Fluids |
+| `left_kidney` | node | `pinyin:shen`, `element:water`, `essence:jing` | Left Shen — Kidney Root of Water & Essence |
+| `right_kidney` | node | `pinyin:shen`, `element:water`, `source:huangting-jing` | Right Shen — Paired Kidney & Inner Contemplation |
 | `right_hand` | node | `pinyin:shou`, `limbs:si-zhi`, `source:huangdi-neijing` | Right Shou — Upper Limb & Qi-Blood Flow |
 | `left_hand` | node | `pinyin:shou`, `practice:xingqi`, `limbs:si-zhi` | Left Shou — Upper Limb in Circulating Breath |
 | `right_foot` | node | `pinyin:zu`, `limbs:si-zhi`, `source:huangdi-neijing` | Right Zu — Lower Limb & Grounded Circulation |
 | `left_foot` | node | `pinyin:zu`, `practice:xingqi`, `limbs:si-zhi` | Left Zu — Lower Limb & Bipedal Balance |
-
-## Classical Chinese Qigong & Yangsheng (`qigong.ts`)
-
-18 entities (3 regions + 15 nodes), 54 tag instances. Uses `pinyin:` for classical
-Chinese terms paired with two lowercase kebab-case tags per entity drawn from the
-Huangdi Neijing, Huangting Jing, and early Yangsheng/Xingqi sources.
-
-| Namespace | Meaning | # values |
-|---|---|---|
-| `pinyin:` | Transliterated classical Chinese anatomical or dantian term | 14 |
-| `zang:` `element:` `breath:` `source:` | Reused classical Chinese concept namespaces | 14 |
-| `orifice:` `practice:` `limbs:` `vision:` | Qigong/Yangsheng-specific concept keywords | 10 |
 
 ## Gotchas
 
