@@ -24,7 +24,8 @@ export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = 
   qigong: async () => (await import('./data/qigong')).qigong,
   plutarch_isis_osiris: async () =>
     (await import('./data/plutarch_isis_osiris')).plutarchIsisOsiris,
-  neoplatonism_microcosm: async () => (await import('./data/neoplatonism')).neoplatonism
+  neoplatonism_microcosm: async () => (await import('./data/neoplatonism')).neoplatonism,
+  mysteries_of_isis: async () => (await import('./data/mysteries_of_isis')).mysteriesOfIsis
 };
 
 // Cache built SourceModules per isolate

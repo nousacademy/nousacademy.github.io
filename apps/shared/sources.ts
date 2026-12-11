@@ -24,7 +24,8 @@ export const SOURCE_IDS = [
   'tibetan_book_of_the_dead',
   'qigong',
   'plutarch_isis_osiris',
-  'neoplatonism_microcosm'
+  'neoplatonism_microcosm',
+  'mysteries_of_isis'
 ] as const;
 
 export type SourceId = (typeof SOURCE_IDS)[number];
@@ -83,6 +84,10 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
   },
   neoplatonism_microcosm: {
     label: 'Neoplatonism — Microcosm',
+    regions: ['front']
+  },
+  mysteries_of_isis: {
+    label: 'Mysteries of Isis',
     regions: ['front']
   }
 };
