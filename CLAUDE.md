@@ -54,7 +54,8 @@ apps/
     │       ├── styles/      bodymap.css
     │       └── types/       bodymap.ts, sources.ts
     ├── static/svg/          human-body-front.svg (class names are the API contract)
-    └── vite.config.ts       dev proxy /api → :8787; fs.allow for apps/shared
+    └── vite.config.ts       dev proxy /api → :8787; fs.allow for apps/shared;
+                             ssr.noExternal for bits-ui
 ```
 
 ---
@@ -161,14 +162,15 @@ Tests:
 
 ## apps/web — SvelteKit
 
-**Stack:** SvelteKit 2.5.0, Vite 5.4, Svelte 5.48 at runtime, TypeScript strict,
-Prettier + ESLint. Components are written in **legacy Svelte 4 syntax**
-(`export let`, `$:`, `on:click`, writable stores). Keep new components in that style
-rather than mixing runes.
+**Stack:** SvelteKit 2.70, Vite 5.4, Svelte 5.60, TypeScript strict, Prettier +
+ESLint. UI primitives come from **bits-ui 2** (headless Svelte 5 components).
+Components are written in **legacy Svelte 4 syntax** (`export let`, `$:`, `on:click`,
+writable stores); consuming runes-based libraries like bits-ui from legacy components
+is supported — keep new components in that style rather than mixing runes.
 
-`package.json` is inconsistent: `svelte` appears as both `^5.45.6` (devDependencies)
-and `4.2.19` (dependencies); the lockfile resolves **5.48.0**. Trust the lockfile, and
-use `npm ci`.
+`vite.config.ts` sets `ssr.noExternal: ['bits-ui']` because bits-ui ships raw `.svelte`
+modules; without it SSR fails with `ERR_UNKNOWN_FILE_EXTENSION`. Keep that setting when
+importing other `.svelte`-shipping packages.
 
 ### Routes
 
@@ -210,9 +212,12 @@ element never render a hotspot. `region` entities are clickable too (handling of
 
 ### Info modal
 
-`src/lib/components/InfoModal.svelte` is the active detail UI, used by both routes:
-dimmed fixed backdrop, centered white card, title/tags/description, close button,
-backdrop click and Escape to close, focus trap, body scroll lock, reduced-motion safe.
+`src/lib/components/InfoModal.svelte` is the active detail UI, used by both routes.
+It is built on **bits-ui `Dialog`** (`Dialog.Root/Portal/Overlay/Content/Title/
+Description/Close`), which provides the focus trap, Escape/outside-click dismissal,
+and body scroll lock. It is portalled to `document.body`, so its CSS uses `:global(...)`
+selectors (scoped styles would not match portalled content) with global keyframes.
+Reduced-motion safe; the close button receives initial focus.
 
 ### API base URL and dev proxy
 
