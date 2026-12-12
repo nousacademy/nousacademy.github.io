@@ -152,6 +152,27 @@
 	color: #3d3832;
 }
 
+.ms-letter {
+	appearance: none;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: none;
+	font: inherit;
+	color: inherit;
+	line-height: inherit;
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.ms-letter:hover,
+.ms-letter:focus-visible {
+	background: #f2ede5;
+	color: #1d1a16;
+	outline: none;
+	box-shadow: 0 0 0 2px #1d1a16;
+}
+
 @media (max-width: 520px) {
 	.ms-page {
 		padding: 20px 12px 32px;

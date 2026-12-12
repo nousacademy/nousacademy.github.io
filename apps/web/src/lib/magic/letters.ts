@@ -13,18 +13,167 @@ export const DEFAULT_LETTER_SYSTEM: LetterSystemId = 'arabic';
 // characters (U+10900–U+10915) that descend from it, carrying the same
 // gematria values: 1–9, the tens 10–90 and the hundreds 100–400.
 const PHOENICIAN: Record<number, string> = {
-	1: '𐤀', 2: '𐤁', 3: '𐤂', 4: '𐤃', 5: '𐤄', 6: '𐤅', 7: '𐤆', 8: '𐤇', 9: '𐤈',
-	10: '𐤉', 20: '𐤊', 30: '𐤋', 40: '𐤌', 50: '𐤍', 60: '𐤎', 70: '𐤏', 80: '𐤐', 90: '𐤑',
-	100: '𐤒', 200: '𐤓', 300: '𐤔', 400: '𐤕'
+	1: '𐤀',
+	2: '𐤁',
+	3: '𐤂',
+	4: '𐤃',
+	5: '𐤄',
+	6: '𐤅',
+	7: '𐤆',
+	8: '𐤇',
+	9: '𐤈',
+	10: '𐤉',
+	20: '𐤊',
+	30: '𐤋',
+	40: '𐤌',
+	50: '𐤍',
+	60: '𐤎',
+	70: '𐤏',
+	80: '𐤐',
+	90: '𐤑',
+	100: '𐤒',
+	200: '𐤓',
+	300: '𐤔',
+	400: '𐤕'
 };
 
 // Ionian (Milesian) numerals: the full 27-character set, including digamma (6),
 // koppa (90) and sampi (900). Upper case, matching the inscription convention.
 const GREEK_IONIAN: Record<number, string> = {
-	1: 'Α', 2: 'Β', 3: 'Γ', 4: 'Δ', 5: 'Ε', 6: 'Ϝ', 7: 'Ζ', 8: 'Η', 9: 'Θ',
-	10: 'Ι', 20: 'Κ', 30: 'Λ', 40: 'Μ', 50: 'Ν', 60: 'Ξ', 70: 'Ο', 80: 'Π', 90: 'Ϟ',
-	100: 'Ρ', 200: 'Σ', 300: 'Τ', 400: 'Υ', 500: 'Φ', 600: 'Χ', 700: 'Ψ', 800: 'Ω',
+	1: 'Α',
+	2: 'Β',
+	3: 'Γ',
+	4: 'Δ',
+	5: 'Ε',
+	6: 'Ϝ',
+	7: 'Ζ',
+	8: 'Η',
+	9: 'Θ',
+	10: 'Ι',
+	20: 'Κ',
+	30: 'Λ',
+	40: 'Μ',
+	50: 'Ν',
+	60: 'Ξ',
+	70: 'Ο',
+	80: 'Π',
+	90: 'Ϟ',
+	100: 'Ρ',
+	200: 'Σ',
+	300: 'Τ',
+	400: 'Υ',
+	500: 'Φ',
+	600: 'Χ',
+	700: 'Ψ',
+	800: 'Ω',
 	900: 'Ϡ'
+};
+
+/**
+ * Cratylus letter-etymology entries, keyed by the Ionian numeral glyph.
+ * `mimema` is the phonetic imitation of the letter's sound (Cratylus
+ * 426c–427d); `formRelation` is the provisional ontological pole it is made to
+ * stand for, including where Cratylus 439a–440e / Phaedo mark its limits.
+ */
+export interface GreekLetterMeaning {
+	name: string;
+	value: number;
+	mimema: string;
+	formRelation: string;
+}
+
+export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
+	Ρ: {
+		name: 'Rho',
+		value: 100,
+		mimema: 'Flow, motion, agitation',
+		formRelation:
+			'Becoming / Flux (genesis / kinesis) — the sensible stream that Cratylus 439d–440c shows cannot replace stable Forms.'
+	},
+	Ι: {
+		name: 'Iota',
+		value: 10,
+		mimema: 'Subtlety, fineness penetrating all',
+		formRelation:
+			'Pervasion / Intelligible Penetration — subtle ordering reaching through particulars without becoming their Form.'
+	},
+	Φ: {
+		name: 'Phi',
+		value: 500,
+		mimema: 'Breath, blowing, seething, agitation',
+		formRelation: 'Dynamic / Pneumatic Motion — active breath/agitation in sensible processes.'
+	},
+	Ψ: {
+		name: 'Psi',
+		value: 700,
+		mimema: 'Breath, blowing, seething, agitation',
+		formRelation: 'Dynamic / Pneumatic Motion — active breath/agitation in sensible processes.'
+	},
+	Σ: {
+		name: 'Sigma',
+		value: 200,
+		mimema: 'Breath, blowing, seething, agitation',
+		formRelation: 'Dynamic / Pneumatic Motion — active breath/agitation in sensible processes.'
+	},
+	Ζ: {
+		name: 'Zeta',
+		value: 7,
+		mimema: 'Breath, blowing, seething, agitation',
+		formRelation: 'Dynamic / Pneumatic Motion — active breath/agitation in sensible processes.'
+	},
+	Δ: {
+		name: 'Delta',
+		value: 4,
+		mimema: 'Binding, holding fast, rest/stasis',
+		formRelation:
+			'Stability / Limit (Peras) — arresting endless flux so a thing has definite character (Cratylus 439e–440a leans toward stable being).'
+	},
+	Τ: {
+		name: 'Tau',
+		value: 300,
+		mimema: 'Binding, holding fast, rest/stasis',
+		formRelation:
+			'Stability / Limit (Peras) — arresting endless flux so a thing has definite character (Cratylus 439e–440a leans toward stable being).'
+	},
+	Λ: {
+		name: 'Lambda',
+		value: 30,
+		mimema: 'Smooth gliding / liquid slip',
+		formRelation: 'Continuous Transition — smooth passage between states in sensible occurrence.'
+	},
+	Γ: {
+		name: 'Gamma',
+		value: 3,
+		mimema: 'Internal check stopping a glide',
+		formRelation: 'Boundary / Restraint — imposing a stop/limit on an unbounded glide.'
+	},
+	Ν: {
+		name: 'Nu',
+		value: 50,
+		mimema: 'Inwardness / interiority',
+		formRelation:
+			'Interiority / Substance-ward Turn — inward depth contrasted with outward projection.'
+	},
+	Α: {
+		name: 'Alpha',
+		value: 1,
+		mimema: 'Largeness / greatness',
+		formRelation:
+			'Magnitude / Bigness — participating in the Form of the Large (to mega, cf. Phaedo 100b–102d) without being Largeness itself.'
+	},
+	Η: {
+		name: 'Eta',
+		value: 8,
+		mimema: 'Length / elongation',
+		formRelation: 'Extension / Length — linear/extended measure in sensible things.'
+	},
+	Ο: {
+		name: 'Omicron',
+		value: 70,
+		mimema: 'Roundness / circularity',
+		formRelation:
+			'Circularity / Totality — sensible roundness/wholeness (echoing Timaeus spherical order in later Platonic synthesis).'
+	}
 };
 
 const LATIN: Record<number, string> = Object.fromEntries(

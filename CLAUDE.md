@@ -224,7 +224,10 @@ importing other `.svelte`-shipping packages.
   ΠΑ); Greek uses the capital Ionian/Milesian 27-letter set. The subtitle repeats the
   selected system for the grid order and magic constant. On this route the header
   swaps its Knowledge-set select for the **Numerals** select (`LetterSelect.svelte`,
-  `?letters=arabic|phoenician|greek|latin`, default `arabic`).
+  `?letters=arabic|phoenician|greek|latin`, default `arabic`). Greek letters with
+  Cratylus data (`GREEK_LETTER_MEANINGS` in `lib/magic/letters.ts`) are buttons in the
+  grid; clicking one opens `InfoModal` with the `mimema` (Cratylus 426c–427d sound/
+  quality) and `formRelation` (ontological pole) sections kept separate.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,
@@ -268,12 +271,14 @@ element never render a hotspot. `region` entities are clickable too (handling of
 
 ### Info modal
 
-`src/lib/components/InfoModal.svelte` is the active detail UI, used by both routes.
-It is built on **bits-ui `Dialog`** (`Dialog.Root/Portal/Overlay/Content/Title/
-Description/Close`), which provides the focus trap, Escape/outside-click dismissal,
-and body scroll lock. It is portalled to `document.body`, so its CSS uses `:global(...)`
-selectors (scoped styles would not match portalled content) with global keyframes.
-Reduced-motion safe; the close button receives initial focus.
+`src/lib/components/InfoModal.svelte` is the active detail UI, used by both routes and
+the Magic Squares page. It takes an `InfoContent` (`title`, `description`, optional
+`tags` and `sections: { label, text }[]`); bodymap `BodyEntity` values satisfy it
+structurally. It is built on **bits-ui `Dialog`** (`Dialog.Root/Portal/Overlay/Content/
+Title/Description/Close`), which provides the focus trap, Escape/outside-click
+dismissal, and body scroll lock. It is portalled to `document.body`, so its CSS uses
+`:global(...)` selectors (scoped styles would not match portalled content) with global
+keyframes. Reduced-motion safe; the close button receives initial focus.
 
 ### API base URL and dev proxy
 

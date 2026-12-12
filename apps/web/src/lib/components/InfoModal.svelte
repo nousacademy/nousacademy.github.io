@@ -1,8 +1,19 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
-	import type { BodyEntity } from '$lib/types/bodymap';
 
-	export let entity: BodyEntity;
+	interface InfoSection {
+		label: string;
+		text: string;
+	}
+
+	interface InfoContent {
+		title: string;
+		description: string;
+		tags?: string[];
+		sections?: InfoSection[];
+	}
+
+	export let entity: InfoContent;
 	export let onClose: () => void;
 </script>
 
@@ -36,6 +47,13 @@
 			<Dialog.Description id="info-modal-desc" class="modal-desc">
 				{entity.description}
 			</Dialog.Description>
+
+			{#each entity.sections ?? [] as section}
+				<section class="modal-section">
+					<h3 class="modal-section-label">{section.label}</h3>
+					<p class="modal-section-text">{section.text}</p>
+				</section>
+			{/each}
 		</Dialog.Content>
 	</Dialog.Portal>
 </Dialog.Root>
@@ -115,6 +133,27 @@
 
 	:global(.modal-desc) {
 		margin: 16px 0 0;
+		line-height: 1.6;
+		color: #222;
+	}
+
+	:global(.modal-section) {
+		margin-top: 16px;
+		padding-top: 14px;
+		border-top: 1px solid #eee;
+	}
+
+	:global(.modal-section-label) {
+		margin: 0 0 6px;
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: #777;
+	}
+
+	:global(.modal-section-text) {
+		margin: 0;
 		line-height: 1.6;
 		color: #222;
 	}
