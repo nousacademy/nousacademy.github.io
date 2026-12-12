@@ -1,12 +1,13 @@
-export type LetterSystemId = 'hebrew' | 'greek' | 'latin';
+export type LetterSystemId = 'arabic' | 'hebrew' | 'greek' | 'latin';
 
 export const LETTER_SYSTEMS: { id: LetterSystemId; label: string }[] = [
+	{ id: 'arabic', label: 'Arabic numerals' },
 	{ id: 'hebrew', label: 'Hebrew' },
 	{ id: 'greek', label: 'Greek (Ionian)' },
 	{ id: 'latin', label: 'Latin' }
 ];
 
-export const DEFAULT_LETTER_SYSTEM: LetterSystemId = 'hebrew';
+export const DEFAULT_LETTER_SYSTEM: LetterSystemId = 'arabic';
 
 const HEBREW: Record<number, string> = {
 	1: 'א', 2: 'ב', 3: 'ג', 4: 'ד', 5: 'ה', 6: 'ו', 7: 'ז', 8: 'ח', 9: 'ט',
@@ -27,7 +28,7 @@ const LATIN: Record<number, string> = Object.fromEntries(
 	Array.from({ length: 26 }, (_, i) => [i + 1, String.fromCharCode(65 + i)])
 );
 
-const MAPS: Record<LetterSystemId, Record<number, string>> = {
+const MAPS: Record<Exclude<LetterSystemId, 'arabic'>, Record<number, string>> = {
 	hebrew: HEBREW,
 	greek: GREEK_IONIAN,
 	latin: LATIN
@@ -35,17 +36,19 @@ const MAPS: Record<LetterSystemId, Record<number, string>> = {
 
 /** Letter equivalent for a number, or null when the system has no letter for it. */
 export function letterForNumber(n: number, system: LetterSystemId): string | null {
+	if (system === 'arabic') return Number.isInteger(n) && n > 0 ? String(n) : null;
 	return MAPS[system]?.[n] ?? null;
 }
 
 /**
- * Numeral written as letters for any number. Single letters are used where the
- * system has a value for it; otherwise the number is composed from the largest
- * available values (e.g. 81 → פ א in Hebrew, ΠΑ in Greek). Latin has no
- * composite numerals, so > 26 returns null.
+ * Numeral written as letters for any number, or as plain decimal digits for
+ * 'arabic'. Single letters are used where the system has a value for it;
+ * otherwise the number is composed from the largest available values (e.g.
+ * 81 → פ א in Hebrew, ΠΑ in Greek).
  */
 export function numeralForNumber(n: number, system: LetterSystemId): string | null {
 	if (!Number.isInteger(n) || n < 1) return null;
+	if (system === 'arabic') return String(n);
 	const map = MAPS[system];
 	const direct = map?.[n];
 	if (direct) return direct;

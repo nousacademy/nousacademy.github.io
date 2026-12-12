@@ -68,11 +68,11 @@
 			{#each row as value}
 				{@const glyph = numeralForNumber(value, system)}
 				<div class="ms-cell" title={`${value}`}>
-					{#if glyph}
+					{#if system === 'arabic' || !glyph}
+						<span class="ms-glyph ms-glyph--number">{value}</span>
+					{:else}
 						<span class="ms-glyph">{glyph}</span>
 						<span class="ms-num">{value}</span>
-					{:else}
-						<span class="ms-glyph ms-glyph--number">{value}</span>
 					{/if}
 				</div>
 			{/each}

@@ -21,7 +21,7 @@
 </script>
 
 <div class="source-control">
-	<label class="source-label" for="letter-system-select">Letters</label>
+	<label class="source-label" for="letter-system-select">Numerals</label>
 	<select
 		id="letter-system-select"
 		class="source-select"
