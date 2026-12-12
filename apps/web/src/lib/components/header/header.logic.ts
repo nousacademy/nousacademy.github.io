@@ -14,10 +14,8 @@ export function getSelectedSource(url: URL): string {
 
 export function getSelectedLetterSystem(url: URL): LetterSystemId {
 	const raw = url.searchParams.get('letters');
-	// Old links pointing at the former Hebrew system now get Phoenician.
-	const id = raw === 'hebrew' ? 'phoenician' : raw;
-	return LETTER_SYSTEMS.some((s) => s.id === id)
-		? (id as LetterSystemId)
+	return LETTER_SYSTEMS.some((s) => s.id === raw)
+		? (raw as LetterSystemId)
 		: DEFAULT_LETTER_SYSTEM;
 }
 

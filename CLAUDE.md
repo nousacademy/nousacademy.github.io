@@ -223,8 +223,7 @@ importing other `.svelte`-shipping packages.
   `lib/magic/letters.ts` provides `numeralForNumber` (composite numerals, e.g. 81 → 𐤐 𐤀 /
   ΠΑ); Greek uses the capital Ionian/Milesian 27-letter set. On this route the header
   swaps its Knowledge-set select for the **Numerals** select (`LetterSelect.svelte`,
-  `?letters=arabic|phoenician|greek|latin`, default `arabic`; the legacy
-  `hebrew` value maps to `phoenician`).
+  `?letters=arabic|phoenician|greek|latin`, default `arabic`).
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,
