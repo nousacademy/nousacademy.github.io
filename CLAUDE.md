@@ -75,7 +75,7 @@ No web framework — `src/index.ts` dispatches manually.
 | Method | Path | Behaviour |
 |---|---|---|
 | GET | `/api/health` | `{ "ok": true }` |
-| GET | `/api/v1/sources` | `{ sources: [{ id, label, regions, regionStats }] }`; sends `ETag`, answers `304` when `If-None-Match` matches; `Cache-Control: public, max-age=0, s-maxage=3600` |
+| GET | `/api/v1/sources[?region=front\|back]` | `{ sources: [{ id, label, regions, regionStats }] }`. Without `region`, lists every source and stats for all its regions. With `region`, lists only sources available in that view and returns stats for that region only. Invalid region → `400 invalid_param` (`allowed: ["front","back"]`). Sends `ETag`, answers `304` when `If-None-Match` matches; `Cache-Control: public, max-age=0, s-maxage=3600` |
 | GET | `/api/v1/bodymap?source=<id>[&region=front\|back]` | `BodymapCollection`. `source` required; `region` is validated but **does not filter** (all entities are returned — see "Option A" in `makeSource.ts`) |
 | GET | `/api/v1/bodymap/entities/:id?source=<id>` | Single entity; `404` `not_found` if the id is unknown; `source` required |
 | OPTIONS | any | `204` with CORS headers |

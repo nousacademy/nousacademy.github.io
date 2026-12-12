@@ -1,4 +1,5 @@
 import { DATASET_LOADERS, loadSourceById, requireSource, SOURCE_META } from '../sources/registry';
+import { invalidParam } from '../utils/http';
 import type { SourceModule } from '../sources/types';
 
 
@@ -52,6 +53,13 @@ async function computeEtag(obj: unknown) {
 }
 
 export async function handleSources(request: Request): Promise<Response> {
+	const url = new URL(request.url);
+	const requested = url.searchParams.get('region');
+	if (requested && requested !== 'front' && requested !== 'back') {
+		return invalidParam('region', requested, ['front', 'back']);
+	}
+	const region = (requested ?? undefined) as 'front' | 'back' | undefined;
+
 	const ids = Object.keys(DATASET_LOADERS).sort();
 
 	const sources: SourcesResponseItem[] = [];
@@ -62,12 +70,16 @@ export async function handleSources(request: Request): Promise<Response> {
 			const meta = (SOURCE_META as Record<string, { label: string; regions: string[] }>)[id];
 			if (!meta) continue;
 
+			// ?region=front|back restricts the list to sources available there
+			if (region && !meta.regions.includes(region)) continue;
+
 			// loads + zod validates + caches
 			const mod = await loadSourceById(id);
 			const regions = [ ...meta.regions ].sort();
+			const statsRegions = region ? [region] : regions;
 			const regionStats: Record<string, RegionStats> = {};
 
-			for (const region of regions) {
+			for (const region of statsRegions) {
 				const col = mod.getCollection(region as any);
 				const entities = col.entities ?? [];
 

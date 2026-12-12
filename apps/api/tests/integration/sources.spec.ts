@@ -98,6 +98,36 @@ describe('GET /api/v1/sources', () => {
             }
         }
     });
+
+    it('?region=back returns only back-capable sources with back-only stats', async () => {
+        const { res, json } = await get('/api/v1/sources?region=back');
+        expect(res.status).toBe(200);
+
+        const ids = json.sources.map((s: any) => s.id);
+        expect(ids).toContain('qigong');
+        expect(ids).toContain('phaedrus');
+
+        for (const s of json.sources) {
+            expect(s.regions).toContain('back');
+            expect(Object.keys(s.regionStats)).toEqual(['back']);
+        }
+    });
+
+    it('?region=front returns only front-capable sources with front-only stats', async () => {
+        const { res, json } = await get('/api/v1/sources?region=front');
+        expect(res.status).toBe(200);
+
+        for (const s of json.sources) {
+            expect(s.regions).toContain('front');
+            expect(Object.keys(s.regionStats)).toEqual(['front']);
+        }
+    });
+
+    it('?region=<invalid> returns 400 invalid_param', async () => {
+        const { res, json } = await get('/api/v1/sources?region=side');
+        expect(res.status).toBe(400);
+        expect(json.error.code).toBe('invalid_param');
+        expect(json.error.param).toBe('region');
+        expect(json.error.allowed).toEqual(['front', 'back']);
+    });
 });
-
-
