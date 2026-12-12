@@ -32,8 +32,7 @@ export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = 
     (await import('./data/front/mithraic_mysteries')).mithraismMysteriesDataset,
   gnosticism_pleroma_kenoma: async () =>
     (await import('./data/front/gnosticism_pleroma_kenoma')).gnosticismPleromaKenoma,
-  posterior_anatomy: async () =>
-    (await import('./data/back/posterior_anatomy')).posteriorAnatomy
+  qigong_back: async () => (await import('./data/back/qigong')).qigongBackDataset
 };
 
 // Cache built SourceModules per isolate

@@ -29,7 +29,7 @@ export const SOURCE_IDS = [
   'pythagoreanism_harmony',
   'mithraism_mysteries',
   'gnosticism_pleroma_kenoma',
-  'posterior_anatomy'
+  'qigong_back'
 ] as const;
 
 export type SourceId = (typeof SOURCE_IDS)[number];
@@ -106,8 +106,8 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
     label: 'Gnosticism — Pneuma, Psyche & Hyle',
     regions: ['front']
   },
-  posterior_anatomy: {
-    label: 'Posterior Anatomy',
+  qigong_back: {
+    label: 'Qigong — Governing Vessel (Du Mai), Three Gates & Grounding',
     regions: ['back']
   }
 };

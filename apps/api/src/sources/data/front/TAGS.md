@@ -1,7 +1,7 @@
 # Dataset tag vocabulary
 
-All tagged datasets currently live in `data/front/` (front view); back-view datasets go
-in `data/back/` (the `posterior_anatomy` back scaffold has no tags yet). Every entity in a dataset carries a `tags: string[]` array. This file documents every
+Datasets live in `data/front/` (front view) and `data/back/` (back view, e.g.
+`qigong_back`). Every entity in a dataset carries a `tags: string[]` array. This file documents every
 tag currently used, what each namespace means, and the conventions to follow when
 adding more.
 
@@ -35,7 +35,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-517 distinct tags, 819 instances, across 268 entities in 17 datasets.
+529 distinct tags, 845 instances, across 265 entities in 17 datasets.
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|
@@ -102,7 +102,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `deities:` | Deity class | tibetan_book_of_the_dead | 2 |
 | `buddha:` | Buddha family | tibetan_book_of_the_dead | 2 |
 | `luminosity:` | Clear light / lights | tibetan_book_of_the_dead | 2 |
-| `channel:` | Subtle channel (rtsa) | tibetan_book_of_the_dead | 2 |
+| `channel:` | Subtle channel / meridian | tibetan_book_of_the_dead, qigong_back | 3 |
 | `dissolution:` | Elemental dissolution | tibetan_book_of_the_dead | 4 |
 | `element:` | Material element | tibetan_book_of_the_dead, qigong | 6 |
 | `energy:` | Lunar / solar energy | tibetan_book_of_the_dead | 2 |
@@ -121,16 +121,18 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `limbs:` | Limbs | qigong | 1 |
 | `orifice:` | Sensory orifice (qi qiao) | qigong | 1 |
 | `figure:` | Mythic figure | plutarch_isis_osiris, neoplatonism_microcosm | 7 |
-| `motif:` | Mythic motif keyword | plutarch_isis_osiris, neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony, mithraism_mysteries, gnosticism_pleroma_kenoma | 41 |
+| `motif:` | Mythic motif keyword | plutarch_isis_osiris, neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony, mithraism_mysteries, gnosticism_pleroma_kenoma, qigong_back | 45 |
 | `layer:` | Microcosmic stratum | neoplatonism_microcosm, gnosticism_pleroma_kenoma | 7 |
-| `tradition:` | Philosophical tradition | neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony, mithraism_mysteries, gnosticism_pleroma_kenoma | 6 |
+| `tradition:` | Philosophical tradition | neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony, mithraism_mysteries, gnosticism_pleroma_kenoma, qigong_back | 7 |
 | `vehicle:` | Subtle vehicle | neoplatonism_microcosm | 2 |
 | `emblem:` | Ritual emblem | mysteries_of_isis | 2 |
 | `concept:` | Philosophical concept | pythagoreanism_harmony | 2 |
 | `systoichia:` | Pythagorean column pair | pythagoreanism_harmony | 6 |
 | `grade:` | Mithraic grade | mithraism_mysteries | 8 |
 | `force:` `eros:` `logos:` `alignment:` `desire:` `mirror:` `pleasure:` | Phaedrus-only concept keywords (one value each) | phaedrus | 7 |
-| `oath:` `gate:` `vitality:` `grief:` `sight:` `necessity:` `torment:` `strength:` | Odyssey-only concept keywords | homer_odyssey | 11 |
+| `gate:` | Gate / passage | homer_odyssey, qigong_back | 4 |
+| `point:` | Acupuncture point | qigong_back | 3 |
+| `oath:` `vitality:` `grief:` `sight:` `necessity:` `torment:` `strength:` | Odyssey-only concept keywords | homer_odyssey | 10 |
 
 Values per namespace:
 
@@ -143,7 +145,7 @@ Values per namespace:
   thumos, vital-force, xingqi
 - `buddha:` amitabha, vairocana
 - `canopic:` guardian
-- `channel:` rkang-ma, ro-ma
+- `channel:` du-mai, rkang-ma, ro-ma
 - `compassion:` skillful-means
 - `concept:` harmonia-ratio, rhythmic-attunement
 - `cosmos:` earth, heaven, phanes, sun
@@ -167,7 +169,7 @@ Values per namespace:
 - `force:` motion
 - `function:` convey-waste, course-qi, decision, separate-pure-impure, store-discharge-fluid,
   transport-qi
-- `gate:` perception
+- `gate:` jia-ji, perception, wei-lu, yu-zhen
 - `glyph:` blade, door, enclosure, eye, fish, hand / point, head, hook, house, leg, mark, monkey,
   mouth, ox, ox-goad, palm of hand, support, tooth, water, wheel with mark, window
 - `grade:` corax, heliodromus, heliodromus-pater, leo, leo-perses, miles, pater, perses
@@ -197,12 +199,12 @@ Values per namespace:
 - `motif:` archontic-melothesia, ascent-past-archons, breath-revival, bridal-chamber-seal,
   brow-disc-serpent, cautes-ascent, cautopates-descent, cult-banquet, descent-into-hyle,
   devotion-revelation, dexiosis-dagger, dexiosis-pact, embodied-contact, epinoia-illumination,
-  eye-of-horus, formative-heat, guarded-secret, hylic-appetite, inbreathed-pneuma,
-  initiation-renewal, inner-spark, katharsis-regimen, kenoma-action, limit-unlimited,
-  luna-nocturnal, noetic-clarity, nutritive-process, palm-slippers, pneuma-breath,
-  posture-threshold, prayer-invocation, ritual-emblem, sleep-oblivion, solar-crown-initiate,
-  sovereignty-memory, tauroctony-dadophoroi, tauroctony-grip, upright-posture, vision-ascent,
-  vital-center, weak-lower-limbs
+  eye-of-horus, formative-heat, guarded-secret, han-xiong-ba-bei, hylic-appetite,
+  inbreathed-pneuma, initiation-renewal, inner-spark, katharsis-regimen, kenoma-action,
+  limit-unlimited, luna-nocturnal, microcosmic-orbit, noetic-clarity, nutritive-process,
+  palm-slippers, pneuma-breath, posture-threshold, prayer-invocation, ritual-emblem,
+  rooting-song, sleep-oblivion, solar-crown-initiate, sovereignty-memory, tauroctony-dadophoroi,
+  tauroctony-grip, upper-gate, upright-posture, vision-ascent, vital-center, weak-lower-limbs
 - `motion:` advance, choreia, oreibasia, stride
 - `myth:` isis-osiris, kore, mirror, zagreus
 - `nature:` harvest, spring, titanic, wild
@@ -214,6 +216,7 @@ Values per namespace:
   shou, wei, xia-dantian, xiao-chang, xin, zhong-dantian, zu
 - `planet:` jupiter, mars, mercury, moon, saturn, sun, venus
 - `pleasure:` gravity
+- `point:` baihui-gv20, mingmen-gv4, yongquan-ki1
 - `practice:` saliva, xingqi
 - `procession:` hiera-hodos
 - `protection:` spell-42
@@ -250,7 +253,8 @@ Values per namespace:
 - `tibetan:` byung-ba, dung-khang, kha, mchin-pa, mig, pho-ba, phyag, rlung, rna-ba, smin-ma,
   sna, snying-ga, thig-le, zhabs
 - `torment:` hubris
-- `tradition:` gnosticism, mithraism, mysteries-of-isis, neoplatonism, platonism, pythagoreanism
+- `tradition:` gnosticism, mithraism, mysteries-of-isis, neoplatonism, platonism, pythagoreanism,
+  qigong
 - `trance:` awakening
 - `transference:` phowa
 - `twelve:` elementals
@@ -762,6 +766,31 @@ intestine, large intestine, bladder); the remaining defined nodes stay in `conta
 | `right_hand` | node | `tradition:gnosticism`, `source:gospel-of-philip`, `motif:bridal-chamber-seal` | Right Hand — Sacramental Seal & Gesture of Gnosis |
 | `left_foot` | node | `tradition:gnosticism`, `source:pistis-sophia`, `motif:descent-into-hyle` | Left Foot — Descent into Materiality |
 | `right_foot` | node | `tradition:gnosticism`, `source:pistis-sophia`, `source:gospel-of-thomas`, `motif:ascent-past-archons` | Right Foot — Ascent & Passing the Toll-Collectors |
+
+## Qigong — Governing Vessel, back view (`data/back/qigong.ts`)
+
+12 entities (3 regions + 9 nodes), 26 tag instances, 12 distinct tags, on the back view.
+Source **id** is `qigong_back` (the front qigong source already owns `qigong`). New
+namespace: `point` (acupuncture points); `channel:du-mai`, three `gate:` values, four
+`motif:` values and `tradition:qigong` are new values in existing namespaces.
+
+The draft referenced `cervical_nape` and the dorsal hands, which it does not define, so
+those `contains` entries were removed.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `posterior_head` | region | `tradition:qigong`, `channel:du-mai`, `motif:upper-gate` | Posterior Skull & Occiput — Jade Pillow & Crown |
+| `spinal_axis` | region | `tradition:qigong`, `channel:du-mai`, `motif:microcosmic-orbit` | Spinal Column & Sacrum — Governing Vessel (Du Mai) |
+| `posterior_trunk_limbs` | region | `tradition:qigong`, `motif:rooting-song` | Scapulae, Dorsal Hands & Soles — Rooting & Release |
+| `crown_vertex` | node | `tradition:qigong`, `point:baihui-gv20` | Crown Vertex (Baihui / GV-20) — Hundred Meetings |
+| `occiput` | node | `tradition:qigong`, `gate:yu-zhen` | Occipital Base (Yu Zhen) — Jade Pillow Gate |
+| `thoracic_spine` | node | `tradition:qigong`, `gate:jia-ji` | Mid-Thoracic Spine (Jia Ji) — Spinal Handle Gate |
+| `lumbar_spine` | node | `tradition:qigong`, `point:mingmen-gv4` | Lumbar Axis (Mingmen / GV-4) — Gate of Vitality |
+| `sacrum_coccyx` | node | `tradition:qigong`, `gate:wei-lu` | Sacrum & Coccyx (Wei Lü) — Tailbone Gate |
+| `left_scapula` | node | `tradition:qigong`, `motif:han-xiong-ba-bei` | Left Scapula — Rounding & Sinking the Upper Back |
+| `right_scapula` | node | `tradition:qigong`, `motif:han-xiong-ba-bei` | Right Scapula — Rounding & Sinking the Upper Back |
+| `left_heel_sole` | node | `tradition:qigong`, `point:yongquan-ki1` | Left Sole & Heel — Earth Rooting |
+| `right_heel_sole` | node | `tradition:qigong`, `point:yongquan-ki1` | Right Sole & Heel — Earth Rooting |
 
 ## Gotchas
 
