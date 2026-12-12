@@ -6,7 +6,7 @@ import type { BodymapDataset } from '../types';
 // kidneys, hands); makeSource rejects contains-references to unknown ids, so
 // only defined nodes remain. The source id stays `neoplatonism_microcosm`.
 export const neoplatonism: BodymapDataset = {
-    id: 'neoplatonism_microcosm',
+    id: 'neoplatonism',
     label: 'Neoplatonism — Microcosm',
     entities: [
         {

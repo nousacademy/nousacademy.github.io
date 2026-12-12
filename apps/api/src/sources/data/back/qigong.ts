@@ -1,13 +1,7 @@
 import type { BodymapDataset } from '../types';
 
-// Back-view dataset. Converted to the shared BodymapDataset contract:
-// regions and nodes live in one `entities` array, no coords (hit shapes live
-// in apps/web/static/svg/human-body-back.svg as classed <circle>/<rect>s).
-// The source id is `qigong_back` because `qigong` is already the front source.
-// Removed contains-references to nodes this dataset does not define
-// (cervical_nape, left/right dorsal hands).
 export const qigongBackDataset: BodymapDataset = {
-    id: 'qigong_back',
+    id: 'qigong',
     label: 'Qigong — Governing Vessel (Du Mai), Three Gates & Grounding',
     entities: [
         {

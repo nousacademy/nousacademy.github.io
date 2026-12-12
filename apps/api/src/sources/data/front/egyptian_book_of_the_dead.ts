@@ -1,7 +1,7 @@
 import type { BodymapDataset } from '../types';
 
 export const egyptianBookOfTheDead: BodymapDataset = {
-    id: 'book_of_the_dead',
+    id: 'egyptian_book_of_the_dead',
     label: 'Egyptian Book of the Dead',
     font: 'Noto Sans Egyptian Hieroglyphs',
     entities: [

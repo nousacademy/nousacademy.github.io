@@ -35,104 +35,117 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-529 distinct tags, 845 instances, across 265 entities in 17 datasets.
+562 distinct tags, 938 instances, across 296 entities in 21 dataset files (combined into 16 sources).
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|
-| `letter:` | Hebrew letter (lowercase transliteration) | sefer_yetzirah, hekhalot | 7 |
-| `value:` | Gematria value of the letter | sefer_yetzirah, hekhalot | 22 |
-| `glyph:` | Proto-Canaanite pictograph / letter meaning | sefer_yetzirah, hekhalot | 21 |
-| `mother:` | Element of a mother letter | sefer_yetzirah | 3 |
-| `seven:` | Membership in the seven doubles | sefer_yetzirah | 1 (`doubles`) |
-| `twelve:` | Membership in the twelve elementals | sefer_yetzirah | 1 (`elementals`) |
-| `planet:` | Classical planet | sefer_yetzirah, hekhalot | 7 |
-| `zodiac:` | Zodiac sign | sefer_yetzirah, hekhalot | 12 |
-| `merkabah:` | One of the four living creatures | hekhalot | 4 |
-| `psyche:` | Tripartite soul (Plato) | phaedrus | 3 |
-| `greek:` | Archaic Greek anatomical/psychic term | homer_odyssey, orphic, dionysian, eleusinian | 21 |
-| `faculty:` | Cognitive/sensory faculty | phaedrus, homer_odyssey | 8 |
-| `breath:` | Breath / vital force | phaedrus, homer_odyssey, orphic, dionysian, eleusinian, book_of_the_dead, qigong | 14 |
-| `thumos:` | Spiritedness | phaedrus, homer_odyssey | 3 |
-| `speech:` | Speech / renown | phaedrus, homer_odyssey, orphic, dionysian, eleusinian, book_of_the_dead, tibetan_book_of_the_dead | 11 |
-| `appetite:` | Appetitive drive | phaedrus, homer_odyssey | 3 |
-| `ascent:` | Upward movement / purification | phaedrus, orphic, eleusinian, tibetan_book_of_the_dead | 5 |
-| `descent:` | Downward movement / threshold | phaedrus, orphic, eleusinian, tibetan_book_of_the_dead | 4 |
-| `memory:` | Memory / recollection | phaedrus, orphic, book_of_the_dead | 4 |
-| `song:` | Song / hymn | homer_odyssey, orphic, dionysian | 4 |
-| `ritual:` | Ritual action | homer_odyssey, orphic, dionysian, eleusinian, book_of_the_dead, tibetan_book_of_the_dead | 15 |
-| `passion:` | Passion / desire | homer_odyssey, orphic, dionysian | 5 |
-| `vision:` | Vision / appearance | orphic, dionysian, eleusinian, tibetan_book_of_the_dead, qigong | 10 |
+| `afterlife:` | Afterlife topography / sustenance | egyptian_book_of_the_dead | 6 |
+| `alignment:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
+| `appetite:` | Appetitive drive | homer_odyssey, phaedrus | 3 |
+| `ascent:` | Upward movement / purification | eleusinian, orphic, phaedrus, tibetan_book_of_the_dead | 5 |
+| `bardo:` | Bardo stage | tibetan_book_of_the_dead | 3 |
+| `breath:` | Breath / vital force | dionysian, egyptian_book_of_the_dead, eleusinian, homer_odyssey, orphic, phaedrus, qigong | 14 |
+| `buddha:` | Buddha family | tibetan_book_of_the_dead | 2 |
+| `canopic:` | Canopic guardianship | egyptian_book_of_the_dead | 1 |
+| `channel:` | Subtle channel / meridian | qigong, tibetan_book_of_the_dead | 4 |
+| `compassion:` | Compassion aspect | tibetan_book_of_the_dead | 1 |
+| `concept:` | Philosophical concept | pythagoreanism_harmony | 2 |
 | `cosmos:` | Cosmic order | orphic | 4 |
-| `rebirth:` | Rebirth / reconstitution | orphic, eleusinian, book_of_the_dead | 4 |
-| `underworld:` | Underworld topography | orphic | 4 |
-| `cycle:` | Cycle of generation | orphic, eleusinian | 3 |
-| `purity:` | Ritual purity | orphic | 2 |
+| `cycle:` | Cycle of generation | eleusinian, orphic | 3 |
+| `deities:` | Deity class | tibetan_book_of_the_dead | 2 |
+| `deity:` | Named Egyptian deity | egyptian_book_of_the_dead | 9 |
+| `descent:` | Downward movement / threshold | eleusinian, orphic, phaedrus, tibetan_book_of_the_dead | 4 |
+| `desire:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
 | `dismemberment:` | Titanic dismemberment | orphic | 1 |
-| `nature:` | Wild / elemental nature | orphic, dionysian, eleusinian | 4 |
-| `myth:` | Mythic motif | orphic, eleusinian, plutarch_isis_osiris | 4 |
-| `motion:` | Movement / dance | homer_odyssey, dionysian, book_of_the_dead | 4 |
-| `scent:` | Scent / olfaction | homer_odyssey, dionysian, eleusinian | 3 |
-| `libation:` | Wine / pouring ritual | dionysian, eleusinian | 5 |
-| `release:` | Release / loosening | dionysian | 3 |
-| `rhythm:` | Rhythm / percussion | dionysian | 2 |
-| `sound:` | Sound / music | dionysian, eleusinian, tibetan_book_of_the_dead | 4 |
+| `dissolution:` | Elemental dissolution | tibetan_book_of_the_dead | 4 |
 | `earth:` | Earth / vine / harvest | dionysian, eleusinian | 4 |
+| `egyptian:` | Transliterated Egyptian anatomical/funerary term | egyptian_book_of_the_dead | 14 |
+| `element:` | Material element | qigong, tibetan_book_of_the_dead | 6 |
+| `emblem:` | Ritual emblem | mysteries_of_isis | 2 |
+| `emotion:` | Sacred affect | eleusinian, tibetan_book_of_the_dead | 3 |
+| `energy:` | Lunar / solar energy | tibetan_book_of_the_dead | 2 |
+| `eros:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
+| `essence:` | Essence (jing) | qigong | 1 |
+| `faculty:` | Cognitive/sensory faculty | homer_odyssey, phaedrus | 8 |
+| `figure:` | Mythic figure | neoplatonism, plutarch_isis_osiris | 7 |
+| `force:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
+| `function:` | Physiological function | qigong | 6 |
+| `gate:` | Gate / passage | homer_odyssey, qigong | 4 |
+| `glyph:` | Proto-Canaanite pictograph / letter meaning | hekhalot, sefer_yetzirah | 21 |
+| `grade:` | Mithraic grade | mithraic_mysteries | 8 |
+| `greek:` | Archaic Greek anatomical/psychic term | dionysian, eleusinian, homer_odyssey, orphic | 21 |
+| `grief:` | Odyssey-only concept keywords | homer_odyssey | 1 |
+| `hieroglyph:` | Lowercase Gardiner sign code (`d1`, `f34`, `d10`, …) | egyptian_book_of_the_dead | 14 |
+| `instruction:` | Instructional text | tibetan_book_of_the_dead | 1 |
+| `judgment:` | Weighing / judgment | egyptian_book_of_the_dead | 3 |
+| `karma:` | Karmic propulsion | tibetan_book_of_the_dead | 1 |
+| `layer:` | Microcosmic stratum | gnosticism_pleroma_kenoma, neoplatonism | 7 |
+| `letter:` | Hebrew letter (lowercase transliteration) | hekhalot, sefer_yetzirah | 7 |
+| `libation:` | Wine / pouring ritual | dionysian, eleusinian | 5 |
+| `liberation:` | Liberation | tibetan_book_of_the_dead | 1 |
+| `limbs:` | Limbs | qigong | 1 |
+| `logos:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
+| `luminosity:` | Clear light / lights | tibetan_book_of_the_dead | 2 |
 | `madness:` | Divine madness | dionysian | 1 |
 | `mask:` | Mask / persona | dionysian | 1 |
 | `measure:` | Measure / temperance | dionysian | 1 |
-| `theater:` | Theater / mimesis | dionysian | 1 |
-| `trance:` | Trance / awakening | dionysian | 1 |
-| `rite:` | Ritual stage / action | eleusinian, mysteries_of_isis | 7 |
-| `emotion:` | Sacred affect | eleusinian, tibetan_book_of_the_dead | 3 |
-| `silence:` | Secrecy / silence | eleusinian | 2 |
-| `purification:` | Purification | eleusinian, book_of_the_dead | 4 |
-| `symbol:` | Cult symbol | eleusinian, book_of_the_dead, plutarch_isis_osiris, mysteries_of_isis | 4 |
-| `procession:` | Pilgrim route | eleusinian | 1 |
-| `egyptian:` | Transliterated Egyptian anatomical/funerary term | book_of_the_dead | 14 |
-| `hieroglyph:` | Lowercase Gardiner sign code (`d1`, `f34`, `d10`, …) | book_of_the_dead | 14 |
-| `deity:` | Named Egyptian deity | book_of_the_dead | 9 |
-| `afterlife:` | Afterlife topography / sustenance | book_of_the_dead | 6 |
-| `soul:` | Egyptian soul components | book_of_the_dead | 2 |
-| `judgment:` | Weighing / judgment | book_of_the_dead | 3 |
-| `canopic:` | Canopic guardianship | book_of_the_dead | 1 |
-| `protection:` | Protective spell / ward | book_of_the_dead | 1 |
-| `threshold:` | Gate / passage | book_of_the_dead | 1 |
-| `tibetan:` | Transliterated Tibetan anatomical/doctrinal term | tibetan_book_of_the_dead | 14 |
-| `bardo:` | Bardo stage | tibetan_book_of_the_dead | 3 |
-| `deities:` | Deity class | tibetan_book_of_the_dead | 2 |
-| `buddha:` | Buddha family | tibetan_book_of_the_dead | 2 |
-| `luminosity:` | Clear light / lights | tibetan_book_of_the_dead | 2 |
-| `channel:` | Subtle channel / meridian | tibetan_book_of_the_dead, qigong_back | 3 |
-| `dissolution:` | Elemental dissolution | tibetan_book_of_the_dead | 4 |
-| `element:` | Material element | tibetan_book_of_the_dead, qigong | 6 |
-| `energy:` | Lunar / solar energy | tibetan_book_of_the_dead | 2 |
-| `wisdom:` | Wisdom aspect | tibetan_book_of_the_dead | 2 |
-| `compassion:` | Compassion aspect | tibetan_book_of_the_dead | 1 |
-| `instruction:` | Instructional text | tibetan_book_of_the_dead | 1 |
-| `karma:` | Karmic propulsion | tibetan_book_of_the_dead | 1 |
-| `liberation:` | Liberation | tibetan_book_of_the_dead | 1 |
-| `transference:` | Transference (phowa) | tibetan_book_of_the_dead | 1 |
-| `pinyin:` | Hanyu Pinyin term (organ, dantian, orifice) | qigong | 20 |
-| `zang:` | Zang / Fu organ pairing | qigong | 5 |
-| `source:` | Classical text cited | qigong, plutarch_isis_osiris, mysteries_of_isis, pythagoreanism_harmony, mithraism_mysteries, gnosticism_pleroma_kenoma | 22 |
-| `practice:` | Qigong practice | qigong | 2 |
-| `function:` | Physiological function | qigong | 6 |
-| `essence:` | Essence (jing) | qigong | 1 |
-| `limbs:` | Limbs | qigong | 1 |
+| `memory:` | Memory / recollection | egyptian_book_of_the_dead, orphic, phaedrus | 4 |
+| `merkabah:` | One of the four living creatures | hekhalot | 4 |
+| `mirror:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
+| `mother:` | Element of a mother letter | sefer_yetzirah | 3 |
+| `motif:` | Mythic motif keyword | gnosticism_pleroma_kenoma, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, tibetan_book_of_the_dead | 67 |
+| `motion:` | Movement / dance | dionysian, egyptian_book_of_the_dead, homer_odyssey | 4 |
+| `myth:` | Mythic motif | eleusinian, orphic, plutarch_isis_osiris | 4 |
+| `nature:` | Wild / elemental nature | dionysian, eleusinian, orphic | 4 |
+| `necessity:` | Odyssey-only concept keywords | homer_odyssey | 1 |
+| `oath:` | Odyssey-only concept keywords | homer_odyssey | 1 |
 | `orifice:` | Sensory orifice (qi qiao) | qigong | 1 |
-| `figure:` | Mythic figure | plutarch_isis_osiris, neoplatonism_microcosm | 7 |
-| `motif:` | Mythic motif keyword | plutarch_isis_osiris, neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony, mithraism_mysteries, gnosticism_pleroma_kenoma, qigong_back | 45 |
-| `layer:` | Microcosmic stratum | neoplatonism_microcosm, gnosticism_pleroma_kenoma | 7 |
-| `tradition:` | Philosophical tradition | neoplatonism_microcosm, mysteries_of_isis, pythagoreanism_harmony, mithraism_mysteries, gnosticism_pleroma_kenoma, qigong_back | 7 |
-| `vehicle:` | Subtle vehicle | neoplatonism_microcosm | 2 |
-| `emblem:` | Ritual emblem | mysteries_of_isis | 2 |
-| `concept:` | Philosophical concept | pythagoreanism_harmony | 2 |
+| `passion:` | Passion / desire | dionysian, homer_odyssey, orphic | 5 |
+| `pinyin:` | Hanyu Pinyin term (organ, dantian, orifice) | qigong | 20 |
+| `planet:` | Classical planet | hekhalot, mithraic_mysteries, sefer_yetzirah | 7 |
+| `pleasure:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
+| `point:` | Acupuncture point | qigong | 3 |
+| `practice:` | Qigong practice | qigong | 2 |
+| `procession:` | Pilgrim route | eleusinian | 1 |
+| `protection:` | Protective spell / ward | egyptian_book_of_the_dead | 1 |
+| `psyche:` | Tripartite soul (Plato) | phaedrus | 3 |
+| `purification:` | Purification | egyptian_book_of_the_dead, eleusinian | 4 |
+| `purity:` | Ritual purity | orphic | 2 |
+| `rebirth:` | Rebirth / reconstitution | egyptian_book_of_the_dead, eleusinian, orphic | 4 |
+| `release:` | Release / loosening | dionysian | 3 |
+| `rhythm:` | Rhythm / percussion | dionysian | 2 |
+| `rite:` | Ritual stage / action | eleusinian, mysteries_of_isis | 7 |
+| `ritual:` | Ritual action | dionysian, egyptian_book_of_the_dead, eleusinian, homer_odyssey, orphic, tibetan_book_of_the_dead | 15 |
+| `scent:` | Scent / olfaction | dionysian, eleusinian, homer_odyssey | 3 |
+| `seven:` | Membership in the seven doubles | sefer_yetzirah | 1 |
+| `sight:` | Odyssey-only concept keywords | homer_odyssey | 1 |
+| `silence:` | Secrecy / silence | eleusinian | 2 |
+| `song:` | Song / hymn | dionysian, homer_odyssey, orphic | 4 |
+| `soul:` | Egyptian soul components | egyptian_book_of_the_dead | 2 |
+| `sound:` | Sound / music | dionysian, eleusinian, tibetan_book_of_the_dead | 4 |
+| `source:` | Classical text cited | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, tibetan_book_of_the_dead | 27 |
+| `speech:` | Speech / renown | dionysian, egyptian_book_of_the_dead, eleusinian, homer_odyssey, orphic, phaedrus, tibetan_book_of_the_dead | 11 |
+| `spell:` | Spell / incantation | egyptian_book_of_the_dead | 3 |
+| `strength:` | Odyssey-only concept keywords | homer_odyssey | 1 |
+| `symbol:` | Cult symbol | egyptian_book_of_the_dead, eleusinian, mysteries_of_isis, plutarch_isis_osiris | 4 |
 | `systoichia:` | Pythagorean column pair | pythagoreanism_harmony | 6 |
-| `grade:` | Mithraic grade | mithraism_mysteries | 8 |
-| `force:` `eros:` `logos:` `alignment:` `desire:` `mirror:` `pleasure:` | Phaedrus-only concept keywords (one value each) | phaedrus | 7 |
-| `gate:` | Gate / passage | homer_odyssey, qigong_back | 4 |
-| `point:` | Acupuncture point | qigong_back | 3 |
-| `oath:` `vitality:` `grief:` `sight:` `necessity:` `torment:` `strength:` | Odyssey-only concept keywords | homer_odyssey | 10 |
+| `theater:` | Theater / mimesis | dionysian | 1 |
+| `threshold:` | Gate / passage | egyptian_book_of_the_dead | 1 |
+| `thumos:` | Spiritedness | homer_odyssey, phaedrus | 3 |
+| `tibetan:` | Transliterated Tibetan anatomical/doctrinal term | tibetan_book_of_the_dead | 14 |
+| `torment:` | Odyssey-only concept keywords | homer_odyssey | 1 |
+| `tradition:` | Philosophical tradition | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, pythagoreanism_harmony, qigong, tibetan_book_of_the_dead | 9 |
+| `trance:` | Trance / awakening | dionysian | 1 |
+| `transference:` | Transference (phowa) | tibetan_book_of_the_dead | 1 |
+| `twelve:` | Membership in the twelve elementals | sefer_yetzirah | 1 |
+| `underworld:` | Underworld topography | orphic | 4 |
+| `value:` | Gematria value of the letter | hekhalot, sefer_yetzirah | 22 |
+| `vehicle:` | Subtle vehicle | neoplatonism | 2 |
+| `vision:` | Vision / appearance | dionysian, egyptian_book_of_the_dead, eleusinian, orphic, qigong, tibetan_book_of_the_dead | 10 |
+| `vitality:` | Odyssey-only concept keywords | homer_odyssey | 4 |
+| `wisdom:` | Wisdom aspect | tibetan_book_of_the_dead | 2 |
+| `zang:` | Zang / Fu organ pairing | qigong | 5 |
+| `zodiac:` | Zodiac sign | hekhalot, sefer_yetzirah | 12 |
 
 Values per namespace:
 
@@ -145,7 +158,7 @@ Values per namespace:
   thumos, vital-force, xingqi
 - `buddha:` amitabha, vairocana
 - `canopic:` guardian
-- `channel:` du-mai, rkang-ma, ro-ma
+- `channel:` avadhuti-uma, du-mai, rkang-ma, ro-ma
 - `compassion:` skillful-means
 - `concept:` harmonia-ratio, rhythmic-attunement
 - `cosmos:` earth, heaven, phanes, sun
@@ -196,15 +209,20 @@ Values per namespace:
 - `merkabah:` eagle, human, lion, ox
 - `mirror:` illusion
 - `mother:` air, fire, water
-- `motif:` archontic-melothesia, ascent-past-archons, breath-revival, bridal-chamber-seal,
-  brow-disc-serpent, cautes-ascent, cautopates-descent, cult-banquet, descent-into-hyle,
-  devotion-revelation, dexiosis-dagger, dexiosis-pact, embodied-contact, epinoia-illumination,
-  eye-of-horus, formative-heat, guarded-secret, han-xiong-ba-bei, hylic-appetite,
-  inbreathed-pneuma, initiation-renewal, inner-spark, katharsis-regimen, kenoma-action,
-  limit-unlimited, luna-nocturnal, microcosmic-orbit, noetic-clarity, nutritive-process,
-  palm-slippers, pneuma-breath, posture-threshold, prayer-invocation, ritual-emblem,
-  rooting-song, sleep-oblivion, solar-crown-initiate, sovereignty-memory, tauroctony-dadophoroi,
-  tauroctony-grip, upper-gate, upright-posture, vision-ascent, vital-center, weak-lower-limbs
+- `motif:` archontic-melothesia, ascent-past-archons, base-of-axis, breath-revival,
+  bridal-chamber-seal, brow-disc-serpent, cautes-ascent, cautopates-descent, central-channel,
+  charioteer-nous, charioteer-reins, corporeal-boundary, cult-banquet, descent-into-hyle,
+  devotion-revelation, dexiosis-dagger, dexiosis-pact, dissolution-stages, earth-dissolution,
+  embodied-contact, epinoia-illumination, epistrophe-one, eye-of-horus, formative-heat,
+  guarded-secret, han-xiong-ba-bei, hylic-appetite, hyperuranian-ascent, inbreathed-pneuma,
+  initiation-renewal, inner-spark, katharsis-regimen, kenoma-action, left-wing-growth,
+  limit-unlimited, lower-animation, lower-axis, luna-nocturnal, microcosmic-orbit,
+  noetic-clarity, nous-soul-hinge, nutritive-process, palm-slippers, phowa-crown, phowa-exit,
+  pneuma-breath, posture-threshold, prayer-invocation, right-wing-growth, ritual-emblem,
+  rooting-song, sleep-oblivion, solar-crown-initiate, sovereignty-memory, spherical-nous,
+  tauroctony-dadophoroi, tauroctony-grip, unbroken-series, upper-gate, upright-posture,
+  vertical-procession, vision-ascent, vital-center, weak-lower-limbs, wind-dissolution,
+  wind-recession, wing-sprouting
 - `motion:` advance, choreia, oreibasia, stride
 - `myth:` isis-osiris, kore, mirror, zagreus
 - `nature:` harvest, spring, titanic, wild
@@ -236,13 +254,14 @@ Values per namespace:
 - `song:` chorus, dithyramb, enchantment, hymn
 - `soul:` ba, ka
 - `sound:` aulos, bromios, gong, thunder
-- `source:` apocryphon-of-john, apuleius, aristotle-metaphysics-1-5, aristoxenus,
-  gospel-of-philip, gospel-of-thomas, gospel-of-truth, hippolytus-refutatio, huangdi-neijing,
-  huangting-jing, iamblichus-vp, jerome-ep-107, nicomachus, ostia-felicissimus, philolaus,
-  pistis-sophia, plutarch, porphyry-de-antro, santa-prisca, suwen, tertullian,
-  tripartite-tractate
+- `source:` apocryphon-of-john, apuleius, aristotle-metaphysics-1-5, aristoxenus, bardo-thodol,
+  book-of-the-dead, gospel-of-philip, gospel-of-thomas, gospel-of-truth, hippolytus-refutatio,
+  huangdi-neijing, huangting-jing, iamblichus-vp, jerome-ep-107, nicomachus, ostia-felicissimus,
+  philolaus, pistis-sophia, plato-phaedrus, plotinus-enneads, plutarch, porphyry-de-antro,
+  proclus-elements, santa-prisca, suwen, tertullian, tripartite-tractate
 - `speech:` catharsis, euoi, heka, hieros-logos, iacchus, kleos, legomena, mantra, restraint,
   rhythm, synthema
+- `spell:` 155-djed, 42, 42-backbone
 - `strength:` bow
 - `symbol:` lunar, renewal, wedjat, wheat-ear
 - `systoichia:` left-crooked-even, limit-unity, motion, rest, right-straight-odd,
@@ -253,8 +272,8 @@ Values per namespace:
 - `tibetan:` byung-ba, dung-khang, kha, mchin-pa, mig, pho-ba, phyag, rlung, rna-ba, smin-ma,
   sna, snying-ga, thig-le, zhabs
 - `torment:` hubris
-- `tradition:` gnosticism, mithraism, mysteries-of-isis, neoplatonism, platonism, pythagoreanism,
-  qigong
+- `tradition:` egyptian, gnosticism, mithraism, mysteries-of-isis, neoplatonism, platonism,
+  pythagoreanism, qigong, tibetan-buddhism
 - `trance:` awakening
 - `transference:` phowa
 - `twelve:` elementals
@@ -770,7 +789,8 @@ intestine, large intestine, bladder); the remaining defined nodes stay in `conta
 ## Qigong — Governing Vessel, back view (`data/back/qigong.ts`)
 
 12 entities (3 regions + 9 nodes), 26 tag instances, 12 distinct tags, on the back view.
-Source **id** is `qigong_back` (the front qigong source already owns `qigong`). New
+These entities load together with `data/front/qigong.ts` under the single source id
+`qigong` (regions front + back). New
 namespace: `point` (acupuncture points); `channel:du-mai`, three `gate:` values, four
 `motif:` values and `tradition:qigong` are new values in existing namespaces.
 
@@ -791,6 +811,73 @@ those `contains` entries were removed.
 | `right_scapula` | node | `tradition:qigong`, `motif:han-xiong-ba-bei` | Right Scapula — Rounding & Sinking the Upper Back |
 | `left_heel_sole` | node | `tradition:qigong`, `point:yongquan-ki1` | Left Sole & Heel — Earth Rooting |
 | `right_heel_sole` | node | `tradition:qigong`, `point:yongquan-ki1` | Right Sole & Heel — Earth Rooting |
+
+## Phaedrus — back view (`data/back/phaedrus.ts`)
+
+Back-view entities for the `phaedrus` source; they are combined with the front dataset at load time, so one source serves both views.
+
+6 entities, 18 tag instances, 8 distinct tags.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `posterior_head` | region | `tradition:platonism`, `source:plato-phaedrus`, `motif:charioteer-nous` | Posterior Skull & Crown — Hegemonic Seat of the Charioteer |
+| `posterior_trunk_limbs` | region | `tradition:platonism`, `source:plato-phaedrus`, `motif:wing-sprouting` | Scapulae — Regrowth of the Soul’s Wings |
+| `crown_vertex` | node | `tradition:platonism`, `source:plato-phaedrus`, `motif:hyperuranian-ascent` | Crown Vertex — Upward Orientation Toward the Hyperuranian |
+| `occiput` | node | `tradition:platonism`, `source:plato-phaedrus`, `motif:charioteer-reins` | Occipital Base — Rear Cranial Balance of the Charioteer |
+| `left_scapula` | node | `tradition:platonism`, `source:plato-phaedrus`, `motif:left-wing-growth` | Left Scapula — Left Wing-Germ & Swelling Plume |
+| `right_scapula` | node | `tradition:platonism`, `source:plato-phaedrus`, `motif:right-wing-growth` | Right Scapula — Right Wing-Germ & Swelling Plume |
+
+## Neoplatonism — back view (`data/back/neoplatonism.ts`)
+
+Back-view entities for the `neoplatonism` source; combined with the front dataset at load time.
+
+7 entities, 21 tag instances, 10 distinct tags.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `posterior_head` | region | `tradition:neoplatonism`, `source:plotinus-enneads`, `motif:spherical-nous` | Posterior Skull & Crown — Cranial Seat of Nous & Reversion |
+| `spinal_axis` | region | `tradition:neoplatonism`, `source:proclus-elements`, `motif:vertical-procession` | Spinal Column & Sacrum — Vertical Conduit of Procession & Ordering |
+| `crown_vertex` | node | `tradition:neoplatonism`, `source:plotinus-enneads`, `motif:epistrophe-one` | Crown Vertex — Summit of Reversion (Epistrophe) |
+| `occiput` | node | `tradition:neoplatonism`, `source:plotinus-enneads`, `motif:nous-soul-hinge` | Occipital Base — Upper Cranial Hinge of Soul & Intellect |
+| `thoracic_spine` | node | `tradition:neoplatonism`, `source:proclus-elements`, `motif:unbroken-series` | Mid-Axial Spine — Continuity of Formative Order |
+| `lumbar_spine` | node | `tradition:neoplatonism`, `source:plotinus-enneads`, `motif:lower-animation` | Lower Axial Spine — Lower Corporeal Transmission |
+| `sacrum_coccyx` | node | `tradition:neoplatonism`, `source:plotinus-enneads`, `motif:corporeal-boundary` | Sacral Base — Lower Axial Anchor in Matter |
+
+## Egyptian Book of the Dead — back view (`data/back/egyptian_book_of_the_dead.ts`)
+
+Back-view entities for the `egyptian_book_of_the_dead` source; combined with the front dataset at load time.
+
+6 entities, 18 tag instances, 5 distinct tags.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `posterior_head` | region | `tradition:egyptian`, `source:book-of-the-dead`, `spell:42` | Posterior Skull & Crown — Deified Head & Hair (Spell 42) |
+| `spinal_axis` | region | `tradition:egyptian`, `source:book-of-the-dead`, `spell:155-djed` | Backbone & Sacrum — Djed Pillar Stability & Vertebral Column |
+| `crown_vertex` | node | `tradition:egyptian`, `source:book-of-the-dead`, `spell:42` | Crown Vertex — Primeval Summit of the Head |
+| `occiput` | node | `tradition:egyptian`, `source:book-of-the-dead`, `spell:155-djed` | Occipital Base — Upper Neck & Djed Amulet Alignment |
+| `thoracic_spine` | node | `tradition:egyptian`, `source:book-of-the-dead`, `spell:42-backbone` | Mid-Backbone — Structural Spine & Stability |
+| `sacrum_coccyx` | node | `tradition:egyptian`, `source:book-of-the-dead`, `spell:155-djed` | Sacral Base — Lower Pillar Root |
+
+## Tibetan Book of the Dead — back view (`data/back/tibetan_book_of_the_dead.ts`)
+
+Back-view entities for the `tibetan_book_of_the_dead` source; combined with the front dataset at load time.
+
+12 entities, 36 tag instances, 12 distinct tags.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `posterior_head` | region | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `motif:phowa-crown` | Posterior Skull & Crown — Aperture of Liberation (Brahmarandhra) |
+| `spinal_axis` | region | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `channel:avadhuti-uma` | Spinal & Axial Line — Central Subtle Channel (Uma / Avadhuti) |
+| `posterior_trunk_limbs` | region | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `motif:wind-dissolution` | Scapulae & Soles — Withdrawal of Somatic Winds (Rlung) |
+| `crown_vertex` | node | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `motif:phowa-exit` | Crown Vertex — Phowa Passage & Clear Light |
+| `occiput` | node | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `motif:dissolution-stages` | Occipital Base — Upper Axial Junction & Dissolution |
+| `thoracic_spine` | node | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `motif:central-channel` | Mid-Axial Column — Heart-Center Subtle Axis |
+| `lumbar_spine` | node | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `motif:lower-axis` | Lower Axial Column — Lower Subtle Conduit Segment |
+| `sacrum_coccyx` | node | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `motif:base-of-axis` | Sacral Base — Root of the Subtle Axis |
+| `left_scapula` | node | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `motif:wind-recession` | Left Scapula — Upper-Left Receding Wind |
+| `right_scapula` | node | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `motif:wind-recession` | Right Scapula — Upper-Right Receding Wind |
+| `left_heel_sole` | node | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `motif:earth-dissolution` | Left Sole & Heel — Earth Element Dissolution |
+| `right_heel_sole` | node | `tradition:tibetan-buddhism`, `source:bardo-thodol`, `motif:earth-dissolution` | Right Sole & Heel — Earth Element Dissolution |
 
 ## Gotchas
 

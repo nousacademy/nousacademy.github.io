@@ -20,16 +20,15 @@ export const SOURCE_IDS = [
   'orphic',
   'dionysian',
   'eleusinian',
-  'book_of_the_dead',
+  'egyptian_book_of_the_dead',
   'tibetan_book_of_the_dead',
   'qigong',
   'plutarch_isis_osiris',
-  'neoplatonism_microcosm',
+  'neoplatonism',
   'mysteries_of_isis',
   'pythagoreanism_harmony',
   'mithraism_mysteries',
-  'gnosticism_pleroma_kenoma',
-  'qigong_back'
+  'gnosticism_pleroma_kenoma'
 ] as const;
 
 export type SourceId = (typeof SOURCE_IDS)[number];
@@ -48,7 +47,7 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
   },
   phaedrus: {
     label: 'Plato — Phaedrus',
-    regions: ['front']
+    regions: ['front', 'back']
   },
   hekhalot: {
     label: 'Hekhalot Literature',
@@ -70,25 +69,25 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
     label: 'Eleusinian Mysteries',
     regions: ['front']
   },
-  book_of_the_dead: {
+  egyptian_book_of_the_dead: {
     label: 'Egyptian Book of the Dead',
-    regions: ['front']
+    regions: ['front', 'back']
   },
   tibetan_book_of_the_dead: {
     label: 'Tibetan Book of the Dead (Bardo Thödol)',
-    regions: ['front']
+    regions: ['front', 'back']
   },
   qigong: {
     label: 'Classical Chinese Qigong & Yangsheng',
-    regions: ['front']
+    regions: ['front', 'back']
   },
   plutarch_isis_osiris: {
     label: 'Plutarch — Isis & Osiris',
     regions: ['front']
   },
-  neoplatonism_microcosm: {
+  neoplatonism: {
     label: 'Neoplatonism — Microcosm',
-    regions: ['front']
+    regions: ['front', 'back']
   },
   mysteries_of_isis: {
     label: 'Mysteries of Isis',
@@ -105,9 +104,5 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
   gnosticism_pleroma_kenoma: {
     label: 'Gnosticism — Pneuma, Psyche & Hyle',
     regions: ['front']
-  },
-  qigong_back: {
-    label: 'Qigong — Governing Vessel (Du Mai), Three Gates & Grounding',
-    regions: ['back']
   }
 };

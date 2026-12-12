@@ -6,33 +6,70 @@ import { makeSource } from './utils/makeSource';
 
 export { SOURCE_META };
 
+/**
+ * A source can cover both views: combine its front and back entities into one
+ * dataset. Wiring only matches the ids present in the current view's SVG, so
+ * each view activates its own nodes. Entity ids must stay unique across the
+ * combined set (makeSource enforces this).
+ */
+function combine(front: BodymapDataset, back: BodymapDataset): BodymapDataset {
+  return { ...front, entities: [...front.entities, ...back.entities] };
+}
+
 // Lazy dataset loaders (only load what’s requested).
 // Typed as Record<SourceId, ...> so TS fails if SOURCE_IDS gains an id
 // without a loader.
 export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = {
   sefer_yetzirah: async () => (await import('./data/front/sefer_yetzirah')).seferYetzirah,
   hekhalot: async () => (await import('./data/front/hekhalot')).hekhalot,
-  phaedrus: async () => (await import('./data/front/phaedrus')).phaedrus,
+  phaedrus: async () => {
+    const [front, back] = await Promise.all([
+      import('./data/front/phaedrus'),
+      import('./data/back/phaedrus')
+    ]);
+    return combine(front.phaedrus, back.phaedrusBackDataset);
+  },
   homer_odyssey: async () => (await import('./data/front/homer_odyssey')).homerOdyssey,
   orphic: async () => (await import('./data/front/orphic')).orphic,
   dionysian: async () => (await import('./data/front/dionysian')).dionysian,
   eleusinian: async () => (await import('./data/front/eleusinian')).eleusinian,
-  book_of_the_dead: async () =>
-    (await import('./data/front/egyptian_book_of_the_dead')).egyptianBookOfTheDead,
-  tibetan_book_of_the_dead: async () =>
-    (await import('./data/front/tibetan_book_of_the_dead')).tibetanBookOfTheDead,
-  qigong: async () => (await import('./data/front/qigong')).qigong,
+  egyptian_book_of_the_dead: async () => {
+    const [front, back] = await Promise.all([
+      import('./data/front/egyptian_book_of_the_dead'),
+      import('./data/back/egyptian_book_of_the_dead')
+    ]);
+    return combine(front.egyptianBookOfTheDead, back.egyptianBookOfTheDead);
+  },
+  tibetan_book_of_the_dead: async () => {
+    const [front, back] = await Promise.all([
+      import('./data/front/tibetan_book_of_the_dead'),
+      import('./data/back/tibetan_book_of_the_dead')
+    ]);
+    return combine(front.tibetanBookOfTheDead, back.tibetanBookOfTheDead);
+  },
+  qigong: async () => {
+    const [front, back] = await Promise.all([
+      import('./data/front/qigong'),
+      import('./data/back/qigong')
+    ]);
+    return combine(front.qigong, back.qigongBackDataset);
+  },
   plutarch_isis_osiris: async () =>
     (await import('./data/front/plutarch_isis_osiris')).plutarchIsisOsiris,
-  neoplatonism_microcosm: async () => (await import('./data/front/neoplatonism')).neoplatonism,
+  neoplatonism: async () => {
+    const [front, back] = await Promise.all([
+      import('./data/front/neoplatonism'),
+      import('./data/back/neoplatonism')
+    ]);
+    return combine(front.neoplatonism, back.neoplatonismBackDataset);
+  },
   mysteries_of_isis: async () => (await import('./data/front/mysteries_of_isis')).mysteriesOfIsis,
   pythagoreanism_harmony: async () =>
     (await import('./data/front/pythagoreanism_harmony')).pythagoreanHarmony,
   mithraism_mysteries: async () =>
     (await import('./data/front/mithraic_mysteries')).mithraismMysteriesDataset,
   gnosticism_pleroma_kenoma: async () =>
-    (await import('./data/front/gnosticism_pleroma_kenoma')).gnosticismPleromaKenoma,
-  qigong_back: async () => (await import('./data/back/qigong')).qigongBackDataset
+    (await import('./data/front/gnosticism_pleroma_kenoma')).gnosticismPleromaKenoma
 };
 
 // Cache built SourceModules per isolate
