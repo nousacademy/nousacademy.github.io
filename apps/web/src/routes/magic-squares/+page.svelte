@@ -72,7 +72,6 @@
 						<span class="ms-glyph ms-glyph--number">{value}</span>
 					{:else}
 						<span class="ms-glyph">{glyph}</span>
-						<span class="ms-num">{value}</span>
 					{/if}
 				</div>
 			{/each}
