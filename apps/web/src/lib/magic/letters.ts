@@ -37,6 +37,244 @@ const PHOENICIAN: Record<number, string> = {
 	400: '𐤕'
 };
 
+/**
+ * Proto-Canaanite letter lore for the Phoenician glyphs. Each entry keeps the
+ * acrophonic sign, the Mother/Double/Simple group and elemental correlate, and
+ * splits the Cratylus-style correlate into `mimema` (sound/quality) and
+ * `formRelation` (ontological pole).
+ */
+export interface PhoenicianLetterMeaning {
+	name: string;
+	value: number;
+	acrophonic: string;
+	group: 'Mother' | 'Double' | 'Simple';
+	element: string;
+	mimema: string;
+	formRelation: string;
+}
+
+export const PHOENICIAN_LETTER_MEANINGS: Record<string, PhoenicianLetterMeaning> = {
+	'𐤀': {
+		name: 'Aleph',
+		value: 1,
+		acrophonic: 'Ox',
+		group: 'Mother',
+		element: 'Breath / Air (glottal onset)',
+		mimema: 'Primary Initiation',
+		formRelation:
+			'Silent closure and release of breath at the glottis; points toward Origin (Arche) prior to sensible differentiation.'
+	},
+	'𐤁': {
+		name: 'Beth',
+		value: 2,
+		acrophonic: 'House',
+		group: 'Double',
+		element: 'Earth / Enclosure (bilabial stop)',
+		mimema: 'Containment / Chamber',
+		formRelation: 'Lips seal around breath; Receptacle / Interiority holding determinate being.'
+	},
+	'𐤂': {
+		name: 'Gimel',
+		value: 3,
+		acrophonic: 'Camel',
+		group: 'Double',
+		element: 'Earth / Check (velar stop)',
+		mimema: 'Internal Arch / Check',
+		formRelation:
+			'Back of tongue checks airflow; Mediation / Bridge checking pure flow into structured movement.'
+	},
+	'𐤃': {
+		name: 'Daleth',
+		value: 4,
+		acrophonic: 'Door',
+		group: 'Double',
+		element: 'Earth / Threshold (dental-alveolar stop)',
+		mimema: 'Threshold / Arrest & Opening',
+		formRelation:
+			'Tongue-tip acts as a hinged barrier; Determination / Threshold dividing inside from outside.'
+	},
+	'𐤄': {
+		name: 'He',
+		value: 5,
+		acrophonic: 'Window / Jubilee',
+		group: 'Simple',
+		element: 'Air / Breath (glottal fricative)',
+		mimema: 'Open Exhalation / Passage',
+		formRelation:
+			'Unobstructed breath passing through; Aperture / Participation letting intelligible light or air pass into becoming.'
+	},
+	'𐤅': {
+		name: 'Waw',
+		value: 6,
+		acrophonic: 'Hook / Peg',
+		group: 'Simple',
+		element: 'Air / Glide (labio-velar glide)',
+		mimema: 'Linkage / Continuous Glide',
+		formRelation:
+			'Smooth lip-rounding joining sound; Relation / Copula binding parts into a sequence.'
+	},
+	'𐤆': {
+		name: 'Zayin',
+		value: 7,
+		acrophonic: 'Weapon / Blade',
+		group: 'Simple',
+		element: 'Fire / Friction (voiced alveolar sibilant)',
+		mimema: 'Incisive Vibration / Agitation',
+		formRelation:
+			'Vibrating air along a narrow edge; Active Division / Strife differentiating one thing from another.'
+	},
+	'𐤇': {
+		name: 'Heth',
+		value: 8,
+		acrophonic: 'Fence / Wall',
+		group: 'Simple',
+		element: 'Air / Enclosure (pharyngeal fricative)',
+		mimema: 'Bounded Breath / Enclosure',
+		formRelation:
+			'Breath pressed against a narrow throat passage; Limit / Boundary (Peras) containing indeterminate flow.'
+	},
+	'𐤈': {
+		name: 'Teth',
+		value: 9,
+		acrophonic: 'Wheel / Coiled',
+		group: 'Simple',
+		element: 'Earth / Torsion (emphatic dental stop)',
+		mimema: 'Compressed Torsion / Coiled Force',
+		formRelation:
+			'Dense, inward-curved stoppage; Tension / Self-Contained Whole holding stability against flux.'
+	},
+	'𐤉': {
+		name: 'Yodh',
+		value: 10,
+		acrophonic: 'Hand / Arm',
+		group: 'Simple',
+		element: 'Air / Channel (palatal approximant)',
+		mimema: 'Fine Penetration / Pointed Reach',
+		formRelation:
+			'Narrow, high tongue channel; Intelligible Ordering reaching delicately into particulars.'
+	},
+	'𐤊': {
+		name: 'Kaph',
+		value: 20,
+		acrophonic: 'Open Palm',
+		group: 'Double',
+		element: 'Air / Release (velar stop)',
+		mimema: 'Concave Release / Grasp',
+		formRelation:
+			'Curved back-palate closure and release; Comprehension / Receptivity grasping a form cleanly.'
+	},
+	'𐤋': {
+		name: 'Lamedh',
+		value: 30,
+		acrophonic: 'Ox-goad',
+		group: 'Simple',
+		element: 'Water / Lateral Flow (alveolar lateral approximant)',
+		mimema: 'Guided Slip / Lateral Flow',
+		formRelation:
+			'Air gliding around a central point; Direction / Measure guiding motion without halting it.'
+	},
+	'𐤌': {
+		name: 'Mem',
+		value: 40,
+		acrophonic: 'Water',
+		group: 'Mother',
+		element: 'Water / Fluid Flow (bilabial nasal)',
+		mimema: 'Submerged Undulation / Continuous Hum',
+		formRelation:
+			'Unbroken nasal resonance behind closed lips; Flux / Material Substrate in fluid movement.'
+	},
+	'𐤍': {
+		name: 'Nun',
+		value: 50,
+		acrophonic: 'Fish / Serpent',
+		group: 'Simple',
+		element: 'Water / Inward Current (alveolar nasal)',
+		mimema: 'Inward Turn / Sinuous Continuity',
+		formRelation:
+			'Tongue-tip seals forward while resonance turns inward; Immanence / Hidden Continuity moving beneath the surface.'
+	},
+	'𐤎': {
+		name: 'Samekh',
+		value: 60,
+		acrophonic: 'Prop / Support',
+		group: 'Simple',
+		element: 'Air / Sustained Stream (alveolar sibilant)',
+		mimema: 'Sustained Axial Friction / Bracing',
+		formRelation:
+			'Steady, held pneumatic stream; Structural Support / Steadiness maintaining tension over time.'
+	},
+	'𐤏': {
+		name: 'Ayin',
+		value: 70,
+		acrophonic: 'Eye',
+		group: 'Simple',
+		element: 'Fire / Inner Sight (pharyngeal fricative/stop)',
+		mimema: 'Deep Interior Resonance / Perception',
+		formRelation:
+			'Inward-rooted vibration; Insight / Intelligible Vision beyond outward surface appearance.'
+	},
+	'𐤐': {
+		name: 'Pe',
+		value: 80,
+		acrophonic: 'Mouth',
+		group: 'Double',
+		element: 'Air / Outburst (bilabial stop)',
+		mimema: 'Utterance / Outward Projection',
+		formRelation:
+			'Lips part with a sharp outward breath burst; Expression / Manifestation from interior to outer appearance.'
+	},
+	'𐤑': {
+		name: 'Tsade',
+		value: 90,
+		acrophonic: 'Fishhook / Side',
+		group: 'Simple',
+		element: 'Fire / Sharp Edge (emphatic sibilant/affricate)',
+		mimema: 'Catch & Drag / Sharp Hook',
+		formRelation:
+			'Sudden arrest hooked into friction; Articulated Cut (Diairesis) isolating a distinct part.'
+	},
+	'𐤒': {
+		name: 'Qoph',
+		value: 100,
+		acrophonic: 'Back of Head / Needle-eye',
+		group: 'Simple',
+		element: 'Earth / Rear Anchor (uvular stop)',
+		mimema: 'Deep Rear Pivot / Narrow Aperture',
+		formRelation:
+			'Deepest rear-tongue closure; Transcendent Limit / Axis anchoring articulation at its rear bound.'
+	},
+	'𐤓': {
+		name: 'Resh',
+		value: 200,
+		acrophonic: 'Head',
+		group: 'Double',
+		element: 'Fire / Agitation (alveolar trill/tap)',
+		mimema: 'Rapid Agitation / Impulse',
+		formRelation:
+			'Rapid vibration of the tongue-tip; Dynamic Motion (Kinesis) at the leading edge of becoming.'
+	},
+	'𐤔': {
+		name: 'Shin',
+		value: 300,
+		acrophonic: 'Tooth',
+		group: 'Mother',
+		element: 'Fire / Radiant Heat (palato-alveolar sibilant)',
+		mimema: 'Dispersion / Radiant Friction',
+		formRelation:
+			'Wide rushing breath dispersed across teeth/palate; Diffusive Energy / Sensible Fire radiating outward.'
+	},
+	'𐤕': {
+		name: 'Taw',
+		value: 400,
+		acrophonic: 'Mark / Cross',
+		group: 'Double',
+		element: 'Earth / Final Seal (dental stop)',
+		mimema: 'Final Seal / Fixed Limit',
+		formRelation:
+			'Crisp final tongue-tip closure terminating breath; Completion / Invariant Mark fixing identity against flux.'
+	}
+};
+
 // Ionian (Milesian) numerals: the full 27-character set, including digamma (6),
 // koppa (90) and sampi (900). Upper case, matching the inscription convention.
 const GREEK_IONIAN: Record<number, string> = {

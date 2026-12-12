@@ -7,9 +7,11 @@
 	import {
 		DEFAULT_LETTER_SYSTEM,
 		GREEK_LETTER_MEANINGS,
+		PHOENICIAN_LETTER_MEANINGS,
 		numeralForNumber,
 		type GreekLetterMeaning,
-		type LetterSystemId
+		type LetterSystemId,
+		type PhoenicianLetterMeaning
 	} from '$lib/magic/letters';
 	import { getSelectedLetterSystem } from '$lib/components/header/header.logic';
 	import InfoModal from '$lib/components/InfoModal.svelte';
@@ -18,13 +20,53 @@
 	const sizes = [3, 4, 5, 6, 7, 8, 9];
 	const items = sizes.map((n) => ({ value: String(n), label: `${n}×${n}` }));
 
+	type LetterModalInfo = {
+		title: string;
+		description: string;
+		tags: string[];
+		sections: { label: string; text: string }[];
+	};
+
 	let sizeValue = '3';
 	let system: LetterSystemId = DEFAULT_LETTER_SYSTEM;
-	let selectedLetter: { glyph: string; meaning: GreekLetterMeaning } | null = null;
+	let selectedInfo: LetterModalInfo | null = null;
+	let modalSystem: LetterSystemId = DEFAULT_LETTER_SYSTEM;
 
 	// searchParams is unavailable during prerendering; read it on the client.
 	$: if (browser) system = getSelectedLetterSystem($page.url);
-	$: if (system !== 'greek') selectedLetter = null;
+
+	// Changing the numeral system closes any open letter modal.
+	$: if (system !== modalSystem) {
+		modalSystem = system;
+		selectedInfo = null;
+	}
+
+	function openGreek(glyph: string, meaning: GreekLetterMeaning) {
+		selectedInfo = {
+			title: `${glyph} · ${meaning.name}`,
+			description: `Greek numeral for ${meaning.value}.`,
+			tags: [`letter:${glyph}`, `value:${meaning.value}`],
+			sections: [
+				{ label: 'Sound / quality — Cratylus 426c–427d', text: meaning.mimema },
+				{ label: 'Form / ontological pole', text: meaning.formRelation }
+			]
+		};
+	}
+
+	function openPhoenician(glyph: string, meaning: PhoenicianLetterMeaning) {
+		selectedInfo = {
+			title: `${glyph} · ${meaning.name}`,
+			description: `Phoenician numeral for ${meaning.value}.`,
+			tags: [`letter:${glyph}`, `value:${meaning.value}`, `group:${meaning.group.toLowerCase()}`],
+			sections: [
+				{ label: 'Acrophonic sign', text: meaning.acrophonic },
+				{ label: 'Group', text: meaning.group },
+				{ label: 'Elemental / phonetic correlate', text: meaning.element },
+				{ label: 'Mimema — sound/quality', text: meaning.mimema },
+				{ label: 'Form correlate', text: meaning.formRelation }
+			]
+		};
+	}
 
 	$: size = Number(sizeValue);
 	$: square = magicSquare(size);
@@ -72,17 +114,29 @@
 				<div class="ms-cell" title={`${value}`}>
 					{#if system === 'arabic' || !glyph}
 						<span class="ms-glyph ms-glyph--number">{value}</span>
-					{:else if system === 'greek'}
+					{:else if system === 'greek' || system === 'phoenician'}
 						<span class="ms-glyph">
 							{#each Array.from(glyph) as char}
-								{@const meaning = GREEK_LETTER_MEANINGS[char]}
-								{#if meaning}
+								{@const greek = system === 'greek' ? GREEK_LETTER_MEANINGS[char] : undefined}
+								{@const phoenician =
+									system === 'phoenician' ? PHOENICIAN_LETTER_MEANINGS[char] : undefined}
+								{#if greek}
 									<button
 										type="button"
 										class="ms-letter"
-										aria-label={`${char} (${meaning.name}) — open meaning`}
-										title={`${char} · ${meaning.name}`}
-										on:click={() => (selectedLetter = { glyph: char, meaning })}
+										aria-label={`${char} (${greek.name}) — open meaning`}
+										title={`${char} · ${greek.name}`}
+										on:click={() => openGreek(char, greek)}
+									>
+										{char}
+									</button>
+								{:else if phoenician}
+									<button
+										type="button"
+										class="ms-letter"
+										aria-label={`${char} (${phoenician.name}) — open meaning`}
+										title={`${char} · ${phoenician.name}`}
+										on:click={() => openPhoenician(char, phoenician)}
 									>
 										{char}
 									</button>
@@ -100,23 +154,6 @@
 	</div>
 </section>
 
-{#if selectedLetter}
-	<InfoModal
-		entity={{
-			title: `${selectedLetter.glyph} · ${selectedLetter.meaning.name}`,
-			description: `Greek numeral for ${selectedLetter.meaning.value}.`,
-			tags: [`letter:${selectedLetter.glyph}`, `value:${selectedLetter.meaning.value}`],
-			sections: [
-				{
-					label: 'Sound / quality — Cratylus 426c–427d',
-					text: selectedLetter.meaning.mimema
-				},
-				{
-					label: 'Form / ontological pole',
-					text: selectedLetter.meaning.formRelation
-				}
-			]
-		}}
-		onClose={() => (selectedLetter = null)}
-	/>
+{#if selectedInfo}
+	<InfoModal entity={selectedInfo} onClose={() => (selectedInfo = null)} />
 {/if}

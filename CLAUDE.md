@@ -225,9 +225,12 @@ importing other `.svelte`-shipping packages.
   selected system for the grid order and magic constant. On this route the header
   swaps its Knowledge-set select for the **Numerals** select (`LetterSelect.svelte`,
   `?letters=arabic|phoenician|greek|latin`, default `arabic`). Greek letters with
-  Cratylus data (`GREEK_LETTER_MEANINGS` in `lib/magic/letters.ts`) are buttons in the
-  grid; clicking one opens `InfoModal` with the `mimema` (Cratylus 426c–427d sound/
-  quality) and `formRelation` (ontological pole) sections kept separate.
+  Cratylus data (`GREEK_LETTER_MEANINGS`) and Phoenician letters with data
+  (`PHOENICIAN_LETTER_MEANINGS`) are buttons in the grid; clicking one opens
+  `InfoModal` with the `mimema` (sound/quality) and `formRelation` (ontological pole)
+  sections kept separate. Phoenician modals also carry the acrophonic sign,
+  Mother/Double/Simple group and elemental correlate. Both maps live in
+  `lib/magic/letters.ts`.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,
