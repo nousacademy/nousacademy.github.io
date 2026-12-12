@@ -185,12 +185,12 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 			'Locomotion / Progression — stepping or moving from state to state in sensible becoming, distinct from the unchanging Form of Motion/Rest.'
 	},
 	Ε: {
-		name: 'Epsilon',
+		name: 'Epsilon (Delphic E)',
 		value: 5,
 		mimema:
-			'Unassigned in 426c–427d (Socrates highlights Η/η for length and Ο/ο for roundness rather than giving a short e rule).',
+			'Omitted as an elementary sound in Cratylus 426c–427d, but famously paired in sacred temple tradition with the Delphic E (De E apud Delphos), read as ei ("thou art") in address to Apollo.',
 		formRelation:
-			'Unmarked / Transitional Articulation — shows that not every vocal element is assigned a direct physical mimema by Socrates.'
+			'Eternal Being (To On) vs. Becoming — In Plutarch\'s Platonic reading, ei ("thou art") marks unchanging, eternal existence in contrast to transient becoming (genesis) and shifting appearances.'
 	},
 	Θ: {
 		name: 'Theta',
