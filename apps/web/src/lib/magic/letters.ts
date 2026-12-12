@@ -15,12 +15,12 @@ const HEBREW: Record<number, string> = {
 };
 
 // Ionian (Milesian) numerals: the full 27-character set, including stigma (6),
-// koppa (90) and sampi (900).
+// koppa (90) and sampi (900). Upper case, matching the inscription convention.
 const GREEK_IONIAN: Record<number, string> = {
-	1: 'α', 2: 'β', 3: 'γ', 4: 'δ', 5: 'ε', 6: 'ϛ', 7: 'ζ', 8: 'η', 9: 'θ',
-	10: 'ι', 20: 'κ', 30: 'λ', 40: 'μ', 50: 'ν', 60: 'ξ', 70: 'ο', 80: 'π', 90: 'ϟ',
-	100: 'ρ', 200: 'σ', 300: 'τ', 400: 'υ', 500: 'φ', 600: 'χ', 700: 'ψ', 800: 'ω',
-	900: 'ϡ'
+	1: 'Α', 2: 'Β', 3: 'Γ', 4: 'Δ', 5: 'Ε', 6: 'Ϛ', 7: 'Ζ', 8: 'Η', 9: 'Θ',
+	10: 'Ι', 20: 'Κ', 30: 'Λ', 40: 'Μ', 50: 'Ν', 60: 'Ξ', 70: 'Ο', 80: 'Π', 90: 'Ϟ',
+	100: 'Ρ', 200: 'Σ', 300: 'Τ', 400: 'Υ', 500: 'Φ', 600: 'Χ', 700: 'Ψ', 800: 'Ω',
+	900: 'Ϡ'
 };
 
 const LATIN: Record<number, string> = Object.fromEntries(
@@ -41,7 +41,7 @@ export function letterForNumber(n: number, system: LetterSystemId): string | nul
 /**
  * Numeral written as letters for any number. Single letters are used where the
  * system has a value for it; otherwise the number is composed from the largest
- * available values (e.g. 81 → פ א in Hebrew, πα in Greek). Latin has no
+ * available values (e.g. 81 → פ א in Hebrew, ΠΑ in Greek). Latin has no
  * composite numerals, so > 26 returns null.
  */
 export function numeralForNumber(n: number, system: LetterSystemId): string | null {
