@@ -220,8 +220,9 @@ importing other `.svelte`-shipping packages.
   default, or the Phoenician/Greek/Latin letter value (Phoenician stands in for
   Proto-Canaanite, which Unicode does not encode; its font is self-hosted in
   `static/fonts/`).
-  `lib/magic/letters.ts` provides `numeralForNumber` (composite numerals, e.g. 81 → 𐤐 𐤀 /
-  ΠΑ); Greek uses the capital Ionian/Milesian 27-letter set. On this route the header
+  `lib/magic/letters.ts` provides `numeralForNumber` (composite numerals, e.g. 81 → 𐤐𐤀 /
+  ΠΑ); Greek uses the capital Ionian/Milesian 27-letter set. The subtitle repeats the
+  selected system for the grid order and magic constant. On this route the header
   swaps its Knowledge-set select for the **Numerals** select (`LetterSelect.svelte`,
   `?letters=arabic|phoenician|greek|latin`, default `arabic`).
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is

@@ -47,7 +47,7 @@ export function letterForNumber(n: number, system: LetterSystemId): string | nul
  * Numeral written as letters for any number, or as plain decimal digits for
  * 'arabic'. Single letters are used where the system has a value for it;
  * otherwise the number is composed from the largest available values (e.g.
- * 81 → 𐤐 𐤀 in Phoenician, ΠΑ in Greek).
+ * 81 → 𐤐𐤀 in Phoenician, ΠΑ in Greek).
  */
 export function numeralForNumber(n: number, system: LetterSystemId): string | null {
 	if (!Number.isInteger(n) || n < 1) return null;
@@ -69,5 +69,5 @@ export function numeralForNumber(n: number, system: LetterSystemId): string | nu
 		remaining -= v;
 		if (remaining === 0) break;
 	}
-	return remaining === 0 ? parts.join(' ') : null;
+	return remaining === 0 ? parts.join('') : null;
 }

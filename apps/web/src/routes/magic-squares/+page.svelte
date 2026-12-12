@@ -24,6 +24,8 @@
 	$: size = Number(sizeValue);
 	$: square = magicSquare(size);
 	$: constant = magicConstant(size);
+	$: sizeGlyph = numeralForNumber(size, system) ?? String(size);
+	$: constantGlyph = numeralForNumber(constant, system) ?? String(constant);
 </script>
 
 <svelte:head>
@@ -34,7 +36,7 @@
 	<div class="ms-head">
 		<div>
 			<h1 class="ms-title">Magic Squares</h1>
-			<p class="ms-sub">{size}×{size} · magic constant {constant}</p>
+			<p class="ms-sub">{sizeGlyph}×{sizeGlyph} · magic constant {constantGlyph}</p>
 		</div>
 
 		<div class="ms-control">
