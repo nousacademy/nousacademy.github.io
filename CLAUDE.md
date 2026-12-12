@@ -211,6 +211,8 @@ importing other `.svelte`-shipping packages.
   `static/svg/human-body-back.svg` is currently a single raster `<image>` with **no
   vector paths or class names**, so it renders but has zero hotspots until it is
   replaced with a vector SVG whose classes match entity ids (like the front asset).
+- `/magic-squares` (`src/routes/magic-squares/+page.svelte`) — empty placeholder page
+  (white); linked from the drawer nav for now.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,

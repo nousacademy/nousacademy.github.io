@@ -8,6 +8,7 @@
 	$: pathname = $page.url.pathname;
 	$: isFront = pathname === '/' || pathname === '/front';
 	$: isBack = pathname === '/back';
+	$: isMagicSquares = pathname === '/magic-squares';
 
 	function close() {
 		mobileSidebarOpen.set(false);
@@ -33,6 +34,13 @@
 				</a>
 				<a href="/back" aria-current={isBack ? 'page' : undefined} on:click={close}>
 					Back of the body
+				</a>
+				<a
+					href="/magic-squares"
+					aria-current={isMagicSquares ? 'page' : undefined}
+					on:click={close}
+				>
+					Magic Squares
 				</a>
 			</nav>
 		</Dialog.Content>
