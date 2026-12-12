@@ -118,8 +118,10 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 	Ζ: {
 		name: 'Zeta',
 		value: 7,
-		mimema: 'Breath, blowing, seething, agitation',
-		formRelation: 'Dynamic / Pneumatic Motion — active breath/agitation in sensible processes.'
+		mimema:
+			'Grouped with Φ, Ψ, Σ in 427a for seething/boiling/agitation (zein / seiesthai), though lacking its own separate rule.',
+		formRelation:
+			'Agitation / Effervescence — turbulent sensible change (kinesis), illustrating why Cratylus 439d warns against equating reality with pure flux.'
 	},
 	Δ: {
 		name: 'Delta',
@@ -173,6 +175,84 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 		mimema: 'Roundness / circularity',
 		formRelation:
 			'Circularity / Totality — sensible roundness/wholeness (echoing Timaeus spherical order in later Platonic synthesis).'
+	},
+	Β: {
+		name: 'Beta',
+		value: 2,
+		mimema:
+			'Unassigned in 426c–427d; bilabial stop/plosive used in words like bainein ("to step/go") in broader etymological play rather than given an elementary-sound rule.',
+		formRelation:
+			'Locomotion / Progression — stepping or moving from state to state in sensible becoming, distinct from the unchanging Form of Motion/Rest.'
+	},
+	Ε: {
+		name: 'Epsilon',
+		value: 5,
+		mimema:
+			'Unassigned in 426c–427d (Socrates highlights Η/η for length and Ο/ο for roundness rather than giving a short e rule).',
+		formRelation:
+			'Unmarked / Transitional Articulation — shows that not every vocal element is assigned a direct physical mimema by Socrates.'
+	},
+	Θ: {
+		name: 'Theta',
+		value: 9,
+		mimema:
+			'Unassigned in 426c–427d; aspirated dental sometimes linked in later/etymological riffs to theion ("divine") or thein ("run"), though not in Socrates\'s elementary list.',
+		formRelation:
+			'Divine / Noetic Order (Aspired to, Not Exhausted by Sound) — points toward intelligible/divine order (to theion) beyond phonetic imitation.'
+	},
+	Κ: {
+		name: 'Kappa',
+		value: 20,
+		mimema:
+			"Unassigned in 426c–427d; hard velar stop (analogous to Γ/γ's check, though Socrates assigns the stopping role to Γ/γ and binding to Δ/Τ).",
+		formRelation:
+			'Crisp Articulation / Cut — sharp demarcation in speech/analysis (diairesis in Platonic method), subordinate to grasping the Form itself.'
+	},
+	Μ: {
+		name: 'Mu',
+		value: 40,
+		mimema:
+			'Unassigned in 426c–427d (Socrates uses Ν/ν for inwardness rather than Μ/μ, though Μ/μ is labial/nasal).',
+		formRelation:
+			'Recollection / Interiority — inward turn (anamnesis / inner awareness), though Cratylus insists Forms are known directly rather than via letters.'
+	},
+	Ξ: {
+		name: 'Xi',
+		value: 60,
+		mimema:
+			'Unassigned in 426c–427d; double consonant (k+s) combining a stop and sibilant friction.',
+		formRelation:
+			'Composite / Hybrid — exemplifies a compound sign (suntheton) whose parts must be distinguished rather than treated as a single Form.'
+	},
+	Π: {
+		name: 'Pi',
+		value: 80,
+		mimema:
+			'Unassigned in 426c–427d; bilabial stop found in words of fullness/going (pan, poreuesthai) in wordplay, not a primary stoicheion rule.',
+		formRelation:
+			'Allness / Totality (To Pan) — sensible completeness/multiplicity, distinct from the Form of Unity or the Good.'
+	},
+	Υ: {
+		name: 'Upsilon',
+		value: 400,
+		mimema: 'Unassigned in 426c–427d; close/rounded front vowel in classical Attic/Ionian.',
+		formRelation:
+			'Intermediate / Borderline Quality — a reminder that acoustic/phonetic features are conventional/mimetic vehicles, not metaphysical essences.'
+	},
+	Χ: {
+		name: 'Chi',
+		value: 600,
+		mimema: 'Unassigned in 426c–427d; aspirated velar fricative/stop in classical Greek.',
+		formRelation:
+			'Aspiration / Breath-Burst — sensible breath/impulse, never identical to the intelligible Form it may help designate.'
+	},
+	Ω: {
+		name: 'Omega',
+		value: 800,
+		mimema:
+			'Unassigned in 426c–427d (long o, whereas Socrates picks Ο/ο for roundness and Η/η for length).',
+		formRelation:
+			'Completion / Bound — long-vowel closure in the alphabet, yet Cratylus 440c–e closes by turning away from names to the Forms themselves.'
 	}
 };
 
