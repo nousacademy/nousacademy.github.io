@@ -15,10 +15,10 @@ const HEBREW: Record<number, string> = {
 	100: 'ק', 200: 'ר', 300: 'ש', 400: 'ת'
 };
 
-// Ionian (Milesian) numerals: the full 27-character set, including stigma (6),
+// Ionian (Milesian) numerals: the full 27-character set, including digamma (6),
 // koppa (90) and sampi (900). Upper case, matching the inscription convention.
 const GREEK_IONIAN: Record<number, string> = {
-	1: 'Α', 2: 'Β', 3: 'Γ', 4: 'Δ', 5: 'Ε', 6: 'Ϛ', 7: 'Ζ', 8: 'Η', 9: 'Θ',
+	1: 'Α', 2: 'Β', 3: 'Γ', 4: 'Δ', 5: 'Ε', 6: 'Ϝ', 7: 'Ζ', 8: 'Η', 9: 'Θ',
 	10: 'Ι', 20: 'Κ', 30: 'Λ', 40: 'Μ', 50: 'Ν', 60: 'Ξ', 70: 'Ο', 80: 'Π', 90: 'Ϟ',
 	100: 'Ρ', 200: 'Σ', 300: 'Τ', 400: 'Υ', 500: 'Φ', 600: 'Χ', 700: 'Ψ', 800: 'Ω',
 	900: 'Ϡ'

@@ -10,7 +10,8 @@ export function magicConstant(n: number): number {
 	return (n * (n * n + 1)) / 2;
 }
 
-/** Siamese method. */
+/** Siamese method, flipped vertically so 3×3 matches the classic Lo Shu layout:
+ *  4 9 2 / 3 5 7 / 8 1 6. */
 function oddSquare(n: number): number[][] {
 	const m = Array.from({ length: n }, () => Array<number>(n).fill(0));
 	let row = 0;
@@ -25,7 +26,7 @@ function oddSquare(n: number): number[][] {
 			col = nextCol;
 		}
 	}
-	return m;
+	return m.reverse();
 }
 
 /** Complement method for n = 4k. */
