@@ -1,3 +1,9 @@
+@font-face {
+	font-family: 'Noto Sans Phoenician';
+	src: url('/fonts/noto-sans-phoenician.ttf') format('truetype');
+	font-display: swap;
+}
+
 .ms-page {
 	max-width: 640px;
 	margin: 0 auto;
@@ -133,7 +139,7 @@
 }
 
 .ms-glyph {
-	font-family: 'Times New Roman', 'Noto Serif', serif;
+	font-family: 'Times New Roman', 'Noto Serif', 'Noto Sans Phoenician', serif;
 	font-size: clamp(0.7rem, calc(1.7rem - 0.15rem * (var(--n) - 3)), 1.7rem);
 	line-height: 1.1;
 	color: #1d1a16;
