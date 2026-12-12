@@ -44,7 +44,7 @@ export type SourceMeta = {
 export const SOURCE_META: Record<SourceId, SourceMeta> = {
   sefer_yetzirah: {
     label: 'Sefer Yetzirah',
-    regions: ['front']
+    regions: ['front', 'back']
   },
   phaedrus: {
     label: 'Plato — Phaedrus',
@@ -52,7 +52,7 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
   },
   hekhalot: {
     label: 'Hekhalot Literature',
-    regions: ['front']
+    regions: ['front', 'back']
   },
   homer_odyssey: {
     label: 'Homer — The Odyssey',

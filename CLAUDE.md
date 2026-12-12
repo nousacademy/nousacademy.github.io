@@ -41,7 +41,8 @@ apps/
 │   │   │                    (id neoplatonism_microcosm)
 │   │   │                    back/   qigong.ts, phaedrus.ts, neoplatonism.ts,
 │   │   │                    egyptian_book_of_the_dead.ts, tibetan_book_of_the_dead.ts,
-│   │   │                    vedic.ts (back-view entities combined with their front dataset)
+│   │   │                    vedic.ts, hekhalot.ts, sefer_yetzirah.ts
+│   │   │                    (back-view entities combined with their front dataset)
 │   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
@@ -116,13 +117,14 @@ Use the helpers in `src/utils/http.ts` (`missingParam`, `invalidParam`, `notFoun
   export a `BodymapDataset` (`{ id, label, font?, entities }`). A source can cover both
   views: `regions` in `SOURCE_META` lists `'front'` and/or `'back'`, and the registry
   loader combines the front and back files when both exist (currently phaedrus,
-  neoplatonism, egyptian_book_of_the_dead, tibetan_book_of_the_dead, qigong). Entity ids
+  neoplatonism, egyptian_book_of_the_dead, tibetan_book_of_the_dead, qigong, vedic,
+  hekhalot, sefer_yetzirah). Entity ids
   must be unique across the combined set.
   The seventeen ids: `sefer_yetzirah`, `hekhalot`, `phaedrus`, `homer_odyssey`, `orphic`,
   `dionysian`, `eleusinian`, `egyptian_book_of_the_dead`, `tibetan_book_of_the_dead`,
   `qigong`, `plutarch_isis_osiris`, `neoplatonism`, `mysteries_of_isis`,
   `pythagoreanism_harmony`, `mithraism_mysteries`, `gnosticism_pleroma_kenoma`, `vedic`.
-- The tag vocabulary (584 distinct `key:value` tags across 316 entities, free-form, rendered as UI pills) is
+- The tag vocabulary (605 distinct `key:value` tags across 335 entities, free-form, rendered as UI pills) is
   documented in **`src/sources/data/front/TAGS.md`** — update it when changing tags.
 - **`src/schema/bodymap.ts` is stale** (it still lists source id `'odyssey'`). Do not
   import it; use `src/schema/bodymap.zod.ts`.

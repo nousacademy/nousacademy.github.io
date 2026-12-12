@@ -26,8 +26,20 @@ function combine(front: BodymapDataset, back: BodymapDataset): BodymapDataset {
 // Typed as Record<SourceId, ...> so TS fails if SOURCE_IDS gains an id
 // without a loader.
 export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = {
-  sefer_yetzirah: async () => (await import('./data/front/sefer_yetzirah')).seferYetzirah,
-  hekhalot: async () => (await import('./data/front/hekhalot')).hekhalot,
+  sefer_yetzirah: async () => {
+    const [front, back] = await Promise.all([
+      import('./data/front/sefer_yetzirah'),
+      import('./data/back/sefer_yetzirah')
+    ]);
+    return combine(front.seferYetzirah, back.seferYetzirahBackDataset);
+  },
+  hekhalot: async () => {
+    const [front, back] = await Promise.all([
+      import('./data/front/hekhalot'),
+      import('./data/back/hekhalot')
+    ]);
+    return combine(front.hekhalot, back.hekhalotBackDataset);
+  },
   phaedrus: async () => {
     const [front, back] = await Promise.all([
       import('./data/front/phaedrus'),
@@ -81,7 +93,7 @@ export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = 
       import('./data/front/vedic'),
       import('./data/back/vedic')
     ]);
-    return combine(front.vedicFrontDataset, back.vedic);
+    return combine(front.vedic, back.vedic);
   }
 };
 

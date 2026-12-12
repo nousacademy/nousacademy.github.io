@@ -35,7 +35,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-584 distinct tags, 998 instances, across 316 entities in 23 dataset files (combined into 17 sources).
+605 distinct tags, 1055 instances, across 335 entities in 25 dataset files (combined into 17 sources).
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|
@@ -75,6 +75,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `grade:` | Mithraic grade | mithraic_mysteries | 8 |
 | `greek:` | Archaic Greek anatomical/psychic term | dionysian, eleusinian, homer_odyssey, orphic | 21 |
 | `grief:` | Odyssey-only concept keywords | homer_odyssey | 1 |
+| `group:` | — | sefer_yetzirah | 2 |
 | `hieroglyph:` | Lowercase Gardiner sign code (`d1`, `f34`, `d10`, …) | egyptian_book_of_the_dead | 14 |
 | `instruction:` | Instructional text | tibetan_book_of_the_dead | 1 |
 | `judgment:` | Weighing / judgment | egyptian_book_of_the_dead | 3 |
@@ -93,7 +94,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `merkabah:` | One of the four living creatures | hekhalot | 4 |
 | `mirror:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
 | `mother:` | Element of a mother letter | sefer_yetzirah | 3 |
-| `motif:` | Mythic motif keyword | gnosticism_pleroma_kenoma, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, tibetan_book_of_the_dead, vedic | 74 |
+| `motif:` | Mythic motif keyword | gnosticism_pleroma_kenoma, hekhalot, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 87 |
 | `motion:` | Movement / dance | dionysian, egyptian_book_of_the_dead, homer_odyssey | 4 |
 | `myth:` | Mythic motif | eleusinian, orphic, plutarch_isis_osiris | 4 |
 | `nature:` | Wild / elemental nature | dionysian, eleusinian, orphic | 4 |
@@ -117,14 +118,14 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `rite:` | Ritual stage / action | eleusinian, mysteries_of_isis | 7 |
 | `ritual:` | Ritual action | dionysian, egyptian_book_of_the_dead, eleusinian, homer_odyssey, orphic, tibetan_book_of_the_dead | 15 |
 | `scent:` | Scent / olfaction | dionysian, eleusinian, homer_odyssey | 3 |
-| `seat:` | Seat / locus | vedic | 2 |
+| `seat:` | Seat / locus | vedic | 1 |
 | `seven:` | Membership in the seven doubles | sefer_yetzirah | 1 |
 | `sight:` | Odyssey-only concept keywords | homer_odyssey | 1 |
 | `silence:` | Secrecy / silence | eleusinian | 2 |
 | `song:` | Song / hymn | dionysian, homer_odyssey, orphic | 4 |
 | `soul:` | Egyptian soul components | egyptian_book_of_the_dead | 2 |
 | `sound:` | Sound / music | dionysian, eleusinian, tibetan_book_of_the_dead | 4 |
-| `source:` | Classical text cited | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, tibetan_book_of_the_dead, vedic | 31 |
+| `source:` | Classical text cited | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 34 |
 | `speech:` | Speech / renown | dionysian, egyptian_book_of_the_dead, eleusinian, homer_odyssey, orphic, phaedrus, tibetan_book_of_the_dead | 11 |
 | `spell:` | Spell / incantation | egyptian_book_of_the_dead | 3 |
 | `strength:` | Odyssey-only concept keywords | homer_odyssey | 1 |
@@ -135,13 +136,13 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `thumos:` | Spiritedness | homer_odyssey, phaedrus | 3 |
 | `tibetan:` | Transliterated Tibetan anatomical/doctrinal term | tibetan_book_of_the_dead | 14 |
 | `torment:` | Odyssey-only concept keywords | homer_odyssey | 1 |
-| `tradition:` | Philosophical tradition | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, pythagoreanism_harmony, qigong, tibetan_book_of_the_dead, vedic | 10 |
+| `tradition:` | Philosophical tradition | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, pythagoreanism_harmony, qigong, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 12 |
 | `trance:` | Trance / awakening | dionysian | 1 |
 | `transference:` | Transference (phowa) | tibetan_book_of_the_dead | 1 |
 | `twelve:` | Membership in the twelve elementals | sefer_yetzirah | 1 |
 | `underworld:` | Underworld topography | orphic | 4 |
 | `value:` | Gematria value of the letter | hekhalot, sefer_yetzirah | 22 |
-| `vayu:` | Vital wind (vāyu) | vedic | 7 |
+| `vayu:` | Vital wind (vāyu) | vedic | 9 |
 | `vehicle:` | Subtle vehicle | neoplatonism | 2 |
 | `vision:` | Vision / appearance | dionysian, egyptian_book_of_the_dead, eleusinian, orphic, qigong, tibetan_book_of_the_dead | 10 |
 | `vitality:` | Odyssey-only concept keywords | homer_odyssey | 4 |
@@ -192,6 +193,7 @@ Values per namespace:
   kradie, nesteia, ophthalmos, ouas, phrenes, pneuma, pous, prosopon, psyche, rhines, soma,
   stoma
 - `grief:` tears
+- `group:` paired-correspondences, three-mothers
 - `hieroglyph:` d1, d10, d19, d21, d4, d46, d52, d58, f21, f32, f34, f44, f51, p5
 - `instruction:` thodol
 - `judgment:` hearing, maat, scale
@@ -211,19 +213,21 @@ Values per namespace:
 - `merkabah:` eagle, human, lion, ox
 - `mirror:` illusion
 - `mother:` air, fire, water
-- `motif:` archontic-melothesia, ascent-past-archons, base-of-axis, breath-revival,
-  bridal-chamber-seal, brow-disc-serpent, cautes-ascent, cautopates-descent, central-axis,
-  central-channel, charioteer-nous, charioteer-reins, corporeal-boundary, crown-ascent,
-  cult-banquet, descent-into-hyle, devotion-revelation, dexiosis-dagger, dexiosis-pact,
-  dissolution-stages, earth-dissolution, embodied-contact, epinoia-illumination, epistrophe-one,
-  eye-of-horus, formative-heat, guarded-secret, han-xiong-ba-bei, hylic-appetite,
-  hyperuranian-ascent, immortality-path, inbreathed-pneuma, initiation-renewal, inner-spark,
-  katharsis-regimen, kenoma-action, left-wing-growth, limit-unlimited, lower-animation,
-  lower-axial-conduit, lower-axis, luna-nocturnal, microcosmic-orbit, noetic-clarity,
-  nous-soul-hinge, nutritive-process, palm-slippers, phowa-crown, phowa-exit, pneuma-breath,
-  posture-threshold, prayer-invocation, right-wing-growth, ritual-emblem, root-of-axis,
-  rooting-song, sleep-oblivion, solar-crown-initiate, sovereignty-memory, spherical-nous,
-  tauroctony-dadophoroi, tauroctony-grip, unbroken-series, upper-axial-gate, upper-gate,
+- `motif:` archontic-melothesia, ascent-past-archons, base-of-axis, base-pole, bowed-head-praxis,
+  breath-revival, bridal-chamber-seal, brow-disc-serpent, cautes-ascent, cautopates-descent,
+  central-axis, central-channel, central-pole, charioteer-nous, charioteer-reins,
+  corporeal-boundary, cranial-junction, crown-ascent, cult-banquet, descent-into-hyle,
+  devotion-revelation, dexiosis-dagger, dexiosis-pact, dissolution-stages, earth-dissolution,
+  embodied-contact, epinoia-illumination, epistrophe-one, eye-of-horus, formative-heat,
+  guarded-secret, han-xiong-ba-bei, hylic-appetite, hyperuranian-ascent, immortality-path,
+  inbreathed-pneuma, initiation-renewal, inner-spark, katharsis-regimen, kenoma-action,
+  left-limb-pole, left-pole, left-wing-growth, limit-unlimited, lower-animation,
+  lower-axial-conduit, lower-axis, lower-midline, luna-nocturnal, merkavah-posture,
+  microcosmic-orbit, mid-axis, noetic-clarity, nous-soul-hinge, nutritive-process, palm-slippers,
+  phowa-crown, phowa-exit, pneuma-breath, posture-threshold, prayer-invocation, right-limb-pole,
+  right-pole, right-wing-growth, ritual-emblem, root-of-axis, rooting-song, sleep-oblivion,
+  solar-crown-initiate, sovereignty-memory, spherical-nous, tauroctony-dadophoroi,
+  tauroctony-grip, throne-orientation, unbroken-series, upper-axial-gate, upper-axis, upper-gate,
   upper-path, upright-posture, vertical-procession, vision-ascent, vital-center,
   weak-lower-limbs, wind-dissolution, wind-recession, wing-sprouting
 - `motion:` advance, choreia, oreibasia, stride
@@ -251,7 +255,7 @@ Values per namespace:
 - `ritual:` amulet, bell, gephyrismos, incense, invocation, kantharos, kernos, libation, mudra,
   offering, opening-mouth, supplication, tablet, thyrsus, torch
 - `scent:` fermentation, omen, smoke
-- `seat:` hridaya, hridaya-heart
+- `seat:` hridaya
 - `seven:` doubles
 - `sight:` recognition
 - `silence:` arrheton, key
@@ -260,10 +264,11 @@ Values per namespace:
 - `sound:` aulos, bromios, gong, thunder
 - `source:` apocryphon-of-john, apuleius, aristotle-metaphysics-1-5, aristoxenus, bardo-thodol,
   book-of-the-dead, chandogya-upanishad, gospel-of-philip, gospel-of-thomas, gospel-of-truth,
-  hippolytus-refutatio, huangdi-neijing, huangting-jing, iamblichus-vp, jerome-ep-107,
-  kshurika-upanishad, nicomachus, ostia-felicissimus, philolaus, pistis-sophia, plato-phaedrus,
-  plotinus-enneads, plutarch, porphyry-de-antro, prasna-upanishad, proclus-elements,
-  santa-prisca, suwen, tertullian, tripartite-tractate, upanishads
+  hekhalot-rabbati, hekhalot-zutarti, hippolytus-refutatio, huangdi-neijing, huangting-jing,
+  iamblichus-vp, jerome-ep-107, kshurika-upanishad, nicomachus, ostia-felicissimus, philolaus,
+  pistis-sophia, plato-phaedrus, plotinus-enneads, plutarch, porphyry-de-antro, prasna-upanishad,
+  proclus-elements, santa-prisca, sefer-yetzirah, suwen, tertullian, tripartite-tractate,
+  upanishads
 - `speech:` catharsis, euoi, heka, hieros-logos, iacchus, kleos, legomena, mantra, restraint,
   rhythm, synthema
 - `spell:` 155-djed, 42, 42-backbone
@@ -277,14 +282,15 @@ Values per namespace:
 - `tibetan:` byung-ba, dung-khang, kha, mchin-pa, mig, pho-ba, phyag, rlung, rna-ba, smin-ma,
   sna, snying-ga, thig-le, zhabs
 - `torment:` hubris
-- `tradition:` egyptian, gnosticism, mithraism, mysteries-of-isis, neoplatonism, platonism,
-  pythagoreanism, qigong, tibetan-buddhism, vedic
+- `tradition:` egyptian, gnosticism, hekhalot, kabbalah, mithraism, mysteries-of-isis,
+  neoplatonism, platonism, pythagoreanism, qigong, tibetan-buddhism, vedic
 - `trance:` awakening
 - `transference:` phowa
 - `twelve:` elementals
 - `underworld:` guide, password, path, spring
 - `value:` 1, 10, 100, 2, 20, 200, 3, 30, 300, 4, 40, 400, 5, 50, 6, 60, 7, 70, 8, 80, 9, 90
-- `vayu:` apana, prana, samana, samana-apana, udana, vyana, vyana-apana
+- `vayu:` apana, prana, samana, samana-apana, samana-apana-vyana, samana-vyana, udana, vyana,
+  vyana-apana
 - `vehicle:` augoeides, pneumatikon
 - `vision:` darkness, deiknymena, epiphany, illusion, inner-sight, light, mirage, mirror,
   reflection, revelation
@@ -887,25 +893,29 @@ Back-view entities for the `tibetan_book_of_the_dead` source; combined with the 
 
 ## Vedic & Upanishadic — front view (`front/vedic.ts`)
 
-Front-view entities for the `vedic` source (combined with the back file under one id). New namespaces: `vayu` (vital winds) and `seat`. Note: these front entity ids are not yet present as classes in `human-body-front.svg`, so the front map shows no vedic hotspots until hit shapes are added.
+Front-view entities for the `vedic` source, using the standard front SVG ids (head, diaphragm, torso, heart, lungs, …) so the front map wires them directly.
 
-13 entities, 39 tag instances, 13 distinct tags.
+17 entities, 51 tag instances, 14 distinct tags.
 
 | Entity | Type | Tags | Title |
 |---|---|---|---|
-| `anterior_head_throat` | region | `tradition:vedic`, `source:prasna-upanishad`, `vayu:udana` | Head & Throat — Upward Pranic Movement (Udana) |
-| `anterior_thorax` | region | `tradition:vedic`, `source:chandogya-upanishad`, `seat:hridaya-heart` | Chest & Heart Center — Prana Seat & Nadi Convergence |
-| `anterior_abdomen_pelvis` | region | `tradition:vedic`, `source:prasna-upanishad`, `vayu:samana-apana` | Abdomen & Lower Pelvis — Samana & Apana Functions |
-| `anterior_limbs` | region | `tradition:vedic`, `source:prasna-upanishad`, `vayu:vyana` | Limbs & Hands — Pervasive Circulation (Vyana) |
-| `crown_head` | node | `tradition:vedic`, `source:chandogya-upanishad`, `motif:upper-path` | Crown of the Head — Upper Path Terminus |
-| `throat_neck` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:udana` | Throat & Neck — Udana Passage |
-| `heart_center` | node | `tradition:vedic`, `source:chandogya-upanishad`, `seat:hridaya` | Heart Center (Hridaya) — Hub of Vital Channels |
-| `lungs_thorax` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:prana` | Thorax & Lungs — Prana Breath & Eye/Ear Seat |
-| `navel_abdomen` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:samana` | Mid-Abdomen — Samana Equilibrating Center |
-| `lower_pelvis` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:apana` | Lower Pelvis — Apana Downward Wind |
-| `left_palm` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:vyana` | Left Palm — Vyana Pervasive Limb Reach |
-| `right_palm` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:vyana` | Right Palm — Vyana Pervasive Limb Reach |
-| `lower_limbs` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:vyana-apana` | Anterior Legs — Lower Somatic Conduit |
+| `head` | region | `tradition:vedic`, `source:prasna-upanishad`, `vayu:udana` | Head & Upper Senses — Udana Ascent & Speech |
+| `diaphragm` | region | `tradition:vedic`, `source:chandogya-upanishad`, `seat:hridaya` | Thorax & Heart Seat — Prana & Hridaya Hub |
+| `torso` | region | `tradition:vedic`, `source:prasna-upanishad`, `vayu:samana-apana-vyana` | Torso & Limbs — Samana, Apana & Vyana Distribution |
+| `left_brain` | node | `tradition:vedic`, `source:chandogya-upanishad`, `motif:upper-path` | Left Upper Cranium — Upward Path Axis |
+| `right_brain` | node | `tradition:vedic`, `source:chandogya-upanishad`, `motif:upper-path` | Right Upper Cranium — Upward Path Axis |
+| `mouth` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:udana` | Mouth & Vocal Gate — Udana Expression |
+| `heart` | node | `tradition:vedic`, `source:chandogya-upanishad`, `seat:hridaya` | Heart (Hridaya) — Central Seat of Vital Channels |
+| `left_lung` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:prana` | Left Lung — Prana Breath Seat |
+| `right_lung` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:prana` | Right Lung — Prana Breath Seat |
+| `stomach` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:samana` | Stomach — Samana Midsection Balance |
+| `liver` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:samana-vyana` | Liver — Visceral Metabolic & Pranic Link |
+| `small_intestine` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:samana-apana` | Small Intestine — Assimilation & Lower Transition |
+| `large_intestine` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:apana` | Large Intestine — Apana Downward Movement |
+| `left_hand` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:vyana` | Left Hand — Vyana Pervasive Limb Reach |
+| `right_hand` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:vyana` | Right Hand — Vyana Pervasive Limb Reach |
+| `left_foot` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:vyana-apana` | Left Foot — Lower Extremity Grounding |
+| `right_foot` | node | `tradition:vedic`, `source:prasna-upanishad`, `vayu:vyana-apana` | Right Foot — Lower Extremity Grounding |
 
 ## Vedic & Upanishadic — back view (`back/vedic.ts`)
 
@@ -922,6 +932,39 @@ Back-view entities for the `vedic` source; ids match the posterior hit layer in 
 | `thoracic_spine` | node | `tradition:vedic`, `source:kshurika-upanishad`, `motif:central-axis` | Mid-Axial Column — Central Conduit Segment |
 | `lumbar_spine` | node | `tradition:vedic`, `source:upanishads`, `motif:lower-axial-conduit` | Lower Axial Column — Lower Vertical Conduit Segment |
 | `sacrum_coccyx` | node | `tradition:vedic`, `source:upanishads`, `motif:root-of-axis` | Sacral Base — Lower Root of the Vertical Axis |
+
+## Hekhalot — back view (`back/hekhalot.ts`)
+
+Back-view entities for the `hekhalot` source, combined with the front dataset under one id.
+
+3 entities, 9 tag instances, 6 distinct tags.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `posterior_head` | region | `tradition:hekhalot`, `source:hekhalot-rabbati`, `motif:merkavah-posture` | Posterior Skull & Crown — Cranial Vault & Throneward Orientation |
+| `crown_vertex` | node | `tradition:hekhalot`, `source:hekhalot-rabbati`, `motif:throne-orientation` | Crown Vertex — Summit Oriented Toward the Merkavah |
+| `occiput` | node | `tradition:hekhalot`, `source:hekhalot-zutarti`, `motif:bowed-head-praxis` | Occipital Base — Bowed Cranial Posture of Adjuration |
+
+## Sefer Yetzirah — back view (`back/sefer_yetzirah.ts`)
+
+Back-view entities for the `sefer_yetzirah` source, combined with the front dataset under one id.
+
+12 entities, 36 tag instances, 14 distinct tags.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `posterior_head` | region | `tradition:kabbalah`, `source:sefer-yetzirah`, `group:three-mothers` | Posterior Skull & Crown — Upper Pole of the Vertical Axis |
+| `spinal_axis` | region | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:central-pole` | Axial Column & Sacrum — Vertical Spine Between Upper & Lower Poles |
+| `posterior_trunk_limbs` | region | `tradition:kabbalah`, `source:sefer-yetzirah`, `group:paired-correspondences` | Scapulae & Dorsal Hands — Bilateral Paired Correspondences |
+| `crown_vertex` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:upper-axis` | Crown Vertex — Summit of the Bodily Triad |
+| `occiput` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:cranial-junction` | Occipital Base — Upper Axial Transition |
+| `thoracic_spine` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:mid-axis` | Mid-Axial Column — Intermediate Vertical Link |
+| `lumbar_spine` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:lower-midline` | Lower Axial Column — Lower Vertical Segment |
+| `sacrum_coccyx` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:base-pole` | Sacral Base — Lower Axial Termination |
+| `left_scapula` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:left-pole` | Left Scapula — Left Upper-Back Pole |
+| `right_scapula` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:right-pole` | Right Scapula — Right Upper-Back Pole |
+| `left_dorsal_hand` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:left-limb-pole` | Left Dorsal Hand — Left Hand Counterpart |
+| `right_dorsal_hand` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:right-limb-pole` | Right Dorsal Hand — Right Hand Counterpart |
 
 ## Gotchas
 
