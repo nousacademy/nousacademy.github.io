@@ -1,7 +1,11 @@
 <script lang="ts">
+	import { page } from '$app/stores';
 	import { mobileSidebarOpen } from '$lib/stores/ui';
 	import SourceSelect from './SourceSelect.svelte';
+	import LetterSelect from './LetterSelect.svelte';
 	import './header.styles.css';
+
+	$: isMagicSquares = $page.url.pathname === '/magic-squares';
 </script>
 
 <header class="site-header">
@@ -16,5 +20,9 @@
 		<img src="img/i-exist.jpg" alt="" />
 	</button>
 
-	<SourceSelect />
+	{#if isMagicSquares}
+		<LetterSelect />
+	{:else}
+		<SourceSelect />
+	{/if}
 </header>

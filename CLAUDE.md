@@ -56,6 +56,7 @@ apps/
     │       ├── bodymap/     helpers.ts, svg.ts (wireSvg/resetSvg)
     │       ├── components/  InfoModal.svelte, bodymap/, header/, sidebar/
     │       ├── constants/   sources.ts re-exports the shared registry
+    │       ├── magic/       letters.ts (number→letter maps: Hebrew/Greek/Latin)
     │       ├── stores/      bodymap.ts (source id), ui.ts (mobile drawer)
     │       ├── styles/      bodymap.css
     │       └── types/       bodymap.ts, sources.ts
@@ -212,7 +213,9 @@ importing other `.svelte`-shipping packages.
   vector paths or class names**, so it renders but has zero hotspots until it is
   replaced with a vector SVG whose classes match entity ids (like the front asset).
 - `/magic-squares` (`src/routes/magic-squares/+page.svelte`) — empty placeholder page
-  (white); linked from the drawer nav for now.
+  (white); linked from the drawer nav. On this route the header swaps its Knowledge-set
+  select for a **Letters** select (`LetterSelect.svelte`, `?letters=hebrew|greek|latin`),
+  backed by `lib/magic/letters.ts` (`letterForNumber(n, system)`).
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,

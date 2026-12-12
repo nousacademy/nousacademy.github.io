@@ -2,9 +2,32 @@ import type { Page } from '@sveltejs/kit';
 import { goto } from '$app/navigation';
 import { PUBLIC_API_BASE } from '$env/static/public';
 import type { SourcesResponse } from '$lib/types/sources';
+import {
+	DEFAULT_LETTER_SYSTEM,
+	LETTER_SYSTEMS,
+	type LetterSystemId
+} from '$lib/magic/letters';
 
 export function getSelectedSource(url: URL): string {
 	return url.searchParams.get('source') ?? '';
+}
+
+export function getSelectedLetterSystem(url: URL): LetterSystemId {
+	const raw = url.searchParams.get('letters');
+	return LETTER_SYSTEMS.some((s) => s.id === raw)
+		? (raw as LetterSystemId)
+		: DEFAULT_LETTER_SYSTEM;
+}
+
+export async function setLettersInUrl(page: Page, system: LetterSystemId) {
+	const url = new URL(page.url);
+	url.searchParams.set('letters', system);
+
+	await goto(url, {
+		replaceState: true,
+		keepFocus: true,
+		noScroll: true
+	});
 }
 
 /** The bodymap view a route belongs to. /back is back; everything else is front. */
