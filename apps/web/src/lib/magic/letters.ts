@@ -2,7 +2,7 @@ export type LetterSystemId = 'hebrew' | 'greek' | 'latin';
 
 export const LETTER_SYSTEMS: { id: LetterSystemId; label: string }[] = [
 	{ id: 'hebrew', label: 'Hebrew' },
-	{ id: 'greek', label: 'Greek' },
+	{ id: 'greek', label: 'Greek (Ionian)' },
 	{ id: 'latin', label: 'Latin' }
 ];
 
@@ -14,10 +14,13 @@ const HEBREW: Record<number, string> = {
 	100: 'ק', 200: 'ר', 300: 'ש', 400: 'ת'
 };
 
-const GREEK: Record<number, string> = {
+// Ionian (Milesian) numerals: the full 27-character set, including stigma (6),
+// koppa (90) and sampi (900).
+const GREEK_IONIAN: Record<number, string> = {
 	1: 'α', 2: 'β', 3: 'γ', 4: 'δ', 5: 'ε', 6: 'ϛ', 7: 'ζ', 8: 'η', 9: 'θ',
 	10: 'ι', 20: 'κ', 30: 'λ', 40: 'μ', 50: 'ν', 60: 'ξ', 70: 'ο', 80: 'π', 90: 'ϟ',
-	100: 'ρ', 200: 'σ', 300: 'τ', 400: 'υ', 500: 'φ', 600: 'χ', 700: 'ψ', 800: 'ω'
+	100: 'ρ', 200: 'σ', 300: 'τ', 400: 'υ', 500: 'φ', 600: 'χ', 700: 'ψ', 800: 'ω',
+	900: 'ϡ'
 };
 
 const LATIN: Record<number, string> = Object.fromEntries(
@@ -26,7 +29,7 @@ const LATIN: Record<number, string> = Object.fromEntries(
 
 const MAPS: Record<LetterSystemId, Record<number, string>> = {
 	hebrew: HEBREW,
-	greek: GREEK,
+	greek: GREEK_IONIAN,
 	latin: LATIN
 };
 
