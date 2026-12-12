@@ -75,8 +75,8 @@ No web framework — `src/index.ts` dispatches manually.
 | Method | Path | Behaviour |
 |---|---|---|
 | GET | `/api/health` | `{ "ok": true }` |
-| GET | `/api/v1/sources[?region=front\|back]` | `{ sources: [{ id, label, regions, regionStats }] }`. Without `region`, lists every source and stats for all its regions. With `region`, lists only sources available in that view and returns stats for that region only. Invalid region → `400 invalid_param` (`allowed: ["front","back"]`). Sends `ETag`, answers `304` when `If-None-Match` matches; `Cache-Control: public, max-age=0, s-maxage=3600` |
-| GET | `/api/v1/bodymap?source=<id>[&region=front\|back]` | `BodymapCollection`. `source` required; `region` is validated but **does not filter** (all entities are returned — see "Option A" in `makeSource.ts`) |
+| GET | `/api/v1/sources[?region=front\|back]` | `{ sources: [{ id, label, regions, regionStats }] }`. Without `region`, lists every source and stats for all its regions. With `region`, lists only sources available in that view, scopes each item's `regions` to the requested view and returns stats for that region only. Invalid region → `400 invalid_param` (`allowed: ["front","back"]`). Sends `ETag`, answers `304` when `If-None-Match` matches; `Cache-Control: public, max-age=0, s-maxage=3600` |
+| GET | `/api/v1/bodymap?source=<id>[&region=front\|back]` | `BodymapCollection`. `source` required. For combined front/back sources the entities carry a `view` and `region` returns only that view; without `region` all entities are returned. Single-view datasets are unaffected. |
 | GET | `/api/v1/bodymap/entities/:id?source=<id>` | Single entity; `404` `not_found` if the id is unknown; `source` required |
 | OPTIONS | any | `204` with CORS headers |
 | * | anything else | `404` `route_not_found` |
@@ -109,7 +109,9 @@ Use the helpers in `src/utils/http.ts` (`missingParam`, `invalidParam`, `notFoun
   `SOURCE_IDS`) so the map reloads.
 - `makeSource(dataset)` (in `utils/makeSource.ts`) Zod-validates entities, rejects
   duplicate ids, rejects `region.contains` references to unknown ids, and builds the
-  `byId` map. Validation runs once, on first load of that source.
+  `byId` map. Validation runs once, on first load of that source. Combined sources tag
+  each entity with `view` (`front`/`back`) in the registry; `getCollection(region)`
+  filters on it, so bodymap responses and `/sources` regionStats are per-view.
 - Datasets live in `src/sources/data/front/*.ts` and/or `src/sources/data/back/*.ts` and
   export a `BodymapDataset` (`{ id, label, font?, entities }`). A source can cover both
   views: `regions` in `SOURCE_META` lists `'front'` and/or `'back'`, and the registry

@@ -92,7 +92,9 @@ export async function handleSources(request: Request): Promise<Response> {
 			sources.push({
 				id,
 				label: meta.label,
-				regions,
+				// When filtering, report only the requested view so the payload
+				// is scoped to that region rather than the source's full capability.
+				regions: region ? [region] : regions,
 				regionStats
 			});
 		} catch (err) {

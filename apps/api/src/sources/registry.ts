@@ -13,7 +13,13 @@ export { SOURCE_META };
  * combined set (makeSource enforces this).
  */
 function combine(front: BodymapDataset, back: BodymapDataset): BodymapDataset {
-  return { ...front, entities: [...front.entities, ...back.entities] };
+  return {
+    ...front,
+    entities: [
+      ...front.entities.map((e) => ({ ...e, view: 'front' as const })),
+      ...back.entities.map((e) => ({ ...e, view: 'back' as const }))
+    ]
+  };
 }
 
 // Lazy dataset loaders (only load what’s requested).

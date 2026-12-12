@@ -104,4 +104,26 @@ describe('Bodymap API (integration)', () => {
             expect(json.type).toBe('node');
         }
     });
+
+    it('region filters entities for combined front/back sources', async () => {
+        const front = await get('/api/v1/bodymap?source=qigong&region=front');
+        expect(front.res.status).toBe(200);
+        expect(front.json.entities.every((e: any) => e.view === 'front')).toBe(true);
+        const frontIds = front.json.entities.map((e: any) => e.id);
+        expect(frontIds).toContain('heart');
+        expect(frontIds).not.toContain('crown_vertex');
+
+        const back = await get('/api/v1/bodymap?source=qigong&region=back');
+        expect(back.res.status).toBe(200);
+        expect(back.json.entities.every((e: any) => e.view === 'back')).toBe(true);
+        const backIds = back.json.entities.map((e: any) => e.id);
+        expect(backIds).toContain('crown_vertex');
+        expect(backIds).not.toContain('heart');
+
+        const all = await get('/api/v1/bodymap?source=qigong');
+        expect(all.res.status).toBe(200);
+        expect(all.json.entities.length).toBe(
+            front.json.entities.length + back.json.entities.length
+        );
+    });
 });

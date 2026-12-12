@@ -14,7 +14,12 @@ const BaseEntitySchema = z.object({
     id: z.string().min(1),             
     tags: z.array(z.string()).default([]),
     title: z.string(),
-    description: z.string()
+    description: z.string(),
+    /**
+     * Which view the entity belongs to. Set automatically when a source
+     * combines front/back datasets; omitted for single-view datasets.
+     */
+    view: z.enum(['front', 'back']).optional()
 });
 
 export const BodyNodeSchema = BaseEntitySchema.extend({

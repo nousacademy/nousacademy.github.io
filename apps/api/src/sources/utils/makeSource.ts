@@ -46,11 +46,17 @@ export function makeSource(dataset: BodymapDataset): SourceModule {
     font: dataset.font,
 
     getCollection(region?: RegionId): BodymapCollection {
+      // Combined front/back datasets tag entities with their view; return only
+      // the requested view. Single-view datasets have no tags and are unaffected.
+      const scoped = region
+        ? entities.filter((e) => !e.view || e.view === region)
+        : entities;
+
       return {
         source: dataset.id,
         region,
         font: dataset.font,
-        entities // Option A: unfiltered
+        entities: scoped
       };
     },
 
