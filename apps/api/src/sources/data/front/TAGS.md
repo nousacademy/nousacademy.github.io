@@ -1,7 +1,7 @@
 # Dataset tag vocabulary
 
-All datasets currently live in `data/front/` (front view); back-view datasets would go in
-`data/back/`. Every entity in a dataset carries a `tags: string[]` array. This file documents every
+All tagged datasets currently live in `data/front/` (front view); back-view datasets go
+in `data/back/` (the `posterior_anatomy` back scaffold has no tags yet). Every entity in a dataset carries a `tags: string[]` array. This file documents every
 tag currently used, what each namespace means, and the conventions to follow when
 adding more.
 
@@ -35,7 +35,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-517 distinct tags, 819 instances, across 253 entities in 16 datasets.
+517 distinct tags, 819 instances, across 268 entities in 17 datasets.
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|

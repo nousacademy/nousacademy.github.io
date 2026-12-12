@@ -28,7 +28,8 @@ export const SOURCE_IDS = [
   'mysteries_of_isis',
   'pythagoreanism_harmony',
   'mithraism_mysteries',
-  'gnosticism_pleroma_kenoma'
+  'gnosticism_pleroma_kenoma',
+  'posterior_anatomy'
 ] as const;
 
 export type SourceId = (typeof SOURCE_IDS)[number];
@@ -104,5 +105,9 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
   gnosticism_pleroma_kenoma: {
     label: 'Gnosticism — Pneuma, Psyche & Hyle',
     regions: ['front']
+  },
+  posterior_anatomy: {
+    label: 'Posterior Anatomy',
+    regions: ['back']
   }
 };
