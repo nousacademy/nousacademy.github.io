@@ -37,3 +37,36 @@ const MAPS: Record<LetterSystemId, Record<number, string>> = {
 export function letterForNumber(n: number, system: LetterSystemId): string | null {
 	return MAPS[system]?.[n] ?? null;
 }
+
+/**
+ * Numeral written as letters for any number. Single letters are used where the
+ * system has a value for it; otherwise the number is composed from the largest
+ * available values (e.g. 81 → פ א in Hebrew, πα in Greek). Latin has no
+ * composite numerals, so > 26 returns null.
+ */
+export function numeralForNumber(n: number, system: LetterSystemId): string | null {
+	if (!Number.isInteger(n) || n < 1) return null;
+	const map = MAPS[system];
+	const direct = map?.[n];
+	if (direct) return direct;
+	if (!map) return null;
+
+	const values = Object.keys(map)
+		.map(Number)
+		.sort((a, b) => b - a);
+
+	// Hebrew convention avoids spelling 15/16 with the divine name.
+	if (system === 'hebrew' && (n === 15 || n === 16)) {
+		return n === 15 ? 'טו' : 'טז';
+	}
+
+	let remaining = n;
+	const parts: string[] = [];
+	for (const v of values) {
+		if (v > remaining) continue;
+		parts.push(map[v]);
+		remaining -= v;
+		if (remaining === 0) break;
+	}
+	return remaining === 0 ? parts.join(' ') : null;
+}
