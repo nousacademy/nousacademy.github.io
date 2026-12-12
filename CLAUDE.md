@@ -33,8 +33,9 @@ apps/
 │   │   │   ├── registry.ts  lazy loaders + cache
 │   │   │   ├── types.ts     SourceModule
 │   │   │   ├── utils/makeSource.ts
-│   │   │   └── data/        types.ts (BodymapDataset), TAGS.md,
-│   │   │                    front/  all 16 front datasets, e.g. sefer_yetzirah.ts,
+│   │   │   └── data/        types.ts (BodymapDataset)
+│   │   │                    front/  all 16 front datasets, TAGS.md, e.g.
+│   │   │                    sefer_yetzirah.ts,
 │   │   │                    phaedrus.ts, egyptian_book_of_the_dead.ts
 │   │   │                    (id book_of_the_dead), neoplatonism.ts
 │   │   │                    (id neoplatonism_microcosm); add a sibling back/
@@ -117,7 +118,7 @@ Use the helpers in `src/utils/http.ts` (`missingParam`, `invalidParam`, `notFoun
   sixteen ids. Filenames need not match ids (`egyptian_book_of_the_dead.ts` →
   `book_of_the_dead`, `neoplatonism.ts` → `neoplatonism_microcosm`).
 - The tag vocabulary (517 distinct `key:value` tags across 253 entities, free-form, rendered as UI pills) is
-  documented in **`src/sources/data/TAGS.md`** — update it when changing tags.
+  documented in **`src/sources/data/front/TAGS.md`** — update it when changing tags.
 - **`src/schema/bodymap.ts` is stale** (it still lists source id `'odyssey'`). Do not
   import it; use `src/schema/bodymap.zod.ts`.
 - `src/sources/utils/validate.ts` is empty.
@@ -382,5 +383,5 @@ working.
 **Add/edit entities**
 Keep ids unique across the dataset, keep `region.contains` pointing at real ids, and
 prefer tags of the form `key:value` (`value:3`, `letter:shin`, `planet:jupiter`) — the UI
-renders them as pills. See `src/sources/data/TAGS.md` for the existing vocabulary before
+renders them as pills. See `src/sources/data/front/TAGS.md` for the existing vocabulary before
 introducing new namespaces.
