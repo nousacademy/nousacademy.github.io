@@ -10,6 +10,7 @@
 		EPSILON_GRID_READINGS,
 		GAMMA_GRID_READINGS,
 		MAGIC_CONSTANT_READINGS,
+		ZETA_GRID_READINGS,
 		type GridReading
 	} from '$lib/magic/sequences';
 	import {
@@ -122,6 +123,12 @@
 			description: 'Reading of the 6×6 square through its numerals Ϝ, ΛϜ, ΡΙΑ and ΧΞϜ.',
 			tags: ['square:6×6', 'planet:Sun'],
 			readings: DIGAMMA_GRID_READINGS
+		},
+		7: {
+			title: 'Ζ×Ζ',
+			description: 'Reading of the 7×7 square through its numerals Ζ, ΚΕ, ΜΘ, ΡΟΕ and ͵ΑΣΚΕ.',
+			tags: ['square:7×7', 'planet:Venus'],
+			readings: ZETA_GRID_READINGS
 		}
 	};
 

@@ -274,6 +274,77 @@ export const DIGAMMA_GRID_READINGS: GridReading[] = [
 	}
 ];
 
+/** Readings for the Ζ×Ζ (7×7) square, one entry per numeral it contains. */
+export const ZETA_GRID_READINGS: GridReading[] = [
+	{
+		symbol: 'Ζ',
+		value: 7,
+		role: 'grid order',
+		trajectory:
+			'Voiced alveolar fricative/affricate (Ζ, /zd/ or /dz/ — resonant glide-stop vibration)',
+		structural:
+			'Side length / Heptadic prime axis (7 cells per row, column, and diagonal; third odd prime dimension and rational diameter of 5 in Republic 546c).',
+		pole: 'Heptadic-limit / Prime-indivisibility instance — participating in the Forms of Oddness/Limit (peras, Philebus 23c) and Difference (thateron, Sophist 254d) by establishing an unfactorable sevenfold line order, without being Limit or Difference itself.',
+		correspondence:
+			'Venus (7×7 matrix frame) (esoteric synthesis) — establishes the sevenfold harmonic boundary (peras) of the Venus square, functioning as a structural grid parameter rather than Limit itself.',
+		validation:
+			'Athena / Aphrodite (Pythagorean heptad vs. Venus syncretism) — Split / Historical-vs-Esoteric fit: Classical Pythagorean/Aristotelian tradition (Metaphysics 1078b) assigns 7 to Athena (unbegotten prime within the decade), whereas Renaissance magic squares assign 7×7 to Venus / Aphrodite—a clear example of why classical and esoteric deity layers differ.'
+	},
+	{
+		symbol: 'ΚΕ',
+		value: 25,
+		role: 'center cell',
+		trajectory: 'Voiceless velar stop (Κ, kappa) → open front vowel (Ε)',
+		structural:
+			'Central pivot (row 3, col 3); shared intersection of 4 main lines and mean of every line (175 / 7 = 25), balancing 24 opposing pairs (sum = 50) and equal to 5² (5×5 area).',
+		pole: 'Squared-mean / Unmoved-center instance — participating in the Forms of Sameness (tauton, Sophist 254d) and the Equal (ison, Phaedo 74a) by anchoring invariant equilibrium at the exact square midpoint (5²) of 1–49, without being Sameness or Equality itself.',
+		correspondence:
+			'Venus (7×7 interior axis) (esoteric synthesis) — synthesizes tauton and ison as the squared-pentad hub (25) holding all 24 surrounding pairs in symmetric balance, without equating 25 to Sameness itself.',
+		validation:
+			'Hestia / Aphrodite (central hearth vs. harmonic center) — Split / Tension fit: Structurally, an unmoved invariant center (25) still aligns with Hestia (Phaedrus 247a, tauton / stasis), while Aphrodite models the symmetric pairing (24 pairs summing to 50) radiating around that hub.'
+	},
+	{
+		symbol: 'ΜΘ',
+		value: 49,
+		role: 'cell count Ζ×Ζ',
+		trajectory: 'Bilabial nasal hum (Μ) → aspirated dental breath (Θ)',
+		structural:
+			'Total cell area (Ζ × Ζ = 7 × 7 = 49 positions; asymmetric parity split of 25 odd and 24 even cells, nested as 9 inner 3×3 + 16 ring + 24 outer border).',
+		pole: 'Rational-diameter-square / Concentric-whole instance — participating in the Forms of the Whole (to holon, Theaetetus 204a) and Multiplicity (plēthos) as the squared heptad (7² = 2×5² - 1) encloses concentric odd shells (1 → 9 → 25 → 49), without being Wholeness itself.',
+		correspondence:
+			'Venus (7×7 complete grid) (esoteric synthesis) — synthesizes to holon and plēthos as the forty-nine-cell field of Venus (49), remaining a finite grid area rather than Wholeness itself.',
+		validation:
+			'Aphrodite / Apollo (heptadic cycle & harmonic resonance) — Moderate / Analogical fit: 49 (7 × 7) parallels heptadic lunar/musical cycles (Apollo/Aphrodite syncretism), though 49 as 2 × 5² - 1 belongs strictly to Platonic/Pythagorean arithmetic.'
+	},
+	{
+		symbol: 'ΡΟΕ',
+		value: 175,
+		role: 'magic line constant',
+		trajectory: 'Vibrating/rushing (Ρ) → rounded (Ο) → open vowel (Ε)',
+		structural:
+			'Invariant line sum (row, col, and main diag all equal 175 = 7 × 25; the constant measure preserved across all 16 lines).',
+		pole: 'Bounded-flow / Harmonic-measure instance — participating in the Forms of Motion (kinēsis), the Round/Whole (to holon / strongylon), and the Equal (ison, Phaedo 74a) as seven cells resolve into an invariant constant (175), without being Motion or Equality itself.',
+		correspondence:
+			'Venus (7×7, constant 175) (classical Agrippan square constant) — synthesizes kinēsis, rounded wholeness (to holon), and ison into the Venus magic constant (175), without identifying 175 with Equality itself.',
+		validation:
+			"Aphrodite (Venus syncretism) — Coherent thematic & phonetic alignment (with syncretic caveat): Like ΡΙΑ (111) for the Sun, ΡΟΕ (175)—flowing impulse (Ρ) gathered into rounded contour (Ο) and open resonance (Ε)—harmonizes well with Aphrodite's unifying/attracting domain and the Agrippan Venus constant (175)."
+	},
+	{
+		symbol: '͵ΑΣΚΕ',
+		value: 1225,
+		role: 'total grid sum',
+		trajectory:
+			'Synthetic: open breath (Α with keraia ͵, 1000) → sibilant (Σ, 200) → velar stop (Κ, 20) → open vowel (Ε, 5)',
+		structural:
+			'Total sum of all integers 1–49 (∑ from k=1 to 49 of k = 1225 = 7 × 175 = 35²; simultaneously the 49th triangular number T₄₉ and a perfect square 35² = (5 × 7)²).',
+		pole: 'Square-triangular / Squared-product totality instance — participating in the Forms of the Whole (to holon), the Equal (ison), and the Large (to mega) as 49 integers sum to 1225—both 7 lines of 175 and a pure square (5 × 7)²—without being Totality or Equality itself.',
+		correspondence:
+			'Venus (7×7 total sum 1225) (classical Agrippan Venus sum) — synthesizes to holon and ison as the complete aggregate weight (7 × 175 = 1225 = 35²) of the Venus matrix, remaining an arithmetic identity rather than Totality itself.',
+		validation:
+			'Aphrodite / Harmonia (doubly-squared proportion) — Arithmetic-to-syncretic fit: The rare coincidence that T₄₉ = 1225 = 35² (a triangular sum that is itself a perfect square) exemplifies Pythagorean proportional harmony (Harmonia), though its assignment to Venus comes via Renaissance magic square arithmetic.'
+	}
+];
+
 export const MAGIC_CONSTANT_READINGS: Record<number, MagicConstantReading> = {
 	15: {
 		sequence: 'ΙΕ',
