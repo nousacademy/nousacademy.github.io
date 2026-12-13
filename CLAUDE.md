@@ -203,7 +203,10 @@ importing other `.svelte`-shipping packages.
 ### Routes
 
 - `/` (`src/routes/+page.svelte`) — fetches `/svg/human-body-front.svg`, injects it with
-  `{@html}`, loads the collection, wires nodes. Uses the `bodymapSource` store.
+  `{@html}`, loads the collection, wires nodes. Uses the `bodymapSource` store. The
+  main area sets `/img/school-of-athens-hall.png` as a cover background and centers the
+  figure (max-width 832px); the front SVG has a viewBox and a transparent canvas fill
+  so it scales on mobile and lets the painting show through.
 - `/front` (`src/routes/front/+page.svelte`) — same via `<BodymapView>` +
   `bindBodymapSvg`. There is no `+page.ts`; the old (unused) load was removed so the
   route can be prerendered.
