@@ -1,54 +1,6 @@
 <script lang="ts">
-	type ProductImage = { src: string; alt: string };
-	type ProductDetail = { label: string; value: string };
-	type Product = {
-		slug: string;
-		name: string;
-		price: string;
-		description: string;
-		details: ProductDetail[];
-		images: ProductImage[];
-	};
-
-	const products: Product[] = [
-		{
-			slug: 'taped-up-odd-cross',
-			name: 'Taped Up Odd Cross of Saturn',
-			price: '$50',
-			description:
-				'A black cotton t-shirt printed with the living-axis cross and the corner letters Δ, Β, Η and Ϝ.',
-			details: [{ label: 'Color', value: 'Black' }],
-			images: [
-				{
-					src: '/img/store-black-tee.jpg',
-					alt: 'Black Nous Academy t-shirt with a white cross and the letters Δ, Β, Η and Ϝ'
-				}
-			]
-		},
-		{
-			slug: 'sameness-difference-being',
-			name: 'Sameness, Difference & Being — Burgundy Tee',
-			price: '$24.99',
-			description:
-				'Sameness stands as Ouranus in a black robe beside the Hekatonkheires and Cyclopes, imprisoned in Tartarus. Difference appears as Gaia in white above the serpent-haired Erinyes, while Being is winged Kronos with his scythe, delivering the blow that begins the cosmos. Inspired by Platonic philosophy and Greek creation myth.',
-			details: [
-				{ label: 'Color', value: 'Burgundy' },
-				{ label: 'Fabric', value: '100% ring-spun cotton (Tultex)' }
-			],
-			images: [
-				{
-					src: '/img/store-burgundy-tee.jpg',
-					alt: 'Person wearing the burgundy Nous Academy t-shirt with the Greek creation-myth print'
-				},
-				{
-					src: '/img/store-burgundy-tee-detail.jpg',
-					alt: 'Close-up of the white Greek creation-myth print on burgundy cotton'
-				}
-			]
-		}
-	];
-
-	let activeImages: Record<string, number> = {};
+	import ProductGallery from '$lib/components/store/ProductGallery.svelte';
+	import { PRODUCTS } from '$lib/store/products';
 </script>
 
 <svelte:head>
@@ -61,38 +13,17 @@
 		<p class="store-sub">Objects from the academy. Online checkout opens soon.</p>
 	</header>
 
-	{#each products as product (product.slug)}
-		{@const activeIndex = activeImages[product.slug] ?? 0}
-		{@const activeImage = product.images[activeIndex] ?? product.images[0]}
+	{#each PRODUCTS as product (product.slug)}
 		<article class="product">
-			<div class="product-gallery">
-				<div class="product-media">
-					<img class="product-photo" src={activeImage.src} alt={activeImage.alt} />
-				</div>
-
-				{#if product.images.length > 1}
-					<div class="product-thumbs">
-						{#each product.images as image, index}
-							<button
-								type="button"
-								class="product-thumb"
-								class:is-active={index === activeIndex}
-								aria-label={`Show image ${index + 1} of ${product.name}`}
-								aria-pressed={index === activeIndex}
-								on:click={() => (activeImages = { ...activeImages, [product.slug]: index })}
-							>
-								<img src={image.src} alt="" />
-							</button>
-						{/each}
-					</div>
-				{/if}
-			</div>
+			<ProductGallery images={product.images} name={product.name} />
 
 			<div class="product-info">
 				<p class="product-eyebrow">Apparel</p>
-				<h2 class="product-name">{product.name}</h2>
+				<h2 class="product-name">
+					<a href={`/store/${product.slug}`}>{product.name}</a>
+				</h2>
 				<p class="product-price">{product.price}</p>
-				<p class="product-desc">{product.description}</p>
+				<p class="product-desc">{product.lead}</p>
 
 				{#if product.details.length}
 					<dl class="product-details">
@@ -105,6 +36,7 @@
 					</dl>
 				{/if}
 
+				<a class="product-link" href={`/store/${product.slug}`}>View details →</a>
 				<p class="product-note">Online checkout coming soon.</p>
 			</div>
 		</article>
@@ -158,63 +90,6 @@
 		margin-top: 28px;
 	}
 
-	.product-gallery {
-		min-width: 0;
-	}
-
-	.product-media {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background: #f4f1ea;
-		border-radius: 12px;
-		overflow: hidden;
-		aspect-ratio: 1;
-	}
-
-	.product-photo {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		display: block;
-	}
-
-	.product-thumbs {
-		display: flex;
-		gap: 8px;
-		margin-top: 10px;
-	}
-
-	.product-thumb {
-		width: 56px;
-		height: 56px;
-		padding: 0;
-		border: 1px solid #e0dbd2;
-		border-radius: 8px;
-		overflow: hidden;
-		background: #f4f1ea;
-		cursor: pointer;
-	}
-
-	.product-thumb img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.product-thumb.is-active {
-		border-color: #1d1a16;
-	}
-
-	.product-thumb:focus-visible {
-		outline: 2px solid #1d1a16;
-		outline-offset: 2px;
-	}
-
 	.product-info {
 		padding: 4px 4px 4px 0;
 	}
@@ -233,6 +108,15 @@
 		font-size: 1.5rem;
 		font-weight: 500;
 		color: #1d1a16;
+	}
+
+	.product-name a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.product-name a:hover {
+		text-decoration: underline;
 	}
 
 	.product-price {
@@ -271,8 +155,22 @@
 		color: #3d3832;
 	}
 
+	.product-link {
+		display: inline-block;
+		margin-top: 20px;
+		font-size: 0.875rem;
+		color: #1d1a16;
+		text-decoration: none;
+		border-bottom: 1px solid #1d1a16;
+	}
+
+	.product-link:hover {
+		color: #5e35b1;
+		border-color: #5e35b1;
+	}
+
 	.product-note {
-		margin: 22px 0 0;
+		margin: 18px 0 0;
 		font-size: 0.8rem;
 		color: #8a8178;
 	}

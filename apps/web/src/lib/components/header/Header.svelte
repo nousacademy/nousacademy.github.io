@@ -19,7 +19,7 @@
 		aria-expanded={$mobileSidebarOpen}
 		on:click={() => mobileSidebarOpen.update((open) => !open)}
 	>
-		<img src="img/i-exist.jpg" alt="" />
+		<img src="/img/i-exist.jpg" alt="" />
 	</button>
 
 	{#if isMagicSquares}

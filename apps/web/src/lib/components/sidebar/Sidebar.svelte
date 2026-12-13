@@ -9,7 +9,7 @@
 	$: isFront = pathname === '/front';
 	$: isBack = pathname === '/back';
 	$: isMagicSquares = pathname === '/magic-squares';
-	$: isStore = pathname === '/store';
+	$: isStore = pathname === '/store' || pathname.startsWith('/store/');
 
 	function close() {
 		mobileSidebarOpen.set(false);

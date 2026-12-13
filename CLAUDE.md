@@ -51,14 +51,15 @@ apps/
 └── web/                     SvelteKit app
     ├── src/
     │   ├── routes/          +layout.(svelte|ts), +page.svelte, front/, back/,
-    │   │                    magic-squares/, store/
+    │   │                    magic-squares/, store/, store/[slug]/
     │   └── lib/
     │       ├── api/         bodymap.ts (PUBLIC_API_BASE client)
     │       ├── bodymap/     helpers.ts, svg.ts (wireSvg/resetSvg)
-    │       ├── components/  InfoModal.svelte, bodymap/, header/, sidebar/
+    │       ├── components/  InfoModal.svelte, bodymap/, header/, sidebar/, store/
     │       ├── constants/   sources.ts re-exports the shared registry
     │       ├── magic/       letters.ts (numeral maps), squares.ts (magic-square generation)
     │       ├── stores/      bodymap.ts (source id), ui.ts (mobile drawer)
+    │       ├── store/       products.ts (catalog data + getProduct)
     │       ├── styles/      bodymap.css
     │       └── types/       bodymap.ts, sources.ts
     ├── static/svg/          human-body-front.svg (class names are the API contract)
@@ -250,11 +251,16 @@ importing other `.svelte`-shipping packages.
   one section per numeral (skipping the magic-constant entry) with articulatory,
   structural, ontological, planetary and god/validation lines, followed by an
   "Insights from Plato and Aristotle's Mathematical Riddles" section.
-- `/store` (`src/routes/store/+page.svelte`) — catalog-only shop. Products are a typed
-  array: "Taped Up Odd Cross of Saturn" ($50) and "Sameness, Difference & Being —
-  Burgundy Tee" ($24.99), with photos in `static/img/`; multi-image products get a
-  clickable thumbnail strip (per-product active index). There is no checkout yet
-  ("Online checkout coming soon"). The header shows no Knowledge-set select here.
+- `/store` (`src/routes/store/+page.svelte`) — catalog-only shop. Products come from
+  `lib/store/products.ts` (`PRODUCTS`): "Taped Up Odd Cross of Saturn" ($50) and
+  "Sameness, Difference & Being — Burgundy Tee" ($24.99), with photos in `static/img/`.
+  Cards link to detail pages and use `components/store/ProductGallery.svelte`, which
+  handles the multi-image thumbnail strip. There is no checkout yet ("Online checkout
+  coming soon"). The header shows no Knowledge-set select here.
+- `/store/[slug]` (`src/routes/store/[slug]/`) — product detail pages prerendered from
+  the slug (`+page.ts` load → `getProduct`, 404 for unknown slugs). They reuse the
+  gallery and show price, details and the `story` sections (the Instagram caption for
+  the Saturn tee; the eBay listing text for the burgundy tee).
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,
