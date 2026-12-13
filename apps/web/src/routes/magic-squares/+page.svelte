@@ -10,6 +10,7 @@
 		EPSILON_GRID_READINGS,
 		ETA_GRID_READINGS,
 		GAMMA_GRID_READINGS,
+		IOTA_GRID_READINGS,
 		MAGIC_CONSTANT_READINGS,
 		THETA_GRID_READINGS,
 		ZETA_GRID_READINGS,
@@ -143,6 +144,12 @@
 			description: 'Reading of the 9×9 square through its numerals Θ, ΜΑ, ΠΑ, ΤΞΘ and ͵ΓΤΚΑ.',
 			tags: ['square:9×9', 'planet:Moon'],
 			readings: THETA_GRID_READINGS
+		},
+		10: {
+			title: 'Ι×Ι',
+			description: 'Reading of the 10×10 square through its numerals Ι, Ρ, ΦΕ and ͵ΕΝ.',
+			tags: ['square:10×10', 'planet:Earth'],
+			readings: IOTA_GRID_READINGS
 		}
 	};
 

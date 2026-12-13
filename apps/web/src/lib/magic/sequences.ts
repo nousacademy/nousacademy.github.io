@@ -473,6 +473,63 @@ export const THETA_GRID_READINGS: GridReading[] = [
 	}
 ];
 
+/** Readings for the Ι×Ι (10×10) square, one entry per numeral it contains. */
+export const IOTA_GRID_READINGS: GridReading[] = [
+	{
+		symbol: 'Ι',
+		value: 10,
+		role: 'grid order',
+		trajectory: 'Fine/piercing front vowel (Ι, iōta — minimal, slender vocal axis)',
+		structural:
+			'Side length / Decadic axis (10 cells per row, column, and diagonal; Pythagorean tetractys sum 1+2+3+4=10 and singly-even product 2 × 5).',
+		pole: 'Decadic-completion / Limit-measure instance — participating in the Forms of the Equal (ison, Phaedo 74a) and Limit (peras, Philebus 23c) by bounding the number cycle at tenfold order (10), without being Equality or Limit itself.',
+		correspondence:
+			'Earth (10×10 matrix frame) (modern/synthetic decade extension) — establishes the tenfold terrestrial/decadic measure (peras) beyond the seven classical planets, functioning as a structural grid parameter rather than Limit itself.',
+		validation:
+			'Gaia / Demeter (terrestrial & decadic measure assignment) — Strong thematic fit (with post-classical caveat): In Pythagoreanism (Metaphysics 986a), 10 is the all-containing dekás, which aligns naturally with Gaia (all-bearing foundation) and Demeter (harvest/earthly measure), though 10×10 as Earth is a post-Renaissance extension.'
+	},
+	{
+		symbol: 'Ρ',
+		value: 100,
+		role: 'cell count Ι×Ι',
+		trajectory: 'Vibrating/rushing (Ρ, rhō — continuous kinetic tongue-trill)',
+		structural:
+			'Total cell area (Ι × Ι = 10 × 10 = 100 positions; squared decade 10² = 100, partitioning into 50 odd + 50 even cells or four 5×5 sub-grids of 25 cells).',
+		pole: 'Squared-decade / Receptacle-manifold instance — participating in the Forms of the Whole (to holon, Theaetetus 204a) and Receptacle (chōra, Timaeus 49a–52b) as a hundredfold field (10²) contains all 100 discrete positions, without being Wholeness or Place itself.',
+		correspondence:
+			"Earth (10×10 complete grid) (modern/synthetic decade extension) — synthesizes to holon and chōra as the hundred-cell terrestrial field (100, echoing Plato's 100-year mortal cycle in Republic 615a), remaining a finite grid area rather than Wholeness itself.",
+		validation:
+			'Gaia / Rhea (all-containing matrix & receptacle) — Strong syncretic fit: 100 (Ρ = 10²) as an all-enclosing grid field (chōra) parallels Gaia and Rhea as foundational matrices, while keeping chōra distinct from mythic personification.'
+	},
+	{
+		symbol: 'ΦΕ',
+		value: 505,
+		role: 'magic line constant',
+		trajectory: 'Synthetic: lip-fricative flow (Φ) → open vocal resonance (Ε)',
+		structural:
+			'Invariant line sum (row, col, and main diag all equal 505 = 10 × 50.5; palindromic decimal 505, preserved across all 22 lines).',
+		pole: 'Grounded-measure / Symmetric-equilibrium instance — participating in the Forms of the Equal (ison, Phaedo 74a) and the Whole (to holon) as ten cells resolve into an invariant palindromic sum (505), without being Equality or Wholeness itself.',
+		correspondence:
+			'Earth (10×10, constant 505) (modern/synthetic decade extension) — synthesizes ison and grounded receptacle (chōra) into the 10×10 magic constant (505), without identifying 505 with Equality itself.',
+		validation:
+			"Demeter / Gaia (terrestrial assignment) — Thematic-to-synthetic fit: Demeter (law-bearing earth, Thesmophoros) and Gaia fit an invariant foundational sum (505), though 505 (ΦΕ) derives from extending Agrippa's 3×3–9×9 sequence to n = 10 rather than a classical table."
+	},
+	{
+		symbol: '͵ΕΝ',
+		value: 5050,
+		role: 'total grid sum',
+		trajectory:
+			'Synthetic: open front vowel (Ε with keraia ͵, 5000) → dental nasal resonance (Ν, 50)',
+		structural:
+			'Total sum of all integers 1–100 (∑ from k=1 to 100 of k = 5050 = 10 × 505; 100th triangular number T₁₀₀ = 5050, repeating 50 across thousands and tens).',
+		pole: 'Decadic-triangular / Terrestrial-plenum instance — participating in the Forms of the Whole (to holon) and the Large (to mega) as 100 consecutive integers aggregate into 5050 (10 equal line-decads of 505), without being Totality or Largeness itself.',
+		correspondence:
+			'Earth (10×10 total sum 5050) (modern/synthetic decade extension) — synthesizes to holon and to mega as the complete aggregate weight (10 × 505 = 5050) closing the 3×3–10×10 series, remaining an arithmetic triangular sum rather than Totality itself.',
+		validation:
+			'Gaia (all-bearing earth plenum) — Arithmetic-to-syncretic fit: Summing 1–100 into 5050 (10 × 505) parallels Gaia as the all-sustaining foundation by analogy only, as 5050 (T₁₀₀) is a purely arithmetic triangular sum.'
+	}
+];
+
 export const MAGIC_CONSTANT_READINGS: Record<number, MagicConstantReading> = {
 	15: {
 		sequence: 'ΙΕ',
