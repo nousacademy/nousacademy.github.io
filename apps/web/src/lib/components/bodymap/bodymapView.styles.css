@@ -1,12 +1,29 @@
+.wrap {
+	box-sizing: border-box;
+	padding: 12px;
+}
+
+.svg {
+	display: flex;
+	justify-content: center;
+}
+
+.svg svg {
+	display: block;
+	width: 100%;
+	max-width: 832px;
+	height: auto;
+}
+
 /* everything in the injected SVG ignores clicks */
 svg * {
-    pointer-events: none;
+	pointer-events: none;
 }
 
 /* only node hit targets accept clicks */
-svg circle, 
+svg circle,
 svg rect {
-    fill: transparent;
-    pointer-events: all;
-    cursor: pointer;
+	fill: transparent;
+	pointer-events: all;
+	cursor: pointer;
 }
