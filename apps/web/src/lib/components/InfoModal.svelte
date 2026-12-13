@@ -156,6 +156,7 @@
 		margin: 0;
 		line-height: 1.6;
 		color: #222;
+		white-space: pre-line;
 	}
 
 	@keyframes -global-backdrop-in {

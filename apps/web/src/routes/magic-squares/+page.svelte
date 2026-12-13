@@ -4,7 +4,7 @@
 	import { page } from '$app/stores';
 
 	import { magicConstant, magicSquare } from '$lib/magic/squares';
-	import { MAGIC_CONSTANT_READINGS } from '$lib/magic/sequences';
+	import { GAMMA_GRID_READINGS, MAGIC_CONSTANT_READINGS } from '$lib/magic/sequences';
 	import {
 		DEFAULT_LETTER_SYSTEM,
 		GREEK_LETTER_MEANINGS,
@@ -54,6 +54,24 @@
 				{ label: 'Sound / quality — Cratylus 426c–427d', text: meaning.mimema },
 				{ label: 'Form / ontological pole', text: meaning.formRelation }
 			]
+		};
+	}
+
+	function openGamma() {
+		selectedInfo = {
+			title: 'Γ×Γ',
+			description: 'Reading of the 3×3 square through its numerals Γ, Ε, Θ, ΙΕ and ΜΕ.',
+			tags: ['square:3×3', 'planet:Saturn'],
+			sections: GAMMA_GRID_READINGS.map((entry) => ({
+				label: `${entry.symbol} — ${entry.value}, ${entry.role}`,
+				text: [
+					`Articulatory trajectory: ${entry.trajectory}`,
+					`Structural role: ${entry.structural}`,
+					`Form / ontological pole: ${entry.pole}`,
+					`Planetary correspondence: ${entry.correspondence}`,
+					`Greek god & form validation: ${entry.validation}`
+				].join('\n')
+			}))
 		};
 	}
 
@@ -113,11 +131,23 @@
 		<div>
 			<h1 class="ms-title">Magic Squares</h1>
 			<p class="ms-sub">
-				{sizeGlyph}×{sizeGlyph} · magic constant{' '}
+				{#if size === 3}
+					<button
+						type="button"
+						class="ms-inline-link"
+						aria-label="Show the Γ×Γ analysis"
+						on:click={openGamma}
+					>
+						{sizeGlyph}×{sizeGlyph}
+					</button>
+				{:else}
+					{sizeGlyph}×{sizeGlyph}
+				{/if}
+				· magic constant{' '}
 				{#if MAGIC_CONSTANT_READINGS[constant]}
 					<button
 						type="button"
-						class="ms-constant"
+						class="ms-inline-link"
 						aria-label={`Show the analysis of magic constant ${constant}`}
 						on:click={() => openConstant(constant)}
 					>

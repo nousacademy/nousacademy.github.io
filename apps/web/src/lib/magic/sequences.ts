@@ -12,6 +12,86 @@ export interface MagicConstantReading {
 	correspondence: string;
 }
 
+/** Readings for the Γ×Γ (3×3) square, one entry per numeral it contains. */
+export interface GammaGridReading {
+	symbol: string;
+	value: number;
+	role: string;
+	trajectory: string;
+	structural: string;
+	pole: string;
+	correspondence: string;
+	validation: string;
+}
+
+export const GAMMA_GRID_READINGS: GammaGridReading[] = [
+	{
+		symbol: 'Γ',
+		value: 3,
+		role: 'grid order',
+		trajectory: 'Velar stop (Γ) → open vowel (Α in gamma / base consonant onset)',
+		structural:
+			'Side length / Triadic axis (3 cells per row, column, and diagonal; first odd prime dimension).',
+		pole: 'Triadic-limit instance — participating in the Form of Oddness/Limit (peras, cf. Philebus 23c–26d) by bounding each line to three discrete positions, without being Limit itself.',
+		correspondence:
+			'Saturn (3×3 matrix frame) (esoteric synthesis) — establishes the three-fold boundary (peras) of the 3×3 container, functioning as a limiting grid parameter rather than Limit itself.',
+		validation:
+			'Kronos / Hecate (Saturnian & triadic assignment) — Strong thematic fit (with syncretic caveat): Kronos aligns with structural boundary (peras), while Hecate (trimorphos / crossroads) reflects triadic division (3), though peras is a Platonic/Pythagorean metaphysical principle rather than a deity.'
+	},
+	{
+		symbol: 'Ε',
+		value: 5,
+		role: 'center cell',
+		trajectory: 'Mid-front open vowel (Ε, uncrowded vocal aperture)',
+		structural:
+			'Central pivot (row 1, col 1); shared intersection of 4 lines (middle row, middle column, both diagonals) and mean of every line (15 / 3 = 5).',
+		pole: 'Unmoved-center / Mean instance — participating in the Forms of Sameness (tauton, Sophist 254d) and Equal/Mean (ison, Phaedo 74a–c) by holding invariant equilibrium across all opposing pairs (1+9, 2+8, 3+7, 4+6), without being Sameness or Equality itself.',
+		correspondence:
+			'Saturn (3×3 interior axis) / Sun (analogical center) (esoteric synthesis) — synthesizes tauton and ison as the fixed hub around which the surrounding numbers balance, without equating the numeral 5 to Sameness itself.',
+		validation:
+			"Hestia (central hearth assignment) — Direct classical/Platonic fit (Phaedrus 247a): In Plato's Phaedrus, Hestia alone remains fixed at the center of the cosmic house while the other gods process—matching an invariant central pivot (tauton / stasis) remarkably well."
+	},
+	{
+		symbol: 'Θ',
+		value: 9,
+		role: 'cell count Γ×Γ',
+		trajectory: 'Aspirated dental breath (Θ, theta — breath passing through dental closure)',
+		structural:
+			'Total cell area (Γ × Γ = 3 × 3 = 9 positions; 5 odd cross cells + 4 even corner cells).',
+		pole: 'Completed-manifold instance — participating in the Form of the Whole (to holon, Theaetetus 204a–205a) as a squared triad (3²) containing all nine distinct parts (1–9), without being Wholeness itself.',
+		correspondence:
+			'Saturn (3×3 complete grid) / Moon (9 resonance) (esoteric synthesis) — synthesizes to holon as the full ninefold enclosure of the 3×3 square (9 cells), while remaining a finite grid area rather than Wholeness itself.',
+		validation:
+			'Kronos / Rhea (enclosure & generational matrix) — Moderate / Analogical fit: Rhea (as mother/matrix of the Olympian order) and Kronos (as enclosing boundary) parallel a ninefold completed field (to holon), though 9 as a square area is purely mathematical.'
+	},
+	{
+		symbol: 'ΙΕ',
+		value: 15,
+		role: 'magic line constant',
+		trajectory: 'Fine/piercing front vowel (Ι) → wider vocal opening (Ε)',
+		structural:
+			'Invariant line sum (row, col, diag all equal 15; the constant measure preserved across all 8 lines).',
+		pole: 'Equal-measure / Dilating instance — participating in the Forms of the Equal (ison, Phaedo 74a) and the Large (to mega) as every three-cell line resolves to the identical sum (15), without being Equality or Largeness itself.',
+		correspondence:
+			'Saturn (3×3, constant 15) (classical Agrippan square constant) — synthesizes ison and stasis into a fixed magic constant (15) governing all eight lines of the Saturn square, without identifying 15 with Equality itself.',
+		validation:
+			'Kronos (Saturn syncretism) — Strong thematic fit (with syncretic caveat): Kronos/Saturn governs fixed law, measure, and invariant limit, fitting an unvarying line sum (15) across every direction of the square.'
+	},
+	{
+		symbol: 'ΜΕ',
+		value: 45,
+		role: 'total grid sum',
+		trajectory: 'Bilabial nasal hum (Μ, closed lip resonance) → open front vowel (Ε)',
+		structural:
+			'Total sum of all integers 1–9 (∑ from k=1 to 9 of k = 45 = 3 × 15; closed interior sum opening into three equal line-triads).',
+		pole: 'Summed-totality instance — participating in the Forms of the Whole (to holon) and Multiplicity (plēthos) as all nine distinct numbers unite into a single aggregate (45), without being Totality itself.',
+		correspondence:
+			'Saturn (3×3 total sum 45) (esoteric synthesis) — synthesizes to holon and plēthos as the complete numerical weight of the Saturn matrix (3 × 15 = 45), remaining an arithmetic sum rather than Totality itself.',
+		validation:
+			'Kronos / Gaia (foundational sum assignment) — Partial / Analogical fit: Kronos (all-containing temporal limit) and Gaia (all-bearing foundation) parallel an all-inclusive sum (45), though 45 is an arithmetic consequence of 1–9 rather than a classical mythic attribute.'
+	}
+];
+
 export const MAGIC_CONSTANT_READINGS: Record<number, MagicConstantReading> = {
 	15: {
 		sequence: 'ΙΕ',
