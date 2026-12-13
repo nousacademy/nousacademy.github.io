@@ -8,6 +8,7 @@
 		DELTA_GRID_READINGS,
 		DIGAMMA_GRID_READINGS,
 		EPSILON_GRID_READINGS,
+		ETA_GRID_READINGS,
 		GAMMA_GRID_READINGS,
 		MAGIC_CONSTANT_READINGS,
 		ZETA_GRID_READINGS,
@@ -129,6 +130,12 @@
 			description: 'Reading of the 7×7 square through its numerals Ζ, ΚΕ, ΜΘ, ΡΟΕ and ͵ΑΣΚΕ.',
 			tags: ['square:7×7', 'planet:Venus'],
 			readings: ZETA_GRID_READINGS
+		},
+		8: {
+			title: 'Η×Η',
+			description: 'Reading of the 8×8 square through its numerals Η, ΞΔ, ΣΞ and ͵ΒΠ.',
+			tags: ['square:8×8', 'planet:Mercury'],
+			readings: ETA_GRID_READINGS
 		}
 	};
 

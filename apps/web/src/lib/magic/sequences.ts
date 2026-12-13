@@ -345,6 +345,64 @@ export const ZETA_GRID_READINGS: GridReading[] = [
 	}
 ];
 
+/** Readings for the Η×Η (8×8) square, one entry per numeral it contains. */
+export const ETA_GRID_READINGS: GridReading[] = [
+	{
+		symbol: 'Η',
+		value: 8,
+		role: 'grid order',
+		trajectory:
+			'Synthetic: long open mid-front vowel (Η, ēta — sustained vocal resonance; originally rough breathing h before Ionic reform)',
+		structural:
+			'Side length / Cubic-octave axis (8 cells per row, column, and diagonal; first cube 2³ = 8 and doubly-even binary power).',
+		pole: 'Cubic-solid / Octave-limit instance — participating in the Forms of the Equal (ison, Phaedo 74a) and Limit (peras, Philebus 23c) by establishing an eightfold recursive binary line order (2³), without being Equality or Limit itself.',
+		correspondence:
+			'Mercury (8×8 matrix frame) (esoteric synthesis) — establishes the eightfold articulated measure (ison / peras) of the Mercury square, functioning as a structural grid parameter rather than Equality itself.',
+		validation:
+			'Hermes (Mercury syncretism & boundary-crossing) — Moderate / Analogical fit: Hermes governs thresholds, exchange, and nimble subdivision (fitting a doubly-even 2³ axis that divides cleanly at every scale), though 8 as a cube belongs to Platonic solid geometry rather than myth.'
+	},
+	{
+		symbol: 'ΞΔ',
+		value: 64,
+		role: 'cell count Η×Η',
+		trajectory: 'Synthetic: compound release (Ξ) → binding/resting stop (Δ)',
+		structural:
+			'Total cell area (Η × Η = 8 × 8 = 64 positions; simultaneously 8² and 4³, partitioning cleanly into four 4×4 sub-squares of 16 cells and 32 odd + 32 even cells).',
+		pole: 'Square-cube / Recursive-manifold instance — participating in the Forms of the Whole (to holon, Theaetetus 204a) and Sameness (tauton, Sophist 254d) by uniting planar square (8²) and solid cube (4³) in one self-similar hierarchy, without being Wholeness or Sameness itself.',
+		correspondence:
+			'Mercury (8×8 complete grid) (esoteric synthesis) — synthesizes to holon and tauton as the sixty-four-cell field of Mercury (64), remaining a finite grid area rather than Wholeness itself.',
+		validation:
+			'Hermes / Athena (craft-architecture & articulated grid) — Moderate / Analogical fit: A self-similar 8×8 lattice built from nested 4×4 and 2×2 sub-grids mirrors Hermetic/Athenian structural craft (technē), though 64 = 8² = 4³ is purely mathematical.'
+	},
+	{
+		symbol: 'ΣΞ',
+		value: 260,
+		role: 'magic line constant',
+		trajectory: 'Hissing/breath flow (Σ) → synthetic compound release (Ξ)',
+		structural:
+			"Invariant line sum (row, col, and main diag all equal 260 = 8 × 32.5; splits cleanly into two half-lines of 130, matching each 4×4 quadrant's magic constant).",
+		pole: 'Concentrating / Articulated-equilibrium instance — participating in the Forms of the Equal (ison, Phaedo 74a) and Difference (thateron, Sophist 254d) as eight cells converge into an invariant sum (260) bisectable into twin half-constants (130 + 130), without being Equality or Difference itself.',
+		correspondence:
+			'Mercury (8×8, constant 260) (classical Agrippan square constant) — synthesizes ison and crisp articulation into the Mercury magic constant (260), without identifying 260 with Equality itself.',
+		validation:
+			"Hermes (Mercury syncretism) — Coherent functional & phonetic alignment (with syncretic caveat): ΣΞ (260)—focused breath stream (Σ) sharpening into an articulated compound point (Ξ)—aligns well with Hermes's domain of swift precision, articulation, and exchange as well as the Agrippan Mercury constant (260)."
+	},
+	{
+		symbol: '͵ΒΠ',
+		value: 2080,
+		role: 'total grid sum',
+		trajectory:
+			'Synthetic: voiced bilabial stop (Β with keraia ͵, 2000) → voiceless bilabial stop (Π, 80)',
+		structural:
+			'Total sum of all integers 1–64 (∑ from k=1 to 64 of k = 2080 = 8 × 260; 64th triangular number T₆₄ = 2080, composed of twin bilabial stops Β and Π).',
+		pole: 'Binary-triangular / Total-articulation instance — participating in the Forms of the Whole (to holon) and the Large (to mega) as 64 consecutive integers aggregate into 2080 (8 equal line-octads of 260), without being Totality or Largeness itself.',
+		correspondence:
+			'Mercury (8×8 total sum 2080) (classical Agrippan Mercury sum) — synthesizes to holon and to mega as the complete aggregate weight (8 × 260 = 2080) of the Mercury matrix, remaining an arithmetic triangular sum rather than Totality itself.',
+		validation:
+			'Hermes (mercantile tally & complete reckoning) — Arithmetic-to-syncretic fit: Totaling all 64 positions into 2080 (8 × 260) fits Hermes as patron of reckoning and exact tally by metaphor only, as 2080 (T₆₄) comes from Renaissance magic square arithmetic.'
+	}
+];
+
 export const MAGIC_CONSTANT_READINGS: Record<number, MagicConstantReading> = {
 	15: {
 		sequence: 'ΙΕ',
