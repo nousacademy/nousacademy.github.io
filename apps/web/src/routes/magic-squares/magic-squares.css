@@ -168,6 +168,12 @@
 	align-items: center;
 	justify-content: center;
 	overflow: hidden;
+	transition: background-color 140ms ease;
+}
+
+/* On the Saturn 3×3, odd cells warm to the Mars rust on hover. */
+.ms-cell--mars:hover {
+	background: #a5281b;
 }
 
 .ms-glyph {
