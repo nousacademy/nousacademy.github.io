@@ -1,9 +1,15 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
 
-	interface InfoSection {
+	interface InfoItem {
 		label: string;
 		text: string;
+	}
+
+	interface InfoSection {
+		label: string;
+		text?: string;
+		items?: InfoItem[];
 	}
 
 	interface InfoContent {
@@ -51,7 +57,13 @@
 			{#each entity.sections ?? [] as section}
 				<section class="modal-section">
 					<h3 class="modal-section-label">{section.label}</h3>
-					<p class="modal-section-text">{section.text}</p>
+					{#if section.text}
+						<p class="modal-section-text">{section.text}</p>
+					{/if}
+					{#each section.items ?? [] as item}
+						<h4 class="modal-sub-label">{item.label}</h4>
+						<p class="modal-sub-text">{item.text}</p>
+					{/each}
 				</section>
 			{/each}
 		</Dialog.Content>
@@ -157,6 +169,23 @@
 		line-height: 1.6;
 		color: #222;
 		white-space: pre-line;
+	}
+
+	:global(.modal-sub-label) {
+		margin: 14px 0 3px;
+		font-size: 13px;
+		font-weight: 600;
+		color: #444;
+	}
+
+	:global(.modal-sub-label:first-of-type) {
+		margin-top: 8px;
+	}
+
+	:global(.modal-sub-text) {
+		margin: 0;
+		line-height: 1.6;
+		color: #222;
 	}
 
 	@keyframes -global-backdrop-in {

@@ -286,8 +286,8 @@ element never render a hotspot. `region` entities are clickable too (handling of
 
 `src/lib/components/InfoModal.svelte` is the active detail UI, used by both routes and
 the Magic Squares page. It takes an `InfoContent` (`title`, `description`, optional
-`tags` and `sections: { label, text }[]`); bodymap `BodyEntity` values satisfy it
-structurally. It is built on **bits-ui `Dialog`** (`Dialog.Root/Portal/Overlay/Content/
+`tags` and `sections` of `{ label, text?, items?: { label, text }[] }`); bodymap
+`BodyEntity` values satisfy it structurally. It is built on **bits-ui `Dialog`** (`Dialog.Root/Portal/Overlay/Content/
 Title/Description/Close`), which provides the focus trap, Escape/outside-click
 dismissal, and body scroll lock. It is portalled to `document.body`, so its CSS uses
 `:global(...)` selectors (scoped styles would not match portalled content) with global

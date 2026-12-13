@@ -30,7 +30,11 @@
 		title: string;
 		description: string;
 		tags: string[];
-		sections: { label: string; text: string }[];
+		sections: {
+			label: string;
+			text?: string;
+			items?: { label: string; text: string }[];
+		}[];
 	};
 
 	let sizeValue = '3';
@@ -74,13 +78,13 @@
 			tags,
 			sections: readings.map((entry) => ({
 				label: `${entry.symbol} — ${entry.value}, ${entry.role}`,
-				text: [
-					`Articulatory trajectory: ${entry.trajectory}`,
-					`Structural role: ${entry.structural}`,
-					`Form / ontological pole: ${entry.pole}`,
-					`Planetary correspondence: ${entry.correspondence}`,
-					`Greek god & form validation: ${entry.validation}`
-				].join('\n')
+				items: [
+					{ label: 'Articulatory trajectory', text: entry.trajectory },
+					{ label: 'Structural role', text: entry.structural },
+					{ label: 'Form / ontological pole', text: entry.pole },
+					{ label: 'Planetary correspondence', text: entry.correspondence },
+					{ label: 'Greek god & form validation', text: entry.validation }
+				]
 			}))
 		};
 	}
