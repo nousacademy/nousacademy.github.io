@@ -72,26 +72,29 @@
 		};
 	}
 
-	function openGridAnalysis(
-		title: string,
-		description: string,
-		tags: string[],
-		readings: GridReading[]
-	) {
+	function openGridAnalysis(entry: OrderReading) {
 		selectedInfo = {
-			title,
-			description,
-			tags,
-			sections: readings.map((entry) => ({
-				label: `${entry.symbol} — ${entry.value}, ${entry.role}`,
-				items: [
-					{ label: 'Articulatory trajectory', text: entry.trajectory },
-					{ label: 'Structural role', text: entry.structural },
-					{ label: 'Form / ontological pole', text: entry.pole },
-					{ label: 'Planetary correspondence', text: entry.correspondence },
-					{ label: 'Greek god & form validation', text: entry.validation }
-				]
-			}))
+			title: entry.title,
+			description: entry.description,
+			tags: entry.tags,
+			sections: [
+				...entry.readings
+					.filter((reading) => reading.role !== 'magic line constant')
+					.map((reading) => ({
+						label: `${reading.symbol} — ${reading.value}, ${reading.role}`,
+						items: [
+							{ label: 'Articulatory trajectory', text: reading.trajectory },
+							{ label: 'Structural role', text: reading.structural },
+							{ label: 'Form / ontological pole', text: reading.pole },
+							{ label: 'Planetary correspondence', text: reading.correspondence },
+							{ label: 'Greek god & form validation', text: reading.validation }
+						]
+					})),
+				{
+					label: "Insights from Plato and Aristotle's Mathematical Riddles",
+					text: entry.insight
+				}
+			]
 		};
 	}
 
@@ -100,63 +103,80 @@
 		description: string;
 		tags: string[];
 		readings: GridReading[];
+		insight: string;
 	};
 
 	const ORDER_READINGS: Record<number, OrderReading> = {
 		3: {
 			title: 'Γ×Γ',
-			description: 'Reading of the 3×3 square through its numerals Γ, Ε, Θ, ΙΕ and ΜΕ.',
+			description: 'Reading of the 3×3 square through its numerals Γ, Ε, Θ and ΜΕ.',
 			tags: ['square:3×3', 'planet:Saturn'],
-			readings: GAMMA_GRID_READINGS
+			readings: GAMMA_GRID_READINGS,
+			insight:
+				"Plato's Timaeus (31b–32c) & Republic (546b–c): First odd square plane joined by a single central mean (Ε = 5), embedding the 3-4-5 triple (3 side, 4 even corners, 5 center). Plato's Meno (82b–85b): Diagonals cross the center and bind opposing corners. Aristotle's Metaphysics (1091a–1092b): Separates oddness (peritton, 5 center/cross cells) from divisible evenness (artion, 4 corners)."
 		},
 		4: {
 			title: 'Δ×Δ',
-			description: 'Reading of the 4×4 square through its numerals Δ, ΙϚ, ΛΔ and ΡΛϚ.',
+			description: 'Reading of the 4×4 square through its numerals Δ, ΙϚ and ΡΛϚ.',
 			tags: ['square:4×4', 'planet:Jupiter'],
-			readings: DELTA_GRID_READINGS
+			readings: DELTA_GRID_READINGS,
+			insight:
+				"Plato's Timaeus (31b–32c & 53c–55c): Planar fourfold construction without a single center point. Plato's Republic (546b–c) & Meno (82b–85b): First even square (2² = 4) and two successive Meno diagonal doublings (4 → 8 → 16). Aristotle's Metaphysics (986a, 1081a): Even numbers (artion) bisect without a middle remainder (8 odd + 8 even cells) and link 4 to reciprocal balance (antipeponthos)."
 		},
 		5: {
 			title: 'Ε×Ε',
-			description: 'Reading of the 5×5 square through its numerals Ε, ΙΓ, ΚΕ, ΞΕ and ΤΚΕ.',
+			description: 'Reading of the 5×5 square through its numerals Ε, ΙΓ, ΚΕ and ΤΚΕ.',
 			tags: ['square:5×5', 'planet:Mars'],
-			readings: EPSILON_GRID_READINGS
+			readings: EPSILON_GRID_READINGS,
+			insight:
+				"Plato's Republic (546b–c): Hypotenuse of the 3-4-5 triangle (5, Ε) and rational vs. irrational diameters. Plato's Timaeus (55c): Fivefold/dodecahedral cosmic framing beyond fourfold squares. Aristotle's Metaphysics (1084a–1091a): Odd numbers keep an indivisible middle (ΙΓ = 13) with a +1 odd cell majority (13 odd vs. 12 even)."
 		},
 		6: {
 			title: 'Ϝ×Ϝ',
-			description: 'Reading of the 6×6 square through its numerals Ϝ, ΛϜ, ΡΙΑ and ΧΞϜ.',
+			description: 'Reading of the 6×6 square through its numerals Ϝ, ΛϜ and ΧΞϜ.',
 			tags: ['square:6×6', 'planet:Sun'],
-			readings: DIGAMMA_GRID_READINGS
+			readings: DIGAMMA_GRID_READINGS,
+			insight:
+				"Plato's Republic (546b–c): Area of the 3-4-5 triangle (½ × 3 × 4 = 6, Ϝ), the first perfect number (1+2+3=6), and Plutarch's Great Tetractys (6² = 36). Plato's Timaeus (35b–36b): 6 clears fractions in World-Soul harmonic ratios (6, 8, 9, 12). Aristotle's Metaphysics (1081a): Singly-even (2 × 3) parity."
 		},
 		7: {
 			title: 'Ζ×Ζ',
-			description: 'Reading of the 7×7 square through its numerals Ζ, ΚΕ, ΜΘ, ΡΟΕ and ͵ΑΣΚΕ.',
+			description: 'Reading of the 7×7 square through its numerals Ζ, ΚΕ, ΜΘ and ͵ΑΣΚΕ.',
 			tags: ['square:7×7', 'planet:Venus'],
-			readings: ZETA_GRID_READINGS
+			readings: ZETA_GRID_READINGS,
+			insight:
+				"Plato's Republic (546b–c): Rational diameter of 5 (√(2 × 5² − 1) = √49 = 7, Ζ), giving 7 × 7 = 49 (ΜΘ). Plato's Timaeus (35b–36d): Seven-term World-Soul progression and seven planetary circles. Aristotle's Metaphysics (1078b, 1084a): Prime within the decade (7, ungenerated/non-generating inside 1–10) and +1 odd majority (25 odd vs. 24 even)."
 		},
 		8: {
 			title: 'Η×Η',
-			description: 'Reading of the 8×8 square through its numerals Η, ΞΔ, ΣΞ and ͵ΒΠ.',
+			description: 'Reading of the 8×8 square through its numerals Η, ΞΔ and ͵ΒΠ.',
 			tags: ['square:8×8', 'planet:Mercury'],
-			readings: ETA_GRID_READINGS
+			readings: ETA_GRID_READINGS,
+			insight:
+				"Plato's Timaeus (31b–32c & 55a–c): First cube (2³ = 8, Η) requiring two geometric means (1 : 2 : 4 : 8). Plato's Meno (82b–85b): Area of the square built on the diagonal of a 2×2 square (8). Aristotle's Metaphysics (1081a–1092b): Pure even-times-even (2ᵏ) hierarchy (8 = 2³, 64 = 2⁶) with equal 32 odd and 32 even cells."
 		},
 		9: {
 			title: 'Θ×Θ',
-			description: 'Reading of the 9×9 square through its numerals Θ, ΜΑ, ΠΑ, ΤΞΘ and ͵ΓΤΚΑ.',
+			description: 'Reading of the 9×9 square through its numerals Θ, ΜΑ, ΠΑ and ͵ΓΤΚΑ.',
 			tags: ['square:9×9', 'planet:Moon'],
-			readings: THETA_GRID_READINGS
+			readings: THETA_GRID_READINGS,
+			insight:
+				"Plato's Timaeus (35b–36b) & Republic (546b–c, 587b–588a): First odd square (3² = 9, Θ), fourth-power triad (81 = 3⁴), and calendrical/cyclical interval (9 and 9³ = 729). Aristotle's Metaphysics (1084a–1092b): First composite odd number (3 × 3 = 9), yielding a +1 odd majority (41 odd vs. 40 even) centered on 41 (ΜΑ)."
 		},
 		10: {
 			title: 'Ι×Ι',
-			description: 'Reading of the 10×10 square through its numerals Ι, Ρ, ΦΕ and ͵ΕΝ.',
+			description: 'Reading of the 10×10 square through its numerals Ι, Ρ and ͵ΕΝ.',
 			tags: ['square:10×10', 'planet:Earth'],
-			readings: IOTA_GRID_READINGS
+			readings: IOTA_GRID_READINGS,
+			insight:
+				"Plato's Republic (546b–c & 615a–b): Hundredfold cycle (10 × 10 = 100, Ρ) and decadic closure. Plato's Timaeus (49a–52b): Decade (10, Ι, tetractys sum 1+2+3+4) squared into a hundredfold receptacle field (chōra). Aristotle's Metaphysics (986a, 1084a): Decade as complete counting cycle; singly-even (2 × 5) parity (50 odd, 50 even)."
 		}
 	};
 
 	function openOrderReading(n: number) {
 		const entry = ORDER_READINGS[n];
 		if (!entry) return;
-		openGridAnalysis(entry.title, entry.description, entry.tags, entry.readings);
+		openGridAnalysis(entry);
 	}
 
 	function openConstant(value: number) {

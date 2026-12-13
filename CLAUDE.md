@@ -240,8 +240,10 @@ importing other `.svelte`-shipping packages.
   reading, ontological pole and planetary correspondence. On the Greek 3×3 through 10×10 the order label
   is also a button, opening the matching grid reading (`GAMMA_GRID_READINGS`,
   `DELTA_GRID_READINGS`, `EPSILON_GRID_READINGS`, `DIGAMMA_GRID_READINGS`,
-  `ZETA_GRID_READINGS`, `ETA_GRID_READINGS`, `THETA_GRID_READINGS`, `IOTA_GRID_READINGS`): one section per numeral with articulatory, structural,
-  ontological, planetary and god/validation lines.
+  `ZETA_GRID_READINGS`, `ETA_GRID_READINGS`, `THETA_GRID_READINGS`, `IOTA_GRID_READINGS`):
+  one section per numeral (skipping the magic-constant entry) with articulatory,
+  structural, ontological, planetary and god/validation lines, followed by an
+  "Insights from Plato and Aristotle's Mathematical Riddles" section.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,
