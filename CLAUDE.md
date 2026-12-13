@@ -50,7 +50,8 @@ apps/
 │   └── vitest.config.ts
 └── web/                     SvelteKit app
     ├── src/
-    │   ├── routes/          +layout.(svelte|ts), +page.svelte, front/, back/
+    │   ├── routes/          +layout.(svelte|ts), +page.svelte, front/, back/,
+    │   │                    magic-squares/, store/
     │   └── lib/
     │       ├── api/         bodymap.ts (PUBLIC_API_BASE client)
     │       ├── bodymap/     helpers.ts, svg.ts (wireSvg/resetSvg)
@@ -61,6 +62,7 @@ apps/
     │       ├── styles/      bodymap.css
     │       └── types/       bodymap.ts, sources.ts
     ├── static/svg/          human-body-front.svg (class names are the API contract)
+    ├── static/img/          i-exist.jpg, school-of-athens-hall.jpg
     └── vite.config.ts       dev proxy /api → :8787; fs.allow for apps/shared;
                              ssr.noExternal for bits-ui
 ```
@@ -247,6 +249,10 @@ importing other `.svelte`-shipping packages.
   one section per numeral (skipping the magic-constant entry) with articulatory,
   structural, ontological, planetary and god/validation lines, followed by an
   "Insights from Plato and Aristotle's Mathematical Riddles" section.
+- `/store` (`src/routes/store/+page.svelte`) — catalog-only shop with one product
+  ("Black Tee", $50). The product photo is read from `static/img/store-black-tee.jpg`
+  and fades over a built-in black-tee mockup once it loads; there is no checkout yet
+  ("Online checkout coming soon"). The header shows no Knowledge-set select here.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,
@@ -258,8 +264,9 @@ importing other `.svelte`-shipping packages.
 - `Header.svelte` — the app bar (56px, sticky, white, bottom border). The logo image is
   a button (`#nav-toggle`) that toggles the navigation drawer
   (`mobileSidebarOpen` from `stores/ui.ts`); the "Knowledge set" select sits at the
-  right, rendered by `header/SourceSelect.svelte` (hidden on the `/` landing page, which
-  has no map). That select seeds from `SOURCE_META`,
+  right, rendered by `header/SourceSelect.svelte` only on `/front` and `/back` (the
+  landing page, `/store` and `/magic-squares` show their own controls or none). That
+  select seeds from `SOURCE_META`,
   refreshes from `fetchSources()` (absolute `PUBLIC_API_BASE` URL), and calls
   `goto(?source=...)`; `bodymapSource` then updates from the layout effect so both
   routes reload. Options are **filtered by the current view** (`getRegion(pathname)`:
@@ -268,7 +275,8 @@ importing other `.svelte`-shipping packages.
   back sources).
 - `sidebar/Sidebar.svelte` — a bits-ui `Dialog` drawer only: slides in from the left
   below the app bar (top 56px, `calc(100dvh - 56px)` tall) over a dimmed overlay, with
-  Front/Back links (`aria-current`) and no branding or select. Closes on link click,
+  Front/Back, Magic Squares and Store links (`aria-current`) and no branding or select.
+  The landing page is no longer marked as "Front of the body". Closes on link click,
   overlay, or Escape; closing restores focus to `#nav-toggle`. Styling is
   `sidebar/sidebar.styles.css` (plain global CSS; the drawer is portalled, so scoped
   styles would not match).

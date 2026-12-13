@@ -5,8 +5,9 @@
 	import LetterSelect from './LetterSelect.svelte';
 	import './header.styles.css';
 
-	$: isMagicSquares = $page.url.pathname === '/magic-squares';
-	$: isHome = $page.url.pathname === '/';
+	$: pathname = $page.url.pathname;
+	$: isMagicSquares = pathname === '/magic-squares';
+	$: isBodymap = pathname === '/front' || pathname === '/back';
 </script>
 
 <header class="site-header">
@@ -23,7 +24,7 @@
 
 	{#if isMagicSquares}
 		<LetterSelect />
-	{:else if !isHome}
+	{:else if isBodymap}
 		<SourceSelect />
 	{/if}
 </header>

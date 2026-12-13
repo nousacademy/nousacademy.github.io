@@ -6,9 +6,10 @@
 	import './sidebar.styles.css';
 
 	$: pathname = $page.url.pathname;
-	$: isFront = pathname === '/' || pathname === '/front';
+	$: isFront = pathname === '/front';
 	$: isBack = pathname === '/back';
 	$: isMagicSquares = pathname === '/magic-squares';
+	$: isStore = pathname === '/store';
 
 	function close() {
 		mobileSidebarOpen.set(false);
@@ -42,6 +43,7 @@
 				>
 					Magic Squares
 				</a>
+				<a href="/store" aria-current={isStore ? 'page' : undefined} on:click={close}> Store </a>
 			</nav>
 		</Dialog.Content>
 	</Dialog.Portal>
