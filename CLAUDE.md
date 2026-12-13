@@ -234,7 +234,10 @@ importing other `.svelte`-shipping packages.
   `InfoModal` with the `mimema` (sound/quality) and `formRelation` (ontological pole)
   sections kept separate. Phoenician modals also carry the acrophonic sign,
   Mother/Double/Simple group and elemental correlate. Both maps live in
-  `lib/magic/letters.ts`.
+  `lib/magic/letters.ts`. The magic constant in the subtitle is a button; clicking it
+  opens `InfoModal` with the sequence reading from `lib/magic/sequences.ts`
+  (`MAGIC_CONSTANT_READINGS`, keyed by constant): articulatory trajectory, sequence
+  reading, ontological pole and planetary correspondence.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,

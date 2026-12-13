@@ -38,6 +38,27 @@
 	color: #8a8178;
 }
 
+.ms-constant {
+	appearance: none;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-bottom: 1px dotted currentColor;
+	background: none;
+	font: inherit;
+	color: inherit;
+	cursor: pointer;
+}
+
+.ms-constant:hover {
+	color: #1d1a16;
+}
+
+.ms-constant:focus-visible {
+	outline: 2px solid #1d1a16;
+	outline-offset: 2px;
+}
+
 .ms-control {
 	display: flex;
 	align-items: center;

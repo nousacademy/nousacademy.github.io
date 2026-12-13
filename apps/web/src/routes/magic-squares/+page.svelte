@@ -4,6 +4,7 @@
 	import { page } from '$app/stores';
 
 	import { magicConstant, magicSquare } from '$lib/magic/squares';
+	import { MAGIC_CONSTANT_READINGS } from '$lib/magic/sequences';
 	import {
 		DEFAULT_LETTER_SYSTEM,
 		GREEK_LETTER_MEANINGS,
@@ -56,6 +57,31 @@
 		};
 	}
 
+	function openConstant(value: number) {
+		const reading = MAGIC_CONSTANT_READINGS[value];
+		if (!reading) return;
+		selectedInfo = {
+			title: `${reading.sequence} · magic constant ${value}`,
+			description: `Greek Ionian numeral sequence for the ${size}×${size} square's magic constant.`,
+			tags: [`constant:${value}`, `sequence:${reading.sequence}`],
+			sections: [
+				{
+					label: 'Articulatory trajectory — Cratylus 426c–427d',
+					text: reading.trajectory
+				},
+				{ label: 'Sequence reading', text: reading.reading },
+				{
+					label: 'Form / ontological pole — Phaedo 100b–102d',
+					text: reading.pole
+				},
+				{
+					label: 'Planetary correspondence — esoteric layer',
+					text: reading.correspondence
+				}
+			]
+		};
+	}
+
 	function openPhoenician(glyph: string, meaning: PhoenicianLetterMeaning) {
 		selectedInfo = {
 			title: `${glyph} · ${meaning.name}`,
@@ -86,7 +112,21 @@
 	<div class="ms-head">
 		<div>
 			<h1 class="ms-title">Magic Squares</h1>
-			<p class="ms-sub">{sizeGlyph}×{sizeGlyph} · magic constant {constantGlyph}</p>
+			<p class="ms-sub">
+				{sizeGlyph}×{sizeGlyph} · magic constant{' '}
+				{#if MAGIC_CONSTANT_READINGS[constant]}
+					<button
+						type="button"
+						class="ms-constant"
+						aria-label={`Show the analysis of magic constant ${constant}`}
+						on:click={() => openConstant(constant)}
+					>
+						{constantGlyph}
+					</button>
+				{:else}
+					{constantGlyph}
+				{/if}
+			</p>
 		</div>
 
 		<div class="ms-control">
