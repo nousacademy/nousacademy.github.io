@@ -296,7 +296,7 @@
 				>
 					{#if system === 'arabic' || !glyph}
 						<span class="ms-glyph ms-glyph--number">{value}</span>
-					{:else if system === 'greek' || system === 'phoenician'}
+					{:else}
 						<span class="ms-glyph">
 							{#each Array.from(glyph) as char}
 								{@const greek = system === 'greek' ? GREEK_LETTER_MEANINGS[char] : undefined}
@@ -327,8 +327,6 @@
 								{/if}
 							{/each}
 						</span>
-					{:else}
-						<span class="ms-glyph">{glyph}</span>
 					{/if}
 				</div>
 			{/each}

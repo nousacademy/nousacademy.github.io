@@ -217,7 +217,7 @@ importing other `.svelte`-shipping packages.
   vertically flipped so 3×3 is the classic Lo Shu 4 9 2 / 3 5 7 / 8 1 6 — doubly even
   complement, Strachey for 6 and 10). The grid size is chosen with a **bits-ui Select**
   (3×3…10×10). Each cell shows its numeral in the selected system — Arabic numerals by
-  default, or the Phoenician/Greek/Latin letter value (Phoenician stands in for
+  default, or the Phoenician/Greek letter value (Phoenician stands in for
   Proto-Canaanite, which Unicode does not encode; its font is self-hosted in
   `static/fonts/`).
   The grid renders as one square (no cell borders) tinted by planetary
@@ -228,7 +228,7 @@ importing other `.svelte`-shipping packages.
   ΠΑ); Greek uses the capital Ionian/Milesian 27-letter set. The subtitle repeats the
   selected system for the grid order and magic constant. On this route the header
   swaps its Knowledge-set select for the **Numerals** select (`LetterSelect.svelte`,
-  `?letters=arabic|phoenician|greek|latin`, default `arabic`). Greek letters with
+  `?letters=arabic|phoenician|greek`, default `arabic`). Greek letters with
   Cratylus data (`GREEK_LETTER_MEANINGS`) and Phoenician letters with data
   (`PHOENICIAN_LETTER_MEANINGS`) are buttons in the grid; clicking one opens
   `InfoModal` with the `mimema` (sound/quality) and `formRelation` (ontological pole)

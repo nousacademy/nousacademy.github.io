@@ -1,10 +1,9 @@
-export type LetterSystemId = 'arabic' | 'phoenician' | 'greek' | 'latin';
+export type LetterSystemId = 'arabic' | 'phoenician' | 'greek';
 
 export const LETTER_SYSTEMS: { id: LetterSystemId; label: string }[] = [
 	{ id: 'arabic', label: 'Arabic numerals' },
 	{ id: 'phoenician', label: 'Phoenician (Proto-Canaanite)' },
-	{ id: 'greek', label: 'Greek (Ionian)' },
-	{ id: 'latin', label: 'Latin' }
+	{ id: 'greek', label: 'Greek (Ionian)' }
 ];
 
 export const DEFAULT_LETTER_SYSTEM: LetterSystemId = 'arabic';
@@ -505,14 +504,9 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 	}
 };
 
-const LATIN: Record<number, string> = Object.fromEntries(
-	Array.from({ length: 26 }, (_, i) => [i + 1, String.fromCharCode(65 + i)])
-);
-
 const MAPS: Record<Exclude<LetterSystemId, 'arabic'>, Record<number, string>> = {
 	phoenician: PHOENICIAN,
-	greek: GREEK_IONIAN,
-	latin: LATIN
+	greek: GREEK_IONIAN
 };
 
 /** Letter equivalent for a number, or null when the system has no letter for it. */
