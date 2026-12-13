@@ -62,7 +62,8 @@ apps/
     │       ├── styles/      bodymap.css
     │       └── types/       bodymap.ts, sources.ts
     ├── static/svg/          human-body-front.svg (class names are the API contract)
-    ├── static/img/          i-exist.jpg, school-of-athens-hall.jpg
+    ├── static/img/          i-exist.jpg, school-of-athens-hall.jpg,
+    │                        store-black-tee.jpg
     └── vite.config.ts       dev proxy /api → :8787; fs.allow for apps/shared;
                              ssr.noExternal for bits-ui
 ```
@@ -250,9 +251,9 @@ importing other `.svelte`-shipping packages.
   structural, ontological, planetary and god/validation lines, followed by an
   "Insights from Plato and Aristotle's Mathematical Riddles" section.
 - `/store` (`src/routes/store/+page.svelte`) — catalog-only shop with one product
-  ("Black Tee", $50). The product photo is read from `static/img/store-black-tee.jpg`
-  and fades over a built-in black-tee mockup once it loads; there is no checkout yet
-  ("Online checkout coming soon"). The header shows no Knowledge-set select here.
+  ("Black Tee", $50), photographed at `static/img/store-black-tee.jpg`. There is no
+  checkout yet ("Online checkout coming soon"). The header shows no Knowledge-set
+  select here.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,

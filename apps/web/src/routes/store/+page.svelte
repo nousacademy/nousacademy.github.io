@@ -1,17 +1,3 @@
-<script lang="ts">
-	import { onMount } from 'svelte';
-
-	// Until the real product photo exists the mockup shows; the photo fades in
-	// over it only once it has actually loaded. The src is set on mount so the
-	// prerender crawler doesn't 404 on a file that may not exist yet.
-	let photoLoaded = false;
-	let photoSrc = '';
-
-	onMount(() => {
-		photoSrc = '/img/store-black-tee.jpg';
-	});
-</script>
-
 <svelte:head>
 	<title>Store — Nous Academy</title>
 </svelte:head>
@@ -24,38 +10,11 @@
 
 	<article class="product">
 		<div class="product-media">
-			<svg class="tee-mockup" viewBox="0 0 320 380" role="img" aria-label="Black t-shirt mockup">
-				<defs>
-					<clipPath id="tee-logo-clip">
-						<circle cx="160" cy="178" r="34" />
-					</clipPath>
-				</defs>
-				<path
-					d="M101 42 L61 62 L30 132 L76 152 L76 342 Q160 358 244 342 L244 152 L290 132 L259 62 L219 42 Q160 76 101 42 Z"
-					fill="#161616"
-				/>
-				<path d="M101 42 Q160 76 219 42" fill="none" stroke="#2c2c2c" stroke-width="6" />
-				<image
-					href="/img/i-exist.jpg"
-					x="126"
-					y="144"
-					width="68"
-					height="68"
-					preserveAspectRatio="xMidYMid slice"
-					clip-path="url(#tee-logo-clip)"
-				/>
-				<circle cx="160" cy="178" r="34" fill="none" stroke="#3a3a3a" stroke-width="2" />
-			</svg>
-
-			{#if photoSrc}
-				<img
-					class="product-photo"
-					class:is-loaded={photoLoaded}
-					src={photoSrc}
-					alt="Nous Academy black t-shirt"
-					on:load={() => (photoLoaded = true)}
-				/>
-			{/if}
+			<img
+				class="product-photo"
+				src="/img/store-black-tee.jpg"
+				alt="Black Nous Academy t-shirt with a white cross and the letters Δ, Β, Η and Ϝ"
+			/>
 		</div>
 
 		<div class="product-info">
@@ -63,7 +22,8 @@
 			<h2 class="product-name">Black Tee</h2>
 			<p class="product-price">$50</p>
 			<p class="product-desc">
-				A black cotton t-shirt from Nous Academy, carrying the school's portrait mark.
+				A black cotton t-shirt printed with the living-axis cross and the corner letters Δ, Β, Η and
+				Ϝ.
 			</p>
 			<p class="product-note">Online checkout coming soon.</p>
 		</div>
@@ -130,18 +90,6 @@
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
-		display: block;
-		opacity: 0;
-		transition: opacity 180ms ease;
-	}
-
-	.product-photo.is-loaded {
-		opacity: 1;
-	}
-
-	.tee-mockup {
-		width: min(78%, 340px);
-		height: auto;
 		display: block;
 	}
 
