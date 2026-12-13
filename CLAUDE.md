@@ -234,10 +234,10 @@ importing other `.svelte`-shipping packages.
   `InfoModal` with the `mimema` (sound/quality) and `formRelation` (ontological pole)
   sections kept separate. Phoenician modals also carry the acrophonic sign,
   Mother/Double/Simple group and elemental correlate. Both maps live in
-  `lib/magic/letters.ts`. The magic constant in the subtitle is a button; clicking it
+  `lib/magic/letters.ts`. In the Greek system the magic constant in the subtitle is a button; clicking it
   opens `InfoModal` with the sequence reading from `lib/magic/sequences.ts`
   (`MAGIC_CONSTANT_READINGS`, keyed by constant): articulatory trajectory, sequence
-  reading, ontological pole and planetary correspondence. On the 3×3 the order label is
+  reading, ontological pole and planetary correspondence. On the Greek 3×3 the order label is
   also a button, opening the Γ×Γ reading (`GAMMA_GRID_READINGS`): one section per
   numeral (Γ, Ε, Θ, ΙΕ, ΜΕ) with articulatory, structural, ontological, planetary and
   god/validation lines.

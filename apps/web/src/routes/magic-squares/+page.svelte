@@ -131,7 +131,7 @@
 		<div>
 			<h1 class="ms-title">Magic Squares</h1>
 			<p class="ms-sub">
-				{#if size === 3}
+				{#if system === 'greek' && size === 3}
 					<button
 						type="button"
 						class="ms-inline-link"
@@ -144,7 +144,7 @@
 					{sizeGlyph}×{sizeGlyph}
 				{/if}
 				· magic constant{' '}
-				{#if MAGIC_CONSTANT_READINGS[constant]}
+				{#if system === 'greek' && MAGIC_CONSTANT_READINGS[constant]}
 					<button
 						type="button"
 						class="ms-inline-link"
