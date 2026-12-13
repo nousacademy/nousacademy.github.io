@@ -6,6 +6,7 @@
 	import { magicConstant, magicSquare } from '$lib/magic/squares';
 	import {
 		DELTA_GRID_READINGS,
+		EPSILON_GRID_READINGS,
 		GAMMA_GRID_READINGS,
 		MAGIC_CONSTANT_READINGS,
 		type GridReading
@@ -89,22 +90,38 @@
 		};
 	}
 
-	function openOrderReading(n: number) {
-		if (n === 3) {
-			openGridAnalysis(
-				'Γ×Γ',
-				'Reading of the 3×3 square through its numerals Γ, Ε, Θ, ΙΕ and ΜΕ.',
-				['square:3×3', 'planet:Saturn'],
-				GAMMA_GRID_READINGS
-			);
-		} else if (n === 4) {
-			openGridAnalysis(
-				'Δ×Δ',
-				'Reading of the 4×4 square through its numerals Δ, ΙϚ, ΛΔ and ΡΛϚ.',
-				['square:4×4', 'planet:Jupiter'],
-				DELTA_GRID_READINGS
-			);
+	type OrderReading = {
+		title: string;
+		description: string;
+		tags: string[];
+		readings: GridReading[];
+	};
+
+	const ORDER_READINGS: Record<number, OrderReading> = {
+		3: {
+			title: 'Γ×Γ',
+			description: 'Reading of the 3×3 square through its numerals Γ, Ε, Θ, ΙΕ and ΜΕ.',
+			tags: ['square:3×3', 'planet:Saturn'],
+			readings: GAMMA_GRID_READINGS
+		},
+		4: {
+			title: 'Δ×Δ',
+			description: 'Reading of the 4×4 square through its numerals Δ, ΙϚ, ΛΔ and ΡΛϚ.',
+			tags: ['square:4×4', 'planet:Jupiter'],
+			readings: DELTA_GRID_READINGS
+		},
+		5: {
+			title: 'Ε×Ε',
+			description: 'Reading of the 5×5 square through its numerals Ε, ΙΓ, ΚΕ, ΞΕ and ΤΚΕ.',
+			tags: ['square:5×5', 'planet:Mars'],
+			readings: EPSILON_GRID_READINGS
 		}
+	};
+
+	function openOrderReading(n: number) {
+		const entry = ORDER_READINGS[n];
+		if (!entry) return;
+		openGridAnalysis(entry.title, entry.description, entry.tags, entry.readings);
 	}
 
 	function openConstant(value: number) {
@@ -163,7 +180,7 @@
 		<div>
 			<h1 class="ms-title">Magic Squares</h1>
 			<p class="ms-sub">
-				{#if system === 'greek' && (size === 3 || size === 4)}
+				{#if system === 'greek' && ORDER_READINGS[size]}
 					<button
 						type="button"
 						class="ms-inline-link"

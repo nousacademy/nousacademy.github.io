@@ -149,6 +149,75 @@ export const DELTA_GRID_READINGS: GridReading[] = [
 	}
 ];
 
+/** Readings for the Ε×Ε (5×5) square, one entry per numeral it contains. */
+export const EPSILON_GRID_READINGS: GridReading[] = [
+	{
+		symbol: 'Ε',
+		value: 5,
+		role: 'grid order',
+		trajectory: 'Mid-front open vowel (Ε, uncrowded vocal aperture)',
+		structural:
+			'Side length / Pentadic axis (5 cells per row, column, and diagonal; second odd prime dimension and hypotenuse of 3-4-5).',
+		pole: 'Pentadic-limit / Radial-axis instance — participating in the Forms of Oddness/Limit (peras, Philebus 23c) and Difference (thateron, Sophist 254d) by establishing a fivefold non-bisectable line order, without being Limit or Difference itself.',
+		correspondence:
+			'Mars (5×5 matrix frame) (esoteric synthesis) — establishes the fivefold active/asymmetric boundary (peras) of the Mars square, functioning as a structural grid parameter rather than Limit itself.',
+		validation:
+			'Ares (Mars syncretism) — Moderate / Analogical fit: Ares embodies forceful assertion and asymmetric drive (matching an odd prime order 5 that breaks fourfold equilibrium), though peras is a metaphysical principle rather than a mythic god.'
+	},
+	{
+		symbol: 'ΙΓ',
+		value: 13,
+		role: 'center cell',
+		trajectory: 'Fine/piercing front vowel (Ι) → velar stop (Γ, gamma)',
+		structural:
+			'Central pivot (row 2, col 2); shared intersection of 4 main lines and mean of every line (65 / 5 = 13), balancing 12 opposing pairs (sum = 26).',
+		pole: 'Unmoved-center / Odd-majority instance — participating in the Forms of Sameness (tauton, Sophist 254d) and the Equal (ison, Phaedo 74a) by anchoring invariant equilibrium at the exact midpoint of 1–25, without being Sameness or Equality itself.',
+		correspondence:
+			'Mars (5×5 interior axis) (esoteric synthesis) — synthesizes tauton and ison as the fixed hub (13) holding all 12 outer pairs in tension, without equating 13 to Sameness itself.',
+		validation:
+			'Hestia / Ares (central hearth vs. martial pivot) — Split / Tension fit: Structurally, an unmoved invariant center (13) still belongs to Hestia (Phaedrus 247a, tauton / stasis), whereas Mars/Ares governs the outer dynamic tension rather than stillness.'
+	},
+	{
+		symbol: 'ΚΕ',
+		value: 25,
+		role: 'cell count Ε×Ε',
+		trajectory: 'Voiceless velar stop (Κ, kappa) → open front vowel (Ε)',
+		structural:
+			'Total cell area (Ε × Ε = 5 × 5 = 25 positions; asymmetric parity split of 13 odd and 12 even cells, or 9 inner core + 16 outer border).',
+		pole: 'Squared-pentad / Nested-whole instance — participating in the Forms of the Whole (to holon, Theaetetus 204a) and Multiplicity (plēthos) as a squared odd prime (5²) containing an inner 3×3 core and 16-cell border, without being Wholeness itself.',
+		correspondence:
+			'Mars (5×5 complete grid) (esoteric synthesis) — synthesizes to holon and plēthos as the twenty-five-cell field of Mars (25), remaining a finite grid area rather than Wholeness itself.',
+		validation:
+			'Ares / Athena (martial order & structured battle-array) — Moderate / Analogical fit: A 5×5 phalanx-like array with an inner core and outer perimeter aligns with disciplined martial order (Athena/Ares), though 25 as a square area is purely mathematical.'
+	},
+	{
+		symbol: 'ΞΕ',
+		value: 65,
+		role: 'magic line constant',
+		trajectory: 'Synthetic: compound release (Ξ) → open vowel (Ε)',
+		structural:
+			'Invariant line sum (row, col, diag all equal 65; the constant measure preserved across all 12 lines).',
+		pole: 'Compound-to-open / Equal-measure instance — participating in the Forms of the Equal (ison, Phaedo 74a) and Multiplicity-in-Unity (plēthos / to mega) as five distinct cells resolve into an identical sum (65), without being Equality itself.',
+		correspondence:
+			'Mars (5×5, constant 65) (classical Agrippan square constant) — synthesizes ison and directed tension into the fixed magic constant (65) governing all twelve lines of the Mars square, without identifying 65 with Equality itself.',
+		validation:
+			'Ares (Mars syncretism) — Partial / Syncretic fit: In the earlier phonetic-only reading, ΞΕ leaned solar/Apollonian (compound release into open breadth), whereas inside Ε×Ε ΞΕ (65) is the Agrippan Mars constant—illustrating how numeric constant assignment (65) overrides pure phonetic analogy.'
+	},
+	{
+		symbol: 'ΤΚΕ',
+		value: 325,
+		role: 'total grid sum',
+		trajectory: 'Synthetic: halting stop (Τ) → velar stop (Κ) → open vowel (Ε)',
+		structural:
+			'Total sum of all integers 1–25 (∑ from k=1 to 25 of k = 325 = 5 × 65; 25th triangular number T₂₅ = 325).',
+		pole: 'Triangular-totality instance — participating in the Forms of the Whole (to holon) and the Large (to mega) as 25 consecutive integers aggregate into 325 (5 equal line-pentads of 65), without being Totality or Largeness itself.',
+		correspondence:
+			'Mars (5×5 total sum 325) (esoteric synthesis) — synthesizes to holon and to mega as the complete aggregate weight (5 × 65 = 325) of the Mars matrix, remaining an arithmetic sum rather than Totality itself.',
+		validation:
+			'Ares / Nike (total victory & complete martial muster) — Loose / Analogical fit: Totaling all 25 positions into 325 represents complete muster/strength by metaphor only, as 325 (T₂₅) is a purely arithmetic triangular sum.'
+	}
+];
+
 export const MAGIC_CONSTANT_READINGS: Record<number, MagicConstantReading> = {
 	15: {
 		sequence: 'ΙΕ',
