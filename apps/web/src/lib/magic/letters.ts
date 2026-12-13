@@ -316,6 +316,8 @@ const GREEK_IONIAN: Record<number, string> = {
 export interface GreekLetterMeaning {
 	name: string;
 	value: number;
+	/** Glyph origin / articulatory note, when one is recorded. */
+	glyphNote?: string;
 	mimema: string;
 	formRelation: string;
 }
@@ -491,6 +493,15 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 			'Unassigned in 426c–427d (long o, whereas Socrates picks Ο/ο for roundness and Η/η for length).',
 		formRelation:
 			'Completion / Bound — long-vowel closure in the alphabet, yet Cratylus 440c–e closes by turning away from names to the Forms themselves.'
+	},
+	Ϝ: {
+		name: 'Digamma',
+		value: 6,
+		glyphNote:
+			'Ϝ / ϝ — from Phoenician 𐤅 Waw (archaic /w/); lip-rounded voiced glide (Cratylus 426c–427d articulatory method; unattested by name in Cratylus).',
+		mimema: 'Structural linking / spanning across elements rather than magnitude itself.',
+		formRelation:
+			'Relational/connective instance participating in to mega (Phaedo 100b–102d) without being Largeness itself.'
 	}
 };
 

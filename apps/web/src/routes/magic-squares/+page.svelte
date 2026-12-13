@@ -47,6 +47,9 @@
 			description: `Greek numeral for ${meaning.value}.`,
 			tags: [`letter:${glyph}`, `value:${meaning.value}`],
 			sections: [
+				...(meaning.glyphNote
+					? [{ label: 'Glyph / articulatory note', text: meaning.glyphNote }]
+					: []),
 				{ label: 'Sound / quality — Cratylus 426c–427d', text: meaning.mimema },
 				{ label: 'Form / ontological pole', text: meaning.formRelation }
 			]
