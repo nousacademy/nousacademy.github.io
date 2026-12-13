@@ -182,6 +182,10 @@
 	background: #c9d1d6; /* Moon — silver/white */
 }
 
+.ms-grid--10 {
+	background: #161616; /* Earth — black, modern decade extension */
+}
+
 .ms-cell {
 	position: relative;
 	aspect-ratio: 1;

@@ -41,35 +41,48 @@ function doublyEvenSquare(n: number): number[][] {
 	);
 }
 
-/** Strachey's method for singly even n = 4k + 2 (6). */
+/**
+ * Strachey's method for singly even n = 4k + 2 (6, 10, …). Quadrants:
+ *   A C   with A = 1..m², C = 2m²+1..3m², D = 3m²+1..4m², B = m²+1..2m²
+ *   D B
+ */
 function singlyEvenSquare(n: number): number[][] {
-	const half = n / 2;
-	const sub = oddSquare(half);
-	const h2 = half * half;
+	const m = n / 2;
+	const k = (n - 2) / 4;
+	const sub = oddSquare(m); // any odd-order magic square
+	const m2 = m * m;
 	const quad = (offset: number) => sub.map((r) => r.map((v) => v + offset));
 
-	const a = quad(0); // top-left
-	const b = quad(2 * h2); // top-right
-	const c = quad(3 * h2); // bottom-left
-	const d = quad(h2); // bottom-right
+	const a = quad(0); // top-left: 1..m²
+	const c = quad(2 * m2); // top-right: 2m²+1..3m²
+	const d = quad(3 * m2); // bottom-left: 3m²+1..4m²
+	const b = quad(m2); // bottom-right: m²+1..2m²
 
-	const k = (half - 1) / 2;
-	const mid = Math.floor(half / 2);
-	for (let i = 0; i < half; i++) {
-		if (i === mid) continue;
-		for (let j = 0; j < k; j++) {
-			[a[i][j], c[i][j]] = [c[i][j], a[i][j]];
+	// Swap the leftmost k columns of A and D.
+	for (let col = 0; col < k; col++) {
+		for (let row = 0; row < m; row++) {
+			[a[row][col], d[row][col]] = [d[row][col], a[row][col]];
 		}
 	}
-	[a[mid][k], c[mid][k]] = [c[mid][k], a[mid][k]];
+
+	// Swap the rightmost k-1 columns of C and B.
+	for (let col = m - (k - 1); col < m; col++) {
+		for (let row = 0; row < m; row++) {
+			[c[row][col], b[row][col]] = [b[row][col], c[row][col]];
+		}
+	}
+
+	// Special middle-row cells: middle cell of A's first column, then the centre.
+	[a[k][0], d[k][0]] = [d[k][0], a[k][0]];
+	[a[k][k], d[k][k]] = [d[k][k], a[k][k]];
 
 	const full = Array.from({ length: n }, () => Array<number>(n).fill(0));
-	for (let i = 0; i < half; i++) {
-		for (let j = 0; j < half; j++) {
+	for (let i = 0; i < m; i++) {
+		for (let j = 0; j < m; j++) {
 			full[i][j] = a[i][j];
-			full[i][j + half] = b[i][j];
-			full[i + half][j] = c[i][j];
-			full[i + half][j + half] = d[i][j];
+			full[i][j + m] = c[i][j];
+			full[i + m][j] = d[i][j];
+			full[i + m][j + m] = b[i][j];
 		}
 	}
 	return full;

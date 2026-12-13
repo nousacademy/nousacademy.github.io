@@ -61,6 +61,15 @@ export const MAGIC_CONSTANT_READINGS: Record<number, MagicConstantReading> = {
 		correspondence:
 			'Mercury (8×8, constant 260) (esoteric synthesis) — matches a concentrating/intensifying pole in to smikron as dispersed breath sharpens into a distinct point, without being Smallness itself.'
 	},
+	505: {
+		sequence: 'ΦΕ',
+		trajectory: 'Synthetic: lip-fricative flow (Φ) → open vocal resonance (Ε)',
+		reading:
+			'Milesian numeral for 505 (500 + 5); phonetically, breath stream opening into steady resonance',
+		pole: 'Grounded-receptive instance — participating in the Form of the Whole/Receptacle (to holon / chōra, cf. Timaeus 49a–52b) and bounded measure (505), without being Wholeness or Receptacle itself.',
+		correspondence:
+			'Earth (10×10, constant 505) (modern/synthetic decade extension) — matches the 10×10 magic constant 505 (ΦΕ) and synthesizes bounded receptacle/measure (to holon / chōra) as a tenfold completion beyond the classical seven-planet set, without equating the sequence to Earth or Wholeness itself.'
+	},
 	369: {
 		sequence: 'ΤΞΘ',
 		trajectory: 'Synthetic: halting stop (Τ) → compound release (Ξ) → aspirated breath (Θ)',

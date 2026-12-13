@@ -18,7 +18,7 @@
 	import InfoModal from '$lib/components/InfoModal.svelte';
 	import './magic-squares.css';
 
-	const sizes = [3, 4, 5, 6, 7, 8, 9];
+	const sizes = [3, 4, 5, 6, 7, 8, 9, 10];
 	const items = sizes.map((n) => ({ value: String(n), label: `${n}×${n}` }));
 
 	type LetterModalInfo = {
