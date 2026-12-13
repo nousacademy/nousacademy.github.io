@@ -122,34 +122,35 @@
 .ms-grid {
 	display: grid;
 	grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-	gap: 6px;
+	gap: 0;
+	background: #5e35b1;
+	border-radius: 12px;
+	overflow: hidden;
+	box-shadow: 0 10px 28px rgba(46, 22, 84, 0.24);
 }
 
 .ms-cell {
 	position: relative;
 	aspect-ratio: 1;
 	display: flex;
-	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	background: #fff;
-	border: 1px solid #e5ded3;
-	border-radius: 8px;
 	overflow: hidden;
 }
 
 .ms-glyph {
 	font-family: 'Times New Roman', 'Noto Serif', 'Noto Sans Phoenician', serif;
 	font-size: clamp(0.7rem, calc(1.7rem - 0.15rem * (var(--n) - 3)), 1.7rem);
+	font-weight: 700;
 	line-height: 1.1;
-	color: #1d1a16;
+	color: #fff;
 	white-space: nowrap;
 }
 
 .ms-glyph--number {
 	font-family: inherit;
 	font-size: clamp(0.7rem, calc(1.4rem - 0.12rem * (var(--n) - 3)), 1.4rem);
-	color: #3d3832;
+	color: #fff;
 }
 
 .ms-letter {
@@ -167,10 +168,10 @@
 
 .ms-letter:hover,
 .ms-letter:focus-visible {
-	background: #f2ede5;
-	color: #1d1a16;
+	background: rgba(255, 255, 255, 0.18);
+	color: #fff;
 	outline: none;
-	box-shadow: 0 0 0 2px #1d1a16;
+	box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
 }
 
 @media (max-width: 520px) {
