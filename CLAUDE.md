@@ -220,6 +220,10 @@ importing other `.svelte`-shipping packages.
   default, or the Phoenician/Greek/Latin letter value (Phoenician stands in for
   Proto-Canaanite, which Unicode does not encode; its font is self-hosted in
   `static/fonts/`).
+  The grid renders as one square (no cell borders) tinted by planetary
+  correspondence: 3 Saturn black, 4 Jupiter violet, 5 Mars crimson, 6 Sun gold,
+  7 Venus green, 8 Mercury a quicksilver silver/gold gradient, 9 Moon silver;
+  light squares switch the bold glyphs to dark ink via `--ms-ink`.
   `lib/magic/letters.ts` provides `numeralForNumber` (composite numerals, e.g. 81 → 𐤐𐤀 /
   ΠΑ); Greek uses the capital Ionian/Milesian 27-letter set. The subtitle repeats the
   selected system for the grid order and magic constant. On this route the header

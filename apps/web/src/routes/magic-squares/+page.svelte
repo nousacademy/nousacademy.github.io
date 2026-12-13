@@ -107,7 +107,7 @@
 		</div>
 	</div>
 
-	<div class="ms-grid" style={`--n:${size}`}>
+	<div class={`ms-grid ms-grid--${size}`} style={`--n:${size}`}>
 		{#each square as row}
 			{#each row as value}
 				{@const glyph = numeralForNumber(value, system)}
