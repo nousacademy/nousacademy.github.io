@@ -258,7 +258,8 @@ importing other `.svelte`-shipping packages.
 - `Header.svelte` — the app bar (56px, sticky, white, bottom border). The logo image is
   a button (`#nav-toggle`) that toggles the navigation drawer
   (`mobileSidebarOpen` from `stores/ui.ts`); the "Knowledge set" select sits at the
-  right, rendered by `header/SourceSelect.svelte`. That select seeds from `SOURCE_META`,
+  right, rendered by `header/SourceSelect.svelte` (hidden on the `/` landing page, which
+  has no map). That select seeds from `SOURCE_META`,
   refreshes from `fetchSources()` (absolute `PUBLIC_API_BASE` URL), and calls
   `goto(?source=...)`; `bodymapSource` then updates from the layout effect so both
   routes reload. Options are **filtered by the current view** (`getRegion(pathname)`:

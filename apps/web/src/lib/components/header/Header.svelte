@@ -6,6 +6,7 @@
 	import './header.styles.css';
 
 	$: isMagicSquares = $page.url.pathname === '/magic-squares';
+	$: isHome = $page.url.pathname === '/';
 </script>
 
 <header class="site-header">
@@ -22,7 +23,7 @@
 
 	{#if isMagicSquares}
 		<LetterSelect />
-	{:else}
+	{:else if !isHome}
 		<SourceSelect />
 	{/if}
 </header>
