@@ -124,7 +124,6 @@
 	grid-template-columns: repeat(var(--n), minmax(0, 1fr));
 	gap: 0;
 	background: #5e35b1;
-	border-radius: 12px;
 	overflow: hidden;
 	box-shadow: 0 10px 28px rgba(46, 22, 84, 0.24);
 }
