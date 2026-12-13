@@ -251,7 +251,7 @@ importing other `.svelte`-shipping packages.
   structural, ontological, planetary and god/validation lines, followed by an
   "Insights from Plato and Aristotle's Mathematical Riddles" section.
 - `/store` (`src/routes/store/+page.svelte`) — catalog-only shop with one product
-  ("Black Tee", $50), photographed at `static/img/store-black-tee.jpg`. There is no
+  ("Taped Up Odd Cross of Saturn", $50), photographed at `static/img/store-black-tee.jpg`. There is no
   checkout yet ("Online checkout coming soon"). The header shows no Knowledge-set
   select here.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is

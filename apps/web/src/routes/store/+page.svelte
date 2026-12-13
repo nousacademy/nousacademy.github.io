@@ -19,7 +19,7 @@
 
 		<div class="product-info">
 			<p class="product-eyebrow">Apparel</p>
-			<h2 class="product-name">Black Tee</h2>
+			<h2 class="product-name">Taped Up Odd Cross of Saturn</h2>
 			<p class="product-price">$50</p>
 			<p class="product-desc">
 				A black cotton t-shirt printed with the living-axis cross and the corner letters Δ, Β, Η and
