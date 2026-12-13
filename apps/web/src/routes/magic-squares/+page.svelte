@@ -4,7 +4,12 @@
 	import { page } from '$app/stores';
 
 	import { magicConstant, magicSquare } from '$lib/magic/squares';
-	import { GAMMA_GRID_READINGS, MAGIC_CONSTANT_READINGS } from '$lib/magic/sequences';
+	import {
+		DELTA_GRID_READINGS,
+		GAMMA_GRID_READINGS,
+		MAGIC_CONSTANT_READINGS,
+		type GridReading
+	} from '$lib/magic/sequences';
 	import {
 		DEFAULT_LETTER_SYSTEM,
 		GREEK_LETTER_MEANINGS,
@@ -57,12 +62,17 @@
 		};
 	}
 
-	function openGamma() {
+	function openGridAnalysis(
+		title: string,
+		description: string,
+		tags: string[],
+		readings: GridReading[]
+	) {
 		selectedInfo = {
-			title: 'Γ×Γ',
-			description: 'Reading of the 3×3 square through its numerals Γ, Ε, Θ, ΙΕ and ΜΕ.',
-			tags: ['square:3×3', 'planet:Saturn'],
-			sections: GAMMA_GRID_READINGS.map((entry) => ({
+			title,
+			description,
+			tags,
+			sections: readings.map((entry) => ({
 				label: `${entry.symbol} — ${entry.value}, ${entry.role}`,
 				text: [
 					`Articulatory trajectory: ${entry.trajectory}`,
@@ -73,6 +83,24 @@
 				].join('\n')
 			}))
 		};
+	}
+
+	function openOrderReading(n: number) {
+		if (n === 3) {
+			openGridAnalysis(
+				'Γ×Γ',
+				'Reading of the 3×3 square through its numerals Γ, Ε, Θ, ΙΕ and ΜΕ.',
+				['square:3×3', 'planet:Saturn'],
+				GAMMA_GRID_READINGS
+			);
+		} else if (n === 4) {
+			openGridAnalysis(
+				'Δ×Δ',
+				'Reading of the 4×4 square through its numerals Δ, ΙϚ, ΛΔ and ΡΛϚ.',
+				['square:4×4', 'planet:Jupiter'],
+				DELTA_GRID_READINGS
+			);
+		}
 	}
 
 	function openConstant(value: number) {
@@ -131,12 +159,12 @@
 		<div>
 			<h1 class="ms-title">Magic Squares</h1>
 			<p class="ms-sub">
-				{#if system === 'greek' && size === 3}
+				{#if system === 'greek' && (size === 3 || size === 4)}
 					<button
 						type="button"
 						class="ms-inline-link"
-						aria-label="Show the Γ×Γ analysis"
-						on:click={openGamma}
+						aria-label={`Show the ${sizeGlyph}×${sizeGlyph} analysis`}
+						on:click={() => openOrderReading(size)}
 					>
 						{sizeGlyph}×{sizeGlyph}
 					</button>

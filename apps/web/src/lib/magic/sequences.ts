@@ -13,7 +13,7 @@ export interface MagicConstantReading {
 }
 
 /** Readings for the Γ×Γ (3×3) square, one entry per numeral it contains. */
-export interface GammaGridReading {
+export interface GridReading {
 	symbol: string;
 	value: number;
 	role: string;
@@ -24,7 +24,7 @@ export interface GammaGridReading {
 	validation: string;
 }
 
-export const GAMMA_GRID_READINGS: GammaGridReading[] = [
+export const GAMMA_GRID_READINGS: GridReading[] = [
 	{
 		symbol: 'Γ',
 		value: 3,
@@ -89,6 +89,63 @@ export const GAMMA_GRID_READINGS: GammaGridReading[] = [
 			'Saturn (3×3 total sum 45) (esoteric synthesis) — synthesizes to holon and plēthos as the complete numerical weight of the Saturn matrix (3 × 15 = 45), remaining an arithmetic sum rather than Totality itself.',
 		validation:
 			'Kronos / Gaia (foundational sum assignment) — Partial / Analogical fit: Kronos (all-containing temporal limit) and Gaia (all-bearing foundation) parallel an all-inclusive sum (45), though 45 is an arithmetic consequence of 1–9 rather than a classical mythic attribute.'
+	}
+];
+
+/** Readings for the Δ×Δ (4×4) square, one entry per numeral it contains. */
+export const DELTA_GRID_READINGS: GridReading[] = [
+	{
+		symbol: 'Δ',
+		value: 4,
+		role: 'grid order',
+		trajectory: 'Binding/resting dental stop (Δ) → open vowel (Α in delta)',
+		structural:
+			'Side length / Quaternary axis (4 cells per row, column, and diagonal; first composite square order 2²).',
+		pole: 'Reciprocal-limit / Equal-times-equal instance — participating in the Forms of the Equal (ison, Phaedo 74a) and Limit (peras, Philebus 23c) through fourfold symmetry (2 × 2), without being Equality or Limit itself.',
+		correspondence:
+			'Jupiter (4×4 matrix frame) (esoteric synthesis) — establishes the four-fold proportional measure (ison / peras) of the Jupiter square, functioning as a structural grid parameter rather than Equality itself.',
+		validation:
+			"Zeus / Dike (Jupiter & civic justice assignment) — Strong thematic fit (with syncretic caveat): In Pythagorean/Aristotelian tradition (Metaphysics 985b), 4 is linked to Dike (Justice/Reciprocity) and Zeus's cosmic/civic order, though ison remains an intelligible Form rather than a mythic deity."
+	},
+	{
+		symbol: 'ΙϚ',
+		value: 16,
+		role: 'cell count Δ×Δ',
+		trajectory:
+			'Fine/piercing front vowel (Ι) → synthetic sibilant-dental cluster (Ϛ, stigma = στ)',
+		structural:
+			'Total cell area (Δ × Δ = 4 × 4 = 16 positions; balanced parity split of 8 odd and 8 even cells across four 2×2 quadrants).',
+		pole: 'Divisible-whole / Proportional-manifold instance — participating in the Forms of the Whole (to holon, Theaetetus 204a) and Multiplicity (plēthos) as a double-square area (2⁴) partitioned into equal quadrants, without being Wholeness or Multiplicity itself.',
+		correspondence:
+			'Jupiter (4×4 complete grid) (esoteric synthesis) — synthesizes to holon and plēthos as the sixteen-cell field of Jupiter (16), remaining a finite grid area rather than Wholeness itself.',
+		validation:
+			'Zeus / Hera (sovereign pair & four-quartered cosmos) — Moderate / Analogical fit: Four-quartered cosmic expanse aligns with Olympian sovereignty over ordered space (to holon), though 16 as a square area is purely mathematical.'
+	},
+	{
+		symbol: 'ΛΔ',
+		value: 34,
+		role: 'magic line constant',
+		trajectory: 'Smooth/gliding (Λ) → binding/resting stop (Δ)',
+		structural:
+			'Invariant line & sub-square sum (row, col, diag, the 2×2 center, and all four 2×2 corner quadrants equal 34).',
+		pole: 'Arrested-flow / Proportional-equilibrium instance — participating in the Forms of Rest (stasis, Sophist 254d) and the Equal (ison, Phaedo 74a) as dynamic distribution across four cells settles into an invariant sum (34), without being Rest or Equality itself.',
+		correspondence:
+			'Jupiter (4×4, constant 34) (classical Agrippan square constant) — synthesizes stasis and ison into a governing magic constant (34) across lines and quadrants, without identifying 34 with Equality itself.',
+		validation:
+			'Zeus (Jupiter syncretism) — Strong functional fit (with syncretic caveat): Unlike the phonetic-only reading of ΛΔ (which fitted Kronos/arrest), in Δ×Δ ΛΔ (34) governs distributive balance across lines and quadrants, aligning well with Zeus as distributor of cosmic/civic measure (ison), while keeping Form participation distinct from myth.'
+	},
+	{
+		symbol: 'ΡΛϚ',
+		value: 136,
+		role: 'total grid sum',
+		trajectory: 'Vibrating/rushing (Ρ) → smooth glide (Λ) → synthetic sibilant-stop (Ϛ)',
+		structural:
+			'Total sum of all integers 1–16 (∑ from k=1 to 16 of k = 136 = 4 × 34; total numerical weight distributed across four equal line-quadruples).',
+		pole: 'Distributed-totality instance — participating in the Forms of Motion (kinēsis), the Whole (to holon), and the Large (to mega) as 16 progressive terms aggregate into 136, without being Totality or Largeness itself.',
+		correspondence:
+			'Jupiter (4×4 total sum 136) (esoteric synthesis) — synthesizes to holon and to mega as the complete aggregate weight (4 × 34 = 136) of the Jupiter matrix, remaining an arithmetic sum rather than Totality itself.',
+		validation:
+			"Zeus / Atlas (all-encompassing measure assignment) — Partial / Analogical fit: Zeus's overarching sovereignty parallels an all-inclusive sum (136), though 136 is the 16th triangular number (T₁₆ = 136) rather than a classical deity attribute."
 	}
 ];
 
