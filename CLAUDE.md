@@ -317,7 +317,8 @@ Global CSS: `lib/styles/bodymap.css` (legacy `.bodymap-panel*` classes), plus
 component-adjacent CSS files (`header.styles.css`, `bodymapView.styles.css`).
 `BodymapView` scales the injected SVG to its container (width 100%, max 832px, auto
 height) inside a 12px-padded, centered wrapper, so `/front` and `/back` fit phones
-without horizontal scrolling. Note the
+without horizontal scrolling. `bindBodymapSvg` adds a viewBox at runtime when a (cached)
+SVG lacks one, so scaling still works with stale assets. Note the
 SVG pointer-events pattern: `svg * { pointer-events: none }` with hit targets
 re-enabled. `InfoModal` uses component-scoped styles.
 

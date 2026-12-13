@@ -16,6 +16,17 @@ export async function bindBodymapSvg(
 	const collection = await getBodymapCollection(source, region);
 	const { byId } = buildLookups(collection);
 
+	// Older cached copies of the front SVG lack a viewBox; without one the
+	// CSS width/auto-height scaling crops the figure instead of resizing it.
+	const svgEl = container.querySelector('svg');
+	if (svgEl && !svgEl.getAttribute('viewBox')) {
+		const width = Number.parseFloat(svgEl.getAttribute('width') ?? '');
+		const height = Number.parseFloat(svgEl.getAttribute('height') ?? '');
+		if (width > 0 && height > 0) {
+			svgEl.setAttribute('viewBox', `0 0 ${width} ${height}`);
+		}
+	}
+
 	resetSvg(container);
 	wireSvg(container, byId, { onSelect });
 }
