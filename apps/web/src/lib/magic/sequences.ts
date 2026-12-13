@@ -19,7 +19,7 @@ export const MAGIC_CONSTANT_READINGS: Record<number, MagicConstantReading> = {
 		reading: 'Narrow passage opening into broader resonance',
 		pole: 'Dilating / Expanding instance — participating in the Form of the Large (to mega) via transition from constriction to expanse, without being Largeness itself.',
 		correspondence:
-			'Jupiter (4×4, constant 34) (esoteric synthesis) — reflects an expanding/dilating participation in to mega as narrow passage opens into broader measure, without equating the sequence to Largeness itself.'
+			'Saturn (3×3, constant 15) (esoteric synthesis) — reflects an expanding/dilating participation in to mega as narrow passage opens into broader measure, without equating the sequence to Largeness itself.'
 	},
 	34: {
 		sequence: 'ΛΔ',
@@ -27,7 +27,7 @@ export const MAGIC_CONSTANT_READINGS: Record<number, MagicConstantReading> = {
 		reading: 'Smooth glide settling or halting in place',
 		pole: 'Arrested-motion instance — participating in the Form of Rest (stasis, cf. Sophist 254d) by terminating kinetic glide into fixed position, without being Rest itself.',
 		correspondence:
-			'Saturn (3×3, constant 15) (esoteric synthesis) — mirrors an arrested-motion pole in stasis where gliding movement settles into bound limit, while remaining a particular rather than Rest itself.'
+			'Jupiter (4×4, constant 34) (esoteric synthesis) — mirrors an arrested-motion pole in stasis where gliding movement settles into bound limit, while remaining a particular rather than Rest itself.'
 	},
 	65: {
 		sequence: 'ΞΕ',
