@@ -210,14 +210,6 @@
 	cursor: pointer;
 }
 
-.ms-letter:hover,
-.ms-letter:focus-visible {
-	background: rgba(127, 127, 127, 0.25);
-	color: inherit;
-	outline: none;
-	box-shadow: 0 0 0 2px currentColor;
-}
-
 @media (max-width: 520px) {
 	.ms-page {
 		padding: 20px 12px 32px;
