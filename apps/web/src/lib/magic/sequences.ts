@@ -218,6 +218,62 @@ export const EPSILON_GRID_READINGS: GridReading[] = [
 	}
 ];
 
+/** Readings for the Ϝ×Ϝ (6×6) square, one entry per numeral it contains. */
+export const DIGAMMA_GRID_READINGS: GridReading[] = [
+	{
+		symbol: 'Ϝ',
+		value: 6,
+		role: 'grid order',
+		trajectory: 'Labiovelar glide/approximant (Ϝ, /w/ — rounded lip-velar transition into vowel)',
+		structural:
+			'Side length / Perfect-harmonic axis (6 cells per row, column, and diagonal; first perfect number 1+2+3=6 and singly-even product 2 × 3).',
+		pole: 'Harmonic-perfection / Odd-even synthesis instance — participating in the Forms of the Equal (ison, Phaedo 74a) and Limit (peras, Philebus 23c) by uniting even (2) and odd (3) factors into a sixfold line order, without being Equality or Limit itself.',
+		correspondence:
+			'Sun (6×6 matrix frame) (esoteric synthesis) — establishes the sixfold harmonic measure (ison / peras) of the Solar square, functioning as a structural grid parameter rather than Equality itself.',
+		validation:
+			'Apollo / Harmonia (solar order & musical proportion) — Strong thematic fit (with syncretic caveat): Using Ϝ (6) rather than a sibilant ligature avoids a forced breath/fricative reading on the grid order itself, while keeping 6 tied to harmonic ratio (6 : 8 : 9 : 12 in Timaeus 35b) as a syncretic bridge rather than a Platonic Form.'
+	},
+	{
+		symbol: 'ΛϜ',
+		value: 36,
+		role: 'cell count Ϝ×Ϝ',
+		trajectory: 'Smooth/gliding (Λ) → labiovelar glide (Ϝ)',
+		structural:
+			'Total cell area (Ϝ × Ϝ = 6 × 6 = 36 positions; balanced parity split of 18 odd and 18 even cells, or four 3×3 sub-grids of 9 cells each).',
+		pole: 'Great-tetractys / Completed-manifold instance — participating in the Forms of the Whole (to holon, Theaetetus 204a) and Multiplicity (plēthos) as the squared hexad (6²) sums the first four odd and first four even integers, without being Wholeness itself.',
+		correspondence:
+			'Sun (6×6 complete grid) (esoteric synthesis) — synthesizes to holon and plēthos as the thirty-six-cell Solar field (36, echoing the 36 decans of Hellenistic astrology), remaining a finite grid area rather than Wholeness itself.',
+		validation:
+			'Helios / Apollo (36 decans & solar circuit) — Strong syncretic fit: The double-glide pairing (ΛϜ = 36) fits smooth/continuous circulation across the 36 decans of the solar circuit in Hellenistic syncretism, while remaining distinct from Platonic Forms.'
+	},
+	{
+		symbol: 'ΡΙΑ',
+		value: 111,
+		role: 'magic line constant',
+		trajectory: 'Vibrating/rushing (Ρ) → fine passage (Ι) → open expanse (Α)',
+		structural:
+			'Invariant line sum (row, col, and main diag all equal 111; repdigit 111 = 3 × 37 preserved across all 14 lines).',
+		pole: 'Kinetic-expansive / Triadic-unity instance — participating simultaneously in the Forms of Motion (kinēsis), the Large (to mega), and Sameness (tauton, Sophist 254d) as six cells resolve into an unvarying triadic repdigit (111), without being Motion or Sameness itself.',
+		correspondence:
+			'Sun (6×6, constant 111) (classical Agrippan square constant) — synthesizes kinēsis, to mega, and tauton into the radiant Solar magic constant (111), without identifying 111 with Sameness itself.',
+		validation:
+			'Helios / Apollo (Sun syncretism) — Direct thematic & phonetic alignment (with syncretic caveat): Rushing outward radiance (Ρ → Ι → Α) continues to align across Cratylus phonetics, Helios/Apollo imagery, and the Agrippan Sun constant (111).'
+	},
+	{
+		symbol: 'ΧΞϜ',
+		value: 666,
+		role: 'total grid sum',
+		trajectory: 'Synthetic: aspirated velar (Χ) → compound release (Ξ) → labiovelar glide (Ϝ)',
+		structural:
+			'Total sum of all integers 1–36 (∑ from k=1 to 36 of k = 666 = 6 × 111; 36th triangular number T₃₆ = 666, triple-six repdigit).',
+		pole: 'Triangular-totality / Solar-plenum instance — participating in the Forms of the Whole (to holon) and the Large (to mega) as 36 consecutive integers aggregate into 666 (6 equal line-hexads of 111), without being Totality or Largeness itself.',
+		correspondence:
+			'Sun (6×6 total sum 666) (classical Agrippan solar sum) — synthesizes to holon and to mega as the complete aggregate weight (6 × 111 = 666) of the Solar matrix, remaining an arithmetic triangular sum rather than Totality itself.',
+		validation:
+			'Helios (solar plenum assignment) — Arithmetic-to-syncretic fit: 666 remains the 36th triangular number (6 × 111), with its Solar link coming from Renaissance magic square arithmetic rather than classical Greek myth.'
+	}
+];
+
 export const MAGIC_CONSTANT_READINGS: Record<number, MagicConstantReading> = {
 	15: {
 		sequence: 'ΙΕ',

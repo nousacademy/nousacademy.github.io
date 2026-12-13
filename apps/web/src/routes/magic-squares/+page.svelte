@@ -6,6 +6,7 @@
 	import { magicConstant, magicSquare } from '$lib/magic/squares';
 	import {
 		DELTA_GRID_READINGS,
+		DIGAMMA_GRID_READINGS,
 		EPSILON_GRID_READINGS,
 		GAMMA_GRID_READINGS,
 		MAGIC_CONSTANT_READINGS,
@@ -115,6 +116,12 @@
 			description: 'Reading of the 5×5 square through its numerals Ε, ΙΓ, ΚΕ, ΞΕ and ΤΚΕ.',
 			tags: ['square:5×5', 'planet:Mars'],
 			readings: EPSILON_GRID_READINGS
+		},
+		6: {
+			title: 'Ϝ×Ϝ',
+			description: 'Reading of the 6×6 square through its numerals Ϝ, ΛϜ, ΡΙΑ and ΧΞϜ.',
+			tags: ['square:6×6', 'planet:Sun'],
+			readings: DIGAMMA_GRID_READINGS
 		}
 	};
 
