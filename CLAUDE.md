@@ -237,10 +237,10 @@ importing other `.svelte`-shipping packages.
   `lib/magic/letters.ts`. In the Greek system the magic constant in the subtitle is a button; clicking it
   opens `InfoModal` with the sequence reading from `lib/magic/sequences.ts`
   (`MAGIC_CONSTANT_READINGS`, keyed by constant): articulatory trajectory, sequence
-  reading, ontological pole and planetary correspondence. On the Greek 3×3 through 8×8 the order label
+  reading, ontological pole and planetary correspondence. On the Greek 3×3 through 9×9 the order label
   is also a button, opening the matching grid reading (`GAMMA_GRID_READINGS`,
   `DELTA_GRID_READINGS`, `EPSILON_GRID_READINGS`, `DIGAMMA_GRID_READINGS`,
-  `ZETA_GRID_READINGS`, `ETA_GRID_READINGS`): one section per numeral with articulatory, structural,
+  `ZETA_GRID_READINGS`, `ETA_GRID_READINGS`, `THETA_GRID_READINGS`): one section per numeral with articulatory, structural,
   ontological, planetary and god/validation lines.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.

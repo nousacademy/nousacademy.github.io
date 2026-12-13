@@ -403,6 +403,76 @@ export const ETA_GRID_READINGS: GridReading[] = [
 	}
 ];
 
+/** Readings for the Θ×Θ (9×9) square, one entry per numeral it contains. */
+export const THETA_GRID_READINGS: GridReading[] = [
+	{
+		symbol: 'Θ',
+		value: 9,
+		role: 'grid order',
+		trajectory: 'Aspirated dental breath (Θ, theta — breath passing through dental closure)',
+		structural:
+			'Side length / Composite-triadic axis (9 cells per row, column, and diagonal; first odd square 3² = 9 and calendrical interval in Republic 587e).',
+		pole: 'Squared-triad / Cyclical-limit instance — participating in the Forms of Oddness/Limit (peras, Philebus 23c) and Sameness (tauton, Sophist 254d) by squaring the triad (3²) into a ninefold line order, without being Limit or Sameness itself.',
+		correspondence:
+			'Moon (9×9 matrix frame) (esoteric synthesis) — establishes the ninefold cyclical measure (peras / tauton) of the Lunar square, functioning as a structural grid parameter rather than Limit itself.',
+		validation:
+			"Selene / Artemis (Moon & cyclical measure) — Strong thematic fit (with syncretic caveat): 9 governs the nine Muses, enneadic lunar/gestational cycles, and Plato's calendrical interval (Republic 587e), fitting Selene/Artemis cleanly as a cyclical frame while keeping peras distinct as a Form."
+	},
+	{
+		symbol: 'ΜΑ',
+		value: 41,
+		role: 'center cell',
+		trajectory: 'Bilabial nasal hum (Μ) → open expanse (Α)',
+		structural:
+			'Central pivot (row 4, col 4); shared intersection of 4 main lines and mean of every line (369 / 9 = 41), balancing 40 opposing pairs (sum = 82).',
+		pole: 'Unmoved-center / Odd-majority instance — participating in the Forms of Sameness (tauton, Sophist 254d) and the Equal (ison, Phaedo 74a) by holding invariant equilibrium at the exact midpoint of 1–81, without being Sameness or Equality itself.',
+		correspondence:
+			'Moon (9×9 interior axis) (esoteric synthesis) — synthesizes tauton and ison as the fixed hub (41) anchoring all 40 surrounding pairs, without equating 41 to Sameness itself.',
+		validation:
+			'Hestia / Selene (central hearth vs. lunar axis) — Split / Tension fit: Structurally, an invariant unmoved center (41) belongs to Hestia (Phaedrus 247a, tauton / stasis), whereas Selene/Moon models the mutable 40 pairs orbiting that still axis.'
+	},
+	{
+		symbol: 'ΠΑ',
+		value: 81,
+		role: 'cell count Θ×Θ',
+		trajectory: 'Voiceless bilabial stop (Π) → open expanse (Α)',
+		structural:
+			'Total cell area (Θ × Θ = 9 × 9 = 81 positions; fourth power of three 3⁴ = 81, dividing into 9 sub-grids of 3×3 and 41 odd + 40 even cells).',
+		pole: 'Fourth-power-triad / Nested-whole instance — participating in the Forms of the Whole (to holon, Theaetetus 204a) and Multiplicity (plēthos) as 9 triadic 3×3 matrices compose a single 81-cell field (3⁴), without being Wholeness itself.',
+		correspondence:
+			'Moon (9×9 complete grid) (esoteric synthesis) — synthesizes to holon and plēthos as the eighty-one-cell Lunar field (81), remaining a finite grid area rather than Wholeness itself.',
+		validation:
+			"Hecate / Selene (triple-triadic lunar manifold) — Strong syncretic fit: 81 (9 × 9 = 3⁴, nine 3×3 matrices) resonates strongly with Hecate (trimorphos, triple-bodied lunar goddess) and Selene's ninefold phases, though 81 = 3⁴ is strictly mathematical."
+	},
+	{
+		symbol: 'ΤΞΘ',
+		value: 369,
+		role: 'magic line constant',
+		trajectory: 'Synthetic: halting stop (Τ) → compound release (Ξ) → aspirated breath (Θ)',
+		structural:
+			'Invariant line sum (row, col, and main diag all equal 369 = 9 × 41; divisible by 9 and 41, preserved across all 20 lines).',
+		pole: 'Triadic-transition / Cyclical-equilibrium instance — participating sequentially in Rest (stasis), Division (diairesis), and Outgoing Breath/Motion (kinēsis, Sophist 254d) while resolving nine cells into an invariant sum (369), without being any single Form itself.',
+		correspondence:
+			'Moon (9×9, constant 369) (classical Agrippan square constant) — synthesizes stasis, diairesis, and kinēsis into the Lunar magic constant (369), without identifying 369 with Rest or Motion itself.',
+		validation:
+			'Selene / Artemis (Moon syncretism) — Coherent thematic & phonetic alignment (with syncretic caveat): ΤΞΘ (369)—arrest (Τ), sharp division (Ξ), and outgoing breath (Θ)—parallels lunar phase transitions (waxing, fullness, waning) alongside the Agrippan Moon constant (369).'
+	},
+	{
+		symbol: '͵ΓΤΚΑ',
+		value: 3321,
+		role: 'total grid sum',
+		trajectory:
+			'Synthetic: velar stop (Γ with keraia ͵, 3000) → halting stop (Τ, 300) → velar stop (Κ, 20) → open vowel (Α, 1)',
+		structural:
+			'Total sum of all integers 1–81 (∑ from k=1 to 81 of k = 3321 = 9 × 369; 81st triangular number T₈₁ = 3321 = 81 × 41).',
+		pole: 'Enneadic-triangular / Planetary-terminus instance — participating in the Forms of the Whole (to holon) and the Large (to mega) as 81 consecutive integers aggregate into 3321 (9 equal line-enneads of 369), without being Totality or Largeness itself.',
+		correspondence:
+			'Moon (9×9 total sum 3321) (classical Agrippan lunar sum) — synthesizes to holon and to mega as the complete aggregate weight (9 × 369 = 3321) closing the traditional seven-planet sequence, remaining an arithmetic sum rather than Totality itself.',
+		validation:
+			'Selene (sublunary closure assignment) — Arithmetic-to-syncretic fit: In classical Ptolemaic/Neoplatonic cosmology, the Moon forms the lower boundary of the seven planetary spheres, giving 3321 (9 × 369) a structural role as the planetary terminus in Renaissance magic square tables rather than classical myth.'
+	}
+];
+
 export const MAGIC_CONSTANT_READINGS: Record<number, MagicConstantReading> = {
 	15: {
 		sequence: 'ΙΕ',

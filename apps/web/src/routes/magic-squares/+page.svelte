@@ -11,6 +11,7 @@
 		ETA_GRID_READINGS,
 		GAMMA_GRID_READINGS,
 		MAGIC_CONSTANT_READINGS,
+		THETA_GRID_READINGS,
 		ZETA_GRID_READINGS,
 		type GridReading
 	} from '$lib/magic/sequences';
@@ -136,6 +137,12 @@
 			description: 'Reading of the 8×8 square through its numerals Η, ΞΔ, ΣΞ and ͵ΒΠ.',
 			tags: ['square:8×8', 'planet:Mercury'],
 			readings: ETA_GRID_READINGS
+		},
+		9: {
+			title: 'Θ×Θ',
+			description: 'Reading of the 9×9 square through its numerals Θ, ΜΑ, ΠΑ, ΤΞΘ and ͵ΓΤΚΑ.',
+			tags: ['square:9×9', 'planet:Moon'],
+			readings: THETA_GRID_READINGS
 		}
 	};
 
