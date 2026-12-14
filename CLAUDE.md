@@ -88,6 +88,8 @@ No web framework — `src/index.ts` dispatches manually.
 | GET | `/api/v1/bodymap?source=<id>[&region=front\|back]` | `BodymapCollection`. `source` required. For combined front/back sources the entities carry a `view` and `region` returns only that view; without `region` all entities are returned. Single-view datasets are unaffected. |
 | GET | `/api/v1/bodymap/entities/:id?source=<id>` | Single entity; `404` `not_found` if the id is unknown; `source` required |
 | POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, referrer_host? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
+| GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `since` (ISO 8601), `limit` (1–500, default 100), `offset` (default 0). Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
+| GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, byEvent, byProduct, byPath, byCountry, byDay }`; optional `days` (1–365) limits the window. `byPath` caps at top 50; `byDay` ascending. `503 service_unavailable` without a binding. |
 | OPTIONS | any | `204` with CORS headers |
 | * | anything else | `404` `route_not_found` |
 
@@ -95,7 +97,7 @@ Every response passes through `applyCors` in `src/index.ts`. Errors use the unif
 from `src/utils/errors.ts`:
 
 ```json
-{ "error": { "code": "missing_param | invalid_param | not_found | route_not_found | internal_error", "message": "...", "...": "extra fields" } }
+{ "error": { "code": "missing_param | invalid_param | not_found | route_not_found | internal_error | service_unavailable", "message": "...", "...": "extra fields" } }
 ```
 
 Use the helpers in `src/utils/http.ts` (`missingParam`, `invalidParam`, `notFoundEntity`,
@@ -324,6 +326,9 @@ element never render a hotspot. `region` entities are clickable too (handling of
 failure, no-op during SSR). Events sent today: `pageview` from the layout's
 `afterNavigate`, `store_view` on `/store`, and `product_view` (slug + numeric price)
 on `/store/[slug]`. No PII or client identifiers are sent.
+
+Read endpoints `GET /api/v1/psychopompos/events` and `/summary` are public (no auth) for
+the upcoming dashboard; add a token check before exposing anything sensitive.
 
 ### Info modal
 

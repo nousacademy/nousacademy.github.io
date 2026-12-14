@@ -3,7 +3,8 @@ export type ApiErrorCode =
   | 'invalid_param'
   | 'not_found'
   | 'route_not_found'
-  | 'internal_error';
+  | 'internal_error'
+  | 'service_unavailable';
 
 export type ApiErrorPayload = {
   error: {

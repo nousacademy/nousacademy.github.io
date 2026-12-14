@@ -1,7 +1,7 @@
 import { routeNotFound, internalError } from './utils/http';
 import { handleBodymap } from './router/bodymap';
 import { handleSources } from './router/sources';
-import { handleTrack } from './router/analytics';
+import { handleEvents, handleSummary, handleTrack } from './router/analytics';
 import { applyCors, type WorkerEnv } from './utils/cors';
 
 export default {
@@ -18,6 +18,10 @@ export default {
 
       if (request.method === 'POST' && url.pathname === '/api/v1/psychopompos') {
         res = await handleTrack(request, env);
+      } else if (request.method === 'GET' && url.pathname === '/api/v1/psychopompos/events') {
+        res = await handleEvents(url, env);
+      } else if (request.method === 'GET' && url.pathname === '/api/v1/psychopompos/summary') {
+        res = await handleSummary(url, env);
       } else if (request.method === 'GET') {
         if (url.pathname === '/api/health') {
           res = Response.json({ ok: true });

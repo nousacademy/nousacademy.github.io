@@ -1,0 +1,170 @@
+import { describe, it, expect, vi } from 'vitest';
+import { handleEvents, handleSummary } from '../../src/router/analytics';
+import type { D1Database, D1PreparedStatement } from '../../src/types/d1';
+
+type Query = { sql: string; values: unknown[] };
+
+function mockReadDb(handlers: {
+  first?: (sql: string, values: unknown[]) => unknown;
+  all?: (sql: string, values: unknown[]) => unknown[];
+}) {
+  const queries: Query[] = [];
+  const prepare = vi.fn((sql: string): D1PreparedStatement => {
+    const make = (values: unknown[]): D1PreparedStatement => ({
+      bind: vi.fn((...next: unknown[]) => make(next)),
+      run: vi.fn(async () => ({ success: true })),
+      first: vi.fn(async () => {
+        queries.push({ sql, values });
+        return handlers.first?.(sql, values) ?? null;
+      }),
+      all: vi.fn(async () => {
+        queries.push({ sql, values });
+        return { results: handlers.all?.(sql, values) ?? [] };
+      })
+    });
+    return make([]);
+  });
+  const db: D1Database = { prepare, batch: vi.fn(async () => []) };
+  return { db, queries };
+}
+
+async function readJson(res: Response) {
+  return res.json() as Promise<any>;
+}
+
+describe('router/analytics.ts handleEvents', () => {
+  it('returns events + total with default pagination, newest first', async () => {
+    const rows = [
+      {
+        id: 2,
+        ts: '2026-12-14T10:00:00.000Z',
+        event: 'product_view',
+        path: '/store/a',
+        product_slug: 'a',
+        price: 50,
+        referrer_host: null,
+        country: 'US'
+      }
+    ];
+    const { db, queries } = mockReadDb({
+      first: (sql) => (sql.includes('COUNT(*)') ? { count: 12 } : null),
+      all: (sql) => (sql.includes('LIMIT ? OFFSET ?') ? rows : [])
+    });
+    const res = await handleEvents(new URL('http://local.test/api/v1/psychopompos/events'), {
+      ANALYTICS_DB: db
+    });
+    expect(res.status).toBe(200);
+    expect(await readJson(res)).toEqual({ events: rows, total: 12, limit: 100, offset: 0 });
+    const select = queries.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
+    expect(select.sql).toContain('ORDER BY id DESC');
+    expect(select.values).toEqual([100, 0]);
+  });
+
+  it('applies event, product_slug, since, limit and offset filters', async () => {
+    const { db, queries } = mockReadDb({
+      first: () => ({ count: 3 }),
+      all: () => []
+    });
+    const url = new URL(
+      'http://local.test/api/v1/psychopompos/events?event=product_view&product_slug=taped-up-odd-cross&since=2026-12-01&limit=25&offset=50'
+    );
+    const res = await handleEvents(url, { ANALYTICS_DB: db });
+    expect(res.status).toBe(200);
+    const body = await readJson(res);
+    expect(body).toMatchObject({ total: 3, limit: 25, offset: 50 });
+    const select = queries.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
+    expect(select.sql).toContain('event = ?');
+    expect(select.sql).toContain('product_slug = ?');
+    expect(select.sql).toContain('ts >= ?');
+    expect(select.values.slice(0, 3)).toEqual([
+      'product_view',
+      'taped-up-odd-cross',
+      '2026-12-01T00:00:00.000Z'
+    ]);
+    expect(select.values.slice(3)).toEqual([25, 50]);
+  });
+
+  it('rejects invalid query parameters', async () => {
+    const { db } = mockReadDb({});
+    for (const qs of [
+      'limit=0',
+      'limit=501',
+      'limit=abc',
+      'offset=-1',
+      'event=Bad%20Name',
+      'since=not-a-date'
+    ]) {
+      const res = await handleEvents(new URL(`http://local.test/api/v1/psychopompos/events?${qs}`), {
+        ANALYTICS_DB: db
+      });
+      expect(res.status, qs).toBe(400);
+      expect((await readJson(res)).error.code).toBe('invalid_param');
+    }
+  });
+
+  it('returns 503 service_unavailable without a DB binding', async () => {
+    const res = await handleEvents(new URL('http://local.test/api/v1/psychopompos/events'), {});
+    expect(res.status).toBe(503);
+    expect((await readJson(res)).error.code).toBe('service_unavailable');
+  });
+});
+
+describe('router/analytics.ts handleSummary', () => {
+  it('returns total and grouped counts', async () => {
+    const { db, queries } = mockReadDb({
+      first: (sql) => (sql.includes('COUNT(*)') ? { count: 7 } : null),
+      all: (sql) => {
+        if (sql.includes('GROUP BY event')) return [{ event: 'pageview', count: 5 }];
+        if (sql.includes('GROUP BY product_slug'))
+          return [{ product_slug: 'a', count: 1 }];
+        if (sql.includes('GROUP BY path')) return [{ path: '/store', count: 3 }];
+        if (sql.includes('GROUP BY country')) return [{ country: 'US', count: 7 }];
+        if (sql.includes('GROUP BY day')) return [{ day: '2026-12-14', count: 7 }];
+        return [];
+      }
+    });
+    const res = await handleSummary(new URL('http://local.test/api/v1/psychopompos/summary'), {
+      ANALYTICS_DB: db
+    });
+    expect(res.status).toBe(200);
+    expect(await readJson(res)).toEqual({
+      total: 7,
+      days: null,
+      byEvent: [{ event: 'pageview', count: 5 }],
+      byProduct: [{ product_slug: 'a', count: 1 }],
+      byPath: [{ path: '/store', count: 3 }],
+      byCountry: [{ country: 'US', count: 7 }],
+      byDay: [{ day: '2026-12-14', count: 7 }]
+    });
+    // no since filter: queries bind no timestamp
+    expect(queries.every((q) => !q.sql.includes('ts >= ?'))).toBe(true);
+  });
+
+  it('limits the window when days is supplied and validates it', async () => {
+    const { db, queries } = mockReadDb({ first: () => ({ count: 0 }), all: () => [] });
+    const res = await handleSummary(
+      new URL('http://local.test/api/v1/psychopompos/summary?days=7'),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(200);
+    const body = await readJson(res);
+    expect(body.days).toBe(7);
+    const totalQuery = queries.find((q) => q.sql.includes('COUNT(*)'))!;
+    expect(totalQuery.sql).toContain('ts >= ?');
+    const cutoff = Date.parse(totalQuery.values[0] as string);
+    expect(Date.now() - cutoff).toBeGreaterThan(7 * 86_400_000 - 5000);
+    expect(Date.now() - cutoff).toBeLessThan(7 * 86_400_000 + 5000);
+
+    const bad = await handleSummary(
+      new URL('http://local.test/api/v1/psychopompos/summary?days=400'),
+      { ANALYTICS_DB: db }
+    );
+    expect(bad.status).toBe(400);
+  });
+
+  it('returns 503 service_unavailable without a DB binding', async () => {
+    const res = await handleSummary(new URL('http://local.test/api/v1/psychopompos/summary'), {});
+    expect(res.status).toBe(503);
+    expect((await readJson(res)).error.code).toBe('service_unavailable');
+  });
+});

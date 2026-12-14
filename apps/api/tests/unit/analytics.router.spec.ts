@@ -20,7 +20,9 @@ function mockDb() {
       run: vi.fn(async () => {
         statements.push({ sql, values });
         return { success: true };
-      })
+      }),
+      first: vi.fn(async () => null),
+      all: vi.fn(async () => ({ results: [] }))
     });
     return make([]);
   });

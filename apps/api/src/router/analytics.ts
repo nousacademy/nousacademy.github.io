@@ -1,3 +1,4 @@
+import { apiError } from '../utils/errors';
 import { TrackPayloadSchema, type TrackEvent } from '../schema/analytics.zod';
 import type { D1Database } from '../types/d1';
 import { invalidParam, json } from '../utils/http';
@@ -6,8 +7,72 @@ export type AnalyticsEnv = { ANALYTICS_DB?: D1Database };
 
 type RequestWithCf = Request & { cf?: { country?: string } };
 
+type EventRow = {
+  id: number;
+  ts: string;
+  event: string;
+  path: string | null;
+  product_slug: string | null;
+  price: number | null;
+  referrer_host: string | null;
+  country: string | null;
+};
+
 const INSERT_SQL =
   'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country) VALUES (?, ?, ?, ?, ?, ?, ?)';
+
+const EVENT_NAME_RE = /^[a-z0-9_.-]+$/;
+
+function unavailable(): Response {
+  return json(
+    apiError('service_unavailable', 'Analytics storage is not configured'),
+    503
+  );
+}
+
+function parseIntegerParam(
+  url: URL,
+  name: string,
+  opts: { min: number; max: number; fallback: number }
+): number | Response {
+  const raw = url.searchParams.get(name);
+  if (raw === null || raw === '') return opts.fallback;
+  if (!/^\d+$/.test(raw)) return invalidParam(name, raw, [`${opts.min}..${opts.max}`]);
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < opts.min || value > opts.max) {
+    return invalidParam(name, raw, [`${opts.min}..${opts.max}`]);
+  }
+  return value;
+}
+
+function parseOptionalText(
+  url: URL,
+  name: string,
+  maxLength: number,
+  pattern?: RegExp
+): string | undefined | Response {
+  const raw = url.searchParams.get(name);
+  if (raw === null || raw === '') return undefined;
+  if (raw.length > maxLength || (pattern && !pattern.test(raw))) {
+    return invalidParam(name, raw, [`up to ${maxLength} chars`]);
+  }
+  return raw;
+}
+
+function parseSince(url: URL): string | undefined | Response {
+  const raw = url.searchParams.get('since');
+  if (raw === null || raw === '') return undefined;
+  const ms = Date.parse(raw);
+  if (Number.isNaN(ms)) return invalidParam('since', raw, ['ISO 8601 timestamp']);
+  return new Date(ms).toISOString();
+}
+
+function buildFilter(conditions: string[], params: unknown[]): { where: string; params: unknown[] } {
+  return {
+    where: conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '',
+    params
+  };
+}
 
 /**
  * POST /api/v1/psychopompos — escort analytics events into D1.
@@ -59,4 +124,144 @@ export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<
   }
 
   return json({ ok: true, stored: statements.length }, 202);
+}
+
+/**
+ * GET /api/v1/psychopompos/events
+ *
+ * Optional filters: event, product_slug, since (ISO 8601).
+ * Pagination: limit (1..500, default 100), offset (>= 0, default 0).
+ * Newest first.
+ */
+export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Response> {
+  const limitOrErr = parseIntegerParam(url, 'limit', { min: 1, max: 500, fallback: 100 });
+  if (limitOrErr instanceof Response) return limitOrErr;
+  const offsetOrErr = parseIntegerParam(url, 'offset', {
+    min: 0,
+    max: 1_000_000,
+    fallback: 0
+  });
+  if (offsetOrErr instanceof Response) return offsetOrErr;
+  const eventOrErr = parseOptionalText(url, 'event', 64, EVENT_NAME_RE);
+  if (eventOrErr instanceof Response) return eventOrErr;
+  const slugOrErr = parseOptionalText(url, 'product_slug', 128);
+  if (slugOrErr instanceof Response) return slugOrErr;
+  const sinceOrErr = parseSince(url);
+  if (sinceOrErr instanceof Response) return sinceOrErr;
+
+  const db = env.ANALYTICS_DB;
+  if (!db) return unavailable();
+
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+  if (eventOrErr) {
+    conditions.push('event = ?');
+    params.push(eventOrErr);
+  }
+  if (slugOrErr) {
+    conditions.push('product_slug = ?');
+    params.push(slugOrErr);
+  }
+  if (sinceOrErr) {
+    conditions.push('ts >= ?');
+    params.push(sinceOrErr);
+  }
+  const { where, params: filterParams } = buildFilter(conditions, params);
+
+  const countRow = await db
+    .prepare(`SELECT COUNT(*) AS count FROM events${where}`)
+    .bind(...filterParams)
+    .first<{ count: number }>();
+  const total = Number(countRow?.count ?? 0);
+
+  const rows = await db
+    .prepare(
+      `SELECT id, ts, event, path, product_slug, price, referrer_host, country FROM events${where} ORDER BY id DESC LIMIT ? OFFSET ?`
+    )
+    .bind(...filterParams, limitOrErr, offsetOrErr)
+    .all<EventRow>();
+
+  return json({
+    events: rows.results ?? [],
+    total,
+    limit: limitOrErr,
+    offset: offsetOrErr
+  });
+}
+
+/**
+ * GET /api/v1/psychopompos/summary
+ *
+ * Optional `days` (1..365) limits the window to the last N days.
+ * Returns counts overall and grouped by event, product, path, country and day.
+ */
+export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Response> {
+  let days: number | undefined;
+  const daysRaw = url.searchParams.get('days');
+  if (daysRaw !== null && daysRaw !== '') {
+    const parsed = parseIntegerParam(url, 'days', { min: 1, max: 365, fallback: 0 });
+    if (parsed instanceof Response) return parsed;
+    days = parsed;
+  }
+
+  const db = env.ANALYTICS_DB;
+  if (!db) return unavailable();
+
+  const since = days ? new Date(Date.now() - days * 86_400_000).toISOString() : undefined;
+  const baseParams = since ? [since] : [];
+  const baseWhere = since ? ' WHERE ts >= ?' : '';
+
+  const totalRow = await db
+    .prepare(`SELECT COUNT(*) AS count FROM events${baseWhere}`)
+    .bind(...baseParams)
+    .first<{ count: number }>();
+
+  const byEvent = await db
+    .prepare(
+      `SELECT event, COUNT(*) AS count FROM events${baseWhere} GROUP BY event ORDER BY count DESC, event ASC`
+    )
+    .bind(...baseParams)
+    .all<{ event: string; count: number }>();
+
+  const productWhere = since
+    ? ' WHERE ts >= ? AND product_slug IS NOT NULL'
+    : ' WHERE product_slug IS NOT NULL';
+  const byProduct = await db
+    .prepare(
+      `SELECT product_slug, COUNT(*) AS count FROM events${productWhere} GROUP BY product_slug ORDER BY count DESC, product_slug ASC`
+    )
+    .bind(...baseParams)
+    .all<{ product_slug: string; count: number }>();
+
+  const pathWhere = since ? ' WHERE ts >= ? AND path IS NOT NULL' : ' WHERE path IS NOT NULL';
+  const byPath = await db
+    .prepare(
+      `SELECT path, COUNT(*) AS count FROM events${pathWhere} GROUP BY path ORDER BY count DESC, path ASC LIMIT 50`
+    )
+    .bind(...baseParams)
+    .all<{ path: string; count: number }>();
+
+  const byCountry = await db
+    .prepare(
+      `SELECT country, COUNT(*) AS count FROM events${baseWhere} GROUP BY country ORDER BY count DESC`
+    )
+    .bind(...baseParams)
+    .all<{ country: string | null; count: number }>();
+
+  const byDay = await db
+    .prepare(
+      `SELECT substr(ts, 1, 10) AS day, COUNT(*) AS count FROM events${baseWhere} GROUP BY day ORDER BY day ASC`
+    )
+    .bind(...baseParams)
+    .all<{ day: string; count: number }>();
+
+  return json({
+    total: Number(totalRow?.count ?? 0),
+    days: days ?? null,
+    byEvent: byEvent.results ?? [],
+    byProduct: byProduct.results ?? [],
+    byPath: byPath.results ?? [],
+    byCountry: byCountry.results ?? [],
+    byDay: byDay.results ?? []
+  });
 }
