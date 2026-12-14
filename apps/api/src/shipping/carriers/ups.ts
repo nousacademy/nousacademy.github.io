@@ -85,7 +85,7 @@ function chargeAmount(entry: any): { cents: number; currency: string } | null {
 
 export async function quoteUps(ctx: CarrierContext): Promise<RateOption[]> {
   const { env, origin, destination, pkg } = ctx;
-  const host = isSandbox(env, 'ups') ? 'https://wwwcie.ups.com' : 'https://onlinetools.ups.com';
+  const host = isSandbox(env) ? 'https://wwwcie.ups.com' : 'https://onlinetools.ups.com';
   const accountNumber = (env.UPS_ACCOUNT_NUMBER || '').trim();
 
   if (!origin.postalCode || !origin.addressLine1 || !origin.city || !origin.region) {

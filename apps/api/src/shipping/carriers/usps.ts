@@ -73,7 +73,7 @@ async function getToken(env: CarrierContext['env'], host: string, force = false)
 
 export async function quoteUsps(ctx: CarrierContext): Promise<RateOption[]> {
   const { env, origin, destination, pkg } = ctx;
-  const host = isSandbox(env, 'usps') ? 'https://apis-tem.usps.com' : 'https://apis.usps.com';
+  const host = isSandbox(env) ? 'https://apis-tem.usps.com' : 'https://apis.usps.com';
   const originZip = zipValue(origin);
   const destinationZip = zipValue(destination);
 

@@ -127,17 +127,7 @@ function cheapestNetCharge(detail: any): { cents: number; currency: string } | n
 
 export async function quoteFedex(ctx: CarrierContext): Promise<RateOption[]> {
   const { env, origin, destination, pkg } = ctx;
-  const sandboxHost = (() => {
-    const raw = (env.FEDEX_TEST_URL || '').trim();
-    if (!raw) return 'https://apis-sandbox.fedex.com';
-    try {
-      const url = new URL(raw);
-      return url.protocol === 'https:' ? url.origin : 'https://apis-sandbox.fedex.com';
-    } catch {
-      return 'https://apis-sandbox.fedex.com';
-    }
-  })();
-  const host = isSandbox(env, 'fedex') ? sandboxHost : 'https://apis.fedex.com';
+  const host = isSandbox(env) ? 'https://apis-sandbox.fedex.com' : 'https://apis.fedex.com';
   const accountNumber = (env.FEDEX_ACCOUNT_NUMBER || '').trim();
 
   if (!origin.postalCode || !origin.addressLine1 || !origin.city || !origin.region) {
