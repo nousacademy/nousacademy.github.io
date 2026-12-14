@@ -6,6 +6,7 @@
 	import '$lib/styles/bodymap.css';
 	import Header from '$lib/components/header/Header.svelte';
 	import Sidebar from '$lib/components/sidebar/Sidebar.svelte';
+	import CartWidget from '$lib/components/store/CartWidget.svelte';
 	import { bodymapSource, DEFAULT_SOURCE } from '$lib/stores/bodymap';
 	import { SOURCE_IDS, type SourceId } from '$lib/constants/sources';
 
@@ -53,6 +54,7 @@
 	</footer>
 
 	<Sidebar />
+	<CartWidget />
 </div>
 
 <style>

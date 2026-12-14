@@ -66,7 +66,7 @@ apps/
     │       ├── magic/       letters.ts (numeral maps), squares.ts (magic-square generation)
     │       ├── stores/      bodymap.ts (source id), ui.ts (mobile drawer)
     │       ├── admin/       auth.ts (session token), api.ts (admin + analytics clients)
-    │       ├── store/       api.ts (storefront fetch/format), types.ts (no static catalog)
+    │       ├── store/       api.ts (storefront fetch/format), cart.ts (localStorage cart), types.ts
     │       ├── styles/      bodymap.css
     │       └── types/       bodymap.ts, sources.ts
     ├── static/svg/          human-body-front.svg (class names are the API contract)
@@ -380,8 +380,18 @@ re-enables it. Global Privacy Control and Do Not Track are also respected. The
 `isOptedOut()`. Storage is per origin, so opting out on the live site does not affect
 localhost.
 
-Read endpoints `GET /api/v1/psychopompos/events` and `/summary` are public (no auth) for
-the upcoming dashboard; add a token check before exposing anything sensitive.
+Read endpoints `GET /api/v1/psychopompos/events` and `/summary` are public (no auth) and
+used by the admin dashboard; add a token check before exposing anything sensitive.
+
+### Shopping cart
+
+`lib/store/cart.ts` holds a `svelte/store` cart persisted to `localStorage`
+(`nous_cart_v1`; `initCart()` loads it on mount and subscribes saves). Items snapshot
+slug, name, effective price (`salePriceCents ?? priceCents`), cover image and quantity
+(1–99). The product detail page has an **Add to cart** button; `CartWidget.svelte`
+(rendered in `+layout.svelte`, hidden on `/admin`) draws a fixed bottom-right cart
+button with a count badge and opens a bits-ui `Dialog` slide-over with quantities,
+remove, subtotal and the "checkout coming soon" note. No checkout exists yet.
 
 ### Info modal
 

@@ -3,12 +3,28 @@
 	import ProductGallery from '$lib/components/store/ProductGallery.svelte';
 	import { escort } from '$lib/analytics';
 	import { fetchProduct, formatPrice } from '$lib/store/api';
+	import { addToCart } from '$lib/store/cart';
 	import type { Product } from '$lib/store/types';
 
 	let product: Product | null = null;
 	let loading = true;
 	let notFound = false;
 	let lastTracked = '';
+	let added = false;
+	let addedTimer: ReturnType<typeof setTimeout> | undefined;
+
+	function onAddToCart() {
+		if (!product) return;
+		addToCart({
+			slug: product.slug,
+			name: product.name,
+			priceCents: product.salePriceCents ?? product.priceCents,
+			image: product.images[0]?.url ?? null
+		});
+		added = true;
+		clearTimeout(addedTimer);
+		addedTimer = setTimeout(() => (added = false), 1800);
+	}
 
 	$: slug = $page.params.slug ?? '';
 
@@ -85,6 +101,10 @@
 						{/each}
 					</dl>
 				{/if}
+
+				<button class="add-to-cart" type="button" on:click={onAddToCart}>
+					{added ? 'Added to cart ✓' : 'Add to cart'}
+				</button>
 
 				<p class="note">Online checkout coming soon.</p>
 			</div>
@@ -217,8 +237,28 @@
 		color: #3d3832;
 	}
 
+	.add-to-cart {
+		margin-top: 22px;
+		padding: 11px 20px;
+		border: none;
+		border-radius: 999px;
+		background: #1d1a16;
+		color: #fff;
+		font: inherit;
+		font-size: 0.95rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition: background 140ms ease;
+	}
+
+	.add-to-cart:hover,
+	.add-to-cart:focus-visible {
+		background: #5e35b1;
+		outline: none;
+	}
+
 	.note {
-		margin: 24px 0 0;
+		margin: 20px 0 0;
 		font-size: 0.8rem;
 		color: #8a8178;
 	}
