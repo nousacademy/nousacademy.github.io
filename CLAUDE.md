@@ -356,21 +356,19 @@ importing other `.svelte`-shipping packages.
   in the dashboard work without a rebuild. Fetches the product from the API and shows
   gallery, price, details and `story` sections; on GitHub Pages direct loads are served
   by the static `404.html` SPA fallback (HTTP 404 status, app boots and routes).
-- `/store/checkout` (`src/routes/store/checkout/+page.svelte`) — prerendered client-side
-  checkout address step. Reads the cart after mount, prefills the contact + shipping
-  form from `sessionStorage` draft (`nous_checkout_draft_v1`, `lib/store/checkoutDraft.ts`),
-  validates it (region required) and saves the draft before navigating to
-  `/store/checkout/shipping` via the **Calculate shipping →** button. The floating cart
-  widget is hidden on `/store/checkout*`.
-- `/store/checkout/shipping` (`src/routes/store/checkout/shipping/+page.svelte`) —
-  prerendered shipping calculation + order step. Reads the saved draft and cart, calls
-  `POST /api/v1/store/shipping/rates`, lists live USPS/UPS/FedEx options (cheapest
-  selected by default, delivery estimates when returned, per-carrier unavailable note),
-  updates subtotal/shipping/total live, and has **Place order** posting the selected
-  rate's signed `quoteToken` to `/api/v1/store/orders`. On success clears cart + draft
-  and shows the order-received confirmation (with subtotal, shipping method/cost and
-  total). If carriers are unconfigured it shows the reasons and Try again; missing
-  draft links back to `/store/checkout`.
+- `/store/checkout` (`src/routes/store/checkout/+page.svelte`) — single-page prerendered
+  checkout. Reads the cart after mount and prefills the contact + shipping form from
+  `sessionStorage` draft (`nous_checkout_draft_v1`, `lib/store/checkoutDraft.ts`).
+  The **Shipping** section sits directly under the contact/address card and is locked
+  (`Locked` badge, no rates requested) until the form validates (region required) and
+  the user clicks **Calculate shipping →**; at that point fields + notes become disabled
+  (`Edit address` unlocks and clears rates) and `POST /api/v1/store/shipping/rates` is
+  called. Live USPS/UPS/FedEx options list cheapest first with delivery estimates,
+  per-carrier unavailable note, Refresh/Try again. Summary updates subtotal/shipping/
+  total live; **Place order** posts the selected rate's signed `quoteToken` to
+  `/api/v1/store/orders`, then clears cart + draft and shows the order-received
+  confirmation (subtotal, shipping method/cost, total). The floating cart widget is
+  hidden on `/store/checkout*`.
 - `/admin` (`src/routes/admin/+page.svelte`) — admin sign-in form (password →
   `POST /api/v1/admin/login`, token kept in `sessionStorage`, noindex). Not linked in
   the sidebar.
@@ -462,11 +460,12 @@ when there is no variant), and the cart widget shows the size and available stoc
 (rendered in `+layout.svelte`, hidden on `/admin` and `/store/checkout`) draws a fixed
 bottom-right cart button with a count badge and opens a bits-ui `Dialog` slide-over
 with quantities, remove, subtotal and a **Checkout** link to `/store/checkout`.
-`clearCart()` empties the cart after an order is placed. Checkout is two steps:
-address on `/store/checkout`, then live carrier rates + Place order on
-`/store/checkout/shipping`. Payment is not processed — orders (with selected shipping)
-are stored in D1 and shown in the admin dashboard's Orders tab, and the confirmation
-tells the buyer payment/shipping details will follow by email.
+`clearCart()` empties the cart after an order is placed. Checkout is one page:
+contact/address form, then the locked Shipping section under it that unlocks live
+carrier rates after validation; Place order lives in the summary. Payment is not
+processed — orders (with selected shipping) are stored in D1 and shown in the admin
+dashboard's Orders tab, and the confirmation tells the buyer payment/shipping details
+will follow by email.
 
 ### Info modal
 

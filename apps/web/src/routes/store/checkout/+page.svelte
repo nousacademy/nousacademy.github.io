@@ -1,12 +1,25 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
-	import { formatPrice, resolveImageUrl } from '$lib/store/api';
-	import { cart, cartSubtotal, initCart } from '$lib/store/cart';
-	import { loadCheckoutDraft, saveCheckoutDraft } from '$lib/store/checkoutDraft';
+	import { createOrder, fetchShippingRates, formatPrice, resolveImageUrl } from '$lib/store/api';
+	import { cart, cartSubtotal, clearCart, initCart } from '$lib/store/cart';
+	import {
+		clearCheckoutDraft,
+		loadCheckoutDraft,
+		saveCheckoutDraft
+	} from '$lib/store/checkoutDraft';
+	import type { Order, ShippingRatesResponse } from '$lib/store/types';
 
 	let ready = false;
-	let error = '';
+	let addressLocked = false;
+	let infoError = '';
+
+	let ratesResponse: ShippingRatesResponse | null = null;
+	let loadingRates = false;
+	let ratesError = '';
+	let selectedRateId = '';
+	let placing = false;
+	let orderError = '';
+	let order: Order | null = null;
 
 	let name = '';
 	let email = '';
@@ -18,6 +31,21 @@
 	let postalCode = '';
 	let country = '';
 	let notes = '';
+
+	$: selectedRate = ratesResponse?.rates.find((rate) => rate.id === selectedRateId) ?? null;
+	$: shippingCents = selectedRate?.amountCents ?? 0;
+	$: totalCents = $cartSubtotal + shippingCents;
+	$: quoteMissing = !!selectedRate && !selectedRate.quoteToken;
+	$: canPlace = addressLocked && !!selectedRate && !quoteMissing && !placing;
+	$: placeLabel = placing
+		? 'Placing order…'
+		: !addressLocked
+			? 'Calculate shipping first'
+			: loadingRates && !ratesResponse
+				? 'Loading rates…'
+				: !selectedRate
+					? 'Select a shipping method'
+					: `Place order · ${formatPrice(totalCents)}`;
 
 	onMount(() => {
 		initCart();
@@ -51,15 +79,8 @@
 		return '';
 	}
 
-	async function onSubmit(event: SubmitEvent) {
-		event.preventDefault();
-		error = '';
-		const invalid = validate();
-		if (invalid) {
-			error = invalid;
-			return;
-		}
-		saveCheckoutDraft({
+	function trimmedDraft() {
+		return {
 			name: name.trim(),
 			email: email.trim(),
 			phone: phone.trim(),
@@ -70,8 +91,107 @@
 			postalCode: postalCode.trim(),
 			country: country.trim(),
 			notes: notes.trim()
-		});
-		await goto('/store/checkout/shipping');
+		};
+	}
+
+	async function onCalculateShipping(event: SubmitEvent) {
+		event.preventDefault();
+		if (addressLocked) return;
+		infoError = '';
+		const invalid = validate();
+		if (invalid) {
+			infoError = invalid;
+			return;
+		}
+		saveCheckoutDraft(trimmedDraft());
+		addressLocked = true;
+		await loadRates();
+	}
+
+	function editAddress() {
+		addressLocked = false;
+		ratesResponse = null;
+		ratesError = '';
+		selectedRateId = '';
+		loadingRates = false;
+		orderError = '';
+		infoError = '';
+	}
+
+	async function loadRates() {
+		if (!addressLocked || $cart.length === 0) return;
+		const draft = trimmedDraft();
+		const items = $cart.map((item) => ({
+			slug: item.slug,
+			variantId: item.variantId,
+			quantity: item.quantity
+		}));
+		loadingRates = true;
+		ratesError = '';
+		try {
+			const result = await fetchShippingRates(
+				{
+					name: draft.name,
+					addressLine1: draft.addressLine1,
+					addressLine2: draft.addressLine2,
+					city: draft.city,
+					region: draft.region,
+					postalCode: draft.postalCode,
+					country: draft.country
+				},
+				items
+			);
+			ratesResponse = result;
+			if (!result.rates.some((rate) => rate.id === selectedRateId)) {
+				selectedRateId = result.rates[0]?.id ?? '';
+			}
+		} catch (err) {
+			ratesResponse = null;
+			selectedRateId = '';
+			ratesError =
+				err instanceof Error
+					? err.message
+					: 'Could not calculate shipping rates. Please try again.';
+		} finally {
+			loadingRates = false;
+		}
+	}
+
+	async function onPlaceOrder() {
+		if (!addressLocked || !selectedRate?.quoteToken || placing) return;
+		const draft = trimmedDraft();
+		orderError = '';
+		placing = true;
+		try {
+			const placed = await createOrder({
+				customer: {
+					name: draft.name,
+					email: draft.email,
+					phone: draft.phone,
+					addressLine1: draft.addressLine1,
+					addressLine2: draft.addressLine2,
+					city: draft.city,
+					region: draft.region,
+					postalCode: draft.postalCode,
+					country: draft.country
+				},
+				notes: draft.notes,
+				items: $cart.map((item) => ({
+					slug: item.slug,
+					variantId: item.variantId,
+					quantity: item.quantity
+				})),
+				shippingQuote: selectedRate.quoteToken
+			});
+			order = placed;
+			clearCart();
+			clearCheckoutDraft();
+		} catch (err) {
+			orderError =
+				err instanceof Error ? err.message : 'Could not place your order. Please try again.';
+		} finally {
+			placing = false;
+		}
 	}
 </script>
 
@@ -80,124 +200,356 @@
 </svelte:head>
 
 <section class="checkout">
-	<a class="back" href="/store">← Store</a>
-	<header class="head">
-		<h1>Checkout</h1>
-		<p class="sub">Review your order and enter your contact and shipping details.</p>
-	</header>
+	{#if order}
+		<div class="success">
+			<p class="eyebrow">Order received</p>
+			<h1>Thank you, {order.customer.name}</h1>
+			<p class="success-lead">
+				Your order <strong>{order.orderNumber}</strong> has been received. We&apos;ll email
+				<span class="email">{order.customer.email}</span> with payment and shipping details.
+			</p>
 
-	{#if !ready}
-		<p class="state">Loading checkout…</p>
-	{:else if $cart.length === 0}
-		<div class="empty">
-			<p>Your cart is empty.</p>
-			<a class="button" href="/store">Browse the store</a>
-		</div>
-	{:else}
-		<form class="layout" on:submit={onSubmit} novalidate>
-			<div class="form-card">
-				{#if error}
-					<p class="error" role="alert">{error}</p>
-				{/if}
-
-				<h2>Contact</h2>
-				<div class="fields">
-					<label class="field field--full">
-						<span>Email</span>
-						<input
-							type="email"
-							autocomplete="email"
-							bind:value={email}
-							required
-							placeholder="you@example.com"
-						/>
-					</label>
-					<label class="field">
-						<span>Full name</span>
-						<input type="text" autocomplete="name" bind:value={name} required />
-					</label>
-					<label class="field">
-						<span>Phone (optional)</span>
-						<input type="tel" autocomplete="tel" bind:value={phone} />
-					</label>
+			<div class="success-card">
+				<div class="success-section">
+					<h2>Order summary</h2>
+					<ul class="summary-items">
+						{#each order.items as item (item.id)}
+							<li class="summary-item">
+								<div class="summary-item-main">
+									<span class="summary-item-name">{item.name}</span>
+									<span class="summary-item-meta">
+										{item.variantLabel ? `Size: ${item.variantLabel} · ` : ''}Qty
+										{item.quantity} · {formatPrice(item.unitPriceCents)} each
+									</span>
+								</div>
+								<span class="summary-item-total">{formatPrice(item.lineTotalCents)}</span>
+							</li>
+						{/each}
+					</ul>
+					<div class="summary-row">
+						<span>Subtotal</span>
+						<span>{formatPrice(order.subtotalCents)}</span>
+					</div>
+					<div class="summary-row">
+						<span>
+							{order.shippingService ? `Shipping — ${order.shippingService}` : 'Shipping'}
+						</span>
+						<span>{formatPrice(order.shippingCents)}</span>
+					</div>
+					<div class="summary-total">
+						<span>Total</span>
+						<strong>{formatPrice(order.totalCents)}</strong>
+					</div>
 				</div>
 
-				<h2>Shipping address</h2>
-				<div class="fields">
-					<label class="field field--full">
-						<span>Address line 1</span>
-						<input type="text" autocomplete="address-line1" bind:value={addressLine1} required />
-					</label>
-					<label class="field field--full">
-						<span>Address line 2 (optional)</span>
-						<input type="text" autocomplete="address-line2" bind:value={addressLine2} />
-					</label>
-					<label class="field">
-						<span>City</span>
-						<input type="text" autocomplete="address-level2" bind:value={city} required />
-					</label>
-					<label class="field">
-						<span>State / Region</span>
-						<input type="text" autocomplete="address-level1" bind:value={region} required />
-					</label>
-					<label class="field">
-						<span>Postal code</span>
-						<input type="text" autocomplete="postal-code" bind:value={postalCode} required />
-					</label>
-					<label class="field">
-						<span>Country</span>
-						<input
-							type="text"
-							autocomplete="country-name"
-							bind:value={country}
-							required
-							placeholder="United States"
-						/>
-					</label>
+				<div class="success-section">
+					<h2>Shipping to</h2>
+					<p class="address">
+						{order.customer.name}<br />
+						{order.customer.addressLine1}<br />
+						{#if order.customer.addressLine2}
+							{order.customer.addressLine2}<br />
+						{/if}
+						{order.customer.city}{#if order.customer.region}, {order.customer.region}{/if}
+						{order.customer.postalCode}<br />
+						{order.customer.country}
+					</p>
+					{#if order.notes}
+						<p class="notes"><strong>Notes:</strong> {order.notes}</p>
+					{/if}
 				</div>
-
-				<h2>Order notes</h2>
-				<label class="field field--full">
-					<span>Notes (optional)</span>
-					<textarea rows="3" bind:value={notes}></textarea>
-				</label>
-
-				<button class="primary-button" type="submit">Calculate shipping →</button>
-				<p class="fine-print">
-					We&apos;ll fetch live USPS, UPS and FedEx rates for the address above.
-				</p>
 			</div>
 
-			<aside class="summary-card" aria-label="Order summary">
-				<h2>Order summary</h2>
-				<ul class="summary-items">
-					{#each $cart as item (item.key)}
-						<li class="summary-item summary-item--cart">
-							<div class="summary-thumb">
-								{#if item.image}
-									<img src={resolveImageUrl(item.image)} alt="" />
-								{/if}
-							</div>
-							<div class="summary-item-main">
-								<a class="summary-item-name" href={`/store/${item.slug}`}>{item.name}</a>
-								<span class="summary-item-meta">
-									{item.variantLabel ? `Size: ${item.variantLabel} · ` : ''}Qty {item.quantity}
+			<a class="button" href="/store">Continue shopping</a>
+		</div>
+	{:else}
+		<a class="back" href="/store">← Store</a>
+		<header class="head">
+			<h1>Checkout</h1>
+			<p class="sub">Enter your details, then calculate live shipping rates.</p>
+		</header>
+
+		{#if !ready}
+			<p class="state">Loading checkout…</p>
+		{:else if $cart.length === 0}
+			<div class="empty">
+				<p>Your cart is empty.</p>
+				<a class="button" href="/store">Browse the store</a>
+			</div>
+		{:else}
+			<div class="layout">
+				<div class="main-col">
+					<form class="form-card" on:submit={onCalculateShipping} novalidate>
+						{#if infoError}
+							<p class="error" role="alert">{infoError}</p>
+						{/if}
+
+						<h2>Contact</h2>
+						<div class="fields">
+							<label class="field field--full">
+								<span>Email</span>
+								<input
+									type="email"
+									autocomplete="email"
+									bind:value={email}
+									disabled={addressLocked}
+									required
+									placeholder="you@example.com"
+								/>
+							</label>
+							<label class="field">
+								<span>Full name</span>
+								<input
+									type="text"
+									autocomplete="name"
+									bind:value={name}
+									disabled={addressLocked}
+									required
+								/>
+							</label>
+							<label class="field">
+								<span>Phone (optional)</span>
+								<input type="tel" autocomplete="tel" bind:value={phone} disabled={addressLocked} />
+							</label>
+						</div>
+
+						<h2>Shipping address</h2>
+						<div class="fields">
+							<label class="field field--full">
+								<span>Address line 1</span>
+								<input
+									type="text"
+									autocomplete="address-line1"
+									bind:value={addressLine1}
+									disabled={addressLocked}
+									required
+								/>
+							</label>
+							<label class="field field--full">
+								<span>Address line 2 (optional)</span>
+								<input
+									type="text"
+									autocomplete="address-line2"
+									bind:value={addressLine2}
+									disabled={addressLocked}
+								/>
+							</label>
+							<label class="field">
+								<span>City</span>
+								<input
+									type="text"
+									autocomplete="address-level2"
+									bind:value={city}
+									disabled={addressLocked}
+									required
+								/>
+							</label>
+							<label class="field">
+								<span>State / Region</span>
+								<input
+									type="text"
+									autocomplete="address-level1"
+									bind:value={region}
+									disabled={addressLocked}
+									required
+								/>
+							</label>
+							<label class="field">
+								<span>Postal code</span>
+								<input
+									type="text"
+									autocomplete="postal-code"
+									bind:value={postalCode}
+									disabled={addressLocked}
+									required
+								/>
+							</label>
+							<label class="field">
+								<span>Country</span>
+								<input
+									type="text"
+									autocomplete="country-name"
+									bind:value={country}
+									disabled={addressLocked}
+									required
+									placeholder="United States"
+								/>
+							</label>
+						</div>
+
+						<h2>Order notes</h2>
+						<label class="field field--full">
+							<span>Notes (optional)</span>
+							<textarea rows="3" bind:value={notes} disabled={addressLocked}></textarea>
+						</label>
+
+						{#if !addressLocked}
+							<button class="primary-button" type="submit" disabled={loadingRates}>
+								{loadingRates ? 'Calculating shipping…' : 'Calculate shipping →'}
+							</button>
+							<p class="fine-print">
+								We&apos;ll fetch live USPS, UPS and FedEx rates for the address above.
+							</p>
+						{:else}
+							<div class="locked-actions">
+								<span class="locked-note">
+									Contact and address are locked to keep these shipping rates accurate.
 								</span>
+								<button class="edit-button" type="button" on:click={editAddress}>
+									Edit address
+								</button>
 							</div>
-							<span class="summary-item-total">
-								{formatPrice(item.priceCents * item.quantity)}
-							</span>
-						</li>
-					{/each}
-				</ul>
-				<div class="summary-total">
-					<span>Subtotal</span>
-					<strong>{formatPrice($cartSubtotal)}</strong>
+						{/if}
+					</form>
+
+					<section class="shipping-card" class:is-locked={!addressLocked} aria-label="Shipping">
+						<div class="shipping-head">
+							<h2>Shipping</h2>
+							{#if !addressLocked}
+								<span class="lock-badge">Locked</span>
+							{:else if ratesResponse}
+								<button class="refresh" type="button" on:click={loadRates} disabled={loadingRates}>
+									{loadingRates ? 'Refreshing…' : 'Refresh rates'}
+								</button>
+							{/if}
+						</div>
+
+						{#if !addressLocked}
+							<p class="locked-message">
+								Fill in and validate your contact and shipping address above, then calculate
+								shipping to unlock live carrier rates.
+							</p>
+						{:else if loadingRates && !ratesResponse}
+							<p class="state">Fetching live rates from USPS, UPS and FedEx…</p>
+						{:else if ratesError}
+							<div class="rate-error">
+								<p class="error" role="alert">{ratesError}</p>
+								<button
+									class="button button--ghost"
+									type="button"
+									on:click={loadRates}
+									disabled={loadingRates}
+								>
+									Try again
+								</button>
+							</div>
+						{:else if ratesResponse}
+							{#if ratesResponse.rates.length > 0}
+								<div class="rate-list" role="radiogroup" aria-label="Shipping methods">
+									{#each ratesResponse.rates as rate (rate.id)}
+										<label
+											class="rate"
+											class:is-selected={rate.id === selectedRateId}
+											class:is-disabled={!rate.quoteToken}
+										>
+											<input
+												type="radio"
+												name="shipping-rate"
+												value={rate.id}
+												bind:group={selectedRateId}
+												disabled={!rate.quoteToken || placing}
+											/>
+											<span class="rate-info">
+												<span class="rate-carrier">{rate.carrierName}</span>
+												<span class="rate-service">{rate.serviceName}</span>
+												{#if rate.estimatedDelivery}
+													<span class="rate-eta">{rate.estimatedDelivery}</span>
+												{/if}
+											</span>
+											<span class="rate-price">{formatPrice(rate.amountCents)}</span>
+										</label>
+									{/each}
+								</div>
+								{#if ratesResponse.unavailable.length}
+									<p class="unavailable-note">
+										Some carriers unavailable:
+										{ratesResponse.unavailable.map((entry) => entry.carrierName).join(', ')}.
+									</p>
+								{/if}
+								<p class="fine-print">
+									Live estimates from USPS, UPS and FedEx. Rates and stock are confirmed when you
+									place your order.
+								</p>
+							{:else}
+								<div class="no-rates">
+									<p class="state">No live shipping rates are available for this address.</p>
+									{#if ratesResponse.unavailable.length}
+										<ul class="unavailable-list">
+											{#each ratesResponse.unavailable as entry (entry.carrier)}
+												<li>
+													<strong>{entry.carrierName}:</strong>
+													{entry.message}
+												</li>
+											{/each}
+										</ul>
+									{/if}
+									<button class="button" type="button" on:click={loadRates}>Try again</button>
+								</div>
+							{/if}
+						{/if}
+					</section>
 				</div>
-				<p class="shipping-note">Shipping is calculated on the next step.</p>
-				<a class="edit-cart" href="/store">Continue shopping</a>
-			</aside>
-		</form>
+
+				<aside class="summary-card" aria-label="Order summary">
+					<h2>Order summary</h2>
+					<ul class="summary-items">
+						{#each $cart as item (item.key)}
+							<li class="summary-item summary-item--cart">
+								<div class="summary-thumb">
+									{#if item.image}
+										<img src={resolveImageUrl(item.image)} alt="" />
+									{/if}
+								</div>
+								<div class="summary-item-main">
+									<a class="summary-item-name" href={`/store/${item.slug}`}>{item.name}</a>
+									<span class="summary-item-meta">
+										{item.variantLabel ? `Size: ${item.variantLabel} · ` : ''}Qty {item.quantity}
+									</span>
+								</div>
+								<span class="summary-item-total">
+									{formatPrice(item.priceCents * item.quantity)}
+								</span>
+							</li>
+						{/each}
+					</ul>
+					<div class="summary-row">
+						<span>Subtotal</span>
+						<span>{formatPrice($cartSubtotal)}</span>
+					</div>
+					<div class="summary-row">
+						<span>Shipping</span>
+						<span>
+							{#if selectedRate}
+								{formatPrice(selectedRate.amountCents)}
+							{:else}
+								—
+							{/if}
+						</span>
+					</div>
+					<div class="summary-total">
+						<span>Total</span>
+						<strong>{formatPrice(totalCents)}</strong>
+					</div>
+
+					{#if orderError}
+						<p class="error" role="alert">{orderError}</p>
+					{/if}
+					{#if quoteMissing}
+						<p class="error" role="alert">
+							Ordering is not configured to accept this shipping quote yet.
+						</p>
+					{/if}
+
+					<button class="place-order" type="button" disabled={!canPlace} on:click={onPlaceOrder}>
+						{placeLabel}
+					</button>
+					<p class="fine-print">
+						We&apos;ll follow up by email with payment instructions after you place the order.
+					</p>
+					<a class="edit-cart" href="/store">Continue shopping</a>
+				</aside>
+			</div>
+		{/if}
 	{/if}
 </section>
 
@@ -232,13 +584,15 @@
 		margin-bottom: 24px;
 	}
 
-	.head h1 {
+	.head h1,
+	.success h1 {
 		margin: 0;
 		font-size: 1.6rem;
 		font-weight: 500;
 	}
 
-	.sub {
+	.sub,
+	.success-lead {
 		margin: 6px 0 0;
 		font-size: 0.9rem;
 		color: #8a8178;
@@ -246,7 +600,7 @@
 	}
 
 	.state {
-		margin: 24px 0;
+		margin: 12px 0;
 		font-size: 0.95rem;
 		color: #8a8178;
 	}
@@ -272,8 +626,17 @@
 		align-items: start;
 	}
 
+	.main-col {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		min-width: 0;
+	}
+
 	.form-card,
-	.summary-card {
+	.shipping-card,
+	.summary-card,
+	.success-card {
 		background: #fff;
 		border: 1px solid #e8e4dd;
 		border-radius: 16px;
@@ -331,6 +694,13 @@
 		line-height: 1.5;
 	}
 
+	.field input:disabled,
+	.field textarea:disabled {
+		background: #f8f6f1;
+		color: #6f6860;
+		cursor: not-allowed;
+	}
+
 	.field input:focus-visible,
 	.field textarea:focus-visible {
 		outline: 2px solid #5e35b1;
@@ -345,9 +715,16 @@
 		background: #fbeae7;
 		color: #a5281b;
 		font-size: 0.85rem;
+		width: 100%;
+		box-sizing: border-box;
+	}
+
+	.summary-card .error {
+		margin-top: 14px;
 	}
 
 	.primary-button,
+	.place-order,
 	.button {
 		display: inline-block;
 		padding: 12px 20px;
@@ -364,18 +741,48 @@
 		transition: background 140ms ease;
 	}
 
-	.primary-button {
+	.button--ghost {
+		background: #fff;
+		border: 1px solid #ddd6ca;
+		color: #3d3832;
+		padding: 9px 16px;
+		font-size: 0.85rem;
+	}
+
+	.button--ghost:hover,
+	.button--ghost:focus-visible {
+		background: #f8f6f1;
+		color: #3d3832;
+	}
+
+	.primary-button,
+	.place-order {
 		width: 100%;
 		box-sizing: border-box;
+	}
+
+	.primary-button {
 		margin-top: 22px;
+	}
+
+	.place-order {
+		margin-top: 16px;
 	}
 
 	.primary-button:hover:not(:disabled),
 	.primary-button:focus-visible,
-	.button:hover,
-	.button:focus-visible {
+	.place-order:hover:not(:disabled),
+	.place-order:focus-visible,
+	.button:hover:not(.button--ghost),
+	.button:focus-visible:not(.button--ghost) {
 		background: #5e35b1;
 		outline: none;
+	}
+
+	.primary-button:disabled,
+	.place-order:disabled {
+		opacity: 0.55;
+		cursor: default;
 	}
 
 	.fine-print {
@@ -383,6 +790,198 @@
 		font-size: 0.78rem;
 		line-height: 1.5;
 		color: #8a8178;
+	}
+
+	.locked-actions {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 14px;
+		margin-top: 20px;
+		padding-top: 16px;
+		border-top: 1px solid #f0ece4;
+	}
+
+	.locked-note {
+		font-size: 0.8rem;
+		line-height: 1.5;
+		color: #8a8178;
+	}
+
+	.edit-button {
+		flex: 0 0 auto;
+		padding: 8px 16px;
+		border: 1px solid #ddd6ca;
+		border-radius: 999px;
+		background: #fff;
+		font: inherit;
+		font-size: 0.82rem;
+		font-weight: 500;
+		color: #3d3832;
+		cursor: pointer;
+	}
+
+	.edit-button:hover,
+	.edit-button:focus-visible {
+		background: #f8f6f1;
+		outline: none;
+	}
+
+	.shipping-card h2 {
+		margin: 0;
+		font-size: 0.95rem;
+		font-weight: 500;
+	}
+
+	.shipping-card.is-locked {
+		background: #fbfaf7;
+		border-style: dashed;
+		box-shadow: none;
+	}
+
+	.shipping-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 12px;
+	}
+
+	.lock-badge {
+		padding: 3px 9px;
+		border-radius: 999px;
+		background: #f0ece4;
+		color: #8a8178;
+		font-size: 0.68rem;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.locked-message {
+		margin: 0;
+		font-size: 0.85rem;
+		line-height: 1.55;
+		color: #8a8178;
+	}
+
+	.refresh {
+		border: none;
+		background: none;
+		padding: 0;
+		font: inherit;
+		font-size: 0.8rem;
+		color: #5e35b1;
+		cursor: pointer;
+	}
+
+	.refresh:hover:not(:disabled) {
+		text-decoration: underline;
+	}
+
+	.refresh:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+
+	.rate-list {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.rate {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 12px;
+		padding: 13px 14px;
+		border: 1px solid #ddd6ca;
+		border-radius: 12px;
+		cursor: pointer;
+		transition:
+			border-color 140ms ease,
+			background 140ms ease;
+	}
+
+	.rate:hover {
+		border-color: #b9aecb;
+	}
+
+	.rate.is-selected {
+		border-color: #5e35b1;
+		background: #f8f4ff;
+	}
+
+	.rate.is-disabled {
+		opacity: 0.55;
+		cursor: default;
+	}
+
+	.rate input[type='radio'] {
+		accent-color: #5e35b1;
+		margin: 0;
+	}
+
+	.rate-info {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	.rate-carrier {
+		font-size: 0.68rem;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #8a8178;
+	}
+
+	.rate-service {
+		font-size: 0.92rem;
+		font-weight: 500;
+		color: #1d1a16;
+	}
+
+	.rate-eta {
+		font-size: 0.78rem;
+		color: #8a8178;
+	}
+
+	.rate-price {
+		font-size: 0.95rem;
+		font-weight: 500;
+		white-space: nowrap;
+	}
+
+	.unavailable-note {
+		margin: 12px 0 0;
+		font-size: 0.76rem;
+		color: #8a8178;
+	}
+
+	.no-rates {
+		padding: 4px 0 0;
+	}
+
+	.no-rates .state {
+		margin-top: 0;
+	}
+
+	.unavailable-list {
+		margin: 0 0 14px;
+		padding-left: 18px;
+		font-size: 0.8rem;
+		line-height: 1.6;
+		color: #8a8178;
+	}
+
+	.rate-error {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 10px;
 	}
 
 	.summary-card {
@@ -463,23 +1062,29 @@
 		white-space: nowrap;
 	}
 
+	.summary-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-top: 10px;
+		font-size: 0.85rem;
+		color: #3d3832;
+	}
+
 	.summary-total {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		margin-top: 14px;
+		margin-top: 12px;
+		padding-top: 12px;
+		border-top: 1px solid #f0ece4;
 		font-size: 0.95rem;
 	}
 
 	.summary-total strong {
 		font-size: 1.1rem;
 		font-weight: 500;
-	}
-
-	.shipping-note {
-		margin: 8px 0 0;
-		font-size: 0.76rem;
-		color: #8a8178;
 	}
 
 	.edit-cart {
@@ -492,6 +1097,56 @@
 
 	.edit-cart:hover {
 		text-decoration: underline;
+	}
+
+	.success {
+		max-width: 720px;
+		margin: 0 auto;
+	}
+
+	.eyebrow {
+		margin: 0 0 6px;
+		font-size: 0.7rem;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: #5e35b1;
+	}
+
+	.success-lead {
+		margin: 10px 0 22px;
+		font-size: 0.95rem;
+		color: #3d3832;
+	}
+
+	.success-lead .email {
+		font-weight: 500;
+		color: #1d1a16;
+	}
+
+	.success-card {
+		display: grid;
+		gap: 22px;
+		margin-bottom: 22px;
+	}
+
+	.success-section h2 {
+		margin: 0 0 12px;
+		font-size: 0.95rem;
+		font-weight: 500;
+	}
+
+	.address {
+		margin: 0;
+		font-size: 0.88rem;
+		line-height: 1.6;
+		color: #3d3832;
+	}
+
+	.notes {
+		margin: 12px 0 0;
+		font-size: 0.85rem;
+		color: #3d3832;
 	}
 
 	@media (max-width: 760px) {
@@ -509,12 +1164,19 @@
 		}
 
 		.form-card,
-		.summary-card {
+		.shipping-card,
+		.summary-card,
+		.success-card {
 			padding: 18px;
 		}
 
 		.fields {
 			grid-template-columns: 1fr;
+		}
+
+		.locked-actions {
+			flex-direction: column;
+			align-items: flex-start;
 		}
 	}
 </style>
