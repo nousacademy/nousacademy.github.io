@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
-	import { escort } from '$lib/analytics';
+	import { applyAnalyticsUrlParam, escort } from '$lib/analytics';
 
 	import '$lib/styles/bodymap.css';
 	import Header from '$lib/components/header/Header.svelte';
@@ -15,6 +15,7 @@
 
 	afterNavigate(({ to }) => {
 		if (!to) return;
+		applyAnalyticsUrlParam(to.url.searchParams.get('analytics'));
 		escort('pageview', { path: to.url.pathname });
 	});
 

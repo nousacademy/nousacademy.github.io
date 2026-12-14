@@ -334,6 +334,13 @@ No PII (email/name/IP) is stored; the Worker records only `request.cf.country`. 
 privacy note/consent consideration applies in the EU/UK since this is a client-side
 identifier.
 
+Opting out: visiting any page with `?analytics=off` sets `nous_analytics_opt_out` in
+localStorage, clears the visitor/session IDs, and disables `escort()`; `?analytics=on`
+re-enables it. Global Privacy Control and Do Not Track are also respected. The
+`?analytics=` param is handled in the layout's `afterNavigate` and checked directly in
+`isOptedOut()`. Storage is per origin, so opting out on the live site does not affect
+localhost.
+
 Read endpoints `GET /api/v1/psychopompos/events` and `/summary` are public (no auth) for
 the upcoming dashboard; add a token check before exposing anything sensitive.
 

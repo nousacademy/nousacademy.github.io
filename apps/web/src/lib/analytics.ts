@@ -19,7 +19,48 @@ const ENDPOINT = `${PUBLIC_API_BASE}/api/v1/psychopompos`;
 const VISITOR_KEY = 'nous_visitor_id';
 const VISITOR_ISSUED_KEY = 'nous_visitor_issued';
 const SESSION_KEY = 'nous_session_id';
+const OPT_OUT_KEY = 'nous_analytics_opt_out';
 const ROTATE_MS = 90 * 24 * 60 * 60 * 1000;
+
+/** True when this browser has opted out, the URL says analytics=off, or GPC/DNT is on. */
+export function isOptedOut(): boolean {
+	if (!browser) return true;
+	try {
+		const urlParam = new URLSearchParams(window.location.search).get('analytics');
+		if (urlParam === 'off') return true;
+		if (urlParam === 'on') return false;
+		if (localStorage.getItem(OPT_OUT_KEY) === '1') return true;
+	} catch {
+		// fall through to navigator checks
+	}
+	const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+	if (nav.globalPrivacyControl === true) return true;
+	if (nav.doNotTrack === '1') return true;
+	return false;
+}
+
+/** Persist the opt-out choice; opting out also drops any stored visitor/session IDs. */
+export function setAnalyticsOptOut(optOut: boolean) {
+	if (!browser) return;
+	try {
+		if (optOut) {
+			localStorage.setItem(OPT_OUT_KEY, '1');
+			localStorage.removeItem(VISITOR_KEY);
+			localStorage.removeItem(VISITOR_ISSUED_KEY);
+			sessionStorage.removeItem(SESSION_KEY);
+		} else {
+			localStorage.removeItem(OPT_OUT_KEY);
+		}
+	} catch {
+		// storage unavailable: nothing to persist
+	}
+}
+
+/** Read `?analytics=off|on` from a URL and apply it before tracking that page. */
+export function applyAnalyticsUrlParam(value: string | null | undefined) {
+	if (value === 'off') setAnalyticsOptOut(true);
+	else if (value === 'on') setAnalyticsOptOut(false);
+}
 
 function randomId(): string {
 	try {
@@ -87,12 +128,12 @@ function send(body: unknown) {
 
 /** Escort a single event to the Worker (best-effort, fire-and-forget). */
 export function escort(event: string, props: AnalyticsProps = {}) {
-	if (!browser) return;
+	if (!browser || isOptedOut()) return;
 	send(withIds({ event, ...props }));
 }
 
 /** Escort several events in one request (max 20). */
 export function escortBatch(events: AnalyticsEvent[]) {
-	if (!browser || events.length === 0) return;
+	if (!browser || isOptedOut() || events.length === 0) return;
 	send({ events: events.map(withIds) });
 }
