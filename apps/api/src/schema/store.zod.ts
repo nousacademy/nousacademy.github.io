@@ -94,6 +94,33 @@ export const ImageUploadSchema = z.object({
 
 export const MAX_IMAGE_BYTES = 1_200_000;
 
+export const OrderItemInputSchema = z.object({
+  slug: SlugSchema,
+  variantId: z.string().trim().min(1).max(64).nullable().optional().default(null),
+  quantity: z.number().int().min(1).max(99)
+});
+
+export const OrderCustomerSchema = z.object({
+  name: z.string().trim().min(1).max(140),
+  email: z.string().trim().email().max(200),
+  phone: z.string().trim().max(40).default(''),
+  addressLine1: z.string().trim().min(1).max(200),
+  addressLine2: z.string().trim().max(200).default(''),
+  city: z.string().trim().min(1).max(120),
+  region: z.string().trim().max(120).default(''),
+  postalCode: z.string().trim().min(1).max(40),
+  country: z.string().trim().min(1).max(100)
+});
+
+export const OrderCreateSchema = z.object({
+  customer: OrderCustomerSchema,
+  notes: z.string().trim().max(1000).default(''),
+  items: z.array(OrderItemInputSchema).min(1).max(50)
+});
+
 export type ProductCreateInput = z.infer<typeof ProductCreateSchema>;
 export type ProductUpdateInput = z.infer<typeof ProductUpdateSchema>;
 export type ImageUploadInput = z.infer<typeof ImageUploadSchema>;
+export type OrderCreateInput = z.infer<typeof OrderCreateSchema>;
+export type OrderItemInput = z.infer<typeof OrderItemInputSchema>;
+export type OrderCustomerInput = z.infer<typeof OrderCustomerSchema>;

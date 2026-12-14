@@ -148,3 +148,7 @@ export function setQuantity(key: string, quantity: number) {
 export function removeFromCart(key: string) {
 	cart.update((items) => items.filter((entry) => entry.key !== key));
 }
+
+export function clearCart() {
+	cart.set([]);
+}

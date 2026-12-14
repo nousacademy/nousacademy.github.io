@@ -28,7 +28,8 @@ apps/
 │   │   ├── index.ts         entrypoint + manual router + central CORS
 │   │   ├── router/          bodymap.ts, sources.ts, analytics.ts, admin.ts, store.ts
 │   │   ├── schema/          bodymap.zod.ts, analytics.zod.ts, store.zod.ts, bodymap.ts (STALE)
-│   │   ├── store/products.ts  D1 product/image queries + serializers
+│   │   ├── store/products.ts  D1 product/image/variant queries + serializers
+│   │   ├── store/orders.ts    order validation, stock reservation, D1 order queries
 │   │   ├── types/d1.ts      minimal D1 binding types
 │   │   ├── utils/adminAuth.ts  HMAC admin tokens + password check
 │   │   ├── sources/
@@ -49,7 +50,7 @@ apps/
 │   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
 │   ├── migrations/          0001_create_events.sql, 0002_add_visitor_session.sql (analytics);
 │   │                        0003_create_store.sql, 0004_seed_store.sql, 0005_add_sale_price.sql,
-│   │                        0006_create_variants.sql (catalog)
+│   │                        0006_create_variants.sql, 0007_create_orders.sql (catalog/orders)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
 │   ├── tsconfig.json        typecheck; includes src + ../shared
@@ -57,7 +58,8 @@ apps/
 └── web/                     SvelteKit app
     ├── src/
     │   ├── routes/          +layout.(svelte|ts), +page.svelte, front/, back/,
-    │   │                    magic-squares/, store/, admin/, admin/dashboard/
+    │   │                    magic-squares/, store/, store/[slug]/, store/checkout/,
+    │   │                    admin/, admin/dashboard/
     │   └── lib/
     │       ├── api/         bodymap.ts (PUBLIC_API_BASE client)
     │       ├── analytics.ts escort()/escortBatch() → Worker
@@ -101,8 +103,10 @@ No web framework — `src/index.ts` dispatches manually.
 | POST | `/api/v1/admin/products/:slug/images` | Bearer-protected. Upload `{ dataBase64, contentType, alt? }` (jpeg/png/webp, ≤ 1.2 MB decoded); returns `{ id, url, alt }` (`201`). |
 | POST | `/api/v1/admin/products/:slug/images/:id/default` | Bearer-protected. Promotes the image to position 0 (default/cover), renumbering the rest; returns the updated product. |
 | DELETE | `/api/v1/admin/images/:id` | Bearer-protected. Delete a product image. |
+| GET | `/api/v1/admin/orders` | Bearer-protected. List recent orders (newest first) with customer/shipping details and line items. |
 | GET | `/api/v1/store/products` | Public catalog list `{ products }` (D1 `products` + `store_images`; seeded products use static `/img/...` paths). |
 | GET | `/api/v1/store/products/:slug` | Public single product (404 `not_found` if missing). |
+| POST | `/api/v1/store/orders` | Public checkout: `{ customer, notes?, items: [{ slug, variantId?, quantity }] }` validated by `OrderCreateSchema`. Re-prices from the catalog, verifies sizes/stock, reserves variant stock, inserts `orders` + `order_items`, returns `201` with the order (`orderNumber`, totals, items). Stale stock/missing size/product → `409 conflict` with a user-facing message; invalid payload → `400 invalid_param`. |
 | GET | `/api/v1/store/images/:id` | Serves uploaded image bytes from D1 with `content-type` and immutable cache headers. |
 | OPTIONS | any | `204` with CORS headers |
 | * | anything else | `404` `route_not_found` |
@@ -128,7 +132,13 @@ struck through, or just the regular price when no sale is set. Sizes/stock live 
 `product_variants` (migration 0006: id, product_slug, label, stock, position); product
 create/update payloads carry a `variants` array (ids kept for existing rows, new rows
 get UUIDs, omitted ids are deleted; labels must be unique). Products with no variants
-remain single-option items with no stock cap. Uploaded images are stored
+remain single-option items with no stock cap. Orders live in `orders` + `order_items`
+(migration 0007: order number, customer/shipping fields, notes, subtotal/total cents,
+status default `pending`, line items with name/size/unit price snapshot). Placing an
+order recomputes prices from `products`/`product_variants`, checks stock, decrements
+variant stock conditionally (compensating rollback on failure) and stores the order;
+there is no payment processor wired up yet (confirmation says payment details follow by
+email). Uploaded images are stored
 as base64 in `store_images.data_base64`; seeded rows use `static_path` instead. Admin
 routes require `Authorization: Bearer <token>` from `POST /api/v1/admin/login`; the
 token is HMAC-SHA256 signed (`ADMIN_SESSION_SECRET` or `ADMIN_PASSWORD`) and expires in
@@ -209,8 +219,8 @@ value.
   `npx wrangler d1 create bodymap-analytics-dev`; then apply
   `migrations/0001_create_events.sql` with
   `npx wrangler d1 migrations apply ANALYTICS_DB --remote [--env dev]`
-  (`--local` for local dev). Deploys do not run migrations; currently 0001–0006
-  exist.
+  (`--local` for local dev). Deploys do not run migrations; currently 0001–0007
+  exist (prod needs 0005–0007 applied once deployed).
 - The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
   uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.
 
@@ -302,23 +312,30 @@ importing other `.svelte`-shipping packages.
 - `/store` (`src/routes/store/+page.svelte`) — catalog-only shop driven by the API:
   `onMount` fetches `GET /api/v1/store/products` (loading/error states) and renders
   cards using `components/store/ProductGallery.svelte` (multi-image thumbnails).
-  Products are managed in the admin dashboard; there is no checkout yet ("Online
-  checkout coming soon"). Prices use `priceCents` + `formatPrice` from
-  `lib/store/api.ts`. The header shows no Knowledge-set select here.
+  Products are managed in the admin dashboard. Prices use `priceCents` + `formatPrice`
+  from `lib/store/api.ts`. The header shows no Knowledge-set select here.
 - `/store/[slug]` (`src/routes/store/[slug]/`) — product detail page rendered
   client-side (`+page.ts` sets `prerender = false`, `ssr = false`) so products created
   in the dashboard work without a rebuild. Fetches the product from the API and shows
   gallery, price, details and `story` sections; on GitHub Pages direct loads are served
   by the static `404.html` SPA fallback (HTTP 404 status, app boots and routes).
+- `/store/checkout` (`src/routes/store/checkout/+page.svelte`) — prerendered client-side
+  checkout page. Reads the cart after mount, shows an order summary and a contact +
+  shipping form, posts `{ customer, notes, items }` to `POST /api/v1/store/orders`,
+  then clears the cart and shows an order-received confirmation with the order number,
+  items and shipping address. Handles empty cart, validation errors and API stock
+  errors (e.g. "Only 1 left"). The floating cart widget is hidden on this route.
 - `/admin` (`src/routes/admin/+page.svelte`) — admin sign-in form (password →
   `POST /api/v1/admin/login`, token kept in `sessionStorage`, noindex). Not linked in
   the sidebar.
 - `/admin/dashboard` (`src/routes/admin/dashboard/+page.svelte`) — client-guarded
   dashboard with Overview (analytics summary cards, events-per-day bar chart, breakdown
-  rows, recent events table, 7/30/90/all window) and Products (list, create/edit/delete
-  form, story/details textareas, sizes & stock rows (label + stock, add/remove),
-  image upload with client-side canvas compression to ≤1200px JPEG, remove, and make
-  default — the first image in position order is the storefront cover/gallery default).
+  rows, recent events table, 7/30/90/all window), Products (list, create/edit/delete
+  form, story/details textareas, sizes & stock rows (label + stock, add/remove; blank
+  rows ignored on save), image upload with client-side canvas compression to ≤1200px
+  JPEG, remove, and make default — the first image in position order is the storefront
+  cover/gallery default) and Orders (read-only list of recent orders with customer,
+  shipping address, notes and line items; Refresh button).
   401 responses clear the token and return to `/admin`.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
@@ -396,9 +413,12 @@ slug, name, effective price (`salePriceCents ?? priceCents`), cover image, optio
 size variant (`variantId`/`variantLabel`) and a stock snapshot, and quantity. Lines are
 keyed by `slug` or `slug::variantId`, quantities are capped at the stock snapshot (or 99
 when there is no variant), and the cart widget shows the size and available stock. The product detail page has an **Add to cart** button; `CartWidget.svelte`
-(rendered in `+layout.svelte`, hidden on `/admin`) draws a fixed bottom-right cart
-button with a count badge and opens a bits-ui `Dialog` slide-over with quantities,
-remove, subtotal and the "checkout coming soon" note. No checkout exists yet.
+(rendered in `+layout.svelte`, hidden on `/admin` and `/store/checkout`) draws a fixed
+bottom-right cart button with a count badge and opens a bits-ui `Dialog` slide-over
+with quantities, remove, subtotal and a **Checkout** link to `/store/checkout`.
+`clearCart()` empties the cart after an order is placed. Payment is not processed —
+orders are stored in D1 and shown in the admin dashboard's Orders tab, and the
+confirmation tells the buyer payment/shipping details will follow by email.
 
 ### Info modal
 

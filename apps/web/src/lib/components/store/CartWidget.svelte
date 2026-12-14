@@ -14,7 +14,11 @@
 
 	let open = false;
 
-	$: hidden = $page.url.pathname.startsWith('/admin');
+	$: pathname = $page.url.pathname;
+	$: hidden =
+		pathname.startsWith('/admin') ||
+		pathname === '/store/checkout' ||
+		pathname.startsWith('/store/checkout/');
 
 	onMount(() => initCart());
 </script>
@@ -126,7 +130,9 @@
 						<span>Subtotal</span>
 						<strong>{formatPrice($cartSubtotal)}</strong>
 					</div>
-					<p class="cart-note">Online checkout coming soon.</p>
+					<a class="cart-checkout" href="/store/checkout" on:click={() => (open = false)}>
+						Checkout
+					</a>
 				{/if}
 			</Dialog.Content>
 		</Dialog.Portal>
@@ -415,10 +421,26 @@
 		font-weight: 500;
 	}
 
-	:global(.cart-note) {
-		margin: 18px 0 0;
-		font-size: 0.8rem;
-		color: #8a8178;
+	:global(.cart-checkout) {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+		margin-top: 16px;
+		padding: 12px 18px;
+		border-radius: 999px;
+		background: #1d1a16;
+		color: #fff;
+		font-size: 0.95rem;
+		font-weight: 500;
+		text-align: center;
+		text-decoration: none;
+		transition: background 140ms ease;
+	}
+
+	:global(.cart-checkout:hover),
+	:global(.cart-checkout:focus-visible) {
+		background: #5e35b1;
+		outline: none;
 	}
 
 	@keyframes -global-cart-overlay-in {

@@ -1,5 +1,5 @@
 import { PUBLIC_API_BASE } from '$env/static/public';
-import type { Product } from '$lib/store/types';
+import type { Order, Product } from '$lib/store/types';
 import { clearAdminToken, getAdminToken } from './auth';
 
 const ADMIN_BASE = `${PUBLIC_API_BASE}/api/v1/admin`;
@@ -106,6 +106,13 @@ export async function adminSetDefaultImage(slug: string, id: string): Promise<Pr
 export async function adminDeleteImage(id: string): Promise<void> {
 	const res = await adminFetch(`/images/${encodeURIComponent(id)}`, { method: 'DELETE' });
 	if (!res.ok) throw new AdminApiError(res.status, await parseError(res, 'Failed to delete image'));
+}
+
+export async function adminListOrders(): Promise<Order[]> {
+	const res = await adminFetch('/orders');
+	if (!res.ok) throw new AdminApiError(res.status, await parseError(res, 'Failed to load orders'));
+	const data = (await res.json()) as { orders: Order[] };
+	return data.orders ?? [];
 }
 
 export type AnalyticsSummary = {

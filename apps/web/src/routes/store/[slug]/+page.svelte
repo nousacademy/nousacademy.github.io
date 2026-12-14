@@ -225,8 +225,6 @@
 							? 'Sold out'
 							: 'Add to cart'}
 				</button>
-
-				<p class="note">Online checkout coming soon.</p>
 			</div>
 		</div>
 
@@ -497,12 +495,6 @@
 	.add-to-cart:disabled {
 		opacity: 0.45;
 		cursor: default;
-	}
-
-	.note {
-		margin: 20px 0 0;
-		font-size: 0.8rem;
-		color: #8a8178;
 	}
 
 	.story {

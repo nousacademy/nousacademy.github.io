@@ -19,3 +19,44 @@ export type Product = {
 	createdAt?: string;
 	updatedAt?: string;
 };
+
+export type OrderCustomer = {
+	name: string;
+	email: string;
+	phone: string;
+	addressLine1: string;
+	addressLine2: string;
+	city: string;
+	region: string;
+	postalCode: string;
+	country: string;
+};
+
+export type OrderItem = {
+	id: string;
+	productSlug: string;
+	variantId: string | null;
+	variantLabel: string | null;
+	name: string;
+	unitPriceCents: number;
+	quantity: number;
+	lineTotalCents: number;
+};
+
+export type Order = {
+	id: string;
+	orderNumber: string;
+	status: string;
+	createdAt: string;
+	notes: string;
+	customer: OrderCustomer;
+	subtotalCents: number;
+	totalCents: number;
+	items: OrderItem[];
+};
+
+export type OrderCreatePayload = {
+	customer: OrderCustomer;
+	notes: string;
+	items: { slug: string; variantId: string | null; quantity: number }[];
+};

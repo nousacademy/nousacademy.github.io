@@ -28,7 +28,7 @@
 <section class="store">
 	<header class="store-head">
 		<h1 class="store-title">Store</h1>
-		<p class="store-sub">Objects from the academy. Online checkout opens soon.</p>
+		<p class="store-sub">Objects from the academy.</p>
 	</header>
 
 	{#if loading}
@@ -70,7 +70,6 @@
 				{/if}
 
 				<a class="product-link" href={`/store/${product.slug}`}>View details →</a>
-				<p class="product-note">Online checkout coming soon.</p>
 			</div>
 		</article>
 	{/each}
@@ -221,12 +220,6 @@
 	.product-link:hover {
 		color: #5e35b1;
 		border-color: #5e35b1;
-	}
-
-	.product-note {
-		margin: 18px 0 0;
-		font-size: 0.8rem;
-		color: #8a8178;
 	}
 
 	@media (max-width: 720px) {

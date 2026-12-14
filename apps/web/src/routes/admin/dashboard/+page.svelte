@@ -7,6 +7,7 @@
 		adminCreateProduct,
 		adminDeleteImage,
 		adminDeleteProduct,
+		adminListOrders,
 		adminListProducts,
 		adminSetDefaultImage,
 		adminUpdateProduct,
@@ -17,12 +18,12 @@
 		type AnalyticsSummary
 	} from '$lib/admin/api';
 	import { formatPrice, resolveImageUrl } from '$lib/store/api';
-	import type { Product, ProductImage, StorySection } from '$lib/store/types';
+	import type { Order, Product, ProductImage, StorySection } from '$lib/store/types';
 
 	const MAX_IMAGE_BYTES = 1_200_000;
 
 	let authed = false;
-	let tab: 'overview' | 'products' = 'overview';
+	let tab: 'overview' | 'products' | 'orders' = 'overview';
 
 	// Overview
 	let days: number | null = 30;
@@ -36,6 +37,11 @@
 	let productsLoading = false;
 	let productsError = '';
 	let saveMessage = '';
+
+	// Orders
+	let orders: Order[] = [];
+	let ordersLoading = false;
+	let ordersError = '';
 
 	// Editor
 	let editorOpen = false;
@@ -70,6 +76,7 @@
 		authed = true;
 		void loadAnalytics();
 		void loadProducts();
+		void loadOrders();
 	});
 
 	function errorMessage(err: unknown): string {
@@ -121,6 +128,18 @@
 			handleAdminError(err, (message) => (productsError = message));
 		} finally {
 			productsLoading = false;
+		}
+	}
+
+	async function loadOrders() {
+		ordersLoading = true;
+		ordersError = '';
+		try {
+			orders = await adminListOrders();
+		} catch (err) {
+			handleAdminError(err, (message) => (ordersError = message));
+		} finally {
+			ordersLoading = false;
 		}
 	}
 
@@ -504,6 +523,16 @@
 			>
 				Products
 			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={tab === 'orders'}
+				class="tab"
+				class:is-active={tab === 'orders'}
+				on:click={() => (tab = 'orders')}
+			>
+				Orders
+			</button>
 		</div>
 
 		{#if tab === 'overview'}
@@ -693,7 +722,7 @@
 					<p class="muted">Loading analytics…</p>
 				{/if}
 			</div>
-		{:else}
+		{:else if tab === 'products'}
 			<div class="panel">
 				<div class="panel-head">
 					<h2>Products</h2>
@@ -896,6 +925,89 @@
 							{/if}
 						</div>
 					</form>
+				{/if}
+			</div>
+		{:else}
+			<div class="panel">
+				<div class="panel-head">
+					<h2>Orders</h2>
+					<button
+						class="button button--ghost"
+						type="button"
+						on:click={loadOrders}
+						disabled={ordersLoading}
+					>
+						{ordersLoading ? 'Loading…' : 'Refresh'}
+					</button>
+				</div>
+
+				{#if ordersError}
+					<p class="error" role="alert">{ordersError}</p>
+				{/if}
+
+				{#if ordersLoading && orders.length === 0}
+					<p class="muted">Loading orders…</p>
+				{:else if orders.length === 0}
+					<p class="muted">No orders yet.</p>
+				{:else}
+					<ul class="order-list">
+						{#each orders as order (order.id)}
+							<li class="order-card">
+								<div class="order-card-head">
+									<div>
+										<strong>{order.orderNumber}</strong>
+										<span class="muted small"> · {formatTs(order.createdAt)}</span>
+									</div>
+									<div class="order-card-right">
+										<span class="order-status">{order.status}</span>
+										<strong>{formatPrice(order.totalCents)}</strong>
+									</div>
+								</div>
+
+								<div class="order-grid">
+									<div>
+										<h4>Customer</h4>
+										<p class="order-text">
+											{order.customer.name}<br />
+											{order.customer.email}
+											{#if order.customer.phone}<br />{order.customer.phone}{/if}
+										</p>
+									</div>
+									<div>
+										<h4>Ship to</h4>
+										<p class="order-text">
+											{order.customer.addressLine1}<br />
+											{#if order.customer.addressLine2}
+												{order.customer.addressLine2}<br />
+											{/if}
+											{order.customer.city}{#if order.customer.region}, {order.customer.region}{/if}
+											{order.customer.postalCode}<br />
+											{order.customer.country}
+										</p>
+									</div>
+									{#if order.notes}
+										<div>
+											<h4>Notes</h4>
+											<p class="order-text">{order.notes}</p>
+										</div>
+									{/if}
+								</div>
+
+								<ul class="order-items">
+									{#each order.items as item (item.id)}
+										<li>
+											<span>
+												{item.quantity} × {item.name}{item.variantLabel
+													? ` (${item.variantLabel})`
+													: ''}
+											</span>
+											<span>{formatPrice(item.lineTotalCents)}</span>
+										</li>
+									{/each}
+								</ul>
+							</li>
+						{/each}
+					</ul>
 				{/if}
 			</div>
 		{/if}
@@ -1455,6 +1567,86 @@
 		gap: 10px;
 		flex-wrap: wrap;
 		margin-top: 22px;
+	}
+
+	.order-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.order-card {
+		padding: 16px;
+		border: 1px solid #e8e4dd;
+		border-radius: 12px;
+	}
+
+	.order-card-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		flex-wrap: wrap;
+	}
+
+	.order-card-right {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.order-status {
+		padding: 3px 9px;
+		border-radius: 999px;
+		background: #f4f1ea;
+		color: #5e35b1;
+		font-size: 0.72rem;
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+	}
+
+	.order-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+		gap: 16px;
+		margin-top: 16px;
+	}
+
+	.order-grid h4 {
+		margin: 0 0 6px;
+		font-size: 0.75rem;
+		font-weight: 500;
+		color: #8a8178;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+	}
+
+	.order-text {
+		margin: 0;
+		font-size: 0.85rem;
+		line-height: 1.55;
+		color: #3d3832;
+	}
+
+	.order-items {
+		list-style: none;
+		margin: 16px 0 0;
+		padding: 12px 0 0;
+		border-top: 1px solid #f0ece4;
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		font-size: 0.85rem;
+	}
+
+	.order-items li {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
 	}
 
 	@media (max-width: 760px) {

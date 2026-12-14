@@ -1,5 +1,5 @@
 import { PUBLIC_API_BASE } from '$env/static/public';
-import type { Product } from './types';
+import type { Order, OrderCreatePayload, Product } from './types';
 
 const STORE_BASE = `${PUBLIC_API_BASE}/api/v1/store`;
 
@@ -24,4 +24,28 @@ export async function fetchProduct(slug: string): Promise<Product | null> {
 	if (res.status === 404) return null;
 	if (!res.ok) throw new Error(`Failed to load product (${res.status})`);
 	return (await res.json()) as Product;
+}
+
+export class CheckoutError extends Error {
+	status: number;
+	constructor(status: number, message: string) {
+		super(message);
+		this.status = status;
+	}
+}
+
+export async function createOrder(payload: OrderCreatePayload): Promise<Order> {
+	const res = await fetch(`${STORE_BASE}/orders`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(payload)
+	});
+	if (!res.ok) {
+		const data = await res.json().catch(() => null);
+		throw new CheckoutError(
+			res.status,
+			data?.error?.message ?? `Could not place order (${res.status}).`
+		);
+	}
+	return (await res.json()) as Order;
 }

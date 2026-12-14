@@ -1,7 +1,9 @@
 import { segments } from '../utils/path';
-import { json, routeNotFound, notFoundEntity } from '../utils/http';
+import { json, invalidParam, routeNotFound, notFoundEntity } from '../utils/http';
 import { apiError } from '../utils/errors';
 import { listProducts, getProduct, getProductImage } from '../store/products';
+import { createOrder } from '../store/orders';
+import { OrderCreateSchema } from '../schema/store.zod';
 import type { WorkerEnv } from '../utils/cors';
 
 function serviceUnavailable(): Response {
@@ -15,20 +17,40 @@ function base64ToBytes(b64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-/** Public read-only storefront API. */
+/** Public storefront API: catalog reads + order placement. */
 export async function handleStore(
   request: Request,
   url: URL,
   env: WorkerEnv
 ): Promise<Response> {
-  if (request.method !== 'GET') return routeNotFound(url.pathname);
   const seg = segments(url.pathname);
   if (seg[0] !== 'api' || seg[1] !== 'v1' || seg[2] !== 'store') {
     return routeNotFound(url.pathname);
   }
 
+  const isCreateOrder =
+    request.method === 'POST' && seg[3] === 'orders' && seg.length === 4;
+  if (request.method !== 'GET' && !isCreateOrder) return routeNotFound(url.pathname);
+
   const db = env.ANALYTICS_DB;
   if (!db) return serviceUnavailable();
+
+  if (isCreateOrder) {
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return invalidParam('body', null, ['valid JSON']);
+    }
+    const parsed = OrderCreateSchema.safeParse(body);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      return invalidParam(issue?.path.join('.') || 'body', issue?.message ?? 'invalid payload');
+    }
+    const result = await createOrder(db, parsed.data);
+    if (!result.ok) return json(apiError(result.code, result.message), result.status);
+    return json(result.order, 201);
+  }
 
   if (seg[3] === 'products' && seg.length === 4) {
     return json({ products: await listProducts(db) });

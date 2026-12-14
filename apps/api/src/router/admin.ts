@@ -19,6 +19,7 @@ import {
   deleteImage,
   setDefaultImage
 } from '../store/products';
+import { listOrders } from '../store/orders';
 import type { WorkerEnv } from '../utils/cors';
 
 function serviceUnavailable(message = 'Admin is not configured'): Response {
@@ -69,6 +70,10 @@ export async function handleAdmin(
 
   const db = env.ANALYTICS_DB;
   if (!db) return serviceUnavailable('Store storage is not configured');
+
+  if (seg[3] === 'orders' && seg.length === 4 && request.method === 'GET') {
+    return json({ orders: await listOrders(db) });
+  }
 
   if (seg[3] === 'products') {
     if (seg.length === 4) {
