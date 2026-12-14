@@ -1,0 +1,1284 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { clearAdminToken, getAdminToken } from '$lib/admin/auth';
+	import {
+		AdminApiError,
+		adminCreateProduct,
+		adminDeleteImage,
+		adminDeleteProduct,
+		adminListProducts,
+		adminUpdateProduct,
+		adminUploadImage,
+		fetchRecentEvents,
+		fetchSummary,
+		type AnalyticsEventRow,
+		type AnalyticsSummary
+	} from '$lib/admin/api';
+	import { formatPrice, resolveImageUrl } from '$lib/store/api';
+	import type { Product, ProductImage, StorySection } from '$lib/store/types';
+
+	const MAX_IMAGE_BYTES = 1_200_000;
+
+	let authed = false;
+	let tab: 'overview' | 'products' = 'overview';
+
+	// Overview
+	let days: number | null = 30;
+	let summary: AnalyticsSummary | null = null;
+	let events: AnalyticsEventRow[] = [];
+	let analyticsLoading = false;
+	let analyticsError = '';
+
+	// Products
+	let products: Product[] = [];
+	let productsLoading = false;
+	let productsError = '';
+	let saveMessage = '';
+
+	// Editor
+	let editorOpen = false;
+	let isNewProduct = false;
+	let editingSlug = '';
+	let fName = '';
+	let fSlug = '';
+	let fPrice = '';
+	let fLead = '';
+	let fDetails = '';
+	let fStory = '';
+	let fSlugEdited = false;
+	let fImages: ProductImage[] = [];
+	let formError = '';
+	let saving = false;
+	let uploading = false;
+
+	$: productViews = summary?.byEvent.find((item) => item.event === 'product_view')?.count ?? 0;
+	$: maxEvent = Math.max(1, ...(summary?.byEvent.map((item) => item.count) ?? [1]));
+	$: maxProduct = Math.max(1, ...(summary?.byProduct.map((item) => item.count) ?? [1]));
+	$: maxPath = Math.max(1, ...(summary?.byPath.map((item) => item.count) ?? [1]));
+	$: maxCountry = Math.max(1, ...(summary?.byCountry.map((item) => item.count) ?? [1]));
+	$: maxDay = Math.max(1, ...(summary?.byDay.map((item) => item.count) ?? [1]));
+
+	onMount(() => {
+		if (!getAdminToken()) {
+			goto('/admin', { replaceState: true });
+			return;
+		}
+		authed = true;
+		void loadAnalytics();
+		void loadProducts();
+	});
+
+	function errorMessage(err: unknown): string {
+		return err instanceof Error ? err.message : 'Something went wrong.';
+	}
+
+	function handleAdminError(err: unknown, apply: (message: string) => void) {
+		if (err instanceof AdminApiError && err.status === 401) {
+			goto('/admin', { replaceState: true });
+			return;
+		}
+		apply(errorMessage(err));
+	}
+
+	function logout() {
+		clearAdminToken();
+		goto('/admin', { replaceState: true });
+	}
+
+	async function loadAnalytics() {
+		analyticsLoading = true;
+		analyticsError = '';
+		try {
+			const [nextSummary, nextEvents] = await Promise.all([
+				fetchSummary(days),
+				fetchRecentEvents(25)
+			]);
+			summary = nextSummary;
+			events = nextEvents;
+		} catch (err) {
+			analyticsError = errorMessage(err);
+		} finally {
+			analyticsLoading = false;
+		}
+	}
+
+	function changeDays(event: Event) {
+		const value = (event.target as HTMLSelectElement).value;
+		days = value === 'all' ? null : Number(value);
+		void loadAnalytics();
+	}
+
+	async function loadProducts() {
+		productsLoading = true;
+		productsError = '';
+		try {
+			products = await adminListProducts();
+		} catch (err) {
+			handleAdminError(err, (message) => (productsError = message));
+		} finally {
+			productsLoading = false;
+		}
+	}
+
+	function slugify(value: string): string {
+		return value
+			.toLowerCase()
+			.normalize('NFKD')
+			.replace(/[̀-ͯ]/g, '')
+			.replace(/[^a-z0-9]+/g, '-')
+			.replace(/^-+|-+$/g, '')
+			.slice(0, 80);
+	}
+
+	function priceToInput(cents: number): string {
+		return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
+	}
+
+	function storyToText(story: StorySection[]): string {
+		return story
+			.map((section) => `## ${section.heading}\n${section.paragraphs.join('\n\n')}`)
+			.join('\n\n');
+	}
+
+	function parseDetails(text: string): { label: string; value: string }[] {
+		const out: { label: string; value: string }[] = [];
+		for (const rawLine of text.split('\n')) {
+			const line = rawLine.trim();
+			if (!line) continue;
+			const index = line.indexOf(':');
+			if (index <= 0 || index === line.length - 1) {
+				throw new Error('Each details line must be "Label: Value".');
+			}
+			out.push({ label: line.slice(0, index).trim(), value: line.slice(index + 1).trim() });
+		}
+		return out;
+	}
+
+	function parseStory(text: string): StorySection[] {
+		const sections: StorySection[] = [];
+		let current: StorySection | null = null;
+		let buffer: string[] = [];
+
+		const flush = () => {
+			const paragraph = buffer.join('\n').trim();
+			if (paragraph) {
+				if (!current) {
+					current = { heading: 'About', paragraphs: [] };
+					sections.push(current);
+				}
+				current.paragraphs.push(paragraph);
+			}
+			buffer = [];
+		};
+
+		for (const rawLine of text.split('\n')) {
+			const line = rawLine.trimEnd();
+			if (line.trim().startsWith('## ')) {
+				flush();
+				const heading = line.trim().slice(3).trim();
+				if (!heading) throw new Error('Story headings cannot be empty.');
+				current = { heading, paragraphs: [] };
+				sections.push(current);
+			} else if (line.trim() === '') {
+				flush();
+			} else {
+				buffer.push(line);
+			}
+		}
+		flush();
+
+		if (sections.some((section) => section.paragraphs.length === 0)) {
+			throw new Error('Each story section needs at least one paragraph.');
+		}
+		return sections;
+	}
+
+	function resetMessages() {
+		formError = '';
+		saveMessage = '';
+	}
+
+	function startNew() {
+		editorOpen = true;
+		isNewProduct = true;
+		editingSlug = '';
+		fName = '';
+		fSlug = '';
+		fPrice = '';
+		fLead = '';
+		fDetails = '';
+		fStory = '';
+		fSlugEdited = false;
+		fImages = [];
+		resetMessages();
+	}
+
+	function startEdit(product: Product) {
+		editorOpen = true;
+		isNewProduct = false;
+		editingSlug = product.slug;
+		fName = product.name;
+		fSlug = product.slug;
+		fPrice = priceToInput(product.priceCents);
+		fLead = product.lead;
+		fDetails = product.details.map((detail) => `${detail.label}: ${detail.value}`).join('\n');
+		fStory = storyToText(product.story);
+		fSlugEdited = true;
+		fImages = product.images;
+		resetMessages();
+	}
+
+	function closeEditor() {
+		editorOpen = false;
+		formError = '';
+	}
+
+	function onNameInput() {
+		if (isNewProduct && !fSlugEdited) fSlug = slugify(fName);
+	}
+
+	async function onSave(event: SubmitEvent) {
+		event.preventDefault();
+		formError = '';
+		saveMessage = '';
+		const priceNum = Number(fPrice);
+		if (!Number.isFinite(priceNum) || priceNum < 0) {
+			formError = 'Enter a valid price.';
+			return;
+		}
+		if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fSlug)) {
+			formError = 'Slug must use lowercase letters, numbers and hyphens.';
+			return;
+		}
+		try {
+			const details = parseDetails(fDetails);
+			const story = parseStory(fStory);
+			const payload = {
+				name: fName.trim(),
+				priceCents: Math.round(priceNum * 100),
+				lead: fLead.trim(),
+				details,
+				story
+			};
+			saving = true;
+			if (isNewProduct) {
+				const created = await adminCreateProduct({ slug: fSlug, ...payload });
+				products = [...products, created];
+				isNewProduct = false;
+				editingSlug = created.slug;
+				fImages = created.images;
+				fPrice = priceToInput(created.priceCents);
+				fSlugEdited = true;
+				saveMessage = 'Product created. You can now upload images.';
+			} else {
+				const updated = await adminUpdateProduct(editingSlug, payload);
+				products = products.map((product) => (product.slug === updated.slug ? updated : product));
+				fImages = updated.images;
+				fPrice = priceToInput(updated.priceCents);
+				saveMessage = 'Changes saved.';
+			}
+		} catch (err) {
+			handleAdminError(err, (message) => (formError = message));
+		} finally {
+			saving = false;
+		}
+	}
+
+	async function deleteProduct() {
+		if (!editingSlug) return;
+		if (!window.confirm(`Delete "${fName || editingSlug}"? This cannot be undone.`)) return;
+		formError = '';
+		try {
+			await adminDeleteProduct(editingSlug);
+			products = products.filter((product) => product.slug !== editingSlug);
+			editorOpen = false;
+			saveMessage = 'Product deleted.';
+		} catch (err) {
+			handleAdminError(err, (message) => (formError = message));
+		}
+	}
+
+	function base64ByteLength(b64: string): number {
+		const padding = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0;
+		return Math.floor((b64.length * 3) / 4) - padding;
+	}
+
+	async function compressImage(file: File): Promise<{ dataBase64: string; contentType: string }> {
+		const bitmap = await createImageBitmap(file);
+		const maxDim = 1200;
+		const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+		const width = Math.max(1, Math.round(bitmap.width * scale));
+		const height = Math.max(1, Math.round(bitmap.height * scale));
+		const canvas = document.createElement('canvas');
+		canvas.width = width;
+		canvas.height = height;
+		const ctx = canvas.getContext('2d');
+		if (!ctx) throw new Error('Could not process the image.');
+		ctx.fillStyle = '#ffffff';
+		ctx.fillRect(0, 0, width, height);
+		ctx.drawImage(bitmap, 0, 0, width, height);
+		const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+		return { dataBase64: dataUrl.split(',')[1] ?? '', contentType: 'image/jpeg' };
+	}
+
+	async function onFileChange(event: Event) {
+		const input = event.target as HTMLInputElement;
+		const files = Array.from(input.files ?? []);
+		input.value = '';
+		if (!files.length || !editingSlug || isNewProduct) return;
+		formError = '';
+		saveMessage = '';
+		uploading = true;
+		try {
+			for (const file of files) {
+				const image = await compressImage(file);
+				if (base64ByteLength(image.dataBase64) > MAX_IMAGE_BYTES) {
+					throw new Error(`"${file.name}" is too large after compression.`);
+				}
+				const uploaded = await adminUploadImage(editingSlug, {
+					...image,
+					alt: `${fName || editingSlug} image`
+				});
+				fImages = [...fImages, uploaded];
+				products = products.map((product) =>
+					product.slug === editingSlug
+						? { ...product, images: [...product.images, uploaded] }
+						: product
+				);
+			}
+			saveMessage = files.length === 1 ? 'Image uploaded.' : 'Images uploaded.';
+		} catch (err) {
+			handleAdminError(err, (message) => (formError = message));
+		} finally {
+			uploading = false;
+		}
+	}
+
+	async function removeImage(id: string) {
+		if (!editingSlug) return;
+		formError = '';
+		try {
+			await adminDeleteImage(id);
+			fImages = fImages.filter((image) => image.id !== id);
+			products = products.map((product) =>
+				product.slug === editingSlug
+					? { ...product, images: product.images.filter((image) => image.id !== id) }
+					: product
+			);
+		} catch (err) {
+			handleAdminError(err, (message) => (formError = message));
+		}
+	}
+
+	function formatTs(ts: string): string {
+		const date = new Date(ts);
+		return Number.isNaN(date.getTime()) ? ts : date.toLocaleString();
+	}
+</script>
+
+<svelte:head>
+	<title>Dashboard · Nous Academy Admin</title>
+	<meta name="robots" content="noindex" />
+</svelte:head>
+
+<section class="admin">
+	<header class="admin-head">
+		<div>
+			<p class="eyebrow">Admin</p>
+			<h1>Dashboard</h1>
+		</div>
+		<button class="button button--ghost" type="button" on:click={logout}>Sign out</button>
+	</header>
+
+	{#if !authed}
+		<p class="muted">Checking session…</p>
+	{:else}
+		<div class="tabs" role="tablist" aria-label="Dashboard sections">
+			<button
+				type="button"
+				role="tab"
+				aria-selected={tab === 'overview'}
+				class="tab"
+				class:is-active={tab === 'overview'}
+				on:click={() => (tab = 'overview')}
+			>
+				Overview
+			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={tab === 'products'}
+				class="tab"
+				class:is-active={tab === 'products'}
+				on:click={() => (tab = 'products')}
+			>
+				Products
+			</button>
+		</div>
+
+		{#if tab === 'overview'}
+			<div class="panel">
+				<div class="panel-head">
+					<h2>Visits</h2>
+					<div class="window">
+						<label for="analytics-window">Window</label>
+						<select
+							id="analytics-window"
+							value={days === null ? 'all' : String(days)}
+							on:change={changeDays}
+						>
+							<option value="7">Last 7 days</option>
+							<option value="30">Last 30 days</option>
+							<option value="90">Last 90 days</option>
+							<option value="all">All time</option>
+						</select>
+					</div>
+				</div>
+
+				{#if analyticsError}
+					<p class="error" role="alert">{analyticsError}</p>
+				{/if}
+
+				{#if summary}
+					<div class="metrics">
+						<div class="metric">
+							<span class="metric-label">Events</span>
+							<span class="metric-value">{summary.total}</span>
+						</div>
+						<div class="metric">
+							<span class="metric-label">Unique visitors</span>
+							<span class="metric-value">{summary.uniqueVisitors}</span>
+						</div>
+						<div class="metric">
+							<span class="metric-label">Sessions</span>
+							<span class="metric-value">{summary.sessions}</span>
+						</div>
+						<div class="metric">
+							<span class="metric-label">Product views</span>
+							<span class="metric-value">{productViews}</span>
+						</div>
+					</div>
+					<p class="muted small">
+						New visitors {summary.newVsReturning.new} · Returning {summary.newVsReturning.returning}
+					</p>
+
+					<div class="card chart-card">
+						<h3>Events per day</h3>
+						{#if summary.byDay.length}
+							<div class="chart" role="img" aria-label="Events per day">
+								{#each summary.byDay as day (day.day)}
+									<div class="bar-wrap" title={`${day.day}: ${day.count}`}>
+										<div
+											class="bar"
+											style={`height:${Math.max(2, Math.round((day.count / maxDay) * 100))}%`}
+										></div>
+									</div>
+								{/each}
+							</div>
+							<div class="chart-axis">
+								<span>{summary.byDay[0].day}</span>
+								<span>{summary.byDay[summary.byDay.length - 1].day}</span>
+							</div>
+						{:else}
+							<p class="muted">No visits in this window yet.</p>
+						{/if}
+					</div>
+
+					<div class="grid-two">
+						<div class="card chart-card">
+							<h3>Events by type</h3>
+							{#if summary.byEvent.length}
+								{#each summary.byEvent as item (item.event)}
+									<div class="row">
+										<span class="row-label">{item.event}</span>
+										<div class="row-bar">
+											<div
+												style={`width:${Math.max(2, Math.round((item.count / maxEvent) * 100))}%`}
+											></div>
+										</div>
+										<span class="row-count">{item.count}</span>
+									</div>
+								{/each}
+							{:else}
+								<p class="muted">No events yet.</p>
+							{/if}
+						</div>
+
+						<div class="card chart-card">
+							<h3>Top products</h3>
+							{#if summary.byProduct.length}
+								{#each summary.byProduct as item (item.product_slug)}
+									<div class="row">
+										<span class="row-label">
+											<a href={`/store/${item.product_slug}`}>{item.product_slug}</a>
+										</span>
+										<div class="row-bar">
+											<div
+												style={`width:${Math.max(2, Math.round((item.count / maxProduct) * 100))}%`}
+											></div>
+										</div>
+										<span class="row-count">{item.count}</span>
+									</div>
+								{/each}
+							{:else}
+								<p class="muted">No product views yet.</p>
+							{/if}
+						</div>
+					</div>
+
+					<div class="grid-two">
+						<div class="card chart-card">
+							<h3>Top pages</h3>
+							{#if summary.byPath.length}
+								{#each summary.byPath.slice(0, 10) as item (item.path)}
+									<div class="row">
+										<span class="row-label">{item.path}</span>
+										<div class="row-bar">
+											<div
+												style={`width:${Math.max(2, Math.round((item.count / maxPath) * 100))}%`}
+											></div>
+										</div>
+										<span class="row-count">{item.count}</span>
+									</div>
+								{/each}
+							{:else}
+								<p class="muted">No page views yet.</p>
+							{/if}
+						</div>
+
+						<div class="card chart-card">
+							<h3>Countries</h3>
+							{#if summary.byCountry.length}
+								{#each summary.byCountry as item}
+									<div class="row">
+										<span class="row-label">{item.country ?? 'Unknown'}</span>
+										<div class="row-bar">
+											<div
+												style={`width:${Math.max(2, Math.round((item.count / maxCountry) * 100))}%`}
+											></div>
+										</div>
+										<span class="row-count">{item.count}</span>
+									</div>
+								{/each}
+							{:else}
+								<p class="muted">No locations yet.</p>
+							{/if}
+						</div>
+					</div>
+
+					<div class="card">
+						<h3>Recent events</h3>
+						{#if events.length}
+							<div class="table-wrap">
+								<table>
+									<thead>
+										<tr>
+											<th>Time</th>
+											<th>Event</th>
+											<th>Path</th>
+											<th>Product</th>
+											<th>Country</th>
+											<th>Visitor</th>
+										</tr>
+									</thead>
+									<tbody>
+										{#each events as event (event.id)}
+											<tr>
+												<td>{formatTs(event.ts)}</td>
+												<td>{event.event}</td>
+												<td>{event.path ?? '—'}</td>
+												<td>{event.product_slug ?? '—'}</td>
+												<td>{event.country ?? '—'}</td>
+												<td>{event.visitor_id ? event.visitor_id.slice(0, 8) : '—'}</td>
+											</tr>
+										{/each}
+									</tbody>
+								</table>
+							</div>
+						{:else}
+							<p class="muted">No events recorded yet.</p>
+						{/if}
+					</div>
+				{:else if analyticsLoading}
+					<p class="muted">Loading analytics…</p>
+				{/if}
+			</div>
+		{:else}
+			<div class="panel">
+				<div class="panel-head">
+					<h2>Products</h2>
+					<button class="button button--primary" type="button" on:click={startNew}>
+						New product
+					</button>
+				</div>
+
+				{#if productsError}
+					<p class="error" role="alert">{productsError}</p>
+				{/if}
+				{#if saveMessage}
+					<p class="notice" role="status">{saveMessage}</p>
+				{/if}
+				{#if productsLoading}
+					<p class="muted">Loading products…</p>
+				{/if}
+
+				{#if products.length}
+					<ul class="product-list">
+						{#each products as product (product.slug)}
+							<li class="product-row">
+								<div class="product-thumb">
+									{#if product.images[0]}
+										<img src={resolveImageUrl(product.images[0].url)} alt="" />
+									{:else}
+										<span>No image</span>
+									{/if}
+								</div>
+								<div class="product-meta">
+									<strong>{product.name}</strong>
+									<span class="muted small">
+										/store/{product.slug} · {formatPrice(product.priceCents)}
+									</span>
+								</div>
+								<button
+									class="button button--ghost"
+									type="button"
+									on:click={() => startEdit(product)}
+								>
+									Edit
+								</button>
+							</li>
+						{/each}
+					</ul>
+				{:else if !productsLoading}
+					<p class="muted">No products yet.</p>
+				{/if}
+
+				{#if editorOpen}
+					<form class="editor" on:submit={onSave}>
+						<div class="panel-head">
+							<h3>{isNewProduct ? 'New product' : `Edit: ${editingSlug}`}</h3>
+							<button class="button button--ghost" type="button" on:click={closeEditor}
+								>Close</button
+							>
+						</div>
+
+						{#if formError}
+							<p class="error" role="alert">{formError}</p>
+						{/if}
+
+						<div class="form-grid">
+							<label class="field">
+								<span>Name</span>
+								<input bind:value={fName} on:input={onNameInput} required />
+							</label>
+							<label class="field">
+								<span>Slug</span>
+								<input
+									bind:value={fSlug}
+									on:input={() => (fSlugEdited = true)}
+									disabled={!isNewProduct}
+									required
+									placeholder="e.g. black-tee"
+								/>
+							</label>
+							<label class="field">
+								<span>Price (USD)</span>
+								<input type="number" min="0" step="0.01" bind:value={fPrice} required />
+							</label>
+							<label class="field field--full">
+								<span>Lead</span>
+								<textarea rows="2" bind:value={fLead}></textarea>
+							</label>
+							<label class="field field--full">
+								<span>Details — one per line as Label: Value</span>
+								<textarea rows="4" bind:value={fDetails}></textarea>
+							</label>
+							<label class="field field--full">
+								<span>Story — use &quot;## Heading&quot; and blank lines between paragraphs</span>
+								<textarea rows="10" bind:value={fStory}></textarea>
+							</label>
+						</div>
+
+						<div class="images">
+							<h4>Images</h4>
+							{#if fImages.length}
+								<div class="image-grid">
+									{#each fImages as image (image.id)}
+										<div class="image-item">
+											<img src={resolveImageUrl(image.url)} alt={image.alt} />
+											<button
+												type="button"
+												class="image-remove"
+												on:click={() => removeImage(image.id)}
+											>
+												Remove
+											</button>
+										</div>
+									{/each}
+								</div>
+							{:else}
+								<p class="muted small">No images yet.</p>
+							{/if}
+
+							{#if isNewProduct}
+								<p class="muted small">Save the product first to upload images.</p>
+							{:else}
+								<label class="upload">
+									<span>{uploading ? 'Uploading…' : 'Upload image'}</span>
+									<input
+										type="file"
+										accept="image/jpeg,image/png,image/webp"
+										multiple
+										disabled={uploading}
+										on:change={onFileChange}
+									/>
+								</label>
+							{/if}
+						</div>
+
+						<div class="form-actions">
+							<button class="button button--primary" type="submit" disabled={saving}>
+								{saving ? 'Saving…' : isNewProduct ? 'Create product' : 'Save changes'}
+							</button>
+							{#if !isNewProduct}
+								<button class="button button--danger" type="button" on:click={deleteProduct}>
+									Delete product
+								</button>
+							{/if}
+						</div>
+					</form>
+				{/if}
+			</div>
+		{/if}
+	{/if}
+</section>
+
+<style>
+	.admin {
+		max-width: 1080px;
+		margin: 0 auto;
+		padding: 36px 20px 64px;
+		font-family:
+			'Roboto',
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
+		color: #1d1a16;
+	}
+
+	.admin-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 16px;
+		margin-bottom: 20px;
+	}
+
+	.eyebrow {
+		margin: 0;
+		font-size: 0.7rem;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: #8a8178;
+	}
+
+	h1 {
+		margin: 6px 0 0;
+		font-size: 1.6rem;
+		font-weight: 500;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: 1.2rem;
+		font-weight: 500;
+	}
+
+	h3 {
+		margin: 0 0 14px;
+		font-size: 0.95rem;
+		font-weight: 500;
+	}
+
+	h4 {
+		margin: 0 0 10px;
+		font-size: 0.85rem;
+		font-weight: 500;
+	}
+
+	.tabs {
+		display: flex;
+		gap: 6px;
+		margin-bottom: 18px;
+	}
+
+	.tab {
+		padding: 8px 16px;
+		border: 1px solid #e8e4dd;
+		border-radius: 999px;
+		background: #fff;
+		font: inherit;
+		font-size: 0.875rem;
+		color: #3d3832;
+		cursor: pointer;
+	}
+
+	.tab.is-active {
+		background: #1d1a16;
+		border-color: #1d1a16;
+		color: #fff;
+	}
+
+	.panel {
+		background: #fff;
+		border: 1px solid #e8e4dd;
+		border-radius: 16px;
+		padding: 24px;
+		box-shadow: 0 10px 28px rgba(40, 32, 20, 0.08);
+	}
+
+	.panel-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 18px;
+	}
+
+	.window {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 0.8rem;
+		color: #8a8178;
+	}
+
+	.window select {
+		padding: 6px 8px;
+		border: 1px solid #ddd6ca;
+		border-radius: 8px;
+		background: #fff;
+		font: inherit;
+		font-size: 0.85rem;
+		color: #1d1a16;
+	}
+
+	.metrics {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 12px;
+	}
+
+	.metric {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 16px;
+		background: #f8f6f1;
+		border: 1px solid #e8e4dd;
+		border-radius: 12px;
+	}
+
+	.metric-label {
+		font-size: 0.75rem;
+		color: #8a8178;
+	}
+
+	.metric-value {
+		font-size: 1.6rem;
+		font-weight: 500;
+	}
+
+	.muted {
+		color: #8a8178;
+		font-size: 0.875rem;
+	}
+
+	.small {
+		font-size: 0.78rem;
+	}
+
+	.card {
+		margin-top: 16px;
+		padding: 18px;
+		border: 1px solid #e8e4dd;
+		border-radius: 12px;
+		background: #fff;
+	}
+
+	.grid-two {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px;
+	}
+
+	.grid-two .card {
+		margin-top: 0;
+	}
+
+	.grid-two {
+		margin-top: 16px;
+	}
+
+	.chart {
+		display: flex;
+		align-items: flex-end;
+		gap: 2px;
+		height: 150px;
+		padding: 8px 4px 0;
+		background: #f8f6f1;
+		border-radius: 8px;
+		overflow: hidden;
+	}
+
+	.bar-wrap {
+		flex: 1 1 0;
+		min-width: 2px;
+		height: 100%;
+		display: flex;
+		align-items: flex-end;
+	}
+
+	.bar {
+		width: 100%;
+		background: #5e35b1;
+		border-radius: 2px 2px 0 0;
+	}
+
+	.chart-axis {
+		display: flex;
+		justify-content: space-between;
+		margin-top: 6px;
+		font-size: 0.72rem;
+		color: #8a8178;
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: minmax(90px, 1.1fr) minmax(0, 2fr) 44px;
+		align-items: center;
+		gap: 10px;
+		margin-top: 8px;
+		font-size: 0.82rem;
+	}
+
+	.row-label {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.row-label a {
+		color: inherit;
+	}
+
+	.row-bar {
+		height: 8px;
+		background: #f4f1ea;
+		border-radius: 999px;
+		overflow: hidden;
+	}
+
+	.row-bar div {
+		height: 100%;
+		background: #5e35b1;
+		border-radius: 999px;
+	}
+
+	.row-count {
+		text-align: right;
+		color: #3d3832;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.table-wrap {
+		overflow-x: auto;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.8rem;
+	}
+
+	th,
+	td {
+		padding: 8px 10px;
+		text-align: left;
+		border-bottom: 1px solid #f0ece4;
+		white-space: nowrap;
+	}
+
+	th {
+		color: #8a8178;
+		font-weight: 500;
+	}
+
+	.error {
+		margin: 0 0 12px;
+		padding: 10px 12px;
+		border-radius: 8px;
+		background: #fbeae7;
+		color: #a5281b;
+		font-size: 0.85rem;
+	}
+
+	.notice {
+		margin: 0 0 12px;
+		padding: 10px 12px;
+		border-radius: 8px;
+		background: #eef7f1;
+		color: #1e7d47;
+		font-size: 0.85rem;
+	}
+
+	.button {
+		padding: 8px 14px;
+		border-radius: 8px;
+		border: 1px solid transparent;
+		font: inherit;
+		font-size: 0.85rem;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.button:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+
+	.button--primary {
+		background: #1d1a16;
+		color: #fff;
+	}
+
+	.button--primary:hover {
+		background: #5e35b1;
+	}
+
+	.button--ghost {
+		background: #fff;
+		border-color: #ddd6ca;
+		color: #3d3832;
+	}
+
+	.button--ghost:hover {
+		background: #f8f6f1;
+	}
+
+	.button--danger {
+		background: #fff;
+		border-color: #e3b7b0;
+		color: #a5281b;
+	}
+
+	.button--danger:hover {
+		background: #fbeae7;
+	}
+
+	.product-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.product-row {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding: 10px;
+		border: 1px solid #e8e4dd;
+		border-radius: 12px;
+	}
+
+	.product-thumb {
+		width: 56px;
+		height: 56px;
+		flex: 0 0 auto;
+		border-radius: 8px;
+		overflow: hidden;
+		background: #f4f1ea;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.65rem;
+		color: #8a8178;
+	}
+
+	.product-thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+
+	.product-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		flex: 1;
+		min-width: 0;
+	}
+
+	.product-meta strong {
+		font-weight: 500;
+		font-size: 0.95rem;
+	}
+
+	.editor {
+		margin-top: 22px;
+		padding-top: 20px;
+		border-top: 1px solid #f0ece4;
+	}
+
+	.form-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 14px;
+	}
+
+	.field {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.field--full {
+		grid-column: 1 / -1;
+	}
+
+	.field span {
+		font-size: 0.78rem;
+		color: #3d3832;
+	}
+
+	input,
+	textarea,
+	select {
+		font: inherit;
+	}
+
+	.field input,
+	.field textarea {
+		width: 100%;
+		box-sizing: border-box;
+		padding: 9px 11px;
+		border: 1px solid #ddd6ca;
+		border-radius: 8px;
+		font-size: 0.9rem;
+		color: #1d1a16;
+		background: #fff;
+	}
+
+	.field textarea {
+		resize: vertical;
+		line-height: 1.5;
+	}
+
+	.field input:disabled {
+		background: #f8f6f1;
+		color: #8a8178;
+	}
+
+	.field input:focus-visible,
+	.field textarea:focus-visible,
+	select:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 1px;
+		border-color: #5e35b1;
+	}
+
+	.images {
+		margin-top: 20px;
+	}
+
+	.image-grid {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-bottom: 12px;
+	}
+
+	.image-item {
+		width: 108px;
+		border: 1px solid #e8e4dd;
+		border-radius: 10px;
+		overflow: hidden;
+		background: #f8f6f1;
+	}
+
+	.image-item img {
+		width: 100%;
+		height: 108px;
+		object-fit: cover;
+		display: block;
+	}
+
+	.image-remove {
+		width: 100%;
+		padding: 6px;
+		border: none;
+		background: #fff;
+		color: #a5281b;
+		font: inherit;
+		font-size: 0.75rem;
+		cursor: pointer;
+	}
+
+	.image-remove:hover {
+		background: #fbeae7;
+	}
+
+	.upload {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		padding: 8px 12px;
+		border: 1px dashed #cdc5b8;
+		border-radius: 8px;
+		font-size: 0.82rem;
+		color: #3d3832;
+		cursor: pointer;
+	}
+
+	.upload input {
+		font-size: 0.78rem;
+	}
+
+	.form-actions {
+		display: flex;
+		gap: 10px;
+		flex-wrap: wrap;
+		margin-top: 22px;
+	}
+
+	@media (max-width: 760px) {
+		.admin {
+			padding: 24px 12px 48px;
+		}
+
+		.panel {
+			padding: 16px;
+		}
+
+		.metrics {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.grid-two,
+		.form-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.row {
+			grid-template-columns: minmax(70px, 1fr) minmax(0, 1.4fr) 36px;
+		}
+	}
+</style>

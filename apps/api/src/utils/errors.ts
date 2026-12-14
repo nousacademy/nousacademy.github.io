@@ -4,7 +4,9 @@ export type ApiErrorCode =
   | 'not_found'
   | 'route_not_found'
   | 'internal_error'
-  | 'service_unavailable';
+  | 'service_unavailable'
+  | 'unauthorized'
+  | 'conflict';
 
 export type ApiErrorPayload = {
   error: {

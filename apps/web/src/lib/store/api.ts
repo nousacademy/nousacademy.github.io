@@ -1,0 +1,27 @@
+import { PUBLIC_API_BASE } from '$env/static/public';
+import type { Product } from './types';
+
+const STORE_BASE = `${PUBLIC_API_BASE}/api/v1/store`;
+
+export function resolveImageUrl(url: string): string {
+	return url.startsWith('/api/') ? `${PUBLIC_API_BASE}${url}` : url;
+}
+
+export function formatPrice(cents: number): string {
+	const dollars = cents / 100;
+	return Number.isInteger(dollars) ? `$${dollars}` : `$${dollars.toFixed(2)}`;
+}
+
+export async function fetchProducts(): Promise<Product[]> {
+	const res = await fetch(`${STORE_BASE}/products`);
+	if (!res.ok) throw new Error(`Failed to load products (${res.status})`);
+	const data = (await res.json()) as { products: Product[] };
+	return data.products ?? [];
+}
+
+export async function fetchProduct(slug: string): Promise<Product | null> {
+	const res = await fetch(`${STORE_BASE}/products/${encodeURIComponent(slug)}`);
+	if (res.status === 404) return null;
+	if (!res.ok) throw new Error(`Failed to load product (${res.status})`);
+	return (await res.json()) as Product;
+}

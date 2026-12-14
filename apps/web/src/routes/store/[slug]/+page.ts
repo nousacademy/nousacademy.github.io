@@ -1,9 +1,4 @@
-import { error } from '@sveltejs/kit';
-import { getProduct } from '$lib/store/products';
-import type { PageLoad } from './$types';
-
-export const load: PageLoad = ({ params }) => {
-	const product = getProduct(params.slug);
-	if (!product) throw error(404, 'Product not found');
-	return { product };
-};
+// Store products live in D1 and are managed from the admin dashboard, so detail
+// pages are rendered client-side from the API (served via the static SPA fallback).
+export const prerender = false;
+export const ssr = false;

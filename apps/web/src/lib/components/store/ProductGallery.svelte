@@ -1,5 +1,6 @@
 <script lang="ts">
-	import type { ProductImage } from '$lib/store/products';
+	import { resolveImageUrl } from '$lib/store/api';
+	import type { ProductImage } from '$lib/store/types';
 
 	export let images: ProductImage[];
 	export let name: string;
@@ -12,7 +13,7 @@
 <div class="gallery">
 	<div class="media">
 		{#if current}
-			<img src={current.src} alt={current.alt} />
+			<img src={resolveImageUrl(current.url)} alt={current.alt} />
 		{/if}
 	</div>
 
@@ -27,7 +28,7 @@
 					aria-pressed={index === active}
 					on:click={() => (active = index)}
 				>
-					<img src={image.src} alt="" />
+					<img src={resolveImageUrl(image.url)} alt="" />
 				</button>
 			{/each}
 		</div>

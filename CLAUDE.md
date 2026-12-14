@@ -26,9 +26,11 @@ apps/
 ├── api/                     Cloudflare Worker
 │   ├── src/
 │   │   ├── index.ts         entrypoint + manual router + central CORS
-│   │   ├── router/          bodymap.ts, sources.ts, analytics.ts
-│   │   ├── schema/          bodymap.zod.ts, analytics.zod.ts, bodymap.ts (STALE)
+│   │   ├── router/          bodymap.ts, sources.ts, analytics.ts, admin.ts, store.ts
+│   │   ├── schema/          bodymap.zod.ts, analytics.zod.ts, store.zod.ts, bodymap.ts (STALE)
+│   │   ├── store/products.ts  D1 product/image queries + serializers
 │   │   ├── types/d1.ts      minimal D1 binding types
+│   │   ├── utils/adminAuth.ts  HMAC admin tokens + password check
 │   │   ├── sources/
 │   │   │   ├── constants.ts re-exports apps/shared/sources.ts
 │   │   │   ├── registry.ts  lazy loaders + cache
@@ -45,7 +47,8 @@ apps/
 │   │   │                    vedic.ts, hekhalot.ts, sefer_yetzirah.ts
 │   │   │                    (back-view entities combined with their front dataset)
 │   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
-│   ├── migrations/          0001_create_events.sql, 0002_add_visitor_session.sql (D1 analytics schema)
+│   ├── migrations/          0001_create_events.sql, 0002_add_visitor_session.sql (analytics);
+│   │                        0003_create_store.sql, 0004_seed_store.sql (catalog)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
 │   ├── tsconfig.json        typecheck; includes src + ../shared
@@ -53,7 +56,7 @@ apps/
 └── web/                     SvelteKit app
     ├── src/
     │   ├── routes/          +layout.(svelte|ts), +page.svelte, front/, back/,
-    │   │                    magic-squares/, store/, store/[slug]/
+    │   │                    magic-squares/, store/, admin/, admin/dashboard/
     │   └── lib/
     │       ├── api/         bodymap.ts (PUBLIC_API_BASE client)
     │       ├── analytics.ts escort()/escortBatch() → Worker
@@ -62,7 +65,8 @@ apps/
     │       ├── constants/   sources.ts re-exports the shared registry
     │       ├── magic/       letters.ts (numeral maps), squares.ts (magic-square generation)
     │       ├── stores/      bodymap.ts (source id), ui.ts (mobile drawer)
-    │       ├── store/       products.ts (catalog data + getProduct)
+    │       ├── admin/       auth.ts (session token), api.ts (admin + analytics clients)
+    │       ├── store/       api.ts (storefront fetch/format), types.ts (no static catalog)
     │       ├── styles/      bodymap.css
     │       └── types/       bodymap.ts, sources.ts
     ├── static/svg/          human-body-front.svg (class names are the API contract)
@@ -90,6 +94,14 @@ No web framework — `src/index.ts` dispatches manually.
 | POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, referrer_host?, visitor_id?, session_id? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
 | GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `visitor_id`, `session_id`, `since` (ISO 8601), `limit` (1–500, default 100), `offset` (default 0). Rows include `visitor_id` and `session_id`. Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
 | GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, uniqueVisitors, sessions, newVsReturning: { new, returning }, byEvent, byProduct, byPath, byCountry, byDay }`; optional `days` (1–365) limits the window (new = first event in window; returning = first event before it). `byPath` caps at top 50; `byDay` ascending. `503 service_unavailable` without a binding. |
+| POST | `/api/v1/admin/login` | `{ password }` → `{ token, expiresAt }` (HMAC token, 12h). `401 unauthorized` on bad password; `503 service_unavailable` if `ADMIN_PASSWORD` secret is unset. |
+| GET/POST | `/api/v1/admin/products` | Bearer-protected. List all products / create one (`ProductCreateSchema`; `409 conflict` on duplicate slug). |
+| GET/PUT/DELETE | `/api/v1/admin/products/:slug` | Bearer-protected. Read, update (`ProductUpdateSchema`, slug immutable) or delete a product (also deletes its images). |
+| POST | `/api/v1/admin/products/:slug/images` | Bearer-protected. Upload `{ dataBase64, contentType, alt? }` (jpeg/png/webp, ≤ 1.2 MB decoded); returns `{ id, url, alt }` (`201`). |
+| DELETE | `/api/v1/admin/images/:id` | Bearer-protected. Delete a product image. |
+| GET | `/api/v1/store/products` | Public catalog list `{ products }` (D1 `products` + `store_images`; seeded products use static `/img/...` paths). |
+| GET | `/api/v1/store/products/:slug` | Public single product (404 `not_found` if missing). |
+| GET | `/api/v1/store/images/:id` | Serves uploaded image bytes from D1 with `content-type` and immutable cache headers. |
 | OPTIONS | any | `204` with CORS headers |
 | * | anything else | `404` `route_not_found` |
 
@@ -103,6 +115,16 @@ from `src/utils/errors.ts`:
 Use the helpers in `src/utils/http.ts` (`missingParam`, `invalidParam`, `notFoundEntity`,
 `routeNotFound`, `json`) rather than constructing responses by hand. Top-level
 `try/catch` converts thrown errors into `500 internal_error`.
+
+### Store API & admin auth
+
+Product data lives in D1 (same `ANALYTICS_DB` binding): `products` + `store_images`
+(migration 0003, seeded with the original two items by 0004). Uploaded images are stored
+as base64 in `store_images.data_base64`; seeded rows use `static_path` instead. Admin
+routes require `Authorization: Bearer <token>` from `POST /api/v1/admin/login`; the
+token is HMAC-SHA256 signed (`ADMIN_SESSION_SECRET` or `ADMIN_PASSWORD`) and expires in
+12h. Set the password as a Worker secret (`npx wrangler secret put ADMIN_PASSWORD`, and
+`--env dev`); local dev reads `apps/api/.dev.vars` (gitignored).
 
 ### Sources pipeline
 
@@ -170,13 +192,15 @@ value.
   - prod: `https://bodymap-api.alex-elkan5-6b9.workers.dev`
   - dev: `https://bodymap-api-dev.alex-elkan5-6b9.workers.dev`
 - Both workflows need `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
+- **Admin secret:** both workers need `ADMIN_PASSWORD` (and optionally
+  `ADMIN_SESSION_SECRET`): `npx wrangler secret put ADMIN_PASSWORD [--env dev]`.
 - **D1 analytics binding:** `wrangler.toml` binds `ANALYTICS_DB` for prod and dev,
   with placeholder `database_id`s. Create the databases once and replace the IDs:
   `npx wrangler d1 create bodymap-analytics` and
   `npx wrangler d1 create bodymap-analytics-dev`; then apply
   `migrations/0001_create_events.sql` with
   `npx wrangler d1 migrations apply ANALYTICS_DB --remote [--env dev]`
-  (`--local` for local dev). Deploys do not run migrations; currently 0001 and 0002
+  (`--local` for local dev). Deploys do not run migrations; currently 0001–0004
   exist.
 - The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
   uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.
@@ -266,16 +290,25 @@ importing other `.svelte`-shipping packages.
   one section per numeral (skipping the magic-constant entry) with articulatory,
   structural, ontological, planetary and god/validation lines, followed by an
   "Insights from Plato and Aristotle's Mathematical Riddles" section.
-- `/store` (`src/routes/store/+page.svelte`) — catalog-only shop. Products come from
-  `lib/store/products.ts` (`PRODUCTS`): "Taped Up Odd Cross of Saturn" ($50) and
-  "Sameness, Difference & Being — Burgundy Tee" ($24.99), with photos in `static/img/`.
-  Cards link to detail pages and use `components/store/ProductGallery.svelte`, which
-  handles the multi-image thumbnail strip. There is no checkout yet ("Online checkout
-  coming soon"). The header shows no Knowledge-set select here.
-- `/store/[slug]` (`src/routes/store/[slug]/`) — product detail pages prerendered from
-  the slug (`+page.ts` load → `getProduct`, 404 for unknown slugs). They reuse the
-  gallery and show price, details and the `story` sections (the Instagram caption for
-  the Saturn tee; the eBay listing text for the burgundy tee).
+- `/store` (`src/routes/store/+page.svelte`) — catalog-only shop driven by the API:
+  `onMount` fetches `GET /api/v1/store/products` (loading/error states) and renders
+  cards using `components/store/ProductGallery.svelte` (multi-image thumbnails).
+  Products are managed in the admin dashboard; there is no checkout yet ("Online
+  checkout coming soon"). Prices use `priceCents` + `formatPrice` from
+  `lib/store/api.ts`. The header shows no Knowledge-set select here.
+- `/store/[slug]` (`src/routes/store/[slug]/`) — product detail page rendered
+  client-side (`+page.ts` sets `prerender = false`, `ssr = false`) so products created
+  in the dashboard work without a rebuild. Fetches the product from the API and shows
+  gallery, price, details and `story` sections; on GitHub Pages direct loads are served
+  by the static `404.html` SPA fallback (HTTP 404 status, app boots and routes).
+- `/admin` (`src/routes/admin/+page.svelte`) — admin sign-in form (password →
+  `POST /api/v1/admin/login`, token kept in `sessionStorage`, noindex). Not linked in
+  the sidebar.
+- `/admin/dashboard` (`src/routes/admin/dashboard/+page.svelte`) — client-guarded
+  dashboard with Overview (analytics summary cards, events-per-day bar chart, breakdown
+  rows, recent events table, 7/30/90/all window) and Products (list, create/edit/delete
+  form, story/details textareas, image upload with client-side canvas compression to
+  ≤1200px JPEG and remove). 401 responses clear the token and return to `/admin`.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,

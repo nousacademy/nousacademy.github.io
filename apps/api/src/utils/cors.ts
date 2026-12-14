@@ -19,6 +19,8 @@ import type { D1Database } from '../types/d1';
 export type WorkerEnv = {
 	ENVIRONMENT?: string;
 	ANALYTICS_DB?: D1Database;
+	ADMIN_PASSWORD?: string;
+	ADMIN_SESSION_SECRET?: string;
 };
 
 function allowedOrigins(environment?: string): Set<string> {

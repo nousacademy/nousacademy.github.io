@@ -1,0 +1,156 @@
+import { segments } from '../utils/path';
+import { json, invalidParam, routeNotFound, notFoundEntity } from '../utils/http';
+import { apiError } from '../utils/errors';
+import { isAdminRequest, createAdminToken, passwordMatches } from '../utils/adminAuth';
+import {
+  LoginSchema,
+  ProductCreateSchema,
+  ProductUpdateSchema,
+  ImageUploadSchema,
+  MAX_IMAGE_BYTES
+} from '../schema/store.zod';
+import {
+  listProducts,
+  getProduct,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+  addProductImage,
+  deleteImage
+} from '../store/products';
+import type { WorkerEnv } from '../utils/cors';
+
+function serviceUnavailable(message = 'Admin is not configured'): Response {
+  return json(apiError('service_unavailable', message), 503);
+}
+
+async function parseJsonBody(request: Request): Promise<unknown | Response> {
+  try {
+    return await request.json();
+  } catch {
+    return invalidParam('body', null, ['valid JSON']);
+  }
+}
+
+function base64ByteLength(b64: string): number {
+  const padding = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0;
+  return Math.floor((b64.length * 3) / 4) - padding;
+}
+
+/** Admin auth + product management. All routes except /login require a bearer token. */
+export async function handleAdmin(
+  request: Request,
+  url: URL,
+  env: WorkerEnv
+): Promise<Response> {
+  const seg = segments(url.pathname);
+  if (seg[0] !== 'api' || seg[1] !== 'v1' || seg[2] !== 'admin') {
+    return routeNotFound(url.pathname);
+  }
+
+  if (request.method === 'POST' && seg[3] === 'login' && seg.length === 4) {
+    if (!env.ADMIN_PASSWORD) return serviceUnavailable('Admin login is not configured');
+    const body = await parseJsonBody(request);
+    if (body instanceof Response) return body;
+    const parsed = LoginSchema.safeParse(body);
+    if (!parsed.success) return invalidParam('password', null, ['non-empty password']);
+    if (!(await passwordMatches(parsed.data.password, env.ADMIN_PASSWORD))) {
+      return json(apiError('unauthorized', 'Invalid password'), 401);
+    }
+    const token = await createAdminToken(env);
+    if (!token) return serviceUnavailable('Admin login is not configured');
+    return json(token);
+  }
+
+  if (!(await isAdminRequest(request, env))) {
+    return json(apiError('unauthorized', 'Unauthorized'), 401);
+  }
+
+  const db = env.ANALYTICS_DB;
+  if (!db) return serviceUnavailable('Store storage is not configured');
+
+  if (seg[3] === 'products') {
+    if (seg.length === 4) {
+      if (request.method === 'GET') {
+        return json({ products: await listProducts(db) });
+      }
+      if (request.method === 'POST') {
+        const body = await parseJsonBody(request);
+        if (body instanceof Response) return body;
+        const parsed = ProductCreateSchema.safeParse(body);
+        if (!parsed.success) {
+          const issue = parsed.error.issues[0];
+          return invalidParam(issue?.path.join('.') || 'body', issue?.message ?? 'invalid payload');
+        }
+        const created = await createProduct(db, parsed.data);
+        if (!created) {
+          return json(
+            apiError('conflict', 'A product with that slug already exists', {
+              param: 'slug',
+              value: parsed.data.slug
+            }),
+            409
+          );
+        }
+        return json(created, 201);
+      }
+    }
+
+    if (seg.length === 5) {
+      const slug = decodeURIComponent(seg[4]);
+      if (request.method === 'GET') {
+        const product = await getProduct(db, slug);
+        if (!product) return notFoundEntity(slug, 'product');
+        return json(product);
+      }
+      if (request.method === 'PUT') {
+        const body = await parseJsonBody(request);
+        if (body instanceof Response) return body;
+        const parsed = ProductUpdateSchema.safeParse(body);
+        if (!parsed.success) {
+          const issue = parsed.error.issues[0];
+          return invalidParam(issue?.path.join('.') || 'body', issue?.message ?? 'invalid payload');
+        }
+        const updated = await updateProduct(db, slug, parsed.data);
+        if (!updated) return notFoundEntity(slug, 'product');
+        return json(updated);
+      }
+      if (request.method === 'DELETE') {
+        const ok = await deleteProduct(db, slug);
+        if (!ok) return notFoundEntity(slug, 'product');
+        return json({ ok: true });
+      }
+    }
+
+    if (seg.length === 6 && seg[5] === 'images' && request.method === 'POST') {
+      const slug = decodeURIComponent(seg[4]);
+      const body = await parseJsonBody(request);
+      if (body instanceof Response) return body;
+      const parsed = ImageUploadSchema.safeParse(body);
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0];
+        return invalidParam(issue?.path.join('.') || 'body', issue?.message ?? 'invalid payload');
+      }
+      if (base64ByteLength(parsed.data.dataBase64) > MAX_IMAGE_BYTES) {
+        return invalidParam('dataBase64', null, [`max ${MAX_IMAGE_BYTES} bytes`]);
+      }
+      const image = await addProductImage(db, slug, {
+        id: crypto.randomUUID(),
+        alt: parsed.data.alt,
+        contentType: parsed.data.contentType,
+        dataBase64: parsed.data.dataBase64
+      });
+      if (!image) return notFoundEntity(slug, 'product');
+      return json(image, 201);
+    }
+  }
+
+  if (seg[3] === 'images' && seg.length === 5 && request.method === 'DELETE') {
+    const id = decodeURIComponent(seg[4]);
+    const ok = await deleteImage(db, id);
+    if (!ok) return notFoundEntity(id, 'image');
+    return json({ ok: true });
+  }
+
+  return routeNotFound(url.pathname);
+}

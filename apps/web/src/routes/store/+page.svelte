@@ -2,10 +2,22 @@
 	import { onMount } from 'svelte';
 	import ProductGallery from '$lib/components/store/ProductGallery.svelte';
 	import { escort } from '$lib/analytics';
-	import { PRODUCTS } from '$lib/store/products';
+	import { fetchProducts, formatPrice } from '$lib/store/api';
+	import type { Product } from '$lib/store/types';
 
-	onMount(() => {
+	let products: Product[] = [];
+	let loading = true;
+	let error = '';
+
+	onMount(async () => {
 		escort('store_view', { path: '/store' });
+		try {
+			products = await fetchProducts();
+		} catch {
+			error = 'The store is unavailable right now. Please try again later.';
+		} finally {
+			loading = false;
+		}
 	});
 </script>
 
@@ -19,7 +31,15 @@
 		<p class="store-sub">Objects from the academy. Online checkout opens soon.</p>
 	</header>
 
-	{#each PRODUCTS as product (product.slug)}
+	{#if loading}
+		<p class="store-state">Loading the collection…</p>
+	{:else if error}
+		<p class="store-state store-state--error">{error}</p>
+	{:else if products.length === 0}
+		<p class="store-state">Nothing is in the store yet.</p>
+	{/if}
+
+	{#each products as product (product.slug)}
 		<article class="product">
 			<ProductGallery images={product.images} name={product.name} />
 
@@ -28,7 +48,7 @@
 				<h2 class="product-name">
 					<a href={`/store/${product.slug}`}>{product.name}</a>
 				</h2>
-				<p class="product-price">{product.price}</p>
+				<p class="product-price">{formatPrice(product.priceCents)}</p>
 				<p class="product-desc">{product.lead}</p>
 
 				{#if product.details.length}
@@ -78,6 +98,16 @@
 		margin: 6px 0 0;
 		font-size: 0.875rem;
 		color: #8a8178;
+	}
+
+	.store-state {
+		margin: 24px 0;
+		font-size: 0.95rem;
+		color: #8a8178;
+	}
+
+	.store-state--error {
+		color: #a5281b;
 	}
 
 	.product {

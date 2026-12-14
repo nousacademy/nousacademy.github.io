@@ -1,64 +1,101 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { page } from '$app/stores';
 	import ProductGallery from '$lib/components/store/ProductGallery.svelte';
 	import { escort } from '$lib/analytics';
-	import type { PageData } from './$types';
+	import { fetchProduct, formatPrice } from '$lib/store/api';
+	import type { Product } from '$lib/store/types';
 
-	export let data: PageData;
+	let product: Product | null = null;
+	let loading = true;
+	let notFound = false;
+	let lastTracked = '';
 
-	$: priceValue = Number(data.product.price.replace(/[^0-9.]/g, ''));
+	$: slug = $page.params.slug ?? '';
 
-	onMount(() => {
-		escort('product_view', {
-			path: `/store/${data.product.slug}`,
-			product_slug: data.product.slug,
-			price: Number.isFinite(priceValue) ? priceValue : undefined
-		});
-	});
+	async function loadProduct(slugValue: string) {
+		loading = true;
+		notFound = false;
+		product = null;
+		try {
+			const found = await fetchProduct(slugValue);
+			if (!found) {
+				notFound = true;
+				return;
+			}
+			product = found;
+			if (lastTracked !== slugValue) {
+				lastTracked = slugValue;
+				escort('product_view', {
+					path: `/store/${slugValue}`,
+					product_slug: slugValue,
+					price: found.priceCents / 100
+				});
+			}
+		} catch {
+			notFound = true;
+		} finally {
+			loading = false;
+		}
+	}
+
+	$: if (slug) loadProduct(slug);
 </script>
 
 <svelte:head>
-	<title>{data.product.name} · Nous Academy Store</title>
-	<meta name="description" content={data.product.lead} />
+	<title>{product ? `${product.name} · Nous Academy Store` : 'Store · Nous Academy'}</title>
+	{#if product}
+		<meta name="description" content={product.lead} />
+	{/if}
 </svelte:head>
 
 <section class="detail">
 	<a class="back" href="/store">← Store</a>
 
-	<div class="hero">
-		<ProductGallery images={data.product.images} name={data.product.name} />
-
-		<div class="info">
-			<p class="eyebrow">Apparel</p>
-			<h1 class="name">{data.product.name}</h1>
-			<p class="price">{data.product.price}</p>
-			<p class="lead">{data.product.lead}</p>
-
-			{#if data.product.details.length}
-				<dl class="details">
-					{#each data.product.details as detail}
-						<div class="detail-row">
-							<dt>{detail.label}</dt>
-							<dd>{detail.value}</dd>
-						</div>
-					{/each}
-				</dl>
-			{/if}
-
-			<p class="note">Online checkout coming soon.</p>
+	{#if loading}
+		<p class="state">Loading product…</p>
+	{:else if notFound || !product}
+		<div class="state">
+			<p>This product could not be found.</p>
+			<a class="back" href="/store">Return to the store</a>
 		</div>
-	</div>
+	{:else}
+		<div class="hero">
+			<ProductGallery images={product.images} name={product.name} />
 
-	<div class="story">
-		{#each data.product.story as section}
-			<section class="story-section">
-				<h2>{section.heading}</h2>
-				{#each section.paragraphs as paragraph}
-					<p>{paragraph}</p>
+			<div class="info">
+				<p class="eyebrow">Apparel</p>
+				<h1 class="name">{product.name}</h1>
+				<p class="price">{formatPrice(product.priceCents)}</p>
+				<p class="lead">{product.lead}</p>
+
+				{#if product.details.length}
+					<dl class="details">
+						{#each product.details as detail}
+							<div class="detail-row">
+								<dt>{detail.label}</dt>
+								<dd>{detail.value}</dd>
+							</div>
+						{/each}
+					</dl>
+				{/if}
+
+				<p class="note">Online checkout coming soon.</p>
+			</div>
+		</div>
+
+		{#if product.story.length}
+			<div class="story">
+				{#each product.story as section}
+					<section class="story-section">
+						<h2>{section.heading}</h2>
+						{#each section.paragraphs as paragraph}
+							<p>{paragraph}</p>
+						{/each}
+					</section>
 				{/each}
-			</section>
-		{/each}
-	</div>
+			</div>
+		{/if}
+	{/if}
 </section>
 
 <style>
@@ -85,6 +122,16 @@
 
 	.back:hover {
 		color: #1d1a16;
+	}
+
+	.state {
+		margin: 24px 0;
+		font-size: 0.95rem;
+		color: #8a8178;
+	}
+
+	.state p {
+		margin: 0 0 8px;
 	}
 
 	.hero {
