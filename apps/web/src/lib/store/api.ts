@@ -1,5 +1,6 @@
 import { PUBLIC_API_BASE } from '$env/static/public';
 import type {
+	CheckoutSessionResponse,
 	Order,
 	OrderCreatePayload,
 	Product,
@@ -73,4 +74,39 @@ export async function createOrder(payload: OrderCreatePayload): Promise<Order> {
 		);
 	}
 	return (await res.json()) as Order;
+}
+
+export async function createCheckoutSession(
+	payload: OrderCreatePayload
+): Promise<CheckoutSessionResponse> {
+	const res = await fetch(`${STORE_BASE}/checkout/session`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify(payload)
+	});
+	if (!res.ok) {
+		const data = await res.json().catch(() => null);
+		throw new CheckoutError(
+			res.status,
+			data?.error?.message ?? `Could not start payment (${res.status}).`
+		);
+	}
+	return (await res.json()) as CheckoutSessionResponse;
+}
+
+export async function completeCheckout(sessionId: string): Promise<Order> {
+	const res = await fetch(`${STORE_BASE}/checkout/complete`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ sessionId })
+	});
+	if (!res.ok) {
+		const data = await res.json().catch(() => null);
+		throw new CheckoutError(
+			res.status,
+			data?.error?.message ?? `Could not confirm payment (${res.status}).`
+		);
+	}
+	const data = (await res.json()) as { order: Order };
+	return data.order;
 }

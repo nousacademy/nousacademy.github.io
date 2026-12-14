@@ -2,16 +2,10 @@ import { segments } from '../utils/path';
 import { json, invalidParam, routeNotFound, notFoundEntity } from '../utils/http';
 import { apiError } from '../utils/errors';
 import { listProducts, getProduct, getProductImage } from '../store/products';
-import { createOrder, type OrderShipping } from '../store/orders';
+import { createValidatedOrder } from '../store/orderFlow';
 import { OrderCreateSchema } from '../schema/store.zod';
 import { handleShippingRates } from './shipping';
-import {
-  calculatePackage,
-  normalizeCountryCode,
-  normalizePostalCode,
-  ShippingInputError
-} from '../shipping/config';
-import { verifyShippingQuoteToken } from '../shipping/quote';
+import { handleCheckoutComplete, handleCheckoutSession, handleStripeWebhook } from './payments';
 import type { WorkerEnv } from '../utils/cors';
 
 function serviceUnavailable(): Response {
@@ -40,7 +34,20 @@ export async function handleStore(
     request.method === 'POST' && seg[3] === 'shipping' && seg[4] === 'rates' && seg.length === 5;
   const isCreateOrder =
     request.method === 'POST' && seg[3] === 'orders' && seg.length === 4;
-  if (request.method !== 'GET' && !isCreateOrder && !isShippingRates) {
+  const isCheckoutSession =
+    request.method === 'POST' && seg[3] === 'checkout' && seg[4] === 'session' && seg.length === 5;
+  const isCheckoutComplete =
+    request.method === 'POST' && seg[3] === 'checkout' && seg[4] === 'complete' && seg.length === 5;
+  const isStripeWebhook =
+    request.method === 'POST' && seg[3] === 'stripe' && seg[4] === 'webhook' && seg.length === 5;
+  if (
+    request.method !== 'GET' &&
+    !isCreateOrder &&
+    !isShippingRates &&
+    !isCheckoutSession &&
+    !isCheckoutComplete &&
+    !isStripeWebhook
+  ) {
     return routeNotFound(url.pathname);
   }
 
@@ -48,6 +55,10 @@ export async function handleStore(
 
   const db = env.ANALYTICS_DB;
   if (!db) return serviceUnavailable();
+
+  if (isStripeWebhook) return handleStripeWebhook(request, env, db);
+  if (isCheckoutSession) return handleCheckoutSession(request, env, db);
+  if (isCheckoutComplete) return handleCheckoutComplete(request, env, db);
 
   if (isCreateOrder) {
     let body: unknown;
@@ -61,55 +72,13 @@ export async function handleStore(
       const issue = parsed.error.issues[0];
       return invalidParam(issue?.path.join('.') || 'body', issue?.message ?? 'invalid payload');
     }
-    let shipping: OrderShipping | undefined;
-    if (parsed.data.shippingQuote) {
-      const quote = await verifyShippingQuoteToken(env, parsed.data.shippingQuote);
-      if (!quote) {
-        return json(
-          apiError(
-            'invalid_param',
-            'Shipping quote is invalid or expired. Refresh shipping rates and try again.',
-            { param: 'shippingQuote' }
-          ),
-          400
-        );
-      }
-      let pkg;
-      try {
-        pkg = calculatePackage(env, parsed.data.items);
-      } catch (err) {
-        if (err instanceof ShippingInputError) {
-          return json(apiError('invalid_param', err.message, { param: err.param }), 400);
-        }
-        throw err;
-      }
-      const destCountry = normalizeCountryCode(parsed.data.customer.country);
-      const destPostal = normalizePostalCode(parsed.data.customer.postalCode);
-      if (
-        !destCountry ||
-        destCountry !== quote.countryCode ||
-        destPostal !== quote.postalCode ||
-        Math.abs(pkg.weightOz - quote.weightOz) > 0.001 ||
-        quote.currency !== 'USD'
-      ) {
-        return json(
-          apiError(
-            'invalid_param',
-            'Shipping quote does not match this order. Refresh shipping rates and try again.',
-            { param: 'shippingQuote' }
-          ),
-          400
-        );
-      }
-      shipping = {
-        amountCents: quote.amountCents,
-        carrier: quote.carrier,
-        serviceCode: quote.serviceCode,
-        serviceName: quote.serviceName
-      };
+    const result = await createValidatedOrder(db, env, parsed.data);
+    if (!result.ok) {
+      return json(
+        apiError(result.code, result.message, result.param ? { param: result.param } : {}),
+        result.status
+      );
     }
-    const result = await createOrder(db, parsed.data, shipping);
-    if (!result.ok) return json(apiError(result.code, result.message), result.status);
     return json(result.order, 201);
   }
 

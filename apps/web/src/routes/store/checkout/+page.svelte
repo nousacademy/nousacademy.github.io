@@ -1,13 +1,20 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import { createOrder, fetchShippingRates, formatPrice, resolveImageUrl } from '$lib/store/api';
+	import { onDestroy, onMount, tick } from 'svelte';
+	import {
+		completeCheckout,
+		createCheckoutSession,
+		fetchShippingRates,
+		formatPrice,
+		resolveImageUrl
+	} from '$lib/store/api';
 	import { cart, cartSubtotal, clearCart, initCart } from '$lib/store/cart';
 	import {
 		clearCheckoutDraft,
 		loadCheckoutDraft,
 		saveCheckoutDraft
 	} from '$lib/store/checkoutDraft';
-	import type { Order, ShippingRatesResponse } from '$lib/store/types';
+	import { mountEmbeddedCheckout, type EmbeddedCheckoutInstance } from '$lib/store/stripe';
+	import type { CheckoutSessionResponse, Order, ShippingRatesResponse } from '$lib/store/types';
 
 	let ready = false;
 	let addressLocked = false;
@@ -17,8 +24,16 @@
 	let loadingRates = false;
 	let ratesError = '';
 	let selectedRateId = '';
-	let placing = false;
-	let orderError = '';
+
+	let paymentStarted = false;
+	let paymentLoading = false;
+	let paymentCompleted = false;
+	let paymentConfirming = false;
+	let paymentError = '';
+	let pendingSession: CheckoutSessionResponse | null = null;
+	let checkoutInstance: EmbeddedCheckoutInstance | null = null;
+	let paymentEl: HTMLElement | null = null;
+	let paymentMountEl: HTMLDivElement | null = null;
 	let order: Order | null = null;
 
 	let name = '';
@@ -36,16 +51,8 @@
 	$: shippingCents = selectedRate?.amountCents ?? 0;
 	$: totalCents = $cartSubtotal + shippingCents;
 	$: quoteMissing = !!selectedRate && !selectedRate.quoteToken;
-	$: canPlace = addressLocked && !!selectedRate && !quoteMissing && !placing;
-	$: placeLabel = placing
-		? 'Placing order…'
-		: !addressLocked
-			? 'Calculate shipping first'
-			: loadingRates && !ratesResponse
-				? 'Loading rates…'
-				: !selectedRate
-					? 'Select a shipping method'
-					: `Place order · ${formatPrice(totalCents)}`;
+	$: canConfirmShipping =
+		addressLocked && !!selectedRate && !quoteMissing && !paymentStarted && !loadingRates;
 
 	onMount(() => {
 		initCart();
@@ -63,6 +70,17 @@
 			notes = draft.notes;
 		}
 		ready = true;
+	});
+
+	onDestroy(() => {
+		if (checkoutInstance) {
+			try {
+				checkoutInstance.destroy();
+			} catch {
+				// ignore cleanup errors
+			}
+			checkoutInstance = null;
+		}
 	});
 
 	function validate(): string {
@@ -94,9 +112,17 @@
 		};
 	}
 
+	function cartItems() {
+		return $cart.map((item) => ({
+			slug: item.slug,
+			variantId: item.variantId,
+			quantity: item.quantity
+		}));
+	}
+
 	async function onCalculateShipping(event: SubmitEvent) {
 		event.preventDefault();
-		if (addressLocked) return;
+		if (addressLocked || paymentStarted) return;
 		infoError = '';
 		const invalid = validate();
 		if (invalid) {
@@ -109,23 +135,18 @@
 	}
 
 	function editAddress() {
+		if (paymentStarted) return;
 		addressLocked = false;
 		ratesResponse = null;
 		ratesError = '';
 		selectedRateId = '';
 		loadingRates = false;
-		orderError = '';
 		infoError = '';
 	}
 
 	async function loadRates() {
-		if (!addressLocked || $cart.length === 0) return;
+		if (!addressLocked || paymentStarted || $cart.length === 0) return;
 		const draft = trimmedDraft();
-		const items = $cart.map((item) => ({
-			slug: item.slug,
-			variantId: item.variantId,
-			quantity: item.quantity
-		}));
 		loadingRates = true;
 		ratesError = '';
 		try {
@@ -139,7 +160,7 @@
 					postalCode: draft.postalCode,
 					country: draft.country
 				},
-				items
+				cartItems()
 			);
 			ratesResponse = result;
 			if (!result.rates.some((rate) => rate.id === selectedRateId)) {
@@ -157,41 +178,134 @@
 		}
 	}
 
-	async function onPlaceOrder() {
-		if (!addressLocked || !selectedRate?.quoteToken || placing) return;
-		const draft = trimmedDraft();
-		orderError = '';
-		placing = true;
+	async function confirmShipping() {
+		if (!canConfirmShipping || !selectedRate?.quoteToken) return;
+		paymentStarted = true;
+		paymentError = '';
+		paymentCompleted = false;
+		await startPayment();
+	}
+
+	async function startPayment() {
+		if (!selectedRate?.quoteToken || paymentLoading || paymentConfirming) return;
+		paymentError = '';
+		paymentLoading = true;
+		await tick();
 		try {
-			const placed = await createOrder({
-				customer: {
-					name: draft.name,
-					email: draft.email,
-					phone: draft.phone,
-					addressLine1: draft.addressLine1,
-					addressLine2: draft.addressLine2,
-					city: draft.city,
-					region: draft.region,
-					postalCode: draft.postalCode,
-					country: draft.country
-				},
-				notes: draft.notes,
-				items: $cart.map((item) => ({
-					slug: item.slug,
-					variantId: item.variantId,
-					quantity: item.quantity
-				})),
-				shippingQuote: selectedRate.quoteToken
+			if (checkoutInstance) {
+				try {
+					checkoutInstance.destroy();
+				} catch {
+					// ignore destroy errors
+				}
+				checkoutInstance = null;
+			}
+			if (!pendingSession) {
+				const draft = trimmedDraft();
+				pendingSession = await createCheckoutSession({
+					customer: {
+						name: draft.name,
+						email: draft.email,
+						phone: draft.phone,
+						addressLine1: draft.addressLine1,
+						addressLine2: draft.addressLine2,
+						city: draft.city,
+						region: draft.region,
+						postalCode: draft.postalCode,
+						country: draft.country
+					},
+					notes: draft.notes,
+					items: cartItems(),
+					shippingQuote: selectedRate.quoteToken
+				});
+			}
+			await tick();
+			if (!paymentMountEl) throw new Error('Payment container is not ready.');
+			paymentMountEl.innerHTML = '';
+			checkoutInstance = await mountEmbeddedCheckout({
+				publishableKey: pendingSession.publishableKey,
+				clientSecret: pendingSession.clientSecret,
+				onComplete: () => {
+					void handlePaymentComplete();
+				}
 			});
-			order = placed;
+			checkoutInstance.mount(paymentMountEl);
+			paymentLoading = false;
+			await tick();
+			if (paymentEl) {
+				const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+				paymentEl.scrollIntoView({
+					behavior: reduced ? 'auto' : 'smooth',
+					block: 'start'
+				});
+			}
+		} catch (err) {
+			if (checkoutInstance) {
+				try {
+					checkoutInstance.destroy();
+				} catch {
+					// ignore destroy errors
+				}
+				checkoutInstance = null;
+			}
+			paymentLoading = false;
+			paymentError =
+				err instanceof Error ? err.message : 'Could not start payment. Please try again.';
+		}
+	}
+
+	async function handlePaymentComplete() {
+		if (!pendingSession || paymentConfirming || order) return;
+		paymentCompleted = true;
+		paymentConfirming = true;
+		paymentError = '';
+		if (checkoutInstance) {
+			try {
+				checkoutInstance.destroy();
+			} catch {
+				// ignore destroy errors
+			}
+			checkoutInstance = null;
+		}
+		try {
+			let confirmed: Order | null = null;
+			let lastError: unknown = null;
+			for (let attempt = 0; attempt < 3; attempt++) {
+				try {
+					confirmed = await completeCheckout(pendingSession.sessionId);
+					break;
+				} catch (err) {
+					lastError = err;
+					if (attempt < 2) {
+						await new Promise((resolve) => setTimeout(resolve, 700));
+					}
+				}
+			}
+			if (!confirmed) {
+				throw lastError instanceof Error ? lastError : new Error('Could not confirm your payment.');
+			}
+			order = confirmed;
 			clearCart();
 			clearCheckoutDraft();
+			await tick();
+			window.scrollTo({ top: 0, behavior: 'auto' });
 		} catch (err) {
-			orderError =
-				err instanceof Error ? err.message : 'Could not place your order. Please try again.';
+			paymentError =
+				err instanceof Error
+					? err.message
+					: 'Payment was received, but confirming your order failed. Please try again.';
 		} finally {
-			placing = false;
+			paymentConfirming = false;
 		}
+	}
+
+	async function retryPayment() {
+		if (paymentLoading || paymentConfirming) return;
+		if (paymentCompleted) {
+			await handlePaymentComplete();
+			return;
+		}
+		await startPayment();
 	}
 </script>
 
@@ -202,11 +316,11 @@
 <section class="checkout">
 	{#if order}
 		<div class="success">
-			<p class="eyebrow">Order received</p>
+			<p class="eyebrow">Payment confirmed</p>
 			<h1>Thank you, {order.customer.name}</h1>
 			<p class="success-lead">
-				Your order <strong>{order.orderNumber}</strong> has been received. We&apos;ll email
-				<span class="email">{order.customer.email}</span> with payment and shipping details.
+				Your order <strong>{order.orderNumber}</strong> is confirmed and paid. We&apos;ll email
+				<span class="email">{order.customer.email}</span> with shipping updates.
 			</p>
 
 			<div class="success-card">
@@ -266,7 +380,7 @@
 		<a class="back" href="/store">← Store</a>
 		<header class="head">
 			<h1>Checkout</h1>
-			<p class="sub">Enter your details, then calculate live shipping rates.</p>
+			<p class="sub">Enter your details, calculate live shipping, then pay securely.</p>
 		</header>
 
 		{#if !ready}
@@ -390,6 +504,26 @@
 							<p class="fine-print">
 								We&apos;ll fetch live USPS, UPS and FedEx rates for the address above.
 							</p>
+						{:else if paymentStarted}
+							<div class="locked-actions">
+								<span class="locked-note">Contact and address are locked for payment.</span>
+								<span class="lock-icon" role="img" aria-label="Locked" title="Locked">
+									<svg
+										viewBox="0 0 24 24"
+										width="16"
+										height="16"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<rect x="5" y="10.5" width="14" height="10" rx="2" />
+										<path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+									</svg>
+								</span>
+							</div>
 						{:else}
 							<div class="locked-actions">
 								<span class="locked-note">
@@ -402,10 +536,15 @@
 						{/if}
 					</form>
 
-					<section class="shipping-card" class:is-locked={!addressLocked} aria-label="Shipping">
+					<section
+						class="shipping-card"
+						class:is-locked={!addressLocked}
+						class:is-payment-locked={paymentStarted}
+						aria-label="Shipping"
+					>
 						<div class="shipping-head">
 							<h2>Shipping</h2>
-							{#if !addressLocked}
+							{#if !addressLocked || paymentStarted}
 								<span class="lock-icon" role="img" aria-label="Locked" title="Locked">
 									<svg
 										viewBox="0 0 24 24"
@@ -455,14 +594,14 @@
 										<label
 											class="rate"
 											class:is-selected={rate.id === selectedRateId}
-											class:is-disabled={!rate.quoteToken}
+											class:is-disabled={!rate.quoteToken || paymentStarted}
 										>
 											<input
 												type="radio"
 												name="shipping-rate"
 												value={rate.id}
 												bind:group={selectedRateId}
-												disabled={!rate.quoteToken || placing}
+												disabled={!rate.quoteToken || paymentStarted || paymentConfirming}
 											/>
 											<span class="rate-info">
 												<span class="rate-carrier">{rate.carrierName}</span>
@@ -481,10 +620,27 @@
 										{ratesResponse.unavailable.map((entry) => entry.carrierName).join(', ')}.
 									</p>
 								{/if}
-								<p class="fine-print">
-									Live estimates from USPS, UPS and FedEx. Rates and stock are confirmed when you
-									place your order.
-								</p>
+								{#if quoteMissing}
+									<p class="error" role="alert">
+										Ordering is not configured to accept this shipping quote yet.
+									</p>
+								{/if}
+								{#if paymentStarted}
+									<p class="locked-message shipping-locked-note">Shipping is locked for payment.</p>
+								{:else}
+									<button
+										class="primary-button"
+										type="button"
+										disabled={!canConfirmShipping}
+										on:click={confirmShipping}
+									>
+										Continue to payment →
+									</button>
+									<p class="fine-print">
+										You&apos;ll enter card details in the Payment section below. Contact, address
+										and shipping will lock once you continue.
+									</p>
+								{/if}
 							{:else}
 								<div class="no-rates">
 									<p class="state">No live shipping rates are available for this address.</p>
@@ -498,9 +654,76 @@
 											{/each}
 										</ul>
 									{/if}
-									<button class="button" type="button" on:click={loadRates}>Try again</button>
+									<button
+										class="button"
+										type="button"
+										on:click={loadRates}
+										disabled={paymentStarted}
+									>
+										Try again
+									</button>
 								</div>
 							{/if}
+						{/if}
+					</section>
+
+					<section
+						class="payment-card"
+						class:is-locked={!paymentStarted}
+						aria-label="Payment"
+						bind:this={paymentEl}
+					>
+						<div class="shipping-head">
+							<h2>Payment</h2>
+							{#if !paymentStarted}
+								<span class="lock-icon" role="img" aria-label="Locked" title="Locked">
+									<svg
+										viewBox="0 0 24 24"
+										width="16"
+										height="16"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<rect x="5" y="10.5" width="14" height="10" rx="2" />
+										<path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+									</svg>
+								</span>
+							{/if}
+						</div>
+
+						{#if !paymentStarted}
+							<p class="locked-message">Confirm shipping above to unlock secure card payment.</p>
+						{:else}
+							{#if paymentError}
+								<div class="rate-error payment-error">
+									<p class="error" role="alert">{paymentError}</p>
+									<button
+										class="button"
+										type="button"
+										on:click={retryPayment}
+										disabled={paymentLoading || paymentConfirming}
+									>
+										{paymentConfirming
+											? 'Confirming…'
+											: paymentLoading
+												? 'Loading…'
+												: paymentCompleted
+													? 'Confirm payment'
+													: 'Try payment again'}
+									</button>
+								</div>
+							{/if}
+							{#if paymentLoading || paymentConfirming}
+								<p class="state">
+									{paymentConfirming ? 'Confirming your payment…' : 'Preparing secure payment…'}
+								</p>
+							{/if}
+							<div class="stripe-checkout" bind:this={paymentMountEl}></div>
+							<p class="fine-print">Secure card payment powered by Stripe.</p>
 						{/if}
 					</section>
 				</div>
@@ -545,21 +768,12 @@
 						<span>Total</span>
 						<strong>{formatPrice(totalCents)}</strong>
 					</div>
-
-					{#if orderError}
-						<p class="error" role="alert">{orderError}</p>
-					{/if}
-					{#if quoteMissing}
-						<p class="error" role="alert">
-							Ordering is not configured to accept this shipping quote yet.
-						</p>
-					{/if}
-
-					<button class="place-order" type="button" disabled={!canPlace} on:click={onPlaceOrder}>
-						{placeLabel}
-					</button>
-					<p class="fine-print">
-						We&apos;ll follow up by email with payment instructions after you place the order.
+					<p class="fine-print summary-note">
+						{#if !paymentStarted}
+							Select a shipping method and continue to payment.
+						{:else}
+							Complete your card details in the Payment section.
+						{/if}
 					</p>
 					<a class="edit-cart" href="/store">Continue shopping</a>
 				</aside>
@@ -650,6 +864,7 @@
 
 	.form-card,
 	.shipping-card,
+	.payment-card,
 	.summary-card,
 	.success-card {
 		background: #fff;
@@ -734,12 +949,7 @@
 		box-sizing: border-box;
 	}
 
-	.summary-card .error {
-		margin-top: 14px;
-	}
-
 	.primary-button,
-	.place-order,
 	.button {
 		display: inline-block;
 		padding: 12px 20px;
@@ -770,32 +980,21 @@
 		color: #3d3832;
 	}
 
-	.primary-button,
-	.place-order {
+	.primary-button {
 		width: 100%;
 		box-sizing: border-box;
-	}
-
-	.primary-button {
-		margin-top: 22px;
-	}
-
-	.place-order {
-		margin-top: 16px;
+		margin-top: 18px;
 	}
 
 	.primary-button:hover:not(:disabled),
 	.primary-button:focus-visible,
-	.place-order:hover:not(:disabled),
-	.place-order:focus-visible,
 	.button:hover:not(.button--ghost),
 	.button:focus-visible:not(.button--ghost) {
 		background: #5e35b1;
 		outline: none;
 	}
 
-	.primary-button:disabled,
-	.place-order:disabled {
+	.primary-button:disabled {
 		opacity: 0.55;
 		cursor: default;
 	}
@@ -842,16 +1041,22 @@
 		outline: none;
 	}
 
-	.shipping-card h2 {
+	.shipping-card h2,
+	.payment-card h2 {
 		margin: 0;
 		font-size: 0.95rem;
 		font-weight: 500;
 	}
 
-	.shipping-card.is-locked {
+	.shipping-card.is-locked,
+	.payment-card.is-locked {
 		background: #fbfaf7;
 		border-style: dashed;
 		box-shadow: none;
+	}
+
+	.shipping-card.is-payment-locked {
+		background: #fbfaf7;
 	}
 
 	.shipping-head {
@@ -873,6 +1078,10 @@
 		font-size: 0.85rem;
 		line-height: 1.55;
 		color: #8a8178;
+	}
+
+	.shipping-locked-note {
+		margin-top: 12px;
 	}
 
 	.refresh {
@@ -924,7 +1133,7 @@
 	}
 
 	.rate.is-disabled {
-		opacity: 0.55;
+		opacity: 0.65;
 		cursor: default;
 	}
 
@@ -992,6 +1201,14 @@
 		flex-direction: column;
 		align-items: flex-start;
 		gap: 10px;
+	}
+
+	.payment-error {
+		margin-bottom: 12px;
+	}
+
+	.stripe-checkout {
+		min-height: 40px;
 	}
 
 	.summary-card {
@@ -1097,9 +1314,13 @@
 		font-weight: 500;
 	}
 
+	.summary-note {
+		margin-bottom: 4px;
+	}
+
 	.edit-cart {
 		display: inline-block;
-		margin-top: 14px;
+		margin-top: 10px;
 		font-size: 0.82rem;
 		color: #5e35b1;
 		text-decoration: none;
@@ -1175,6 +1396,7 @@
 
 		.form-card,
 		.shipping-card,
+		.payment-card,
 		.summary-card,
 		.success-card {
 			padding: 18px;

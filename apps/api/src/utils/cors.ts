@@ -54,6 +54,11 @@ export type WorkerEnv = {
 	FEDEX_CLIENT_ID?: string;
 	FEDEX_CLIENT_SECRET?: string;
 	FEDEX_ACCOUNT_NUMBER?: string;
+	// Stripe Embedded Checkout.
+	STRIPE_SECRET_KEY?: string;
+	STRIPE_PUBLISHABLE_KEY?: string;
+	STRIPE_WEBHOOK_SECRET?: string;
+	STRIPE_API_VERSION?: string;
 };
 
 function allowedOrigins(environment?: string): Set<string> {

@@ -23,6 +23,9 @@ type OrderRow = {
   total_cents: number;
   status: string;
   created_at: string;
+  stripe_session_id: string | null;
+  stripe_payment_intent_id: string | null;
+  paid_at: string | null;
 };
 
 type OrderItemRow = {
@@ -61,6 +64,7 @@ export type OrderJson = {
   shippingServiceCode: string;
   shippingService: string;
   totalCents: number;
+  paidAt: string | null;
   items: OrderItemJson[];
 };
 
@@ -108,6 +112,7 @@ function orderToJson(row: OrderRow, items: OrderItemRow[]): OrderJson {
     shippingServiceCode: row.shipping_service_code ?? '',
     shippingService: row.shipping_service ?? '',
     totalCents: row.total_cents,
+    paidAt: row.paid_at ?? null,
     items: items.map(itemToJson)
   };
 }
@@ -365,6 +370,7 @@ export async function createOrder(
       shippingServiceCode: shipping.serviceCode,
       shippingService: shipping.serviceName,
       totalCents,
+      paidAt: null,
       items: lines.map((line, index) => ({
         id: itemIds[index],
         productSlug: line.slug,
@@ -377,6 +383,96 @@ export async function createOrder(
       }))
     }
   };
+}
+
+async function itemsForOrder(db: D1Database, orderId: string): Promise<OrderItemRow[]> {
+  return (
+    (
+      await db
+        .prepare('SELECT * FROM order_items WHERE order_id = ? ORDER BY rowid ASC')
+        .bind(orderId)
+        .all<OrderItemRow>()
+    ).results ?? []
+  );
+}
+
+export async function getOrderById(db: D1Database, id: string): Promise<OrderJson | null> {
+  const row = await db
+    .prepare('SELECT * FROM orders WHERE id = ?')
+    .bind(id)
+    .first<OrderRow>();
+  if (!row) return null;
+  return orderToJson(row, await itemsForOrder(db, id));
+}
+
+export async function getOrderByStripeSessionId(
+  db: D1Database,
+  sessionId: string
+): Promise<OrderJson | null> {
+  const row = await db
+    .prepare('SELECT * FROM orders WHERE stripe_session_id = ?')
+    .bind(sessionId)
+    .first<OrderRow>();
+  if (!row) return null;
+  return orderToJson(row, await itemsForOrder(db, row.id));
+}
+
+export async function attachStripeSession(
+  db: D1Database,
+  orderId: string,
+  sessionId: string
+): Promise<void> {
+  await db
+    .prepare('UPDATE orders SET stripe_session_id = ? WHERE id = ?')
+    .bind(sessionId, orderId)
+    .run();
+}
+
+export async function markOrderPaid(
+  db: D1Database,
+  orderId: string,
+  opts: { sessionId?: string; paymentIntentId?: string } = {}
+): Promise<OrderJson | null> {
+  const paidAt = new Date().toISOString();
+  await db
+    .prepare(
+      'UPDATE orders SET status = ?, paid_at = COALESCE(paid_at, ?), stripe_session_id = COALESCE(stripe_session_id, ?), stripe_payment_intent_id = COALESCE(stripe_payment_intent_id, ?) WHERE id = ?'
+    )
+    .bind(
+      'paid',
+      paidAt,
+      opts.sessionId ?? null,
+      opts.paymentIntentId ?? null,
+      orderId
+    )
+    .run();
+  return getOrderById(db, orderId);
+}
+
+/**
+ * Cancel an unpaid order (e.g. Stripe session failed to start or expired),
+ * restoring reserved variant stock. Only pending orders can be cancelled.
+ */
+export async function cancelPendingOrder(db: D1Database, orderId: string): Promise<boolean> {
+  const row = await db
+    .prepare('SELECT id, status FROM orders WHERE id = ?')
+    .bind(orderId)
+    .first<{ id: string; status: string }>();
+  if (!row || row.status !== 'pending') return false;
+  const items = await itemsForOrder(db, orderId);
+  const toRestore = items
+    .filter((item) => item.variant_id)
+    .map((item) => ({
+      variantId: item.variant_id as string,
+      slug: item.product_slug,
+      quantity: item.quantity
+    }));
+  if (toRestore.length) await restoreStock(db, toRestore);
+  await db.batch([
+    db.prepare('DELETE FROM order_items WHERE order_id = ?').bind(orderId),
+    db.prepare('DELETE FROM orders WHERE id = ?').bind(orderId)
+  ]);
+  return true;
 }
 
 /** Admin: list recent orders with their line items, newest first. */

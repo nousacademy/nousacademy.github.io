@@ -56,7 +56,16 @@ export type Order = {
 	shippingServiceCode: string;
 	shippingService: string;
 	totalCents: number;
+	paidAt: string | null;
 	items: OrderItem[];
+};
+
+export type CheckoutSessionResponse = {
+	clientSecret: string;
+	sessionId: string;
+	publishableKey: string;
+	orderId: string;
+	orderNumber: string;
 };
 
 export type OrderCreatePayload = {

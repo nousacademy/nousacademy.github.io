@@ -29,7 +29,9 @@ apps/
 │   │   ├── router/          bodymap.ts, sources.ts, analytics.ts, admin.ts, store.ts
 │   │   ├── schema/          bodymap.zod.ts, analytics.zod.ts, store.zod.ts, bodymap.ts (STALE)
 │   │   ├── store/products.ts  D1 product/image/variant queries + serializers
-│   │   ├── store/orders.ts    order validation, stock reservation, D1 order queries
+│   │   ├── store/orders.ts    order validation, stock reservation, D1 order queries/payment
+│   │   ├── store/orderFlow.ts quote validation + order creation shared by checkout routes
+│   │   ├── store/stripe.ts    Stripe Checkout Session client + webhook signature verify
 │   │   ├── shipping/          carrier config/normalization, quote HMAC, rates orchestrator,
 │   │   │                      carriers/{usps,ups,fedex}.ts
 │   │   ├── types/d1.ts      minimal D1 binding types
@@ -53,7 +55,8 @@ apps/
 │   ├── migrations/          0001_create_events.sql, 0002_add_visitor_session.sql (analytics);
 │   │                        0003_create_store.sql, 0004_seed_store.sql, 0005_add_sale_price.sql,
 │   │                        0006_create_variants.sql, 0007_create_orders.sql,
-│   │                        0008_add_order_shipping.sql (catalog/orders)
+│   │                        0008_add_order_shipping.sql, 0009_add_order_payment.sql
+│   │                        (catalog/orders)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
 │   ├── tsconfig.json        typecheck; includes src + ../shared
@@ -110,7 +113,10 @@ No web framework — `src/index.ts` dispatches manually.
 | GET | `/api/v1/store/products` | Public catalog list `{ products }` (D1 `products` + `store_images`; seeded products use static `/img/...` paths). |
 | GET | `/api/v1/store/products/:slug` | Public single product (404 `not_found` if missing). |
 | POST | `/api/v1/store/shipping/rates` | Public live rate shop. Body `{ address: { name?, addressLine1, addressLine2?, city, region?, postalCode, country }, items: [{ slug, quantity }] }` validated by `ShippingRateRequestSchema`. Quotes USPS, UPS and FedEx in parallel, returns `{ rates: [{ id, carrier, carrierName, serviceCode, serviceName, amountCents, currency, transitDays, estimatedDelivery, quoteToken }], unavailable: [{ carrier, carrierName, message }], package, destination, origin }` sorted cheapest first. Each rate carries an HMAC-signed `quoteToken` (30 min) used to price orders. Invalid country/weight → `400 invalid_param`; per-carrier failures/unconfigured carriers appear in `unavailable` and do not fail the request. |
-| POST | `/api/v1/store/orders` | Public checkout: `{ customer, notes?, items: [{ slug, variantId?, quantity }], shippingQuote? }` validated by `OrderCreateSchema`. Re-prices from the catalog, verifies sizes/stock, validates the optional signed shipping quote (must match destination postal/country and package weight), reserves variant stock, inserts `orders` + `order_items`, returns `201` with the order (`orderNumber`, subtotal, shipping, total, items). Total = subtotal + shipping. Stale stock/missing size/product → `409 conflict` with a user-facing message; invalid payload/quote → `400 invalid_param`. |
+| POST | `/api/v1/store/orders` | Direct order placement (no payment): `{ customer, notes?, items: [{ slug, variantId?, quantity }], shippingQuote? }` validated by `OrderCreateSchema`. Re-prices from the catalog, verifies sizes/stock, validates the optional signed shipping quote (must match destination postal/country and package weight), reserves variant stock, inserts `orders` + `order_items`, returns `201` with the order (`orderNumber`, subtotal, shipping, total, items). Total = subtotal + shipping. Stale stock/missing size/product → `409 conflict` with a user-facing message; invalid payload/quote → `400 invalid_param`. |
+| POST | `/api/v1/store/checkout/session` | Public embedded-payment checkout: same body as `/orders`. Validates/re-prices/reserves stock + creates a pending order, then creates a Stripe Checkout Session (`ui_mode=embedded_page`, `redirect_on_completion=never`, card only, line items = order items + shipping line) and returns `201 { clientSecret, sessionId, publishableKey, orderId, orderNumber }`. Requires `STRIPE_SECRET_KEY` + `STRIPE_PUBLISHABLE_KEY`; rolls back the pending order/stock if Stripe fails. |
+| POST | `/api/v1/store/checkout/complete` | Body `{ sessionId }`. Retrieves the Stripe Checkout Session server-side, requires `status=complete` + `payment_status=paid` (else `409 conflict`), marks the order `paid` with `paid_at`/`stripe_payment_intent_id`, returns `{ order }`. |
+| POST | `/api/v1/store/stripe/webhook` | Stripe webhook endpoint. Verifies `Stripe-Signature` with `STRIPE_WEBHOOK_SECRET`; `checkout.session.completed` / `async_payment_succeeded` (paid) marks order paid; `checkout.session.expired` cancels a pending order and restores variant stock. `503` if webhook secret unset. |
 | GET | `/api/v1/store/images/:id` | Serves uploaded image bytes from D1 with `content-type` and immutable cache headers. |
 | OPTIONS | any | `204` with CORS headers |
 | * | anything else | `404` `route_not_found` |
@@ -140,10 +146,20 @@ remain single-option items with no stock cap. Orders live in `orders` + `order_i
 (migration 0007: order number, customer/shipping fields, notes, subtotal/total cents,
 status default `pending`, line items with name/size/unit price snapshot). Migration
 0008 adds `shipping_cents`, `shipping_carrier`, `shipping_service_code` and
-`shipping_service` to `orders`. Placing an order recomputes prices from
+`shipping_service` to `orders`; 0009 adds `stripe_session_id`,
+`stripe_payment_intent_id` and `paid_at`. Placing an order recomputes prices from
 `products`/`product_variants`, checks stock, decrements variant stock conditionally
-(compensating rollback on failure) and stores the order; there is no payment processor
-wired up yet (confirmation says payment details follow by email). Uploaded images are stored
+(compensating rollback on failure) and stores the order. Payments use **Stripe Embedded
+Checkout** (`apps/api/src/store/stripe.ts`): a pending order + stock reservation is
+created first, then a Checkout Session (`ui_mode=embedded_page`, card only,
+`redirect_on_completion=never`, `Stripe-Version` defaults to `2026-11-18.endive` or
+`STRIPE_API_VERSION`); the browser mounts it via Stripe.js
+`stripe.createEmbeddedCheckoutPage` on the same checkout page. On completion the client
+calls `/checkout/complete` (server verifies the session with Stripe and marks the order
+`paid`); the webhook handles `checkout.session.completed`/expired for reliability. Env:
+`STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, optional `STRIPE_WEBHOOK_SECRET` (webhook
+signing) and `STRIPE_API_VERSION`. If Stripe keys are unset, `/checkout/session` returns
+`503 service_unavailable` and the payment section shows that message. Uploaded images are stored
 as base64 in `store_images.data_base64`; seeded rows use `static_path` instead. Admin
 routes require `Authorization: Bearer <token>` from `POST /api/v1/admin/login`; the
 token is HMAC-SHA256 signed (`ADMIN_SESSION_SECRET` or `ADMIN_PASSWORD`) and expires in
@@ -260,9 +276,9 @@ value.
   `npx wrangler d1 create bodymap-analytics-dev`; then apply
   `migrations/0001_create_events.sql` with
   `npx wrangler d1 migrations apply ANALYTICS_DB --remote [--env dev]`
-  (`--local` for local dev). Deploys do not run migrations; currently 0001–0008
-  exist (prod/dev D1 need 0008 applied when deployed; older pending ones too when
-  skipping releases).
+  (`--local` for local dev). Deploys do not run migrations; currently 0001–0009
+  exist (prod/dev D1 need 0008 and 0009 applied when deployed; older pending ones too
+  when skipping releases).
 - The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
   uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.
 
@@ -362,18 +378,26 @@ importing other `.svelte`-shipping packages.
   gallery, price, details and `story` sections; on GitHub Pages direct loads are served
   by the static `404.html` SPA fallback (HTTP 404 status, app boots and routes).
 - `/store/checkout` (`src/routes/store/checkout/+page.svelte`) — single-page prerendered
-  checkout. Reads the cart after mount and prefills the contact + shipping form from
-  `sessionStorage` draft (`nous_checkout_draft_v1`, `lib/store/checkoutDraft.ts`).
-  The **Shipping** section sits directly under the contact/address card and is locked
-  (`Locked` badge, no rates requested) until the form validates (region required) and
-  the user clicks **Calculate shipping →**; at that point fields + notes become disabled
-  (`Edit address` unlocks and clears rates) and `POST /api/v1/store/shipping/rates` is
-  called. Live USPS/UPS/FedEx options list cheapest first with delivery estimates,
-  per-carrier unavailable note, Refresh/Try again. Summary updates subtotal/shipping/
-  total live; **Place order** posts the selected rate's signed `quoteToken` to
-  `/api/v1/store/orders`, then clears cart + draft and shows the order-received
-  confirmation (subtotal, shipping method/cost, total). The floating cart widget is
-  hidden on `/store/checkout*`.
+  checkout with three stacked sections (Contact/address → Shipping → Payment). Reads the
+  cart after mount and prefills the form from `sessionStorage` draft
+  (`nous_checkout_draft_v1`, `lib/store/checkoutDraft.ts`).
+  - **Contact/address** validates (region required) and locks when **Calculate shipping →**
+    is clicked (`Edit address` unlocks and clears rates), calling
+    `POST /api/v1/store/shipping/rates`. Live USPS/UPS/FedEx options list cheapest first
+    with delivery estimates, unavailable note, Refresh/Try again; summary updates total.
+  - **Shipping** starts locked (lock icon, no rates requested); after rates load the user
+    selects a rate and clicks **Continue to payment →**. That locks both previous sections
+    (form inputs/notes disabled, edit hidden, rate radios disabled/refresh hidden, lock
+    icons) and unlocks **Payment**.
+  - **Payment** is locked until shipping is confirmed. Then `POST /api/v1/store/checkout/session`
+    creates the pending order + Stripe Checkout Session and `lib/store/stripe.ts` loads
+    `https://js.stripe.com/v3/` and mounts Embedded Checkout via
+    `stripe.createEmbeddedCheckoutPage` (fallback `initEmbeddedCheckout`) with the returned
+    client secret. `onComplete` destroys the instance, calls `/checkout/complete` (3 attempts)
+    and replaces the page with the **Payment confirmed** summary (subtotal, shipping,
+    total), clearing cart + draft. Errors show Try payment again / Confirm payment; mounted
+    checkout reuses the same pending session on retry. The floating cart widget is hidden
+    on `/store/checkout*`.
 - `/admin` (`src/routes/admin/+page.svelte`) — admin sign-in form (password →
   `POST /api/v1/admin/login`, token kept in `sessionStorage`, noindex). Not linked in
   the sidebar.
@@ -384,7 +408,8 @@ importing other `.svelte`-shipping packages.
   rows ignored on save), image upload with client-side canvas compression to ≤1200px
   JPEG, remove, and make default — the first image in position order is the storefront
   cover/gallery default) and Orders (read-only list of recent orders with customer,
-  shipping address, notes, line items and shipping cost/service; Refresh button).
+  shipping address, notes, line items, shipping cost/service and status — `pending` or
+  `paid`; Refresh button).
   401 responses clear the token and return to `/admin`.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
@@ -465,12 +490,11 @@ when there is no variant), and the cart widget shows the size and available stoc
 (rendered in `+layout.svelte`, hidden on `/admin` and `/store/checkout`) draws a fixed
 bottom-right cart button with a count badge and opens a bits-ui `Dialog` slide-over
 with quantities, remove, subtotal and a **Checkout** link to `/store/checkout`.
-`clearCart()` empties the cart after an order is placed. Checkout is one page:
-contact/address form, then the locked Shipping section under it that unlocks live
-carrier rates after validation; Place order lives in the summary. Payment is not
-processed — orders (with selected shipping) are stored in D1 and shown in the admin
-dashboard's Orders tab, and the confirmation tells the buyer payment/shipping details
-will follow by email.
+`clearCart()` empties the cart after payment is confirmed. Checkout is one page:
+contact/address form, locked Shipping section under it that unlocks live carrier rates
+after validation, and a locked Payment section that mounts Stripe Embedded Checkout
+after shipping is confirmed; both previous sections lock while paying. Paid orders
+(with selected shipping) are stored in D1 and shown in the admin dashboard's Orders tab.
 
 ### Info modal
 

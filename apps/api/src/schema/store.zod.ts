@@ -135,6 +135,15 @@ export const ShippingRateRequestSchema = z.object({
   items: z.array(OrderItemInputSchema).min(1).max(50)
 });
 
+export const CheckoutCompleteSchema = z.object({
+  sessionId: z
+    .string()
+    .trim()
+    .min(5)
+    .max(200)
+    .regex(/^cs_[A-Za-z0-9_]+$/)
+});
+
 export type ProductCreateInput = z.infer<typeof ProductCreateSchema>;
 export type ProductUpdateInput = z.infer<typeof ProductUpdateSchema>;
 export type ImageUploadInput = z.infer<typeof ImageUploadSchema>;
