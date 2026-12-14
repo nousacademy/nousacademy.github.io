@@ -26,8 +26,9 @@ apps/
 ├── api/                     Cloudflare Worker
 │   ├── src/
 │   │   ├── index.ts         entrypoint + manual router + central CORS
-│   │   ├── router/          bodymap.ts, sources.ts
-│   │   ├── schema/          bodymap.zod.ts, bodymap.ts (STALE)
+│   │   ├── router/          bodymap.ts, sources.ts, analytics.ts
+│   │   ├── schema/          bodymap.zod.ts, analytics.zod.ts, bodymap.ts (STALE)
+│   │   ├── types/d1.ts      minimal D1 binding types
 │   │   ├── sources/
 │   │   │   ├── constants.ts re-exports apps/shared/sources.ts
 │   │   │   ├── registry.ts  lazy loaders + cache
@@ -44,6 +45,7 @@ apps/
 │   │   │                    vedic.ts, hekhalot.ts, sefer_yetzirah.ts
 │   │   │                    (back-view entities combined with their front dataset)
 │   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
+│   ├── migrations/          0001_create_events.sql (D1 analytics schema)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
 │   ├── tsconfig.json        typecheck; includes src + ../shared
@@ -54,6 +56,7 @@ apps/
     │   │                    magic-squares/, store/, store/[slug]/
     │   └── lib/
     │       ├── api/         bodymap.ts (PUBLIC_API_BASE client)
+    │       ├── analytics.ts escort()/escortBatch() → Worker
     │       ├── bodymap/     helpers.ts, svg.ts (wireSvg/resetSvg)
     │       ├── components/  InfoModal.svelte, bodymap/, header/, sidebar/, store/
     │       ├── constants/   sources.ts re-exports the shared registry
@@ -84,6 +87,7 @@ No web framework — `src/index.ts` dispatches manually.
 | GET | `/api/v1/sources[?region=front\|back]` | `{ sources: [{ id, label, regions, regionStats }] }`. Without `region`, lists every source and stats for all its regions. With `region`, lists only sources available in that view, scopes each item's `regions` to the requested view and returns stats for that region only. Invalid region → `400 invalid_param` (`allowed: ["front","back"]`). Sends `ETag`, answers `304` when `If-None-Match` matches; `Cache-Control: public, max-age=0, s-maxage=3600` |
 | GET | `/api/v1/bodymap?source=<id>[&region=front\|back]` | `BodymapCollection`. `source` required. For combined front/back sources the entities carry a `view` and `region` returns only that view; without `region` all entities are returned. Single-view datasets are unaffected. |
 | GET | `/api/v1/bodymap/entities/:id?source=<id>` | Single entity; `404` `not_found` if the id is unknown; `source` required |
+| POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, referrer_host? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
 | OPTIONS | any | `204` with CORS headers |
 | * | anything else | `404` `route_not_found` |
 
@@ -164,6 +168,13 @@ value.
   - prod: `https://bodymap-api.alex-elkan5-6b9.workers.dev`
   - dev: `https://bodymap-api-dev.alex-elkan5-6b9.workers.dev`
 - Both workflows need `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
+- **D1 analytics binding:** `wrangler.toml` binds `ANALYTICS_DB` for prod and dev,
+  with placeholder `database_id`s. Create the databases once and replace the IDs:
+  `npx wrangler d1 create bodymap-analytics` and
+  `npx wrangler d1 create bodymap-analytics-dev`; then apply
+  `migrations/0001_create_events.sql` with
+  `npx wrangler d1 migrations apply ANALYTICS_DB --remote [--env dev]`
+  (`--local` for local dev). Deploys do not run migrations.
 - The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
   uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.
 
@@ -182,7 +193,8 @@ npm test               # vitest run (ALL tests — needs TEST_BASE_URL, see belo
 
 Tests:
 
-- Unit specs cover `makeSource` and `router/sources.ts` (registry mocked).
+- Unit specs cover `makeSource`, `router/sources.ts` (registry mocked) and
+  `router/analytics.ts` (D1 mocked).
   **Known pre-existing failure:** `tests/unit/sources.router.spec.ts` mocks the registry
   without `loadSourceById`, which `handleSources` now calls, so all sources are skipped
   and 1 test fails. 10/11 pass.
@@ -304,6 +316,14 @@ importing other `.svelte`-shipping packages.
 `id`s from the API. A class that matches no entity is inert; entities with no matching
 element never render a hotspot. `region` entities are clickable too (handling of
 `contains` is not currently shown in the modal).
+
+### Analytics
+
+`lib/analytics.ts` exposes `escort(event, props)` / `escortBatch(events)`, which POST to
+`${PUBLIC_API_BASE}/api/v1/psychopompos` (fire-and-forget, `keepalive`, silent on
+failure, no-op during SSR). Events sent today: `pageview` from the layout's
+`afterNavigate`, `store_view` on `/store`, and `product_view` (slug + numeric price)
+on `/store/[slug]`. No PII or client identifiers are sent.
 
 ### Info modal
 

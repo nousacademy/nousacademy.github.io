@@ -1,6 +1,12 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import ProductGallery from '$lib/components/store/ProductGallery.svelte';
+	import { escort } from '$lib/analytics';
 	import { PRODUCTS } from '$lib/store/products';
+
+	onMount(() => {
+		escort('store_view', { path: '/store' });
+	});
 </script>
 
 <svelte:head>

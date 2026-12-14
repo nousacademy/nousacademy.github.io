@@ -14,8 +14,11 @@ const DEV_ORIGINS = [
 	...PROD_ORIGINS
 ];
 
+import type { D1Database } from '../types/d1';
+
 export type WorkerEnv = {
 	ENVIRONMENT?: string;
+	ANALYTICS_DB?: D1Database;
 };
 
 function allowedOrigins(environment?: string): Set<string> {

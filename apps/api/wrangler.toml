@@ -8,7 +8,16 @@ enabled = true
 [observability.logs]
 invocation_logs = true
 
-# public API, no bindings needed yet
+# Analytics events (POST /api/v1/psychopompos) are stored in D1.
+# Create the databases with:
+#   wrangler d1 create bodymap-analytics
+#   wrangler d1 create bodymap-analytics-dev
+# then replace the placeholder database_id values below.
+[[d1_databases]]
+binding = "ANALYTICS_DB"
+database_name = "bodymap-analytics"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
 
 [vars]
 ENVIRONMENT = "production"
@@ -20,6 +29,12 @@ name = "bodymap-api-dev"
 
 [env.dev.vars]
 ENVIRONMENT = "dev"
+
+[[env.dev.d1_databases]]
+binding = "ANALYTICS_DB"
+database_name = "bodymap-analytics-dev"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"
 
 [env.dev.observability]
 enabled = true

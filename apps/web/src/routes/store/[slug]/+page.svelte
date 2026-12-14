@@ -1,8 +1,20 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import ProductGallery from '$lib/components/store/ProductGallery.svelte';
+	import { escort } from '$lib/analytics';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
+
+	$: priceValue = Number(data.product.price.replace(/[^0-9.]/g, ''));
+
+	onMount(() => {
+		escort('product_view', {
+			path: `/store/${data.product.slug}`,
+			product_slug: data.product.slug,
+			price: Number.isFinite(priceValue) ? priceValue : undefined
+		});
+	});
 </script>
 
 <svelte:head>

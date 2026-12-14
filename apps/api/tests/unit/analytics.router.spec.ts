@@ -1,0 +1,96 @@
+import { describe, it, expect, vi } from 'vitest';
+import { handleTrack } from '../../src/router/analytics';
+import type { D1Database, D1PreparedStatement } from '../../src/types/d1';
+
+function makeRequest(body: unknown, cf?: { country?: string }) {
+  const req = new Request('http://local.test/api/v1/psychopompos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: typeof body === 'string' ? body : JSON.stringify(body)
+  });
+  if (cf) Object.defineProperty(req, 'cf', { value: cf });
+  return req;
+}
+
+function mockDb() {
+  const statements: Array<{ sql: string; values: unknown[] }> = [];
+  const prepare = vi.fn((sql: string): D1PreparedStatement => {
+    const make = (values: unknown[]): D1PreparedStatement => ({
+      bind: vi.fn((...next: unknown[]) => make(next)),
+      run: vi.fn(async () => {
+        statements.push({ sql, values });
+        return { success: true };
+      })
+    });
+    return make([]);
+  });
+  const batch = vi.fn(async (stmts: D1PreparedStatement[]) => {
+    for (const s of stmts) await s.run();
+    return [];
+  });
+  const db: D1Database = { prepare, batch };
+  return { db, prepare, batch, statements };
+}
+
+async function readJson(res: Response) {
+  return res.json() as Promise<any>;
+}
+
+describe('router/analytics.ts handleTrack', () => {
+  it('inserts a single valid event and returns 202', async () => {
+    const { db, statements } = mockDb();
+    const res = await handleTrack(
+      makeRequest(
+        { event: 'product_view', path: '/store/a', product_slug: 'a', price: 24.99 },
+        { country: 'US' }
+      ),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(202);
+    expect(await readJson(res)).toEqual({ ok: true, stored: 1 });
+    expect(statements).toHaveLength(1);
+    expect(statements[0].sql).toContain('INSERT INTO events');
+    const values = statements[0].values;
+    expect(values[1]).toBe('product_view');
+    expect(values[2]).toBe('/store/a');
+    expect(values[3]).toBe('a');
+    expect(values[4]).toBe(24.99);
+    expect(values[6]).toBe('US');
+  });
+
+  it('inserts a batch of events via batch()', async () => {
+    const { db, batch, statements } = mockDb();
+    const res = await handleTrack(
+      makeRequest({ events: [{ event: 'pageview', path: '/' }, { event: 'store_view', path: '/store' }] }),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(202);
+    expect(await readJson(res)).toEqual({ ok: true, stored: 2 });
+    expect(batch).toHaveBeenCalledTimes(1);
+    expect(statements).toHaveLength(2);
+    expect(statements.map((s) => s.values[1])).toEqual(['pageview', 'store_view']);
+  });
+
+  it('rejects invalid JSON with invalid_param', async () => {
+    const { db } = mockDb();
+    const res = await handleTrack(makeRequest('not json'), { ANALYTICS_DB: db });
+    expect(res.status).toBe(400);
+    expect((await readJson(res)).error.code).toBe('invalid_param');
+  });
+
+  it('rejects bad event names and oversized batches', async () => {
+    const { db, statements } = mockDb();
+    const badName = await handleTrack(makeRequest({ event: 'Bad Name!' }), { ANALYTICS_DB: db });
+    expect(badName.status).toBe(400);
+    const tooMany = Array.from({ length: 21 }, () => ({ event: 'pageview' }));
+    const badBatch = await handleTrack(makeRequest({ events: tooMany }), { ANALYTICS_DB: db });
+    expect(badBatch.status).toBe(400);
+    expect(statements).toHaveLength(0);
+  });
+
+  it('accepts and drops when no D1 binding is configured', async () => {
+    const res = await handleTrack(makeRequest({ event: 'pageview', path: '/' }), {});
+    expect(res.status).toBe(202);
+    expect(await readJson(res)).toEqual({ ok: true, stored: 0 });
+  });
+});

@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/stores';
+	import { afterNavigate } from '$app/navigation';
+	import { escort } from '$lib/analytics';
 
 	import '$lib/styles/bodymap.css';
 	import Header from '$lib/components/header/Header.svelte';
@@ -10,6 +12,11 @@
 	let { children } = $props();
 
 	const sourceIds = new Set<string>(SOURCE_IDS);
+
+	afterNavigate(({ to }) => {
+		if (!to) return;
+		escort('pageview', { path: to.url.pathname });
+	});
 
 	// Keep the map in sync with ?source= for every route. Effects never run
 	// during SSR, so the module-singleton store can't leak between requests.

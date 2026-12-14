@@ -1,6 +1,7 @@
 import { routeNotFound, internalError } from './utils/http';
 import { handleBodymap } from './router/bodymap';
 import { handleSources } from './router/sources';
+import { handleTrack } from './router/analytics';
 import { applyCors, type WorkerEnv } from './utils/cors';
 
 export default {
@@ -15,7 +16,9 @@ export default {
 
       let res: Response;
 
-      if (request.method === 'GET') {
+      if (request.method === 'POST' && url.pathname === '/api/v1/psychopompos') {
+        res = await handleTrack(request, env);
+      } else if (request.method === 'GET') {
         if (url.pathname === '/api/health') {
           res = Response.json({ ok: true });
         } else if (url.pathname === '/api/v1/sources') {
