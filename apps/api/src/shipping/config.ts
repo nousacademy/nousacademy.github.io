@@ -216,6 +216,15 @@ export function calculatePackage(
   };
 }
 
-export function isSandbox(env: WorkerEnv): boolean {
-  return env.SHIPPING_SANDBOX === '1' || env.SHIPPING_SANDBOX === 'true';
+function truthy(value: string | undefined): boolean {
+  const normalized = (value || '').trim().toLowerCase();
+  return normalized === '1' || normalized === 'true' || normalized === 'yes';
+}
+
+export function isSandbox(env: WorkerEnv, carrier?: 'usps' | 'ups' | 'fedex'): boolean {
+  if (truthy(env.SHIPPING_SANDBOX)) return true;
+  if (carrier === 'usps') return truthy(env.USPS_SANDBOX);
+  if (carrier === 'ups') return truthy(env.UPS_SANDBOX);
+  if (carrier === 'fedex') return truthy(env.FEDEX_SANDBOX) || Boolean((env.FEDEX_TEST_URL || '').trim());
+  return false;
 }

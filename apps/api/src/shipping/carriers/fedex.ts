@@ -36,11 +36,15 @@ async function getToken(env: CarrierContext['env'], host: string, force = false)
     client_id: clientId,
     client_secret: clientSecret
   }).toString();
-  const res = await requestJson(`${host}/oauth/token`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body
-  });
+  const res = await requestJson(
+    `${host}/oauth/token`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body
+    },
+    12_000
+  );
   if (!res.ok) throw carrierFailure('FedEx', res);
   const token = res.data?.access_token;
   if (typeof token !== 'string' || !token) {
@@ -123,7 +127,17 @@ function cheapestNetCharge(detail: any): { cents: number; currency: string } | n
 
 export async function quoteFedex(ctx: CarrierContext): Promise<RateOption[]> {
   const { env, origin, destination, pkg } = ctx;
-  const host = isSandbox(env) ? 'https://apis-sandbox.fedex.com' : 'https://apis.fedex.com';
+  const sandboxHost = (() => {
+    const raw = (env.FEDEX_TEST_URL || '').trim();
+    if (!raw) return 'https://apis-sandbox.fedex.com';
+    try {
+      const url = new URL(raw);
+      return url.protocol === 'https:' ? url.origin : 'https://apis-sandbox.fedex.com';
+    } catch {
+      return 'https://apis-sandbox.fedex.com';
+    }
+  })();
+  const host = isSandbox(env, 'fedex') ? sandboxHost : 'https://apis.fedex.com';
   const accountNumber = (env.FEDEX_ACCOUNT_NUMBER || '').trim();
 
   if (!origin.postalCode || !origin.addressLine1 || !origin.city || !origin.region) {
@@ -168,22 +182,48 @@ export async function quoteFedex(ctx: CarrierContext): Promise<RateOption[]> {
   };
 
   const send = (token: string) =>
-    requestJson(`${host}/rate/v1/rates/quotes`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-        'X-locale': 'en_US',
-        'X-customer-transaction-id': crypto.randomUUID()
+    requestJson(
+      `${host}/rate/v1/rates/quotes`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+          'X-locale': 'en_US',
+          'X-customer-transaction-id': crypto.randomUUID()
+        },
+        body: JSON.stringify(requestBody)
       },
-      body: JSON.stringify(requestBody)
-    });
+      15_000
+    );
+
+  // FedEx sandbox occasionally returns transient 503s or slow responses.
+  const sendWithRetry = async (token: string) => {
+    let lastRes: Awaited<ReturnType<typeof send>> | null = null;
+    let lastError: Error | null = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await send(token);
+        if (res.ok || res.status === 401 || ![429, 502, 503, 504].includes(res.status)) {
+          return res;
+        }
+        lastRes = res;
+        lastError = null;
+      } catch (err) {
+        lastError = err instanceof Error ? err : new Error('FedEx request failed');
+        lastRes = null;
+      }
+      if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 400));
+    }
+    if (lastRes) return lastRes;
+    throw lastError ?? new Error('FedEx request failed');
+  };
 
   let token = await getToken(env, host);
-  let res = await send(token);
+  let res = await sendWithRetry(token);
   if (res.status === 401) {
     token = await getToken(env, host, true);
-    res = await send(token);
+    res = await sendWithRetry(token);
   }
   if (!res.ok) throw carrierFailure('FedEx', res);
 

@@ -73,7 +73,7 @@ async function getToken(env: CarrierContext['env'], host: string, force = false)
 
 export async function quoteUsps(ctx: CarrierContext): Promise<RateOption[]> {
   const { env, origin, destination, pkg } = ctx;
-  const host = isSandbox(env) ? 'https://apis-tem.usps.com' : 'https://apis.usps.com';
+  const host = isSandbox(env, 'usps') ? 'https://apis-tem.usps.com' : 'https://apis.usps.com';
   const originZip = zipValue(origin);
   const destinationZip = zipValue(destination);
 
@@ -143,12 +143,23 @@ export async function quoteUsps(ctx: CarrierContext): Promise<RateOption[]> {
   }
   if (!rawRates.length && Array.isArray(data?.rates)) rawRates.push(...data.rates);
 
+  // USPS returns flat-rate envelopes/boxes alongside standard weight-based
+  // services. Prefer standard "Single-piece" rates so we don't quote a
+  // flat-rate box/envelope we don't intend to ship in.
+  const singlePiece = rawRates.filter((rate) => {
+    const description = String(rate?.description ?? '');
+    return /single[\s-]?piece/i.test(description) && !/flat\s*rate/i.test(description);
+  });
+  const usableRates = singlePiece.length ? singlePiece : rawRates;
+
   const byService = new Map<string, RateOption>();
-  for (const rate of rawRates) {
+  for (const rate of usableRates) {
     const mailClass = String(rate?.mailClass ?? rate?.fallbackClass ?? '').trim();
     const description = String(rate?.description ?? '').trim();
-    const serviceCode = mailClass || description || String(rate?.SKU ?? '');
-    const serviceName = description || humanClass(serviceCode);
+    const rawServiceCode = mailClass || description || String(rate?.SKU ?? '');
+    // Normalize USPS SKU-style service codes to their mail class when present.
+    const serviceCode = mailClass || rawServiceCode;
+    const serviceName = mailClass ? humanClass(mailClass) : description || humanClass(serviceCode);
     const price = Number(
       rate?.price ?? rate?.totalBasePrice ?? rate?.fallbackPrice ?? rate?.totalPrice
     );

@@ -23,8 +23,13 @@ export type WorkerEnv = {
 	ADMIN_SESSION_SECRET?: string;
 	// Shipping quote signing (falls back to ADMIN_SESSION_SECRET / ADMIN_PASSWORD).
 	SHIPPING_QUOTE_SECRET?: string;
-	// Set to "1" to use carrier sandbox/test endpoints (UPS CIE, FedEx sandbox, USPS TEM).
+	// Set to "1" to use all carrier sandbox/test endpoints (UPS CIE, FedEx sandbox, USPS TEM),
+	// or set a per-carrier flag below.
 	SHIPPING_SANDBOX?: string;
+	USPS_SANDBOX?: string;
+	UPS_SANDBOX?: string;
+	FEDEX_SANDBOX?: string;
+	FEDEX_TEST_URL?: string;
 	// Origin (ship-from) address used for live carrier rates.
 	SHIP_FROM_NAME?: string;
 	SHIP_FROM_LINE1?: string;

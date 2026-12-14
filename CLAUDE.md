@@ -170,7 +170,12 @@ Env configuration (Worker secrets/vars or `.dev.vars`):
   (`RETAIL` default, or `COMMERCIAL`), `USPS_ACCOUNT_NUMBER`, `USPS_ACCOUNT_TYPE`;
   `UPS_CLIENT_ID`, `UPS_CLIENT_SECRET`, `UPS_ACCOUNT_NUMBER`;
   `FEDEX_CLIENT_ID`, `FEDEX_CLIENT_SECRET`, `FEDEX_ACCOUNT_NUMBER`.
-- `SHIPPING_SANDBOX=1` switches UPS/FedEx/USPS to their sandbox/test hosts.
+- `SHIPPING_SANDBOX=1` switches all carriers to sandbox/test hosts, or set
+  per-carrier `USPS_SANDBOX=1`, `UPS_SANDBOX=1`, `FEDEX_SANDBOX=1`.
+  `FEDEX_TEST_URL` (e.g. `https://apis-sandbox.fedex.com`) also selects the FedEx
+  sandbox host. FedEx rate calls time out at 15s and retry once on transient
+  429/502/503/504 responses/timeouts (sandbox is often slow/flaky). USPS results
+  prefer standard weight-based "Single-piece" rates over flat-rate boxes/envelopes.
 - Quote signing uses `SHIPPING_QUOTE_SECRET`, falling back to `ADMIN_SESSION_SECRET`
   then `ADMIN_PASSWORD`; if none is set rates return `quoteToken: null` and checkout
   cannot place an order.
