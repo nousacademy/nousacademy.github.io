@@ -52,6 +52,8 @@ export type WorkerEnv = {
 	STRIPE_PUBLISHABLE_KEY?: string;
 	STRIPE_WEBHOOK_SECRET?: string;
 	STRIPE_API_VERSION?: string;
+	// Public site origin used for Stripe return URLs (defaults by ENVIRONMENT).
+	WEB_BASE_URL?: string;
 };
 
 function allowedOrigins(environment?: string): Set<string> {

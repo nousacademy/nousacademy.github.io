@@ -35,6 +35,15 @@ export function stripeConfigured(env: WorkerEnv): boolean {
   return Boolean(env.STRIPE_SECRET_KEY?.trim() && env.STRIPE_PUBLISHABLE_KEY?.trim());
 }
 
+/** Public site origin for Stripe redirects (dev uses the local SvelteKit server). */
+export function webBaseUrl(env: WorkerEnv): string {
+  const configured = env.WEB_BASE_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, '');
+  return env.ENVIRONMENT === 'dev'
+    ? 'http://localhost:5173'
+    : 'https://nousacademy.github.io';
+}
+
 function stripeError(res: { status: number; data: any; text: string }): StripeApiError {
   const message =
     res.data?.error?.message ||
@@ -58,7 +67,11 @@ export async function createStripeCheckoutSession(
   const params = new URLSearchParams();
   params.set('mode', 'payment');
   params.set('ui_mode', 'embedded_page');
-  params.set('redirect_on_completion', 'never');
+  params.set('redirect_on_completion', 'if_required');
+  params.set(
+    'return_url',
+    `${webBaseUrl(env)}/store/order-confirmation?session_id={CHECKOUT_SESSION_ID}`
+  );
   params.set('customer_email', order.customer.email);
   params.set('client_reference_id', order.orderNumber);
   params.set('metadata[orderId]', order.id);

@@ -90,7 +90,10 @@ describe('Stripe checkout sessions', () => {
     const params = new URLSearchParams(String(calls[0].init.body));
     expect(params.get('mode')).toBe('payment');
     expect(params.get('ui_mode')).toBe('embedded_page');
-    expect(params.get('redirect_on_completion')).toBe('never');
+    expect(params.get('redirect_on_completion')).toBe('if_required');
+    expect(params.get('return_url')).toBe(
+      'https://nousacademy.github.io/store/order-confirmation?session_id={CHECKOUT_SESSION_ID}'
+    );
     expect(params.get('customer_email')).toBe('ada@example.com');
     expect(params.get('client_reference_id')).toBe('NA-20261214-ABC123');
     expect(params.get('metadata[orderId]')).toBe('order-1');
@@ -105,6 +108,35 @@ describe('Stripe checkout sessions', () => {
     );
     expect(params.get('line_items[1][price_data][unit_amount]')).toBe('1240');
     expect(params.get('line_items[1][quantity]')).toBe('1');
+  });
+
+  it('uses the dev/local return URL in dev and honors WEB_BASE_URL', async () => {
+    let body = '';
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (_input: RequestInfo | URL, init: RequestInit = {}) => {
+        body = String(init.body);
+        return new Response(
+          JSON.stringify({
+            id: 'cs_test_dev',
+            client_secret: 'cs_test_dev_secret_abc',
+            amount_total: 7240
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } }
+        );
+      })
+    );
+    await createStripeCheckoutSession({ ...env, ENVIRONMENT: 'dev' }, order);
+    expect(new URLSearchParams(body).get('return_url')).toBe(
+      'http://localhost:5173/store/order-confirmation?session_id={CHECKOUT_SESSION_ID}'
+    );
+    await createStripeCheckoutSession(
+      { ...env, ENVIRONMENT: 'dev', WEB_BASE_URL: 'https://shop.example.com/' },
+      order
+    );
+    expect(new URLSearchParams(body).get('return_url')).toBe(
+      'https://shop.example.com/store/order-confirmation?session_id={CHECKOUT_SESSION_ID}'
+    );
   });
 
   it('rejects missing config, API errors and mismatched totals', async () => {

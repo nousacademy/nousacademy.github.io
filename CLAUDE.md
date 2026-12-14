@@ -114,7 +114,7 @@ No web framework — `src/index.ts` dispatches manually.
 | GET | `/api/v1/store/products/:slug` | Public single product (404 `not_found` if missing). |
 | POST | `/api/v1/store/shipping/rates` | Public live rate shop. Body `{ address: { name?, addressLine1, addressLine2?, city, region?, postalCode, country }, items: [{ slug, quantity }] }` validated by `ShippingRateRequestSchema`. Quotes USPS, UPS and FedEx in parallel, returns `{ rates: [{ id, carrier, carrierName, serviceCode, serviceName, amountCents, currency, transitDays, estimatedDelivery, quoteToken }], unavailable: [{ carrier, carrierName, message }], package, destination, origin }` sorted cheapest first. Each rate carries an HMAC-signed `quoteToken` (30 min) used to price orders. Invalid country/weight → `400 invalid_param`; per-carrier failures/unconfigured carriers appear in `unavailable` and do not fail the request. |
 | POST | `/api/v1/store/orders` | Direct order placement (no payment): `{ customer, notes?, items: [{ slug, variantId?, quantity }], shippingQuote? }` validated by `OrderCreateSchema`. Re-prices from the catalog, verifies sizes/stock, validates the optional signed shipping quote (must match destination postal/country and package weight), reserves variant stock, inserts `orders` + `order_items`, returns `201` with the order (`orderNumber`, subtotal, shipping, total, items). Total = subtotal + shipping. Stale stock/missing size/product → `409 conflict` with a user-facing message; invalid payload/quote → `400 invalid_param`. |
-| POST | `/api/v1/store/checkout/session` | Public embedded-payment checkout: same body as `/orders`. Validates/re-prices/reserves stock + creates a pending order, then creates a Stripe Checkout Session (`ui_mode=embedded_page`, `redirect_on_completion=never`, card only, line items = order items + shipping line) and returns `201 { clientSecret, sessionId, publishableKey, orderId, orderNumber }`. Requires `STRIPE_SECRET_KEY` + `STRIPE_PUBLISHABLE_KEY`; rolls back the pending order/stock if Stripe fails. |
+| POST | `/api/v1/store/checkout/session` | Public embedded-payment checkout: same body as `/orders`. Validates/re-prices/reserves stock + creates a pending order, then creates a Stripe Checkout Session (`ui_mode=embedded_page`, `redirect_on_completion=if_required`, card only, line items = order items + shipping line, `return_url=<web origin>/store/order-confirmation?session_id={CHECKOUT_SESSION_ID}`) and returns `201 { clientSecret, sessionId, publishableKey, orderId, orderNumber }`. Requires `STRIPE_SECRET_KEY` + `STRIPE_PUBLISHABLE_KEY`; rolls back the pending order/stock if Stripe fails. |
 | POST | `/api/v1/store/checkout/complete` | Body `{ sessionId }`. Retrieves the Stripe Checkout Session server-side, requires `status=complete` + `payment_status=paid` (else `409 conflict`), marks the order `paid` with `paid_at`/`stripe_payment_intent_id`, returns `{ order }`. |
 | POST | `/api/v1/store/stripe/webhook` | Stripe webhook endpoint. Verifies `Stripe-Signature` with `STRIPE_WEBHOOK_SECRET`; `checkout.session.completed` / `async_payment_succeeded` (paid) marks order paid; `checkout.session.expired` cancels a pending order and restores variant stock. `503` if webhook secret unset. |
 | GET | `/api/v1/store/images/:id` | Serves uploaded image bytes from D1 with `content-type` and immutable cache headers. |
@@ -152,14 +152,18 @@ status default `pending`, line items with name/size/unit price snapshot). Migrat
 (compensating rollback on failure) and stores the order. Payments use **Stripe Embedded
 Checkout** (`apps/api/src/store/stripe.ts`): a pending order + stock reservation is
 created first, then a Checkout Session (`ui_mode=embedded_page`, card only,
-`redirect_on_completion=never`, `Stripe-Version` defaults to `2026-11-18.endive` or
-`STRIPE_API_VERSION`); the browser mounts it via Stripe.js
-`stripe.createEmbeddedCheckoutPage` on the same checkout page. On completion the client
-calls `/checkout/complete` (server verifies the session with Stripe and marks the order
-`paid`); the webhook handles `checkout.session.completed`/expired for reliability. Env:
-`STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, optional `STRIPE_WEBHOOK_SECRET` (webhook
-signing) and `STRIPE_API_VERSION`. If Stripe keys are unset, `/checkout/session` returns
-`503 service_unavailable` and the payment section shows that message. Uploaded images are stored
+`redirect_on_completion=if_required`, `return_url=<web base>/store/order-confirmation?session_id={CHECKOUT_SESSION_ID}`,
+`Stripe-Version` defaults to `2026-11-18.endive` or `STRIPE_API_VERSION`); the browser
+mounts it via Stripe.js `stripe.createEmbeddedCheckoutPage` on the same checkout page.
+`webBaseUrl(env)` uses `WEB_BASE_URL` if set, else `http://localhost:5173` when
+`ENVIRONMENT=dev`, else `https://nousacademy.github.io`. On completion the client
+navigates to `/store/order-confirmation?session_id=...`; that page calls
+`/checkout/complete` (server verifies the session with Stripe and marks the order
+`paid`) and renders full order details. The webhook handles
+`checkout.session.completed`/expired for reliability. Env: `STRIPE_SECRET_KEY`,
+`STRIPE_PUBLISHABLE_KEY`, optional `STRIPE_WEBHOOK_SECRET` (webhook signing),
+`STRIPE_API_VERSION`, `WEB_BASE_URL`. If Stripe keys are unset, `/checkout/session`
+returns `503 service_unavailable` and the payment section shows that message. Uploaded images are stored
 as base64 in `store_images.data_base64`; seeded rows use `static_path` instead. Admin
 routes require `Authorization: Bearer <token>` from `POST /api/v1/admin/login`; the
 token is HMAC-SHA256 signed (`ADMIN_SESSION_SECRET` or `ADMIN_PASSWORD`) and expires in
@@ -395,11 +399,18 @@ importing other `.svelte`-shipping packages.
     creates the pending order + Stripe Checkout Session and `lib/store/stripe.ts` loads
     `https://js.stripe.com/v3/` and mounts Embedded Checkout via
     `stripe.createEmbeddedCheckoutPage` (fallback `initEmbeddedCheckout`) with the returned
-    client secret. `onComplete` destroys the instance, calls `/checkout/complete` (3 attempts)
-    and replaces the page with the **Payment confirmed** summary (subtotal, shipping,
-    total), clearing cart + draft. Errors show Try payment again / Confirm payment; mounted
-    checkout reuses the same pending session on retry. The floating cart widget is hidden
+    client secret. `onComplete` destroys the instance and navigates to
+    `/store/order-confirmation?session_id=...`; redirect-based flows also return to that
+    URL via Stripe's `return_url`. Errors show Try payment again; a retry reuses the same
+    pending Checkout Session when it already exists. The floating cart widget is hidden
     on `/store/checkout*`.
+- `/store/order-confirmation` (`src/routes/store/order-confirmation/+page.svelte`) —
+  prerendered Stripe callback/confirmation page. Reads `session_id` from the query
+  string on mount, calls `POST /api/v1/store/checkout/complete`, clears cart + draft on
+  success and shows **Payment confirmed** with order number, paid badge/timestamp,
+  items, subtotal, shipping method/cost, total, shipping address, notes and contact
+  details. Missing session or API error shows a message with Try again (when a session
+  id exists) / Back to checkout / Back to store.
 - `/admin` (`src/routes/admin/+page.svelte`) — admin sign-in form (password →
   `POST /api/v1/admin/login`, token kept in `sessionStorage`, noindex). Not linked in
   the sidebar.
