@@ -6,7 +6,7 @@
     "scripts": {
         "dev": "wrangler dev --env dev --port 8787",
         "dev:remote": "wrangler dev --remote --env dev --port 8787",
-        "deploy": "wrangler deploy",
+        "deploy": "wrangler deploy --env=",
         "test": "vitest run",
         "test:watch": "vitest",
         "test:unit": "vitest run tests/unit",
@@ -14,7 +14,7 @@
     },
     "devDependencies": {
         "vitest": "^2.1.0",
-        "wrangler": "3.78.9"
+        "wrangler": "^4.173.1"
     },
     "dependencies": {
         "zod": "^4.3.6"

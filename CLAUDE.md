@@ -76,7 +76,7 @@ apps/
 
 ## apps/api — Cloudflare Worker
 
-**Stack:** Cloudflare Workers, Wrangler 3.78.9, TypeScript ESM, Zod 4, Vitest 2.
+**Stack:** Cloudflare Workers, Wrangler 4.173.1, TypeScript ESM, Zod 4, Vitest 2.
 No web framework — `src/index.ts` dispatches manually.
 
 ### Endpoints
@@ -404,10 +404,6 @@ Terminal 1 — API:
 ```sh
 cd apps/api
 npm ci
-# npm ci may install workerd's platform package nested where wrangler can't see it:
-#   Error: The package "@cloudflare/workerd-darwin-arm64" could not be found
-# Fix (macOS arm64; adjust for platform/version) without touching the lockfile:
-npm install --no-save --no-package-lock @cloudflare/workerd-darwin-arm64@1.20240909.0
 npm run dev                     # http://localhost:8787
 ```
 
