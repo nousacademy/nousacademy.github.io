@@ -63,6 +63,20 @@
 				<span class="email">{order.customer.email}</span> with shipping updates.
 			</p>
 
+			<div class="hermes-card">
+				<div class="hermes-art">
+					<img src="/img/hermes.jpeg" alt="Hermes, messenger of the gods" />
+				</div>
+				<div class="hermes-copy">
+					<p class="hermes-eyebrow">Order in motion</p>
+					<h2>Hermes is working on your order now.</h2>
+					<p>
+						The messenger has been dispatched and your order is being prepared. We&apos;ll send
+						tracking details to <strong>{order.customer.email}</strong> as soon as it&apos;s on its way.
+					</p>
+				</div>
+			</div>
+
 			<div class="success-card">
 				<div class="success-section">
 					<div class="section-head">
@@ -210,6 +224,62 @@
 	.success-lead .email {
 		font-weight: 500;
 		color: #1d1a16;
+	}
+
+	.hermes-card {
+		display: grid;
+		grid-template-columns: 168px minmax(0, 1fr);
+		gap: 20px;
+		align-items: center;
+		margin-bottom: 22px;
+		padding: 20px;
+		border: 1px solid #e8e4dd;
+		border-radius: 16px;
+		background: #fff;
+		box-shadow: 0 10px 28px rgba(40, 32, 20, 0.08);
+	}
+
+	.hermes-art {
+		border-radius: 12px;
+		overflow: hidden;
+		border: 1px solid #f0ece4;
+		background: #fff;
+	}
+
+	.hermes-art img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 3 / 4;
+		object-fit: cover;
+	}
+
+	.hermes-copy h2 {
+		margin: 0 0 8px;
+		font-size: 1.2rem;
+		font-weight: 500;
+		line-height: 1.3;
+	}
+
+	.hermes-copy p {
+		margin: 0;
+		font-size: 0.88rem;
+		line-height: 1.55;
+		color: #3d3832;
+	}
+
+	.hermes-copy strong {
+		font-weight: 500;
+		color: #1d1a16;
+	}
+
+	.hermes-eyebrow {
+		margin: 0 0 6px;
+		font-size: 0.68rem;
+		font-weight: 500;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: #5e35b1;
 	}
 
 	.success-card {
@@ -397,6 +467,16 @@
 		.success-card,
 		.state-card {
 			padding: 18px;
+		}
+
+		.hermes-card {
+			grid-template-columns: 112px minmax(0, 1fr);
+			gap: 14px;
+			padding: 16px;
+		}
+
+		.hermes-copy h2 {
+			font-size: 1.05rem;
 		}
 	}
 </style>
