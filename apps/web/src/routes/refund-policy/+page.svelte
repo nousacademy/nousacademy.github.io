@@ -96,14 +96,6 @@
 		color: #3d3832;
 	}
 
-	.policy-art {
-		border-radius: 16px;
-		overflow: hidden;
-		border: 1px solid #e8e4dd;
-		background: #fff;
-		box-shadow: 0 10px 28px rgba(40, 32, 20, 0.08);
-	}
-
 	.policy-art img {
 		display: block;
 		width: 100%;
