@@ -89,6 +89,36 @@ describe('store schemas', () => {
     expect(ProductCreateSchema.safeParse({ ...base, salePriceCents: -1 }).success).toBe(false);
   });
 
+  it('validates size variants and stock', () => {
+    const parsed = ProductCreateSchema.safeParse(base);
+    expect(parsed.success && parsed.data.variants).toEqual([]);
+    expect(
+      ProductCreateSchema.safeParse({
+        ...base,
+        variants: [
+          { label: 'Medium', stock: 5 },
+          { label: 'Large', stock: 0 }
+        ]
+      }).success
+    ).toBe(true);
+    expect(
+      ProductCreateSchema.safeParse({ ...base, variants: [{ label: 'Medium', stock: -1 }] })
+        .success
+    ).toBe(false);
+    expect(
+      ProductCreateSchema.safeParse({
+        ...base,
+        variants: [
+          { label: 'Medium', stock: 1 },
+          { label: 'medium', stock: 2 }
+        ]
+      }).success
+    ).toBe(false);
+    expect(
+      ProductCreateSchema.safeParse({ ...base, variants: [{ label: '', stock: 1 }] }).success
+    ).toBe(false);
+  });
+
   it('validates image uploads', () => {
     const ok = ImageUploadSchema.safeParse({
       dataBase64: 'aGVsbG8gd29ybGQh',

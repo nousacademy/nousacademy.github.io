@@ -12,6 +12,12 @@ export const ProductDetailSchema = z.object({
   value: z.string().trim().min(1).max(400)
 });
 
+export const ProductVariantInputSchema = z.object({
+  id: z.string().trim().min(1).max(64).optional(),
+  label: z.string().trim().min(1).max(40),
+  stock: z.number().int().min(0).max(100000)
+});
+
 export const StorySectionSchema = z.object({
   heading: z.string().trim().min(1).max(140),
   paragraphs: z
@@ -29,11 +35,16 @@ const ProductFieldsSchema = z.object({
   salePriceCents: z.number().int().min(0).max(100_000_000).nullable().default(null),
   lead: z.string().trim().max(1500).default(''),
   details: z.array(ProductDetailSchema).max(30).default([]),
-  story: z.array(StorySectionSchema).max(30).default([])
+  story: z.array(StorySectionSchema).max(30).default([]),
+  variants: z.array(ProductVariantInputSchema).max(30).default([])
 });
 
-function refineSalePrice(
-  value: { priceCents: number; salePriceCents?: number | null },
+function refineProduct(
+  value: {
+    priceCents: number;
+    salePriceCents?: number | null;
+    variants?: { label: string }[];
+  },
   ctx: z.RefinementCtx
 ) {
   if (
@@ -47,12 +58,26 @@ function refineSalePrice(
       message: 'Sale price must be lower than the original price'
     });
   }
+  if (value.variants) {
+    const seen = new Set<string>();
+    value.variants.forEach((variant, index) => {
+      const key = variant.label.toLowerCase();
+      if (seen.has(key)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['variants', index, 'label'],
+          message: 'Size labels must be unique'
+        });
+      }
+      seen.add(key);
+    });
+  }
 }
 
-export const ProductCreateSchema = ProductFieldsSchema.superRefine(refineSalePrice);
+export const ProductCreateSchema = ProductFieldsSchema.superRefine(refineProduct);
 
 export const ProductUpdateSchema = ProductFieldsSchema.omit({ slug: true }).superRefine(
-  refineSalePrice
+  refineProduct
 );
 
 export const LoginSchema = z.object({

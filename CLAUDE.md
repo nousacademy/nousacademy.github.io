@@ -48,7 +48,8 @@ apps/
 │   │   │                    (back-view entities combined with their front dataset)
 │   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
 │   ├── migrations/          0001_create_events.sql, 0002_add_visitor_session.sql (analytics);
-│   │                        0003_create_store.sql, 0004_seed_store.sql, 0005_add_sale_price.sql (catalog)
+│   │                        0003_create_store.sql, 0004_seed_store.sql, 0005_add_sale_price.sql,
+│   │                        0006_create_variants.sql (catalog)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
 │   ├── tsconfig.json        typecheck; includes src + ../shared
@@ -123,7 +124,11 @@ Product data lives in D1 (same `ANALYTICS_DB` binding): `products` + `store_imag
 (migration 0003, seeded with the original two items by 0004). Pricing: `priceCents` is
 the regular/original price and `salePriceCents` (nullable, migration 0005) an optional
 discount that must be lower than it; storefronts show the sale price with the original
-struck through, or just the regular price when no sale is set. Uploaded images are stored
+struck through, or just the regular price when no sale is set. Sizes/stock live in
+`product_variants` (migration 0006: id, product_slug, label, stock, position); product
+create/update payloads carry a `variants` array (ids kept for existing rows, new rows
+get UUIDs, omitted ids are deleted; labels must be unique). Products with no variants
+remain single-option items with no stock cap. Uploaded images are stored
 as base64 in `store_images.data_base64`; seeded rows use `static_path` instead. Admin
 routes require `Authorization: Bearer <token>` from `POST /api/v1/admin/login`; the
 token is HMAC-SHA256 signed (`ADMIN_SESSION_SECRET` or `ADMIN_PASSWORD`) and expires in
@@ -204,7 +209,7 @@ value.
   `npx wrangler d1 create bodymap-analytics-dev`; then apply
   `migrations/0001_create_events.sql` with
   `npx wrangler d1 migrations apply ANALYTICS_DB --remote [--env dev]`
-  (`--local` for local dev). Deploys do not run migrations; currently 0001–0005
+  (`--local` for local dev). Deploys do not run migrations; currently 0001–0006
   exist.
 - The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
   uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.
@@ -311,10 +316,10 @@ importing other `.svelte`-shipping packages.
 - `/admin/dashboard` (`src/routes/admin/dashboard/+page.svelte`) — client-guarded
   dashboard with Overview (analytics summary cards, events-per-day bar chart, breakdown
   rows, recent events table, 7/30/90/all window) and Products (list, create/edit/delete
-  form, story/details textareas, image upload with client-side canvas compression to
-  ≤1200px JPEG, remove, and make default — the first image in position order is the
-  storefront cover/gallery default). 401 responses clear the token and return to
-  `/admin`.
+  form, story/details textareas, sizes & stock rows (label + stock, add/remove),
+  image upload with client-side canvas compression to ≤1200px JPEG, remove, and make
+  default — the first image in position order is the storefront cover/gallery default).
+  401 responses clear the token and return to `/admin`.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,
@@ -387,8 +392,10 @@ used by the admin dashboard; add a token check before exposing anything sensitiv
 
 `lib/store/cart.ts` holds a `svelte/store` cart persisted to `localStorage`
 (`nous_cart_v1`; `initCart()` loads it on mount and subscribes saves). Items snapshot
-slug, name, effective price (`salePriceCents ?? priceCents`), cover image and quantity
-(1–99). The product detail page has an **Add to cart** button; `CartWidget.svelte`
+slug, name, effective price (`salePriceCents ?? priceCents`), cover image, optional
+size variant (`variantId`/`variantLabel`) and a stock snapshot, and quantity. Lines are
+keyed by `slug` or `slug::variantId`, quantities are capped at the stock snapshot (or 99
+when there is no variant), and the cart widget shows the size and available stock. The product detail page has an **Add to cart** button; `CartWidget.svelte`
 (rendered in `+layout.svelte`, hidden on `/admin`) draws a fixed bottom-right cart
 button with a count badge and opens a bits-ui `Dialog` slide-over with quantities,
 remove, subtotal and the "checkout coming soon" note. No checkout exists yet.

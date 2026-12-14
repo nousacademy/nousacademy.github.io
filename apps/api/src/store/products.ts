@@ -21,6 +21,16 @@ type ImageRow = {
   static_path: string | null;
 };
 
+type VariantRow = {
+  id: string;
+  product_slug: string;
+  label: string;
+  stock: number;
+  position: number;
+};
+
+export type ProductVariantJson = { id: string; label: string; stock: number };
+
 export type ProductImageJson = { id: string; url: string; alt: string };
 
 export type ProductJson = {
@@ -32,6 +42,7 @@ export type ProductJson = {
   details: { label: string; value: string }[];
   story: { heading: string; paragraphs: string[] }[];
   images: ProductImageJson[];
+  variants: ProductVariantJson[];
   createdAt: string;
   updatedAt: string;
 };
@@ -52,7 +63,11 @@ function imageToJson(row: ImageRow): ProductImageJson {
   };
 }
 
-function toProduct(row: ProductRow, images: ImageRow[]): ProductJson {
+function toProduct(
+  row: ProductRow,
+  images: ImageRow[],
+  variants: VariantRow[]
+): ProductJson {
   return {
     slug: row.slug,
     name: row.name,
@@ -62,6 +77,11 @@ function toProduct(row: ProductRow, images: ImageRow[]): ProductJson {
     details: parseJson(row.details_json, []),
     story: parseJson(row.story_json, []),
     images: images.map(imageToJson),
+    variants: variants.map((variant) => ({
+      id: variant.id,
+      label: variant.label,
+      stock: variant.stock
+    })),
     createdAt: row.created_at,
     updatedAt: row.updated_at
   };
@@ -80,13 +100,30 @@ export async function listProducts(db: D1Database): Promise<ProductJson[]> {
         .all<ImageRow>()
     ).results ?? [];
 
+  const variants =
+    (
+      await db
+        .prepare(
+          'SELECT id, product_slug, label, stock, position FROM product_variants ORDER BY product_slug, position ASC, created_at ASC'
+        )
+        .all<VariantRow>()
+    ).results ?? [];
+
   const bySlug = new Map<string, ImageRow[]>();
   for (const image of images) {
     const list = bySlug.get(image.product_slug) ?? [];
     list.push(image);
     bySlug.set(image.product_slug, list);
   }
-  return rows.map((row) => toProduct(row, bySlug.get(row.slug) ?? []));
+  const variantsBySlug = new Map<string, VariantRow[]>();
+  for (const variant of variants) {
+    const list = variantsBySlug.get(variant.product_slug) ?? [];
+    list.push(variant);
+    variantsBySlug.set(variant.product_slug, list);
+  }
+  return rows.map((row) =>
+    toProduct(row, bySlug.get(row.slug) ?? [], variantsBySlug.get(row.slug) ?? [])
+  );
 }
 
 export async function getProduct(db: D1Database, slug: string): Promise<ProductJson | null> {
@@ -104,7 +141,16 @@ export async function getProduct(db: D1Database, slug: string): Promise<ProductJ
         .bind(slug)
         .all<ImageRow>()
     ).results ?? [];
-  return toProduct(row, images);
+  const variants =
+    (
+      await db
+        .prepare(
+          'SELECT id, product_slug, label, stock, position FROM product_variants WHERE product_slug = ? ORDER BY position ASC, created_at ASC, id ASC'
+        )
+        .bind(slug)
+        .all<VariantRow>()
+    ).results ?? [];
+  return toProduct(row, images, variants);
 }
 
 export async function productExists(db: D1Database, slug: string): Promise<boolean> {
@@ -113,6 +159,51 @@ export async function productExists(db: D1Database, slug: string): Promise<boole
     .bind(slug)
     .first<{ ok: number }>();
   return !!row;
+}
+
+type VariantInput = { id?: string; label: string; stock: number };
+
+async function syncVariants(
+  db: D1Database,
+  slug: string,
+  variants: VariantInput[]
+): Promise<void> {
+  const existing =
+    (
+      await db
+        .prepare('SELECT id FROM product_variants WHERE product_slug = ?')
+        .bind(slug)
+        .all<{ id: string }>()
+    ).results ?? [];
+  const existingIds = new Set(existing.map((row) => row.id));
+  const keep = new Set<string>();
+  const now = new Date().toISOString();
+  for (let index = 0; index < variants.length; index++) {
+    const variant = variants[index];
+    if (variant.id && existingIds.has(variant.id)) {
+      keep.add(variant.id);
+      await db
+        .prepare(
+          'UPDATE product_variants SET label = ?, stock = ?, position = ? WHERE id = ? AND product_slug = ?'
+        )
+        .bind(variant.label, variant.stock, index, variant.id, slug)
+        .run();
+    } else {
+      const id = crypto.randomUUID();
+      keep.add(id);
+      await db
+        .prepare(
+          'INSERT INTO product_variants (id, product_slug, label, stock, position, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+        )
+        .bind(id, slug, variant.label, variant.stock, index, now)
+        .run();
+    }
+  }
+  for (const id of existingIds) {
+    if (!keep.has(id)) {
+      await db.prepare('DELETE FROM product_variants WHERE id = ?').bind(id).run();
+    }
+  }
 }
 
 export async function createProduct(
@@ -137,6 +228,7 @@ export async function createProduct(
       now
     )
     .run();
+  await syncVariants(db, input.slug, input.variants);
   return getProduct(db, input.slug);
 }
 
@@ -162,12 +254,14 @@ export async function updateProduct(
       slug
     )
     .run();
+  await syncVariants(db, slug, input.variants);
   return getProduct(db, slug);
 }
 
 export async function deleteProduct(db: D1Database, slug: string): Promise<boolean> {
   if (!(await productExists(db, slug))) return false;
   await db.prepare('DELETE FROM store_images WHERE product_slug = ?').bind(slug).run();
+  await db.prepare('DELETE FROM product_variants WHERE product_slug = ?').bind(slug).run();
   await db.prepare('DELETE FROM products WHERE slug = ?').bind(slug).run();
   return true;
 }

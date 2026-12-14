@@ -65,7 +65,7 @@
 					</a>
 				{:else}
 					<ul class="cart-items">
-						{#each $cart as item (item.slug)}
+						{#each $cart as item (item.key)}
 							<li class="cart-item">
 								<div class="cart-thumb">
 									{#if item.image}
@@ -80,12 +80,15 @@
 									>
 										{item.name}
 									</a>
+									{#if item.variantLabel}
+										<span class="cart-item-variant">Size: {item.variantLabel}</span>
+									{/if}
 									<span class="cart-item-price">{formatPrice(item.priceCents)}</span>
 									<div class="cart-qty">
 										<button
 											type="button"
 											aria-label={`Decrease quantity of ${item.name}`}
-											on:click={() => setQuantity(item.slug, item.quantity - 1)}
+											on:click={() => setQuantity(item.key, item.quantity - 1)}
 										>
 											−
 										</button>
@@ -93,11 +96,15 @@
 										<button
 											type="button"
 											aria-label={`Increase quantity of ${item.name}`}
-											on:click={() => setQuantity(item.slug, item.quantity + 1)}
+											disabled={item.stock !== null && item.quantity >= item.stock}
+											on:click={() => setQuantity(item.key, item.quantity + 1)}
 										>
 											+
 										</button>
 									</div>
+									{#if item.stock !== null}
+										<span class="cart-item-stock">{item.stock} available</span>
+									{/if}
 								</div>
 								<div class="cart-item-end">
 									<span class="cart-line-total">
@@ -106,7 +113,7 @@
 									<button
 										class="cart-remove"
 										type="button"
-										on:click={() => removeFromCart(item.slug)}
+										on:click={() => removeFromCart(item.key)}
 									>
 										Remove
 									</button>
@@ -313,8 +320,18 @@
 		text-decoration: underline;
 	}
 
+	:global(.cart-item-variant) {
+		font-size: 0.78rem;
+		color: #5e35b1;
+	}
+
 	:global(.cart-item-price) {
 		font-size: 0.8rem;
+		color: #8a8178;
+	}
+
+	:global(.cart-item-stock) {
+		font-size: 0.7rem;
 		color: #8a8178;
 	}
 
@@ -343,6 +360,11 @@
 
 	:global(.cart-qty button:hover) {
 		background: #f4f1ea;
+	}
+
+	:global(.cart-qty button:disabled) {
+		opacity: 0.4;
+		cursor: default;
 	}
 
 	:global(.cart-qty-value) {

@@ -12,21 +12,72 @@
 	let lastTracked = '';
 	let added = false;
 	let addedTimer: ReturnType<typeof setTimeout> | undefined;
+	let selectedVariantId: string | null = null;
+	let quantity = 1;
+
+	$: slug = $page.params.slug ?? '';
+	$: variants = product?.variants ?? [];
+	$: selectedVariant = variants.find((variant) => variant.id === selectedVariantId) ?? null;
+	$: maxQuantity = variants.length > 0 ? Math.max(0, selectedVariant?.stock ?? 0) : 99;
+	$: canAdd =
+		!!product &&
+		quantity >= 1 &&
+		(variants.length === 0 ||
+			(selectedVariant !== null && selectedVariant.stock > 0 && quantity <= selectedVariant.stock));
+
+	function selectVariant(id: string) {
+		selectedVariantId = id;
+		const variant = product?.variants.find((entry) => entry.id === id);
+		if (!variant || variant.stock <= 0) {
+			quantity = 1;
+		} else if (quantity > variant.stock) {
+			quantity = variant.stock;
+		}
+	}
+
+	function setQty(next: number) {
+		if (!Number.isFinite(next)) {
+			quantity = 1;
+			return;
+		}
+		const max = Math.max(1, maxQuantity);
+		quantity = Math.max(1, Math.min(max, Math.round(next)));
+	}
 
 	function onAddToCart() {
-		if (!product) return;
-		addToCart({
-			slug: product.slug,
-			name: product.name,
-			priceCents: product.salePriceCents ?? product.priceCents,
-			image: product.images[0]?.url ?? null
-		});
+		if (!product || !canAdd) return;
+		if (variants.length > 0) {
+			if (!selectedVariant || selectedVariant.stock <= 0) return;
+			addToCart(
+				{
+					slug: product.slug,
+					variantId: selectedVariant.id,
+					variantLabel: selectedVariant.label,
+					name: product.name,
+					priceCents: product.salePriceCents ?? product.priceCents,
+					image: product.images[0]?.url ?? null,
+					stock: selectedVariant.stock
+				},
+				quantity
+			);
+		} else {
+			addToCart(
+				{
+					slug: product.slug,
+					variantId: null,
+					variantLabel: null,
+					name: product.name,
+					priceCents: product.salePriceCents ?? product.priceCents,
+					image: product.images[0]?.url ?? null,
+					stock: null
+				},
+				quantity
+			);
+		}
 		added = true;
 		clearTimeout(addedTimer);
 		addedTimer = setTimeout(() => (added = false), 1800);
 	}
-
-	$: slug = $page.params.slug ?? '';
 
 	async function loadProduct(slugValue: string) {
 		loading = true;
@@ -39,6 +90,10 @@
 				return;
 			}
 			product = found;
+			const firstAvailable =
+				found.variants.find((variant) => variant.stock > 0) ?? found.variants[0] ?? null;
+			selectedVariantId = firstAvailable ? firstAvailable.id : null;
+			quantity = 1;
 			if (lastTracked !== slugValue) {
 				lastTracked = slugValue;
 				escort('product_view', {
@@ -102,8 +157,73 @@
 					</dl>
 				{/if}
 
-				<button class="add-to-cart" type="button" on:click={onAddToCart}>
-					{added ? 'Added to cart ✓' : 'Add to cart'}
+				<div class="options">
+					{#if variants.length}
+						<div class="option">
+							<span class="option-label" id="size-label">Size</span>
+							<div class="size-options" role="group" aria-labelledby="size-label">
+								{#each variants as variant (variant.id)}
+									<button
+										type="button"
+										class="size-option"
+										class:is-selected={variant.id === selectedVariantId}
+										disabled={variant.stock === 0}
+										aria-pressed={variant.id === selectedVariantId}
+										on:click={() => selectVariant(variant.id)}
+									>
+										{variant.label}
+										{#if variant.stock === 0}
+											<span class="size-soldout">Sold out</span>
+										{/if}
+									</button>
+								{/each}
+							</div>
+							{#if selectedVariant && selectedVariant.stock > 0}
+								<span class="stock-note">{selectedVariant.stock} in stock</span>
+							{:else}
+								<span class="stock-note stock-note--out">Out of stock</span>
+							{/if}
+						</div>
+					{/if}
+
+					<div class="option">
+						<label class="option-label" for="product-quantity">Quantity</label>
+						<div class="quantity">
+							<button
+								type="button"
+								aria-label="Decrease quantity"
+								disabled={quantity <= 1 || (variants.length > 0 && maxQuantity === 0)}
+								on:click={() => setQty(quantity - 1)}
+							>
+								−
+							</button>
+							<input
+								id="product-quantity"
+								type="number"
+								min="1"
+								max={Math.max(1, maxQuantity)}
+								value={quantity}
+								disabled={variants.length > 0 && maxQuantity === 0}
+								on:input={(event) => setQty(Number((event.target as HTMLInputElement).value))}
+							/>
+							<button
+								type="button"
+								aria-label="Increase quantity"
+								disabled={quantity >= Math.max(1, maxQuantity)}
+								on:click={() => setQty(quantity + 1)}
+							>
+								+
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<button class="add-to-cart" type="button" disabled={!canAdd} on:click={onAddToCart}>
+					{added
+						? 'Added to cart ✓'
+						: variants.length > 0 && maxQuantity === 0
+							? 'Sold out'
+							: 'Add to cart'}
 				</button>
 
 				<p class="note">Online checkout coming soon.</p>
@@ -237,6 +357,123 @@
 		color: #3d3832;
 	}
 
+	.options {
+		margin-top: 20px;
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.option {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.option-label {
+		font-size: 0.78rem;
+		font-weight: 500;
+		color: #3d3832;
+	}
+
+	.size-options {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.size-option {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 8px 14px;
+		border: 1px solid #ddd6ca;
+		border-radius: 999px;
+		background: #fff;
+		font: inherit;
+		font-size: 0.85rem;
+		color: #1d1a16;
+		cursor: pointer;
+	}
+
+	.size-option:hover:not(:disabled) {
+		border-color: #1d1a16;
+	}
+
+	.size-option.is-selected {
+		background: #1d1a16;
+		border-color: #1d1a16;
+		color: #fff;
+	}
+
+	.size-option:disabled {
+		opacity: 0.5;
+		cursor: default;
+		text-decoration: line-through;
+	}
+
+	.size-soldout {
+		font-size: 0.7rem;
+		opacity: 0.85;
+	}
+
+	.stock-note {
+		font-size: 0.75rem;
+		color: #8a8178;
+	}
+
+	.stock-note--out {
+		color: #a5281b;
+	}
+
+	.quantity {
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		border: 1px solid #ddd6ca;
+		border-radius: 8px;
+		overflow: hidden;
+	}
+
+	.quantity button {
+		width: 34px;
+		height: 34px;
+		border: none;
+		background: #fff;
+		font: inherit;
+		font-size: 1rem;
+		color: #1d1a16;
+		cursor: pointer;
+	}
+
+	.quantity button:hover:not(:disabled) {
+		background: #f4f1ea;
+	}
+
+	.quantity button:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	.quantity input {
+		width: 46px;
+		height: 34px;
+		box-sizing: border-box;
+		border: none;
+		border-left: 1px solid #ece6dc;
+		border-right: 1px solid #ece6dc;
+		text-align: center;
+		font: inherit;
+		font-size: 0.9rem;
+		color: #1d1a16;
+	}
+
+	.quantity input::-webkit-outer-spin-button,
+	.quantity input::-webkit-inner-spin-button {
+		-webkit-appearance: none;
+		margin: 0;
+	}
+
 	.add-to-cart {
 		margin-top: 22px;
 		padding: 11px 20px;
@@ -251,10 +488,15 @@
 		transition: background 140ms ease;
 	}
 
-	.add-to-cart:hover,
+	.add-to-cart:hover:not(:disabled),
 	.add-to-cart:focus-visible {
 		background: #5e35b1;
 		outline: none;
+	}
+
+	.add-to-cart:disabled {
+		opacity: 0.45;
+		cursor: default;
 	}
 
 	.note {

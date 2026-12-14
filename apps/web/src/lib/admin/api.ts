@@ -42,6 +42,8 @@ export async function adminListProducts(): Promise<Product[]> {
 	return data.products ?? [];
 }
 
+export type ProductVariantPayload = { id?: string; label: string; stock: number };
+
 export type ProductPayload = {
 	slug: string;
 	name: string;
@@ -50,6 +52,7 @@ export type ProductPayload = {
 	lead: string;
 	details: { label: string; value: string }[];
 	story: { heading: string; paragraphs: string[] }[];
+	variants: ProductVariantPayload[];
 };
 
 export async function adminCreateProduct(payload: ProductPayload): Promise<Product> {

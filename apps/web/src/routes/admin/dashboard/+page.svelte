@@ -50,6 +50,7 @@
 	let fStory = '';
 	let fSlugEdited = false;
 	let fImages: ProductImage[] = [];
+	let fVariants: { id?: string; label: string; stock: string | number | null }[] = [];
 	let formError = '';
 	let saving = false;
 	let uploading = false;
@@ -137,6 +138,22 @@
 		return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
 	}
 
+	function variantsToForm(variants: Product['variants']) {
+		return variants.map((variant) => ({
+			id: variant.id,
+			label: variant.label,
+			stock: String(variant.stock)
+		}));
+	}
+
+	function addVariant() {
+		fVariants = [...fVariants, { label: '', stock: '' }];
+	}
+
+	function removeVariant(index: number) {
+		fVariants = fVariants.filter((_, i) => i !== index);
+	}
+
 	function priceLabel(product: { priceCents: number; salePriceCents: number | null }): string {
 		return product.salePriceCents !== null
 			? `${formatPrice(product.salePriceCents)} (was ${formatPrice(product.priceCents)})`
@@ -220,6 +237,7 @@
 		fStory = '';
 		fSlugEdited = false;
 		fImages = [];
+		fVariants = [];
 		resetMessages();
 	}
 
@@ -236,6 +254,7 @@
 		fStory = storyToText(product.story);
 		fSlugEdited = true;
 		fImages = product.images;
+		fVariants = variantsToForm(product.variants);
 		resetMessages();
 	}
 
@@ -277,6 +296,27 @@
 			formError = 'Slug must use lowercase letters, numbers and hyphens.';
 			return;
 		}
+		const variants: { id?: string; label: string; stock: number }[] = [];
+		const seenLabels = new Set<string>();
+		for (const variant of fVariants) {
+			const label = variant.label.trim();
+			if (!label) {
+				formError = 'Each size needs a label.';
+				return;
+			}
+			if (seenLabels.has(label.toLowerCase())) {
+				formError = 'Size labels must be unique.';
+				return;
+			}
+			seenLabels.add(label.toLowerCase());
+			const stockStr = String(variant.stock ?? '').trim();
+			const stock = Number(stockStr);
+			if (stockStr === '' || !Number.isInteger(stock) || stock < 0) {
+				formError = `Enter a whole-number stock for "${label}".`;
+				return;
+			}
+			variants.push(variant.id ? { id: variant.id, label, stock } : { label, stock });
+		}
 		try {
 			const details = parseDetails(fDetails);
 			const story = parseStory(fStory);
@@ -286,7 +326,8 @@
 				salePriceCents,
 				lead: fLead.trim(),
 				details,
-				story
+				story,
+				variants
 			};
 			saving = true;
 			if (isNewProduct) {
@@ -295,6 +336,7 @@
 				isNewProduct = false;
 				editingSlug = created.slug;
 				fImages = created.images;
+				fVariants = variantsToForm(created.variants);
 				fPrice = priceToInput(created.priceCents);
 				fSalePrice = created.salePriceCents !== null ? priceToInput(created.salePriceCents) : '';
 				fSlugEdited = true;
@@ -303,6 +345,7 @@
 				const updated = await adminUpdateProduct(editingSlug, payload);
 				products = products.map((product) => (product.slug === updated.slug ? updated : product));
 				fImages = updated.images;
+				fVariants = variantsToForm(updated.variants);
 				fPrice = priceToInput(updated.priceCents);
 				fSalePrice = updated.salePriceCents !== null ? priceToInput(updated.salePriceCents) : '';
 				saveMessage = 'Changes saved.';
@@ -680,7 +723,10 @@
 								<div class="product-meta">
 									<strong>{product.name}</strong>
 									<span class="muted small">
-										/store/{product.slug} · {priceLabel(product)}
+										/store/{product.slug} · {priceLabel(product)}{#if product.variants.length}
+											· {product.variants.length} size{product.variants.length === 1
+												? ''
+												: 's'}{/if}
 									</span>
 								</div>
 								<button
@@ -751,6 +797,39 @@
 								<span>Story — use &quot;## Heading&quot; and blank lines between paragraphs</span>
 								<textarea rows="10" bind:value={fStory}></textarea>
 							</label>
+						</div>
+
+						<div class="variants">
+							<h4>Sizes &amp; stock</h4>
+							<p class="muted small">
+								Add sizes to track stock per variant. Leave empty if the product has one option.
+							</p>
+							{#if fVariants.length}
+								<div class="variant-rows">
+									{#each fVariants as variant, index}
+										<div class="variant-row">
+											<label class="field">
+												<span>Size label</span>
+												<input bind:value={variant.label} placeholder="e.g. Medium" />
+											</label>
+											<label class="field">
+												<span>Stock</span>
+												<input type="number" min="0" step="1" bind:value={variant.stock} />
+											</label>
+											<button
+												type="button"
+												class="button button--ghost"
+												on:click={() => removeVariant(index)}
+											>
+												Remove
+											</button>
+										</div>
+									{/each}
+								</div>
+							{/if}
+							<button type="button" class="button button--ghost" on:click={addVariant}>
+								Add size
+							</button>
 						</div>
 
 						<div class="images">
@@ -1259,6 +1338,28 @@
 		outline: 2px solid #5e35b1;
 		outline-offset: 1px;
 		border-color: #5e35b1;
+	}
+
+	.variants {
+		margin-top: 20px;
+	}
+
+	.variants .muted {
+		margin: 0 0 12px;
+	}
+
+	.variant-rows {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		margin-bottom: 12px;
+	}
+
+	.variant-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 140px auto;
+		gap: 10px;
+		align-items: end;
 	}
 
 	.images {
