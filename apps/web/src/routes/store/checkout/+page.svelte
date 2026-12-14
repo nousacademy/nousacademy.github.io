@@ -406,7 +406,22 @@
 						<div class="shipping-head">
 							<h2>Shipping</h2>
 							{#if !addressLocked}
-								<span class="lock-badge">Locked</span>
+								<span class="lock-icon" role="img" aria-label="Locked" title="Locked">
+									<svg
+										viewBox="0 0 24 24"
+										width="16"
+										height="16"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<rect x="5" y="10.5" width="14" height="10" rx="2" />
+										<path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+									</svg>
+								</span>
 							{:else if ratesResponse}
 								<button class="refresh" type="button" on:click={loadRates} disabled={loadingRates}>
 									{loadingRates ? 'Refreshing…' : 'Refresh rates'}
@@ -847,15 +862,10 @@
 		margin-bottom: 12px;
 	}
 
-	.lock-badge {
-		padding: 3px 9px;
-		border-radius: 999px;
-		background: #f0ece4;
+	.lock-icon {
+		display: inline-flex;
+		align-items: center;
 		color: #8a8178;
-		font-size: 0.68rem;
-		font-weight: 500;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
 	}
 
 	.locked-message {
