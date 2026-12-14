@@ -63,17 +63,15 @@
 				<span class="email">{order.customer.email}</span> with shipping updates.
 			</p>
 
-			<div class="hermes-card">
-				<div class="hermes-art">
-					<img src="/img/hermes.jpeg" alt="Hermes, messenger of the gods" />
-				</div>
-				<div class="hermes-copy">
-					<p class="hermes-eyebrow">Order in motion</p>
-					<h2>Hermes is working on your order now.</h2>
-					<p>
-						The messenger has been dispatched and your order is being prepared. We&apos;ll send
-						tracking details to <strong>{order.customer.email}</strong> as soon as it&apos;s on its way.
-					</p>
+			<div class="hermes-scene">
+				<img
+					class="hermes-image"
+					src="/img/hermes-with-package.jpeg"
+					alt="Hermes carrying a package"
+				/>
+				<div class="hermes-bubble">
+					Our messenger has been dispatched and your order is being prepared. We&apos;ll send
+					tracking details to <strong>{order.customer.email}</strong> as soon as it&apos;s ready.
 				</div>
 			</div>
 
@@ -226,60 +224,51 @@
 		color: #1d1a16;
 	}
 
-	.hermes-card {
-		display: grid;
-		grid-template-columns: 168px minmax(0, 1fr);
-		gap: 20px;
-		align-items: center;
-		margin-bottom: 22px;
-		padding: 20px;
-		border: 1px solid #e8e4dd;
-		border-radius: 16px;
-		background: #fff;
-		box-shadow: 0 10px 28px rgba(40, 32, 20, 0.08);
+	.hermes-scene {
+		position: relative;
+		width: min(100%, 520px);
+		margin: 0 auto 24px;
 	}
 
-	.hermes-art {
-		border-radius: 12px;
-		overflow: hidden;
-		border: 1px solid #f0ece4;
-		background: #fff;
-	}
-
-	.hermes-art img {
+	.hermes-image {
 		display: block;
 		width: 100%;
 		height: auto;
-		aspect-ratio: 3 / 4;
-		object-fit: cover;
 	}
 
-	.hermes-copy h2 {
-		margin: 0 0 8px;
-		font-size: 1.2rem;
-		font-weight: 500;
-		line-height: 1.3;
-	}
-
-	.hermes-copy p {
-		margin: 0;
-		font-size: 0.88rem;
-		line-height: 1.55;
+	.hermes-bubble {
+		position: absolute;
+		top: 2%;
+		right: 0;
+		width: 38%;
+		padding: 10px 12px;
+		border: 1.5px solid #d8cfc0;
+		border-radius: 14px;
+		background: #fffaf0;
+		box-shadow: 0 6px 18px rgba(40, 32, 20, 0.14);
+		font-size: 0.76rem;
+		line-height: 1.42;
 		color: #3d3832;
+		box-sizing: border-box;
 	}
 
-	.hermes-copy strong {
+	.hermes-bubble::after {
+		content: '';
+		position: absolute;
+		left: -8px;
+		top: 34%;
+		width: 14px;
+		height: 14px;
+		background: #fffaf0;
+		border-left: 1.5px solid #d8cfc0;
+		border-bottom: 1.5px solid #d8cfc0;
+		transform: rotate(45deg);
+	}
+
+	.hermes-bubble strong {
 		font-weight: 500;
 		color: #1d1a16;
-	}
-
-	.hermes-eyebrow {
-		margin: 0 0 6px;
-		font-size: 0.68rem;
-		font-weight: 500;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: #5e35b1;
+		word-break: break-word;
 	}
 
 	.success-card {
@@ -469,14 +458,17 @@
 			padding: 18px;
 		}
 
-		.hermes-card {
-			grid-template-columns: 112px minmax(0, 1fr);
-			gap: 14px;
-			padding: 16px;
+		.hermes-bubble {
+			width: 43%;
+			padding: 7px 9px;
+			font-size: 0.62rem;
+			border-radius: 11px;
 		}
 
-		.hermes-copy h2 {
-			font-size: 1.05rem;
+		.hermes-bubble::after {
+			left: -7px;
+			width: 12px;
+			height: 12px;
 		}
 	}
 </style>
