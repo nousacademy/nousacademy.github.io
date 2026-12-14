@@ -48,11 +48,10 @@
 	</main>
 
 	<footer class="site-footer">
+		<a class="footer-link" href="/refund-policy">Refund &amp; Return Policy</a>
 		<small>
 			© {new Date().getFullYear()} Nous Academy · An atlas of symbolic anatomy
 		</small>
-		<span class="footer-sep" aria-hidden="true">·</span>
-		<a class="footer-link" href="/refund-policy">Refund &amp; Return Policy</a>
 	</footer>
 
 	<Sidebar />
@@ -88,15 +87,12 @@
 		padding: 8px 12px;
 		box-sizing: border-box;
 		display: flex;
-		flex-wrap: wrap;
+		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 2px 10px;
+		gap: 2px;
+		text-align: center;
 		border-top: 1px solid #eee;
-	}
-
-	.footer-sep {
-		color: #b7afa3;
 	}
 
 	.footer-link {
