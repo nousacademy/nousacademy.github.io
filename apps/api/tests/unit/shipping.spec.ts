@@ -156,8 +156,8 @@ describe('shipping normalization and package sizing', () => {
 
     expect(calculatePackage(baseEnv, [{ quantity: 2 }])).toMatchObject({
       totalItems: 2,
-      weightOz: 16,
-      weightLbs: 1,
+      weightOz: 32,
+      weightLbs: 2,
       lengthIn: 12,
       widthIn: 9,
       heightIn: 1
@@ -193,7 +193,7 @@ describe('getShippingRates', () => {
     const upsGround = result.rates.find((rate) => rate.serviceName === 'UPS Ground');
     expect(upsGround).toMatchObject({ transitDays: 4, estimatedDelivery: '4 business days' });
 
-    expect(result.package).toMatchObject({ weightOz: 16, weightLbs: 1, totalItems: 2 });
+    expect(result.package).toMatchObject({ weightOz: 32, weightLbs: 2, totalItems: 2 });
     expect(result.origin).toEqual({ postalCode: '78701', countryCode: 'US' });
     expect(result.destination).toEqual({ postalCode: '78701', countryCode: 'US' });
 
@@ -204,7 +204,7 @@ describe('getShippingRates', () => {
         carrier: rate.carrier,
         serviceCode: rate.serviceCode,
         amountCents: rate.amountCents,
-        weightOz: 16,
+        weightOz: 32,
         postalCode: '78701',
         countryCode: 'US'
       });
@@ -216,7 +216,7 @@ describe('getShippingRates', () => {
     expect(uspsBody).toMatchObject({
       originZIPCode: '78701',
       destinationZIPCode: '78701',
-      weight: 1,
+      weight: 2,
       mailClasses: ['USPS_GROUND_ADVANTAGE', 'PRIORITY_MAIL', 'PRIORITY_MAIL_EXPRESS'],
       priceType: 'RETAIL'
     });
@@ -231,7 +231,7 @@ describe('getShippingRates', () => {
       CountryCode: 'US'
     });
     expect(upsBody.RateRequest.Shipment.ShipTo.Address.ResidentialAddressIndicator).toBe('');
-    expect(upsBody.RateRequest.Shipment.Package[0].PackageWeight.Weight).toBe('1');
+    expect(upsBody.RateRequest.Shipment.Package[0].PackageWeight.Weight).toBe('2');
 
     const fedexReq = calls.find((call) => call.url.endsWith('/rate/v1/rates/quotes'))!;
     const fedexBody = JSON.parse(String(fedexReq.init.body));
@@ -245,7 +245,7 @@ describe('getShippingRates', () => {
     });
     expect(fedexBody.requestedShipment.requestedPackageLineItems[0].weight).toEqual({
       units: 'LB',
-      value: 1
+      value: 2
     });
   });
 

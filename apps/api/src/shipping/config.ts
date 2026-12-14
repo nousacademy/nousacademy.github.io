@@ -200,7 +200,7 @@ export function calculatePackage(
   if (totalItems <= 0) {
     throw new ShippingInputError('items', 'Add at least one item to calculate shipping.');
   }
-  const itemWeightOz = parsePositive(env.SHIP_ITEM_WEIGHT_OZ, 8);
+  const itemWeightOz = parsePositive(env.SHIP_ITEM_WEIGHT_OZ, 16);
   const weightOz = Math.max(1, Math.round(totalItems * itemWeightOz * 10) / 10);
   const weightLbs = Math.max(0.1, Math.round((weightOz / 16) * 100) / 100);
   if (weightLbs > 150) {

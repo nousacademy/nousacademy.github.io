@@ -187,7 +187,7 @@ Env configuration (Worker secrets/vars or `.dev.vars`):
 - Origin: `SHIP_FROM_NAME` (default `Nous Academy`), `SHIP_FROM_LINE1`, `SHIP_FROM_CITY`,
   `SHIP_FROM_STATE`, `SHIP_FROM_POSTAL_CODE`, `SHIP_FROM_COUNTRY` (default `US`).
   USPS needs the origin ZIP; UPS/FedEx need the full origin address.
-- Package defaults: `SHIP_ITEM_WEIGHT_OZ` (default `8` per item; total qty × this),
+- Package defaults: `SHIP_ITEM_WEIGHT_OZ` (default `16` = 1 lb per item; total qty × this),
   `SHIP_PACKAGE_LENGTH_IN` / `WIDTH_IN` / `HEIGHT_IN` (default `12 × 9 × 1`).
 - Carrier creds: `USPS_CLIENT_ID`, `USPS_CLIENT_SECRET`, optional `USPS_PRICE_TYPE`
   (`RETAIL` default, or `COMMERCIAL`), `USPS_ACCOUNT_NUMBER`, `USPS_ACCOUNT_TYPE`;
