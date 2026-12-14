@@ -48,7 +48,14 @@
 				<h2 class="product-name">
 					<a href={`/store/${product.slug}`}>{product.name}</a>
 				</h2>
-				<p class="product-price">{formatPrice(product.priceCents)}</p>
+				{#if product.salePriceCents !== null}
+					<p class="product-price">
+						<span class="price-sale">{formatPrice(product.salePriceCents)}</span>
+						<s class="price-original">{formatPrice(product.priceCents)}</s>
+					</p>
+				{:else}
+					<p class="product-price">{formatPrice(product.priceCents)}</p>
+				{/if}
 				<p class="product-desc">{product.lead}</p>
 
 				{#if product.details.length}
@@ -160,6 +167,17 @@
 		font-size: 1.25rem;
 		font-weight: 500;
 		color: #1d1a16;
+	}
+
+	.price-sale {
+		color: #a5281b;
+	}
+
+	.price-original {
+		margin-left: 8px;
+		font-size: 0.85em;
+		font-weight: 400;
+		color: #8a8178;
 	}
 
 	.product-desc {

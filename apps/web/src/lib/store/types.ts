@@ -8,6 +8,7 @@ export type Product = {
 	slug: string;
 	name: string;
 	priceCents: number;
+	salePriceCents: number | null;
 	lead: string;
 	details: ProductDetail[];
 	story: StorySection[];

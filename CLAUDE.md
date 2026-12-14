@@ -48,7 +48,7 @@ apps/
 │   │   │                    (back-view entities combined with their front dataset)
 │   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
 │   ├── migrations/          0001_create_events.sql, 0002_add_visitor_session.sql (analytics);
-│   │                        0003_create_store.sql, 0004_seed_store.sql (catalog)
+│   │                        0003_create_store.sql, 0004_seed_store.sql, 0005_add_sale_price.sql (catalog)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
 │   ├── tsconfig.json        typecheck; includes src + ../shared
@@ -119,7 +119,10 @@ Use the helpers in `src/utils/http.ts` (`missingParam`, `invalidParam`, `notFoun
 ### Store API & admin auth
 
 Product data lives in D1 (same `ANALYTICS_DB` binding): `products` + `store_images`
-(migration 0003, seeded with the original two items by 0004). Uploaded images are stored
+(migration 0003, seeded with the original two items by 0004). Pricing: `priceCents` is
+the regular/original price and `salePriceCents` (nullable, migration 0005) an optional
+discount that must be lower than it; storefronts show the sale price with the original
+struck through, or just the regular price when no sale is set. Uploaded images are stored
 as base64 in `store_images.data_base64`; seeded rows use `static_path` instead. Admin
 routes require `Authorization: Bearer <token>` from `POST /api/v1/admin/login`; the
 token is HMAC-SHA256 signed (`ADMIN_SESSION_SECRET` or `ADMIN_PASSWORD`) and expires in
@@ -200,7 +203,7 @@ value.
   `npx wrangler d1 create bodymap-analytics-dev`; then apply
   `migrations/0001_create_events.sql` with
   `npx wrangler d1 migrations apply ANALYTICS_DB --remote [--env dev]`
-  (`--local` for local dev). Deploys do not run migrations; currently 0001–0004
+  (`--local` for local dev). Deploys do not run migrations; currently 0001–0005
   exist.
 - The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
   uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.

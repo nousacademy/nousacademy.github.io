@@ -46,6 +46,7 @@ export type ProductPayload = {
 	slug: string;
 	name: string;
 	priceCents: number;
+	salePriceCents: number | null;
 	lead: string;
 	details: { label: string; value: string }[];
 	story: { heading: string; paragraphs: string[] }[];

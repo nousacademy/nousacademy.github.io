@@ -20,16 +20,40 @@ export const StorySectionSchema = z.object({
     .max(20)
 });
 
-export const ProductCreateSchema = z.object({
+const ProductFieldsSchema = z.object({
   slug: SlugSchema,
   name: z.string().trim().min(1).max(140),
+  /** Regular/original price in cents; becomes the price when no sale is set. */
   priceCents: z.number().int().min(0).max(100_000_000),
+  /** Optional sale price in cents; must be lower than priceCents. */
+  salePriceCents: z.number().int().min(0).max(100_000_000).nullable().default(null),
   lead: z.string().trim().max(1500).default(''),
   details: z.array(ProductDetailSchema).max(30).default([]),
   story: z.array(StorySectionSchema).max(30).default([])
 });
 
-export const ProductUpdateSchema = ProductCreateSchema.omit({ slug: true });
+function refineSalePrice(
+  value: { priceCents: number; salePriceCents?: number | null },
+  ctx: z.RefinementCtx
+) {
+  if (
+    value.salePriceCents !== null &&
+    value.salePriceCents !== undefined &&
+    value.salePriceCents >= value.priceCents
+  ) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['salePriceCents'],
+      message: 'Sale price must be lower than the original price'
+    });
+  }
+}
+
+export const ProductCreateSchema = ProductFieldsSchema.superRefine(refineSalePrice);
+
+export const ProductUpdateSchema = ProductFieldsSchema.omit({ slug: true }).superRefine(
+  refineSalePrice
+);
 
 export const LoginSchema = z.object({
   password: z.string().min(1).max(200)

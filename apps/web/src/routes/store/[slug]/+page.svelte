@@ -28,7 +28,7 @@
 				escort('product_view', {
 					path: `/store/${slugValue}`,
 					product_slug: slugValue,
-					price: found.priceCents / 100
+					price: (found.salePriceCents ?? found.priceCents) / 100
 				});
 			}
 		} catch {
@@ -65,7 +65,14 @@
 			<div class="info">
 				<p class="eyebrow">Apparel</p>
 				<h1 class="name">{product.name}</h1>
-				<p class="price">{formatPrice(product.priceCents)}</p>
+				{#if product.salePriceCents !== null}
+					<p class="price">
+						<span class="price-sale">{formatPrice(product.salePriceCents)}</span>
+						<s class="price-original">{formatPrice(product.priceCents)}</s>
+					</p>
+				{:else}
+					<p class="price">{formatPrice(product.priceCents)}</p>
+				{/if}
 				<p class="lead">{product.lead}</p>
 
 				{#if product.details.length}
@@ -168,6 +175,17 @@
 		font-size: 1.3rem;
 		font-weight: 500;
 		color: #1d1a16;
+	}
+
+	.price-sale {
+		color: #a5281b;
+	}
+
+	.price-original {
+		margin-left: 8px;
+		font-size: 0.85em;
+		font-weight: 400;
+		color: #8a8178;
 	}
 
 	.lead {

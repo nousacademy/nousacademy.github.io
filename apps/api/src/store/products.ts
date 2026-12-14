@@ -5,6 +5,7 @@ type ProductRow = {
   slug: string;
   name: string;
   price_cents: number;
+  sale_price_cents: number | null;
   lead: string;
   details_json: string;
   story_json: string;
@@ -26,6 +27,7 @@ export type ProductJson = {
   slug: string;
   name: string;
   priceCents: number;
+  salePriceCents: number | null;
   lead: string;
   details: { label: string; value: string }[];
   story: { heading: string; paragraphs: string[] }[];
@@ -55,6 +57,7 @@ function toProduct(row: ProductRow, images: ImageRow[]): ProductJson {
     slug: row.slug,
     name: row.name,
     priceCents: row.price_cents,
+    salePriceCents: row.sale_price_cents ?? null,
     lead: row.lead,
     details: parseJson(row.details_json, []),
     story: parseJson(row.story_json, []),
@@ -120,12 +123,13 @@ export async function createProduct(
   const now = new Date().toISOString();
   await db
     .prepare(
-      'INSERT INTO products (slug, name, price_cents, lead, details_json, story_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+      'INSERT INTO products (slug, name, price_cents, sale_price_cents, lead, details_json, story_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
     )
     .bind(
       input.slug,
       input.name,
       input.priceCents,
+      input.salePriceCents ?? null,
       input.lead,
       JSON.stringify(input.details),
       JSON.stringify(input.story),
@@ -145,11 +149,12 @@ export async function updateProduct(
   const now = new Date().toISOString();
   await db
     .prepare(
-      'UPDATE products SET name = ?, price_cents = ?, lead = ?, details_json = ?, story_json = ?, updated_at = ? WHERE slug = ?'
+      'UPDATE products SET name = ?, price_cents = ?, sale_price_cents = ?, lead = ?, details_json = ?, story_json = ?, updated_at = ? WHERE slug = ?'
     )
     .bind(
       input.name,
       input.priceCents,
+      input.salePriceCents ?? null,
       input.lead,
       JSON.stringify(input.details),
       JSON.stringify(input.story),

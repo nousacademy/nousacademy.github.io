@@ -69,7 +69,9 @@ describe('store schemas', () => {
   };
 
   it('accepts a valid product and rejects bad slugs/prices', () => {
-    expect(ProductCreateSchema.safeParse(base).success).toBe(true);
+    const parsed = ProductCreateSchema.safeParse(base);
+    expect(parsed.success).toBe(true);
+    if (parsed.success) expect(parsed.data.salePriceCents).toBeNull();
     expect(ProductCreateSchema.safeParse({ ...base, slug: 'Bad Slug' }).success).toBe(false);
     expect(ProductCreateSchema.safeParse({ ...base, priceCents: -1 }).success).toBe(false);
     expect(ProductCreateSchema.safeParse({ ...base, priceCents: 12.5 }).success).toBe(false);
@@ -77,6 +79,14 @@ describe('store schemas', () => {
       ProductCreateSchema.safeParse({ ...base, story: [{ heading: 'About', paragraphs: [] }] })
         .success
     ).toBe(false);
+  });
+
+  it('validates sale prices against the original price', () => {
+    expect(ProductCreateSchema.safeParse({ ...base, salePriceCents: 4000 }).success).toBe(true);
+    expect(ProductCreateSchema.safeParse({ ...base, salePriceCents: 0 }).success).toBe(true);
+    expect(ProductCreateSchema.safeParse({ ...base, salePriceCents: 5000 }).success).toBe(false);
+    expect(ProductCreateSchema.safeParse({ ...base, salePriceCents: 6000 }).success).toBe(false);
+    expect(ProductCreateSchema.safeParse({ ...base, salePriceCents: -1 }).success).toBe(false);
   });
 
   it('validates image uploads', () => {

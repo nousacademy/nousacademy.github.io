@@ -43,6 +43,7 @@
 	let fName = '';
 	let fSlug = '';
 	let fPrice = '';
+	let fSalePrice = '';
 	let fLead = '';
 	let fDetails = '';
 	let fStory = '';
@@ -135,6 +136,12 @@
 		return cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2);
 	}
 
+	function priceLabel(product: { priceCents: number; salePriceCents: number | null }): string {
+		return product.salePriceCents !== null
+			? `${formatPrice(product.salePriceCents)} (was ${formatPrice(product.priceCents)})`
+			: formatPrice(product.priceCents);
+	}
+
 	function storyToText(story: StorySection[]): string {
 		return story
 			.map((section) => `## ${section.heading}\n${section.paragraphs.join('\n\n')}`)
@@ -206,6 +213,7 @@
 		fName = '';
 		fSlug = '';
 		fPrice = '';
+		fSalePrice = '';
 		fLead = '';
 		fDetails = '';
 		fStory = '';
@@ -221,6 +229,7 @@
 		fName = product.name;
 		fSlug = product.slug;
 		fPrice = priceToInput(product.priceCents);
+		fSalePrice = product.salePriceCents !== null ? priceToInput(product.salePriceCents) : '';
 		fLead = product.lead;
 		fDetails = product.details.map((detail) => `${detail.label}: ${detail.value}`).join('\n');
 		fStory = storyToText(product.story);
@@ -242,10 +251,26 @@
 		event.preventDefault();
 		formError = '';
 		saveMessage = '';
-		const priceNum = Number(fPrice);
+		const priceStr = String(fPrice ?? '').trim();
+		const priceNum = priceStr === '' ? NaN : Number(priceStr);
 		if (!Number.isFinite(priceNum) || priceNum < 0) {
 			formError = 'Enter a valid price.';
 			return;
+		}
+		const priceCents = Math.round(priceNum * 100);
+		let salePriceCents: number | null = null;
+		const saleStr = String(fSalePrice ?? '').trim();
+		if (saleStr !== '') {
+			const saleNum = Number(saleStr);
+			if (!Number.isFinite(saleNum) || saleNum < 0) {
+				formError = 'Enter a valid sale price, or leave it empty.';
+				return;
+			}
+			salePriceCents = Math.round(saleNum * 100);
+			if (salePriceCents >= priceCents) {
+				formError = 'Sale price must be lower than the original price.';
+				return;
+			}
 		}
 		if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fSlug)) {
 			formError = 'Slug must use lowercase letters, numbers and hyphens.';
@@ -256,7 +281,8 @@
 			const story = parseStory(fStory);
 			const payload = {
 				name: fName.trim(),
-				priceCents: Math.round(priceNum * 100),
+				priceCents,
+				salePriceCents,
 				lead: fLead.trim(),
 				details,
 				story
@@ -269,6 +295,7 @@
 				editingSlug = created.slug;
 				fImages = created.images;
 				fPrice = priceToInput(created.priceCents);
+				fSalePrice = created.salePriceCents !== null ? priceToInput(created.salePriceCents) : '';
 				fSlugEdited = true;
 				saveMessage = 'Product created. You can now upload images.';
 			} else {
@@ -276,6 +303,7 @@
 				products = products.map((product) => (product.slug === updated.slug ? updated : product));
 				fImages = updated.images;
 				fPrice = priceToInput(updated.priceCents);
+				fSalePrice = updated.salePriceCents !== null ? priceToInput(updated.salePriceCents) : '';
 				saveMessage = 'Changes saved.';
 			}
 		} catch (err) {
@@ -637,7 +665,7 @@
 								<div class="product-meta">
 									<strong>{product.name}</strong>
 									<span class="muted small">
-										/store/{product.slug} · {formatPrice(product.priceCents)}
+										/store/{product.slug} · {priceLabel(product)}
 									</span>
 								</div>
 								<button
@@ -683,8 +711,18 @@
 								/>
 							</label>
 							<label class="field">
-								<span>Price (USD)</span>
+								<span>Original price (USD)</span>
 								<input type="number" min="0" step="0.01" bind:value={fPrice} required />
+							</label>
+							<label class="field">
+								<span>Sale price (USD, optional)</span>
+								<input
+									type="number"
+									min="0"
+									step="0.01"
+									placeholder="Leave empty for no sale"
+									bind:value={fSalePrice}
+								/>
 							</label>
 							<label class="field field--full">
 								<span>Lead</span>
