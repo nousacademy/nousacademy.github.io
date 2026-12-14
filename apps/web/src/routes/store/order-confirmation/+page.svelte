@@ -256,7 +256,7 @@
 		content: '';
 		position: absolute;
 		left: -8px;
-		top: 34%;
+		top: 58%;
 		width: 14px;
 		height: 14px;
 		background: #fffaf0;
@@ -467,6 +467,7 @@
 
 		.hermes-bubble::after {
 			left: -7px;
+			top: 42%;
 			width: 12px;
 			height: 12px;
 		}
