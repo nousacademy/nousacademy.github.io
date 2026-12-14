@@ -21,6 +21,34 @@ export type WorkerEnv = {
 	ANALYTICS_DB?: D1Database;
 	ADMIN_PASSWORD?: string;
 	ADMIN_SESSION_SECRET?: string;
+	// Shipping quote signing (falls back to ADMIN_SESSION_SECRET / ADMIN_PASSWORD).
+	SHIPPING_QUOTE_SECRET?: string;
+	// Set to "1" to use carrier sandbox/test endpoints (UPS CIE, FedEx sandbox, USPS TEM).
+	SHIPPING_SANDBOX?: string;
+	// Origin (ship-from) address used for live carrier rates.
+	SHIP_FROM_NAME?: string;
+	SHIP_FROM_LINE1?: string;
+	SHIP_FROM_CITY?: string;
+	SHIP_FROM_STATE?: string;
+	SHIP_FROM_POSTAL_CODE?: string;
+	SHIP_FROM_COUNTRY?: string;
+	// Package defaults for rating (one "item" is one shirt; dimensions in inches).
+	SHIP_ITEM_WEIGHT_OZ?: string;
+	SHIP_PACKAGE_LENGTH_IN?: string;
+	SHIP_PACKAGE_WIDTH_IN?: string;
+	SHIP_PACKAGE_HEIGHT_IN?: string;
+	// Carrier API credentials.
+	USPS_CLIENT_ID?: string;
+	USPS_CLIENT_SECRET?: string;
+	USPS_PRICE_TYPE?: string;
+	USPS_ACCOUNT_NUMBER?: string;
+	USPS_ACCOUNT_TYPE?: string;
+	UPS_CLIENT_ID?: string;
+	UPS_CLIENT_SECRET?: string;
+	UPS_ACCOUNT_NUMBER?: string;
+	FEDEX_CLIENT_ID?: string;
+	FEDEX_CLIENT_SECRET?: string;
+	FEDEX_ACCOUNT_NUMBER?: string;
 };
 
 function allowedOrigins(environment?: string): Set<string> {

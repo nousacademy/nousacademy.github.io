@@ -145,6 +145,27 @@ describe('createOrder', () => {
     expect(inserted.some((entry) => entry.sql.startsWith('INSERT INTO order_items'))).toBe(true);
   });
 
+  it('adds a verified shipping charge to the order total', async () => {
+    const { db, inserted } = makeDb({ stock: 5, priceCents: 2000 });
+    const result = await createOrder(db, input, {
+      amountCents: 650,
+      carrier: 'usps',
+      serviceCode: 'USPS_GROUND_ADVANTAGE',
+      serviceName: 'USPS Ground Advantage'
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.order.subtotalCents).toBe(4000);
+      expect(result.order.shippingCents).toBe(650);
+      expect(result.order.shippingCarrier).toBe('usps');
+      expect(result.order.shippingService).toBe('USPS Ground Advantage');
+      expect(result.order.totalCents).toBe(4650);
+    }
+    const orderInsert = inserted.find((entry) => entry.sql.startsWith('INSERT INTO orders'))!;
+    expect(orderInsert.values).toContain(650);
+    expect(orderInsert.values).toContain(4650);
+  });
+
   it('rejects orders exceeding available stock without decrementing', async () => {
     const { db, variant } = makeDb({ stock: 1, priceCents: 2000 });
     const result = await createOrder(db, {

@@ -1,13 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { createOrder, formatPrice, resolveImageUrl } from '$lib/store/api';
-	import { cart, cartSubtotal, clearCart, initCart } from '$lib/store/cart';
-	import type { Order } from '$lib/store/types';
+	import { goto } from '$app/navigation';
+	import { formatPrice, resolveImageUrl } from '$lib/store/api';
+	import { cart, cartSubtotal, initCart } from '$lib/store/cart';
+	import { loadCheckoutDraft, saveCheckoutDraft } from '$lib/store/checkoutDraft';
 
 	let ready = false;
-	let placing = false;
 	let error = '';
-	let order: Order | null = null;
 
 	let name = '';
 	let email = '';
@@ -22,6 +21,19 @@
 
 	onMount(() => {
 		initCart();
+		const draft = loadCheckoutDraft();
+		if (draft) {
+			name = draft.name;
+			email = draft.email;
+			phone = draft.phone;
+			addressLine1 = draft.addressLine1;
+			addressLine2 = draft.addressLine2;
+			city = draft.city;
+			region = draft.region;
+			postalCode = draft.postalCode;
+			country = draft.country;
+			notes = draft.notes;
+		}
 		ready = true;
 	});
 
@@ -33,6 +45,7 @@
 		}
 		if (!addressLine1.trim()) return 'Enter your street address.';
 		if (!city.trim()) return 'Enter your city.';
+		if (!region.trim()) return 'Enter your state or region.';
 		if (!postalCode.trim()) return 'Enter your postal code.';
 		if (!country.trim()) return 'Enter your country.';
 		return '';
@@ -40,41 +53,25 @@
 
 	async function onSubmit(event: SubmitEvent) {
 		event.preventDefault();
-		if (placing || order) return;
 		error = '';
 		const invalid = validate();
 		if (invalid) {
 			error = invalid;
 			return;
 		}
-		placing = true;
-		try {
-			const placed = await createOrder({
-				customer: {
-					name: name.trim(),
-					email: email.trim(),
-					phone: phone.trim(),
-					addressLine1: addressLine1.trim(),
-					addressLine2: addressLine2.trim(),
-					city: city.trim(),
-					region: region.trim(),
-					postalCode: postalCode.trim(),
-					country: country.trim()
-				},
-				notes: notes.trim(),
-				items: $cart.map((item) => ({
-					slug: item.slug,
-					variantId: item.variantId,
-					quantity: item.quantity
-				}))
-			});
-			order = placed;
-			clearCart();
-		} catch (err) {
-			error = err instanceof Error ? err.message : 'Could not place your order. Please try again.';
-		} finally {
-			placing = false;
-		}
+		saveCheckoutDraft({
+			name: name.trim(),
+			email: email.trim(),
+			phone: phone.trim(),
+			addressLine1: addressLine1.trim(),
+			addressLine2: addressLine2.trim(),
+			city: city.trim(),
+			region: region.trim(),
+			postalCode: postalCode.trim(),
+			country: country.trim(),
+			notes: notes.trim()
+		});
+		await goto('/store/checkout/shipping');
 	}
 </script>
 
@@ -83,174 +80,124 @@
 </svelte:head>
 
 <section class="checkout">
-	{#if order}
-		<div class="success">
-			<p class="eyebrow">Order received</p>
-			<h1>Thank you, {order.customer.name}</h1>
-			<p class="success-lead">
-				Your order <strong>{order.orderNumber}</strong> has been received. We&apos;ll email
-				<span class="email">{order.customer.email}</span> with payment and shipping details.
-			</p>
+	<a class="back" href="/store">← Store</a>
+	<header class="head">
+		<h1>Checkout</h1>
+		<p class="sub">Review your order and enter your contact and shipping details.</p>
+	</header>
 
-			<div class="success-card">
-				<div class="success-section">
-					<h2>Order summary</h2>
-					<ul class="summary-items">
-						{#each order.items as item (item.id)}
-							<li class="summary-item">
-								<div class="summary-item-main">
-									<span class="summary-item-name">{item.name}</span>
-									<span class="summary-item-meta">
-										{item.variantLabel ? `Size: ${item.variantLabel} · ` : ''}Qty
-										{item.quantity} · {formatPrice(item.unitPriceCents)} each
-									</span>
-								</div>
-								<span class="summary-item-total">{formatPrice(item.lineTotalCents)}</span>
-							</li>
-						{/each}
-					</ul>
-					<div class="summary-total">
-						<span>Total</span>
-						<strong>{formatPrice(order.totalCents)}</strong>
-					</div>
-				</div>
-
-				<div class="success-section">
-					<h2>Shipping to</h2>
-					<p class="address">
-						{order.customer.name}<br />
-						{order.customer.addressLine1}<br />
-						{#if order.customer.addressLine2}
-							{order.customer.addressLine2}<br />
-						{/if}
-						{order.customer.city}{#if order.customer.region}, {order.customer.region}{/if}
-						{order.customer.postalCode}<br />
-						{order.customer.country}
-					</p>
-					{#if order.notes}
-						<p class="notes"><strong>Notes:</strong> {order.notes}</p>
-					{/if}
-				</div>
-			</div>
-
-			<a class="button" href="/store">Continue shopping</a>
+	{#if !ready}
+		<p class="state">Loading checkout…</p>
+	{:else if $cart.length === 0}
+		<div class="empty">
+			<p>Your cart is empty.</p>
+			<a class="button" href="/store">Browse the store</a>
 		</div>
 	{:else}
-		<a class="back" href="/store">← Store</a>
-		<header class="head">
-			<h1>Checkout</h1>
-			<p class="sub">Review your order and enter your shipping details.</p>
-		</header>
+		<form class="layout" on:submit={onSubmit} novalidate>
+			<div class="form-card">
+				{#if error}
+					<p class="error" role="alert">{error}</p>
+				{/if}
 
-		{#if !ready}
-			<p class="state">Loading checkout…</p>
-		{:else if $cart.length === 0}
-			<div class="empty">
-				<p>Your cart is empty.</p>
-				<a class="button" href="/store">Browse the store</a>
-			</div>
-		{:else}
-			<form class="layout" on:submit={onSubmit} novalidate>
-				<div class="form-card">
-					{#if error}
-						<p class="error" role="alert">{error}</p>
-					{/if}
-
-					<h2>Contact</h2>
-					<div class="fields">
-						<label class="field field--full">
-							<span>Email</span>
-							<input
-								type="email"
-								autocomplete="email"
-								bind:value={email}
-								required
-								placeholder="you@example.com"
-							/>
-						</label>
-						<label class="field">
-							<span>Full name</span>
-							<input type="text" autocomplete="name" bind:value={name} required />
-						</label>
-						<label class="field">
-							<span>Phone (optional)</span>
-							<input type="tel" autocomplete="tel" bind:value={phone} />
-						</label>
-					</div>
-
-					<h2>Shipping address</h2>
-					<div class="fields">
-						<label class="field field--full">
-							<span>Address line 1</span>
-							<input type="text" autocomplete="address-line1" bind:value={addressLine1} required />
-						</label>
-						<label class="field field--full">
-							<span>Address line 2 (optional)</span>
-							<input type="text" autocomplete="address-line2" bind:value={addressLine2} />
-						</label>
-						<label class="field">
-							<span>City</span>
-							<input type="text" autocomplete="address-level2" bind:value={city} required />
-						</label>
-						<label class="field">
-							<span>State / Region</span>
-							<input type="text" autocomplete="address-level1" bind:value={region} />
-						</label>
-						<label class="field">
-							<span>Postal code</span>
-							<input type="text" autocomplete="postal-code" bind:value={postalCode} required />
-						</label>
-						<label class="field">
-							<span>Country</span>
-							<input type="text" autocomplete="country-name" bind:value={country} required />
-						</label>
-					</div>
-
-					<h2>Order notes</h2>
+				<h2>Contact</h2>
+				<div class="fields">
 					<label class="field field--full">
-						<span>Notes (optional)</span>
-						<textarea rows="3" bind:value={notes}></textarea>
+						<span>Email</span>
+						<input
+							type="email"
+							autocomplete="email"
+							bind:value={email}
+							required
+							placeholder="you@example.com"
+						/>
 					</label>
-
-					<button class="place-order" type="submit" disabled={placing}>
-						{placing ? 'Placing order…' : `Place order · ${formatPrice($cartSubtotal)}`}
-					</button>
-					<p class="fine-print">
-						Prices and stock are confirmed when you place your order. We&apos;ll follow up by email
-						with payment instructions.
-					</p>
+					<label class="field">
+						<span>Full name</span>
+						<input type="text" autocomplete="name" bind:value={name} required />
+					</label>
+					<label class="field">
+						<span>Phone (optional)</span>
+						<input type="tel" autocomplete="tel" bind:value={phone} />
+					</label>
 				</div>
 
-				<aside class="summary-card" aria-label="Order summary">
-					<h2>Order summary</h2>
-					<ul class="summary-items">
-						{#each $cart as item (item.key)}
-							<li class="summary-item summary-item--cart">
-								<div class="summary-thumb">
-									{#if item.image}
-										<img src={resolveImageUrl(item.image)} alt="" />
-									{/if}
-								</div>
-								<div class="summary-item-main">
-									<a class="summary-item-name" href={`/store/${item.slug}`}>{item.name}</a>
-									<span class="summary-item-meta">
-										{item.variantLabel ? `Size: ${item.variantLabel} · ` : ''}Qty {item.quantity}
-									</span>
-								</div>
-								<span class="summary-item-total">
-									{formatPrice(item.priceCents * item.quantity)}
+				<h2>Shipping address</h2>
+				<div class="fields">
+					<label class="field field--full">
+						<span>Address line 1</span>
+						<input type="text" autocomplete="address-line1" bind:value={addressLine1} required />
+					</label>
+					<label class="field field--full">
+						<span>Address line 2 (optional)</span>
+						<input type="text" autocomplete="address-line2" bind:value={addressLine2} />
+					</label>
+					<label class="field">
+						<span>City</span>
+						<input type="text" autocomplete="address-level2" bind:value={city} required />
+					</label>
+					<label class="field">
+						<span>State / Region</span>
+						<input type="text" autocomplete="address-level1" bind:value={region} required />
+					</label>
+					<label class="field">
+						<span>Postal code</span>
+						<input type="text" autocomplete="postal-code" bind:value={postalCode} required />
+					</label>
+					<label class="field">
+						<span>Country</span>
+						<input
+							type="text"
+							autocomplete="country-name"
+							bind:value={country}
+							required
+							placeholder="United States"
+						/>
+					</label>
+				</div>
+
+				<h2>Order notes</h2>
+				<label class="field field--full">
+					<span>Notes (optional)</span>
+					<textarea rows="3" bind:value={notes}></textarea>
+				</label>
+
+				<button class="primary-button" type="submit">Calculate shipping →</button>
+				<p class="fine-print">
+					We&apos;ll fetch live USPS, UPS and FedEx rates for the address above.
+				</p>
+			</div>
+
+			<aside class="summary-card" aria-label="Order summary">
+				<h2>Order summary</h2>
+				<ul class="summary-items">
+					{#each $cart as item (item.key)}
+						<li class="summary-item summary-item--cart">
+							<div class="summary-thumb">
+								{#if item.image}
+									<img src={resolveImageUrl(item.image)} alt="" />
+								{/if}
+							</div>
+							<div class="summary-item-main">
+								<a class="summary-item-name" href={`/store/${item.slug}`}>{item.name}</a>
+								<span class="summary-item-meta">
+									{item.variantLabel ? `Size: ${item.variantLabel} · ` : ''}Qty {item.quantity}
 								</span>
-							</li>
-						{/each}
-					</ul>
-					<div class="summary-total">
-						<span>Subtotal</span>
-						<strong>{formatPrice($cartSubtotal)}</strong>
-					</div>
-					<a class="edit-cart" href="/store">Continue shopping</a>
-				</aside>
-			</form>
-		{/if}
+							</div>
+							<span class="summary-item-total">
+								{formatPrice(item.priceCents * item.quantity)}
+							</span>
+						</li>
+					{/each}
+				</ul>
+				<div class="summary-total">
+					<span>Subtotal</span>
+					<strong>{formatPrice($cartSubtotal)}</strong>
+				</div>
+				<p class="shipping-note">Shipping is calculated on the next step.</p>
+				<a class="edit-cart" href="/store">Continue shopping</a>
+			</aside>
+		</form>
 	{/if}
 </section>
 
@@ -285,15 +232,13 @@
 		margin-bottom: 24px;
 	}
 
-	.head h1,
-	.success h1 {
+	.head h1 {
 		margin: 0;
 		font-size: 1.6rem;
 		font-weight: 500;
 	}
 
-	.sub,
-	.success-lead {
+	.sub {
 		margin: 6px 0 0;
 		font-size: 0.9rem;
 		color: #8a8178;
@@ -328,8 +273,7 @@
 	}
 
 	.form-card,
-	.summary-card,
-	.success-card {
+	.summary-card {
 		background: #fff;
 		border: 1px solid #e8e4dd;
 		border-radius: 16px;
@@ -403,7 +347,7 @@
 		font-size: 0.85rem;
 	}
 
-	.place-order,
+	.primary-button,
 	.button {
 		display: inline-block;
 		padding: 12px 20px;
@@ -420,23 +364,18 @@
 		transition: background 140ms ease;
 	}
 
-	.place-order {
+	.primary-button {
 		width: 100%;
 		box-sizing: border-box;
 		margin-top: 22px;
 	}
 
-	.place-order:hover:not(:disabled),
-	.place-order:focus-visible,
+	.primary-button:hover:not(:disabled),
+	.primary-button:focus-visible,
 	.button:hover,
 	.button:focus-visible {
 		background: #5e35b1;
 		outline: none;
-	}
-
-	.place-order:disabled {
-		opacity: 0.55;
-		cursor: default;
 	}
 
 	.fine-print {
@@ -537,6 +476,12 @@
 		font-weight: 500;
 	}
 
+	.shipping-note {
+		margin: 8px 0 0;
+		font-size: 0.76rem;
+		color: #8a8178;
+	}
+
 	.edit-cart {
 		display: inline-block;
 		margin-top: 14px;
@@ -547,56 +492,6 @@
 
 	.edit-cart:hover {
 		text-decoration: underline;
-	}
-
-	.success {
-		max-width: 720px;
-		margin: 0 auto;
-	}
-
-	.eyebrow {
-		margin: 0 0 6px;
-		font-size: 0.7rem;
-		font-weight: 500;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-		color: #5e35b1;
-	}
-
-	.success-lead {
-		margin: 10px 0 22px;
-		font-size: 0.95rem;
-		color: #3d3832;
-	}
-
-	.success-lead .email {
-		font-weight: 500;
-		color: #1d1a16;
-	}
-
-	.success-card {
-		display: grid;
-		gap: 22px;
-		margin-bottom: 22px;
-	}
-
-	.success-section h2 {
-		margin: 0 0 12px;
-		font-size: 0.95rem;
-		font-weight: 500;
-	}
-
-	.address {
-		margin: 0;
-		font-size: 0.88rem;
-		line-height: 1.6;
-		color: #3d3832;
-	}
-
-	.notes {
-		margin: 12px 0 0;
-		font-size: 0.85rem;
-		color: #3d3832;
 	}
 
 	@media (max-width: 760px) {
@@ -614,8 +509,7 @@
 		}
 
 		.form-card,
-		.summary-card,
-		.success-card {
+		.summary-card {
 			padding: 18px;
 		}
 

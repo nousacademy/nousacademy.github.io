@@ -16,6 +16,10 @@ type OrderRow = {
   country: string;
   notes: string;
   subtotal_cents: number;
+  shipping_cents: number;
+  shipping_carrier: string;
+  shipping_service_code: string;
+  shipping_service: string;
   total_cents: number;
   status: string;
   created_at: string;
@@ -52,8 +56,19 @@ export type OrderJson = {
   notes: string;
   customer: OrderCustomerInput;
   subtotalCents: number;
+  shippingCents: number;
+  shippingCarrier: string;
+  shippingServiceCode: string;
+  shippingService: string;
   totalCents: number;
   items: OrderItemJson[];
+};
+
+export type OrderShipping = {
+  amountCents: number;
+  carrier: string;
+  serviceCode: string;
+  serviceName: string;
 };
 
 function itemToJson(row: OrderItemRow): OrderItemJson {
@@ -88,6 +103,10 @@ function orderToJson(row: OrderRow, items: OrderItemRow[]): OrderJson {
       country: row.country
     },
     subtotalCents: row.subtotal_cents,
+    shippingCents: row.shipping_cents ?? 0,
+    shippingCarrier: row.shipping_carrier ?? '',
+    shippingServiceCode: row.shipping_service_code ?? '',
+    shippingService: row.shipping_service ?? '',
     totalCents: row.total_cents,
     items: items.map(itemToJson)
   };
@@ -126,7 +145,8 @@ export type CreateOrderResult =
  */
 export async function createOrder(
   db: D1Database,
-  input: OrderCreateInput
+  input: OrderCreateInput,
+  shipping: OrderShipping = { amountCents: 0, carrier: '', serviceCode: '', serviceName: '' }
 ): Promise<CreateOrderResult> {
   // Merge duplicate cart lines for the same product/variant.
   const merged: { slug: string; variantId: string | null; quantity: number }[] = [];
@@ -235,6 +255,8 @@ export async function createOrder(
   }
 
   const subtotalCents = lines.reduce((total, line) => total + line.lineTotalCents, 0);
+  const shippingCents = Math.max(0, Math.round(shipping.amountCents));
+  const totalCents = subtotalCents + shippingCents;
   const now = new Date();
   const createdAt = now.toISOString();
   const orderId = crypto.randomUUID();
@@ -279,7 +301,7 @@ export async function createOrder(
   const customer = input.customer;
   const insertOrder = db
     .prepare(
-      'INSERT INTO orders (id, order_number, customer_name, email, phone, address_line1, address_line2, city, region, postal_code, country, notes, subtotal_cents, total_cents, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      'INSERT INTO orders (id, order_number, customer_name, email, phone, address_line1, address_line2, city, region, postal_code, country, notes, subtotal_cents, shipping_cents, shipping_carrier, shipping_service_code, shipping_service, total_cents, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     )
     .bind(
       orderId,
@@ -295,7 +317,11 @@ export async function createOrder(
       customer.country,
       input.notes,
       subtotalCents,
-      subtotalCents,
+      shippingCents,
+      shipping.carrier,
+      shipping.serviceCode,
+      shipping.serviceName,
+      totalCents,
       'pending',
       createdAt
     );
@@ -334,7 +360,11 @@ export async function createOrder(
       notes: input.notes,
       customer,
       subtotalCents,
-      totalCents: subtotalCents,
+      shippingCents,
+      shippingCarrier: shipping.carrier,
+      shippingServiceCode: shipping.serviceCode,
+      shippingService: shipping.serviceName,
+      totalCents,
       items: lines.map((line, index) => ({
         id: itemIds[index],
         productSlug: line.slug,

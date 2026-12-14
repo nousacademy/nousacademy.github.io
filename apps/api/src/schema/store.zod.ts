@@ -115,6 +115,23 @@ export const OrderCustomerSchema = z.object({
 export const OrderCreateSchema = z.object({
   customer: OrderCustomerSchema,
   notes: z.string().trim().max(1000).default(''),
+  items: z.array(OrderItemInputSchema).min(1).max(50),
+  /** Optional signed quote token from POST /api/v1/store/shipping/rates. */
+  shippingQuote: z.string().trim().min(1).max(2000).nullable().optional().default(null)
+});
+
+export const ShippingAddressSchema = z.object({
+  name: z.string().trim().max(140).default(''),
+  addressLine1: z.string().trim().min(1).max(200),
+  addressLine2: z.string().trim().max(200).default(''),
+  city: z.string().trim().min(1).max(120),
+  region: z.string().trim().max(120).default(''),
+  postalCode: z.string().trim().min(1).max(40),
+  country: z.string().trim().min(1).max(100)
+});
+
+export const ShippingRateRequestSchema = z.object({
+  address: ShippingAddressSchema,
   items: z.array(OrderItemInputSchema).min(1).max(50)
 });
 
@@ -124,3 +141,5 @@ export type ImageUploadInput = z.infer<typeof ImageUploadSchema>;
 export type OrderCreateInput = z.infer<typeof OrderCreateSchema>;
 export type OrderItemInput = z.infer<typeof OrderItemInputSchema>;
 export type OrderCustomerInput = z.infer<typeof OrderCustomerSchema>;
+export type ShippingAddressInput = z.infer<typeof ShippingAddressSchema>;
+export type ShippingRateRequestInput = z.infer<typeof ShippingRateRequestSchema>;

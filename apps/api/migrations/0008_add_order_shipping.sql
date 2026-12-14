@@ -1,0 +1,4 @@
+ALTER TABLE orders ADD COLUMN shipping_cents INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN shipping_carrier TEXT NOT NULL DEFAULT '';
+ALTER TABLE orders ADD COLUMN shipping_service_code TEXT NOT NULL DEFAULT '';
+ALTER TABLE orders ADD COLUMN shipping_service TEXT NOT NULL DEFAULT '';

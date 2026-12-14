@@ -2,8 +2,16 @@ import { segments } from '../utils/path';
 import { json, invalidParam, routeNotFound, notFoundEntity } from '../utils/http';
 import { apiError } from '../utils/errors';
 import { listProducts, getProduct, getProductImage } from '../store/products';
-import { createOrder } from '../store/orders';
+import { createOrder, type OrderShipping } from '../store/orders';
 import { OrderCreateSchema } from '../schema/store.zod';
+import { handleShippingRates } from './shipping';
+import {
+  calculatePackage,
+  normalizeCountryCode,
+  normalizePostalCode,
+  ShippingInputError
+} from '../shipping/config';
+import { verifyShippingQuoteToken } from '../shipping/quote';
 import type { WorkerEnv } from '../utils/cors';
 
 function serviceUnavailable(): Response {
@@ -28,9 +36,15 @@ export async function handleStore(
     return routeNotFound(url.pathname);
   }
 
+  const isShippingRates =
+    request.method === 'POST' && seg[3] === 'shipping' && seg[4] === 'rates' && seg.length === 5;
   const isCreateOrder =
     request.method === 'POST' && seg[3] === 'orders' && seg.length === 4;
-  if (request.method !== 'GET' && !isCreateOrder) return routeNotFound(url.pathname);
+  if (request.method !== 'GET' && !isCreateOrder && !isShippingRates) {
+    return routeNotFound(url.pathname);
+  }
+
+  if (isShippingRates) return handleShippingRates(request, env);
 
   const db = env.ANALYTICS_DB;
   if (!db) return serviceUnavailable();
@@ -47,7 +61,54 @@ export async function handleStore(
       const issue = parsed.error.issues[0];
       return invalidParam(issue?.path.join('.') || 'body', issue?.message ?? 'invalid payload');
     }
-    const result = await createOrder(db, parsed.data);
+    let shipping: OrderShipping | undefined;
+    if (parsed.data.shippingQuote) {
+      const quote = await verifyShippingQuoteToken(env, parsed.data.shippingQuote);
+      if (!quote) {
+        return json(
+          apiError(
+            'invalid_param',
+            'Shipping quote is invalid or expired. Refresh shipping rates and try again.',
+            { param: 'shippingQuote' }
+          ),
+          400
+        );
+      }
+      let pkg;
+      try {
+        pkg = calculatePackage(env, parsed.data.items);
+      } catch (err) {
+        if (err instanceof ShippingInputError) {
+          return json(apiError('invalid_param', err.message, { param: err.param }), 400);
+        }
+        throw err;
+      }
+      const destCountry = normalizeCountryCode(parsed.data.customer.country);
+      const destPostal = normalizePostalCode(parsed.data.customer.postalCode);
+      if (
+        !destCountry ||
+        destCountry !== quote.countryCode ||
+        destPostal !== quote.postalCode ||
+        Math.abs(pkg.weightOz - quote.weightOz) > 0.001 ||
+        quote.currency !== 'USD'
+      ) {
+        return json(
+          apiError(
+            'invalid_param',
+            'Shipping quote does not match this order. Refresh shipping rates and try again.',
+            { param: 'shippingQuote' }
+          ),
+          400
+        );
+      }
+      shipping = {
+        amountCents: quote.amountCents,
+        carrier: quote.carrier,
+        serviceCode: quote.serviceCode,
+        serviceName: quote.serviceName
+      };
+    }
+    const result = await createOrder(db, parsed.data, shipping);
     if (!result.ok) return json(apiError(result.code, result.message), result.status);
     return json(result.order, 201);
   }

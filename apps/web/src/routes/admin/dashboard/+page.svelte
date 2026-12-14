@@ -1004,6 +1004,14 @@
 											<span>{formatPrice(item.lineTotalCents)}</span>
 										</li>
 									{/each}
+									{#if order.shippingCents > 0 || order.shippingService}
+										<li class="order-shipping">
+											<span>
+												{order.shippingService ? `Shipping — ${order.shippingService}` : 'Shipping'}
+											</span>
+											<span>{formatPrice(order.shippingCents)}</span>
+										</li>
+									{/if}
 								</ul>
 							</li>
 						{/each}
@@ -1647,6 +1655,10 @@
 		display: flex;
 		justify-content: space-between;
 		gap: 12px;
+	}
+
+	.order-shipping {
+		color: #8a8178;
 	}
 
 	@media (max-width: 760px) {

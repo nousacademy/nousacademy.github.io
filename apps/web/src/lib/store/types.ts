@@ -51,6 +51,10 @@ export type Order = {
 	notes: string;
 	customer: OrderCustomer;
 	subtotalCents: number;
+	shippingCents: number;
+	shippingCarrier: string;
+	shippingServiceCode: string;
+	shippingService: string;
 	totalCents: number;
 	items: OrderItem[];
 };
@@ -59,4 +63,49 @@ export type OrderCreatePayload = {
 	customer: OrderCustomer;
 	notes: string;
 	items: { slug: string; variantId: string | null; quantity: number }[];
+	shippingQuote?: string | null;
+};
+
+export type ShippingAddressPayload = {
+	name?: string;
+	addressLine1: string;
+	addressLine2?: string;
+	city: string;
+	region?: string;
+	postalCode: string;
+	country: string;
+};
+
+export type ShippingRate = {
+	id: string;
+	carrier: 'usps' | 'ups' | 'fedex';
+	carrierName: string;
+	serviceCode: string;
+	serviceName: string;
+	amountCents: number;
+	currency: string;
+	transitDays: number | null;
+	estimatedDelivery: string | null;
+	quoteToken: string | null;
+};
+
+export type ShippingUnavailable = {
+	carrier: string;
+	carrierName: string;
+	message: string;
+};
+
+export type ShippingRatesResponse = {
+	rates: ShippingRate[];
+	unavailable: ShippingUnavailable[];
+	package: {
+		weightOz: number;
+		weightLbs: number;
+		lengthIn: number;
+		widthIn: number;
+		heightIn: number;
+		totalItems: number;
+	};
+	destination: { postalCode: string; countryCode: string };
+	origin: { postalCode: string; countryCode: string };
 };

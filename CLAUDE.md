@@ -30,6 +30,8 @@ apps/
 │   │   ├── schema/          bodymap.zod.ts, analytics.zod.ts, store.zod.ts, bodymap.ts (STALE)
 │   │   ├── store/products.ts  D1 product/image/variant queries + serializers
 │   │   ├── store/orders.ts    order validation, stock reservation, D1 order queries
+│   │   ├── shipping/          carrier config/normalization, quote HMAC, rates orchestrator,
+│   │   │                      carriers/{usps,ups,fedex}.ts
 │   │   ├── types/d1.ts      minimal D1 binding types
 │   │   ├── utils/adminAuth.ts  HMAC admin tokens + password check
 │   │   ├── sources/
@@ -50,7 +52,8 @@ apps/
 │   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
 │   ├── migrations/          0001_create_events.sql, 0002_add_visitor_session.sql (analytics);
 │   │                        0003_create_store.sql, 0004_seed_store.sql, 0005_add_sale_price.sql,
-│   │                        0006_create_variants.sql, 0007_create_orders.sql (catalog/orders)
+│   │                        0006_create_variants.sql, 0007_create_orders.sql,
+│   │                        0008_add_order_shipping.sql (catalog/orders)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
 │   ├── tsconfig.json        typecheck; includes src + ../shared
@@ -106,7 +109,8 @@ No web framework — `src/index.ts` dispatches manually.
 | GET | `/api/v1/admin/orders` | Bearer-protected. List recent orders (newest first) with customer/shipping details and line items. |
 | GET | `/api/v1/store/products` | Public catalog list `{ products }` (D1 `products` + `store_images`; seeded products use static `/img/...` paths). |
 | GET | `/api/v1/store/products/:slug` | Public single product (404 `not_found` if missing). |
-| POST | `/api/v1/store/orders` | Public checkout: `{ customer, notes?, items: [{ slug, variantId?, quantity }] }` validated by `OrderCreateSchema`. Re-prices from the catalog, verifies sizes/stock, reserves variant stock, inserts `orders` + `order_items`, returns `201` with the order (`orderNumber`, totals, items). Stale stock/missing size/product → `409 conflict` with a user-facing message; invalid payload → `400 invalid_param`. |
+| POST | `/api/v1/store/shipping/rates` | Public live rate shop. Body `{ address: { name?, addressLine1, addressLine2?, city, region?, postalCode, country }, items: [{ slug, quantity }] }` validated by `ShippingRateRequestSchema`. Quotes USPS, UPS and FedEx in parallel, returns `{ rates: [{ id, carrier, carrierName, serviceCode, serviceName, amountCents, currency, transitDays, estimatedDelivery, quoteToken }], unavailable: [{ carrier, carrierName, message }], package, destination, origin }` sorted cheapest first. Each rate carries an HMAC-signed `quoteToken` (30 min) used to price orders. Invalid country/weight → `400 invalid_param`; per-carrier failures/unconfigured carriers appear in `unavailable` and do not fail the request. |
+| POST | `/api/v1/store/orders` | Public checkout: `{ customer, notes?, items: [{ slug, variantId?, quantity }], shippingQuote? }` validated by `OrderCreateSchema`. Re-prices from the catalog, verifies sizes/stock, validates the optional signed shipping quote (must match destination postal/country and package weight), reserves variant stock, inserts `orders` + `order_items`, returns `201` with the order (`orderNumber`, subtotal, shipping, total, items). Total = subtotal + shipping. Stale stock/missing size/product → `409 conflict` with a user-facing message; invalid payload/quote → `400 invalid_param`. |
 | GET | `/api/v1/store/images/:id` | Serves uploaded image bytes from D1 with `content-type` and immutable cache headers. |
 | OPTIONS | any | `204` with CORS headers |
 | * | anything else | `404` `route_not_found` |
@@ -134,16 +138,48 @@ create/update payloads carry a `variants` array (ids kept for existing rows, new
 get UUIDs, omitted ids are deleted; labels must be unique). Products with no variants
 remain single-option items with no stock cap. Orders live in `orders` + `order_items`
 (migration 0007: order number, customer/shipping fields, notes, subtotal/total cents,
-status default `pending`, line items with name/size/unit price snapshot). Placing an
-order recomputes prices from `products`/`product_variants`, checks stock, decrements
-variant stock conditionally (compensating rollback on failure) and stores the order;
-there is no payment processor wired up yet (confirmation says payment details follow by
-email). Uploaded images are stored
+status default `pending`, line items with name/size/unit price snapshot). Migration
+0008 adds `shipping_cents`, `shipping_carrier`, `shipping_service_code` and
+`shipping_service` to `orders`. Placing an order recomputes prices from
+`products`/`product_variants`, checks stock, decrements variant stock conditionally
+(compensating rollback on failure) and stores the order; there is no payment processor
+wired up yet (confirmation says payment details follow by email). Uploaded images are stored
 as base64 in `store_images.data_base64`; seeded rows use `static_path` instead. Admin
 routes require `Authorization: Bearer <token>` from `POST /api/v1/admin/login`; the
 token is HMAC-SHA256 signed (`ADMIN_SESSION_SECRET` or `ADMIN_PASSWORD`) and expires in
 12h. Set the password as a Worker secret (`npx wrangler secret put ADMIN_PASSWORD`, and
 `--env dev`); local dev reads `apps/api/.dev.vars` (gitignored).
+
+### Shipping rates
+
+Direct carrier API integrations live in `apps/api/src/shipping/` (no aggregator):
+USPS Domestic Prices v3 (`POST https://apis.usps.com/prices/v3/total-rates/search`,
+OAuth at `/oauth2/v3/token`; US TEM host when sandbox), UPS Rating API
+(`POST https://onlinetools.ups.com/api/rating/v2409/Shop`, OAuth Basic at
+`/security/v1/oauth/token`), and FedEx Rates & Transit Times
+(`POST https://apis.fedex.com/rate/v1/rates/quotes`, OAuth at `/oauth/token`). Tokens are
+cached in isolate memory and refreshed on 401.
+
+Env configuration (Worker secrets/vars or `.dev.vars`):
+- Origin: `SHIP_FROM_NAME` (default `Nous Academy`), `SHIP_FROM_LINE1`, `SHIP_FROM_CITY`,
+  `SHIP_FROM_STATE`, `SHIP_FROM_POSTAL_CODE`, `SHIP_FROM_COUNTRY` (default `US`).
+  USPS needs the origin ZIP; UPS/FedEx need the full origin address.
+- Package defaults: `SHIP_ITEM_WEIGHT_OZ` (default `8` per item; total qty × this),
+  `SHIP_PACKAGE_LENGTH_IN` / `WIDTH_IN` / `HEIGHT_IN` (default `12 × 9 × 1`).
+- Carrier creds: `USPS_CLIENT_ID`, `USPS_CLIENT_SECRET`, optional `USPS_PRICE_TYPE`
+  (`RETAIL` default, or `COMMERCIAL`), `USPS_ACCOUNT_NUMBER`, `USPS_ACCOUNT_TYPE`;
+  `UPS_CLIENT_ID`, `UPS_CLIENT_SECRET`, `UPS_ACCOUNT_NUMBER`;
+  `FEDEX_CLIENT_ID`, `FEDEX_CLIENT_SECRET`, `FEDEX_ACCOUNT_NUMBER`.
+- `SHIPPING_SANDBOX=1` switches UPS/FedEx/USPS to their sandbox/test hosts.
+- Quote signing uses `SHIPPING_QUOTE_SECRET`, falling back to `ADMIN_SESSION_SECRET`
+  then `ADMIN_PASSWORD`; if none is set rates return `quoteToken: null` and checkout
+  cannot place an order.
+
+Carriers are called in parallel; a missing/failing carrier returns a message in
+`unavailable` while other rates still display. Destination country names are mapped to
+ISO-2 codes (unknown country → 400) and US state names to 2-letter codes. Quotes expire
+after 30 minutes and are bound to destination postal/country + package weight; the order
+endpoint verifies the token and prices shipping server-side.
 
 ### Sources pipeline
 
@@ -219,8 +255,9 @@ value.
   `npx wrangler d1 create bodymap-analytics-dev`; then apply
   `migrations/0001_create_events.sql` with
   `npx wrangler d1 migrations apply ANALYTICS_DB --remote [--env dev]`
-  (`--local` for local dev). Deploys do not run migrations; currently 0001–0007
-  exist (prod needs 0005–0007 applied once deployed).
+  (`--local` for local dev). Deploys do not run migrations; currently 0001–0008
+  exist (prod/dev D1 need 0008 applied when deployed; older pending ones too when
+  skipping releases).
 - The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
   uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.
 
@@ -320,11 +357,20 @@ importing other `.svelte`-shipping packages.
   gallery, price, details and `story` sections; on GitHub Pages direct loads are served
   by the static `404.html` SPA fallback (HTTP 404 status, app boots and routes).
 - `/store/checkout` (`src/routes/store/checkout/+page.svelte`) — prerendered client-side
-  checkout page. Reads the cart after mount, shows an order summary and a contact +
-  shipping form, posts `{ customer, notes, items }` to `POST /api/v1/store/orders`,
-  then clears the cart and shows an order-received confirmation with the order number,
-  items and shipping address. Handles empty cart, validation errors and API stock
-  errors (e.g. "Only 1 left"). The floating cart widget is hidden on this route.
+  checkout address step. Reads the cart after mount, prefills the contact + shipping
+  form from `sessionStorage` draft (`nous_checkout_draft_v1`, `lib/store/checkoutDraft.ts`),
+  validates it (region required) and saves the draft before navigating to
+  `/store/checkout/shipping` via the **Calculate shipping →** button. The floating cart
+  widget is hidden on `/store/checkout*`.
+- `/store/checkout/shipping` (`src/routes/store/checkout/shipping/+page.svelte`) —
+  prerendered shipping calculation + order step. Reads the saved draft and cart, calls
+  `POST /api/v1/store/shipping/rates`, lists live USPS/UPS/FedEx options (cheapest
+  selected by default, delivery estimates when returned, per-carrier unavailable note),
+  updates subtotal/shipping/total live, and has **Place order** posting the selected
+  rate's signed `quoteToken` to `/api/v1/store/orders`. On success clears cart + draft
+  and shows the order-received confirmation (with subtotal, shipping method/cost and
+  total). If carriers are unconfigured it shows the reasons and Try again; missing
+  draft links back to `/store/checkout`.
 - `/admin` (`src/routes/admin/+page.svelte`) — admin sign-in form (password →
   `POST /api/v1/admin/login`, token kept in `sessionStorage`, noindex). Not linked in
   the sidebar.
@@ -335,7 +381,7 @@ importing other `.svelte`-shipping packages.
   rows ignored on save), image upload with client-side canvas compression to ≤1200px
   JPEG, remove, and make default — the first image in position order is the storefront
   cover/gallery default) and Orders (read-only list of recent orders with customer,
-  shipping address, notes and line items; Refresh button).
+  shipping address, notes, line items and shipping cost/service; Refresh button).
   401 responses clear the token and return to `/admin`.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
@@ -416,9 +462,11 @@ when there is no variant), and the cart widget shows the size and available stoc
 (rendered in `+layout.svelte`, hidden on `/admin` and `/store/checkout`) draws a fixed
 bottom-right cart button with a count badge and opens a bits-ui `Dialog` slide-over
 with quantities, remove, subtotal and a **Checkout** link to `/store/checkout`.
-`clearCart()` empties the cart after an order is placed. Payment is not processed —
-orders are stored in D1 and shown in the admin dashboard's Orders tab, and the
-confirmation tells the buyer payment/shipping details will follow by email.
+`clearCart()` empties the cart after an order is placed. Checkout is two steps:
+address on `/store/checkout`, then live carrier rates + Place order on
+`/store/checkout/shipping`. Payment is not processed — orders (with selected shipping)
+are stored in D1 and shown in the admin dashboard's Orders tab, and the confirmation
+tells the buyer payment/shipping details will follow by email.
 
 ### Info modal
 

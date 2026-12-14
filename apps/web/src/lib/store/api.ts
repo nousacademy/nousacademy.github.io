@@ -1,5 +1,11 @@
 import { PUBLIC_API_BASE } from '$env/static/public';
-import type { Order, OrderCreatePayload, Product } from './types';
+import type {
+	Order,
+	OrderCreatePayload,
+	Product,
+	ShippingAddressPayload,
+	ShippingRatesResponse
+} from './types';
 
 const STORE_BASE = `${PUBLIC_API_BASE}/api/v1/store`;
 
@@ -32,6 +38,25 @@ export class CheckoutError extends Error {
 		super(message);
 		this.status = status;
 	}
+}
+
+export async function fetchShippingRates(
+	address: ShippingAddressPayload,
+	items: { slug: string; variantId: string | null; quantity: number }[]
+): Promise<ShippingRatesResponse> {
+	const res = await fetch(`${STORE_BASE}/shipping/rates`, {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ address, items })
+	});
+	if (!res.ok) {
+		const data = await res.json().catch(() => null);
+		throw new CheckoutError(
+			res.status,
+			data?.error?.message ?? `Could not calculate shipping (${res.status}).`
+		);
+	}
+	return (await res.json()) as ShippingRatesResponse;
 }
 
 export async function createOrder(payload: OrderCreatePayload): Promise<Order> {
