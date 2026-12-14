@@ -219,3 +219,25 @@ export async function getProductImage(
     .bind(id)
     .first<ProductImageRow>();
 }
+
+/** Make an image the product's default (first) by re-ordering positions. */
+export async function setDefaultImage(
+  db: D1Database,
+  slug: string,
+  imageId: string
+): Promise<boolean> {
+  const images =
+    (
+      await db
+        .prepare(
+          'SELECT id FROM store_images WHERE product_slug = ? ORDER BY position ASC, created_at ASC, id ASC'
+        )
+        .bind(slug)
+        .all<{ id: string }>()
+    ).results ?? [];
+  if (!images.some((image) => image.id === imageId)) return false;
+  const ordered = [imageId, ...images.map((image) => image.id).filter((id) => id !== imageId)];
+  const stmt = db.prepare('UPDATE store_images SET position = ? WHERE id = ? AND product_slug = ?');
+  await db.batch(ordered.map((id, index) => stmt.bind(index, id, slug)));
+  return true;
+}

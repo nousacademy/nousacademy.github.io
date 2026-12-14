@@ -8,6 +8,7 @@
 		adminDeleteImage,
 		adminDeleteProduct,
 		adminListProducts,
+		adminSetDefaultImage,
 		adminUpdateProduct,
 		adminUploadImage,
 		fetchRecentEvents,
@@ -383,6 +384,20 @@
 		}
 	}
 
+	async function makeDefaultImage(id: string) {
+		if (!editingSlug) return;
+		formError = '';
+		saveMessage = '';
+		try {
+			const updated = await adminSetDefaultImage(editingSlug, id);
+			fImages = updated.images;
+			products = products.map((product) => (product.slug === updated.slug ? updated : product));
+			saveMessage = 'Default image updated.';
+		} catch (err) {
+			handleAdminError(err, (message) => (formError = message));
+		}
+	}
+
 	async function removeImage(id: string) {
 		if (!editingSlug) return;
 		formError = '';
@@ -742,16 +757,29 @@
 							<h4>Images</h4>
 							{#if fImages.length}
 								<div class="image-grid">
-									{#each fImages as image (image.id)}
+									{#each fImages as image, index (image.id)}
 										<div class="image-item">
 											<img src={resolveImageUrl(image.url)} alt={image.alt} />
-											<button
-												type="button"
-												class="image-remove"
-												on:click={() => removeImage(image.id)}
-											>
-												Remove
-											</button>
+											<div class="image-actions">
+												{#if index === 0}
+													<span class="image-default">Default</span>
+												{:else}
+													<button
+														type="button"
+														class="image-action"
+														on:click={() => makeDefaultImage(image.id)}
+													>
+														Make default
+													</button>
+												{/if}
+												<button
+													type="button"
+													class="image-remove"
+													on:click={() => removeImage(image.id)}
+												>
+													Remove
+												</button>
+											</div>
 										</div>
 									{/each}
 								</div>
@@ -1259,15 +1287,43 @@
 		display: block;
 	}
 
+	.image-actions {
+		display: flex;
+		flex-direction: column;
+		border-top: 1px solid #f0ece4;
+		background: #fff;
+	}
+
+	.image-default {
+		padding: 6px;
+		font-size: 0.72rem;
+		font-weight: 500;
+		color: #5e35b1;
+		text-align: center;
+		background: #f4f1ea;
+	}
+
+	.image-action,
 	.image-remove {
 		width: 100%;
-		padding: 6px;
+		padding: 5px 6px;
 		border: none;
 		background: #fff;
-		color: #a5281b;
 		font: inherit;
-		font-size: 0.75rem;
+		font-size: 0.72rem;
 		cursor: pointer;
+	}
+
+	.image-action {
+		color: #3d3832;
+	}
+
+	.image-action:hover {
+		background: #f8f6f1;
+	}
+
+	.image-remove {
+		color: #a5281b;
 	}
 
 	.image-remove:hover {

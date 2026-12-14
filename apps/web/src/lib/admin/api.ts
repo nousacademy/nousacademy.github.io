@@ -90,6 +90,16 @@ export async function adminUploadImage(
 	return await res.json();
 }
 
+export async function adminSetDefaultImage(slug: string, id: string): Promise<Product> {
+	const res = await adminFetch(
+		`/products/${encodeURIComponent(slug)}/images/${encodeURIComponent(id)}/default`,
+		{ method: 'POST' }
+	);
+	if (!res.ok)
+		throw new AdminApiError(res.status, await parseError(res, 'Failed to set default image'));
+	return (await res.json()) as Product;
+}
+
 export async function adminDeleteImage(id: string): Promise<void> {
 	const res = await adminFetch(`/images/${encodeURIComponent(id)}`, { method: 'DELETE' });
 	if (!res.ok) throw new AdminApiError(res.status, await parseError(res, 'Failed to delete image'));

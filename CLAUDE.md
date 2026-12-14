@@ -98,6 +98,7 @@ No web framework — `src/index.ts` dispatches manually.
 | GET/POST | `/api/v1/admin/products` | Bearer-protected. List all products / create one (`ProductCreateSchema`; `409 conflict` on duplicate slug). |
 | GET/PUT/DELETE | `/api/v1/admin/products/:slug` | Bearer-protected. Read, update (`ProductUpdateSchema`, slug immutable) or delete a product (also deletes its images). |
 | POST | `/api/v1/admin/products/:slug/images` | Bearer-protected. Upload `{ dataBase64, contentType, alt? }` (jpeg/png/webp, ≤ 1.2 MB decoded); returns `{ id, url, alt }` (`201`). |
+| POST | `/api/v1/admin/products/:slug/images/:id/default` | Bearer-protected. Promotes the image to position 0 (default/cover), renumbering the rest; returns the updated product. |
 | DELETE | `/api/v1/admin/images/:id` | Bearer-protected. Delete a product image. |
 | GET | `/api/v1/store/products` | Public catalog list `{ products }` (D1 `products` + `store_images`; seeded products use static `/img/...` paths). |
 | GET | `/api/v1/store/products/:slug` | Public single product (404 `not_found` if missing). |
@@ -311,7 +312,9 @@ importing other `.svelte`-shipping packages.
   dashboard with Overview (analytics summary cards, events-per-day bar chart, breakdown
   rows, recent events table, 7/30/90/all window) and Products (list, create/edit/delete
   form, story/details textareas, image upload with client-side canvas compression to
-  ≤1200px JPEG and remove). 401 responses clear the token and return to `/admin`.
+  ≤1200px JPEG, remove, and make default — the first image in position order is the
+  storefront cover/gallery default). 401 responses clear the token and return to
+  `/admin`.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,

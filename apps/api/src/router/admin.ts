@@ -16,7 +16,8 @@ import {
   updateProduct,
   deleteProduct,
   addProductImage,
-  deleteImage
+  deleteImage,
+  setDefaultImage
 } from '../store/products';
 import type { WorkerEnv } from '../utils/cors';
 
@@ -120,6 +121,19 @@ export async function handleAdmin(
         if (!ok) return notFoundEntity(slug, 'product');
         return json({ ok: true });
       }
+    }
+
+    if (seg.length === 8 && seg[5] === 'images' && seg[7] === 'default' && request.method === 'POST') {
+      const slug = decodeURIComponent(seg[4]);
+      const imageId = decodeURIComponent(seg[6]);
+      const product = await getProduct(db, slug);
+      if (!product) return notFoundEntity(slug, 'product');
+      if (!product.images.some((image) => image.id === imageId)) {
+        return notFoundEntity(imageId, 'image');
+      }
+      await setDefaultImage(db, slug, imageId);
+      const updated = await getProduct(db, slug);
+      return json(updated);
     }
 
     if (seg.length === 6 && seg[5] === 'images' && request.method === 'POST') {
