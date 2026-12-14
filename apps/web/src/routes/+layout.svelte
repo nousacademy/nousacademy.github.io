@@ -51,6 +51,8 @@
 		<small>
 			© {new Date().getFullYear()} Nous Academy · An atlas of symbolic anatomy
 		</small>
+		<span class="footer-sep" aria-hidden="true">·</span>
+		<a class="footer-link" href="/refund-policy">Refund &amp; Return Policy</a>
 	</footer>
 
 	<Sidebar />
@@ -82,10 +84,31 @@
 			'Segoe UI',
 			sans-serif;
 		font-size: 0.875rem; /* MUI default-ish */
-		height: 40px;
+		min-height: 40px;
+		padding: 8px 12px;
+		box-sizing: border-box;
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
+		gap: 2px 10px;
 		border-top: 1px solid #eee;
+	}
+
+	.footer-sep {
+		color: #b7afa3;
+	}
+
+	.footer-link {
+		font-size: 0.82rem;
+		color: #6f6860;
+		text-decoration: none;
+	}
+
+	.footer-link:hover,
+	.footer-link:focus-visible {
+		color: #5e35b1;
+		text-decoration: underline;
+		outline: none;
 	}
 </style>
