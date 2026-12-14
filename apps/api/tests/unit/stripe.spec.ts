@@ -17,8 +17,13 @@ afterEach(() => {
 });
 
 const env = {
-  STRIPE_SECRET_KEY: 'sk_test_123',
-  STRIPE_PUBLISHABLE_KEY: 'pk_test_123'
+  STRIPE_PROD_SECRET_KEY: 'sk_test_123',
+  STRIPE_PROD_PUBLISHABLE_KEY: 'pk_test_123'
+};
+const devEnv = {
+  ENVIRONMENT: 'dev',
+  STRIPE_TEST_SECRET_KEY: 'sk_test_123',
+  STRIPE_TEST_PUBLISHABLE_KEY: 'pk_test_123'
 };
 
 const order: OrderJson = {
@@ -126,22 +131,25 @@ describe('Stripe checkout sessions', () => {
         );
       })
     );
-    await createStripeCheckoutSession({ ...env, ENVIRONMENT: 'dev' }, order);
+    await createStripeCheckoutSession(devEnv, order);
     expect(new URLSearchParams(body).get('return_url')).toBe(
       'http://localhost:5173/store/order-confirmation?session_id={CHECKOUT_SESSION_ID}'
     );
     await createStripeCheckoutSession(
-      { ...env, ENVIRONMENT: 'dev', WEB_BASE_URL: 'https://shop.example.com/' },
+      { ...devEnv, WEB_BASE_URL: 'https://shop.example.com/' },
       order
     );
     expect(new URLSearchParams(body).get('return_url')).toBe(
       'https://shop.example.com/store/order-confirmation?session_id={CHECKOUT_SESSION_ID}'
     );
+    await expect(createStripeCheckoutSession({ ...env, ENVIRONMENT: 'dev' }, order)).rejects.toBeInstanceOf(
+      StripeNotConfiguredError
+    );
   });
 
   it('rejects missing config, API errors and mismatched totals', async () => {
     await expect(
-      createStripeCheckoutSession({ STRIPE_SECRET_KEY: 'sk' }, order)
+      createStripeCheckoutSession({ STRIPE_PROD_SECRET_KEY: 'sk' }, order)
     ).rejects.toBeInstanceOf(StripeNotConfiguredError);
     await expect(createStripeCheckoutSession({}, order)).rejects.toBeInstanceOf(
       StripeNotConfiguredError
@@ -378,7 +386,7 @@ describe('payment handlers', () => {
     const sig = createHmac('sha256', 'whsec_test')
       .update(`${now}.${payload}`)
       .digest('hex');
-    const webhookEnv = { ...env, STRIPE_WEBHOOK_SECRET: 'whsec_test' };
+    const webhookEnv = { ...env, STRIPE_PROD_WEBHOOK_SECRET: 'whsec_test' };
     const res = await handleStripeWebhook(
       new Request('http://x/api/v1/store/stripe/webhook', {
         method: 'POST',

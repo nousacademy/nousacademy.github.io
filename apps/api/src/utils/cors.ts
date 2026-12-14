@@ -47,10 +47,13 @@ export type WorkerEnv = {
 	FEDEX_CLIENT_ID?: string;
 	FEDEX_CLIENT_SECRET?: string;
 	FEDEX_ACCOUNT_NUMBER?: string;
-	// Stripe Embedded Checkout.
-	STRIPE_SECRET_KEY?: string;
-	STRIPE_PUBLISHABLE_KEY?: string;
-	STRIPE_WEBHOOK_SECRET?: string;
+	// Stripe Embedded Checkout: dev uses *_TEST_* keys, production uses *_PROD_*.
+	STRIPE_TEST_SECRET_KEY?: string;
+	STRIPE_TEST_PUBLISHABLE_KEY?: string;
+	STRIPE_TEST_WEBHOOK_SECRET?: string;
+	STRIPE_PROD_SECRET_KEY?: string;
+	STRIPE_PROD_PUBLISHABLE_KEY?: string;
+	STRIPE_PROD_WEBHOOK_SECRET?: string;
 	STRIPE_API_VERSION?: string;
 	// Public site origin used for Stripe return URLs (defaults by ENVIRONMENT).
 	WEB_BASE_URL?: string;

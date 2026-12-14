@@ -6,10 +6,44 @@ const STRIPE_API = 'https://api.stripe.com/v1';
 const DEFAULT_STRIPE_VERSION = '2026-11-18.endive';
 
 export class StripeNotConfiguredError extends Error {
-  constructor(message = 'Payment is not configured (set STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY).') {
+  constructor(message = 'Payment is not configured.') {
     super(message);
     this.name = 'StripeNotConfiguredError';
   }
+}
+
+/** Dev uses TEST mode keys; production (and any non-dev env) uses PROD keys. */
+export function stripeModeSuffix(env: WorkerEnv): 'TEST' | 'PROD' {
+  return env.ENVIRONMENT === 'dev' ? 'TEST' : 'PROD';
+}
+
+export function stripeSecretKey(env: WorkerEnv): string {
+  return (
+    (stripeModeSuffix(env) === 'TEST' ? env.STRIPE_TEST_SECRET_KEY : env.STRIPE_PROD_SECRET_KEY)?.trim() ?? ''
+  );
+}
+
+export function stripePublishableKey(env: WorkerEnv): string {
+  return (
+    (stripeModeSuffix(env) === 'TEST'
+      ? env.STRIPE_TEST_PUBLISHABLE_KEY
+      : env.STRIPE_PROD_PUBLISHABLE_KEY
+    )?.trim() ?? ''
+  );
+}
+
+export function stripeWebhookSecret(env: WorkerEnv): string {
+  return (
+    (stripeModeSuffix(env) === 'TEST'
+      ? env.STRIPE_TEST_WEBHOOK_SECRET
+      : env.STRIPE_PROD_WEBHOOK_SECRET
+    )?.trim() ?? ''
+  );
+}
+
+export function stripeNotConfiguredMessage(env: WorkerEnv): string {
+  const suffix = stripeModeSuffix(env);
+  return `Payment is not configured (set STRIPE_${suffix}_SECRET_KEY and STRIPE_${suffix}_PUBLISHABLE_KEY).`;
 }
 
 export class StripeApiError extends Error {
@@ -22,8 +56,8 @@ export class StripeApiError extends Error {
 }
 
 function stripeHeaders(env: WorkerEnv, extra: Record<string, string> = {}): Record<string, string> {
-  const secret = env.STRIPE_SECRET_KEY?.trim();
-  if (!secret) throw new StripeNotConfiguredError();
+  const secret = stripeSecretKey(env);
+  if (!secret) throw new StripeNotConfiguredError(stripeNotConfiguredMessage(env));
   return {
     Authorization: `Bearer ${secret}`,
     'Stripe-Version': (env.STRIPE_API_VERSION || DEFAULT_STRIPE_VERSION).trim(),
@@ -32,7 +66,7 @@ function stripeHeaders(env: WorkerEnv, extra: Record<string, string> = {}): Reco
 }
 
 export function stripeConfigured(env: WorkerEnv): boolean {
-  return Boolean(env.STRIPE_SECRET_KEY?.trim() && env.STRIPE_PUBLISHABLE_KEY?.trim());
+  return Boolean(stripeSecretKey(env) && stripePublishableKey(env));
 }
 
 /** Public site origin for Stripe redirects (dev uses the local SvelteKit server). */
@@ -62,7 +96,7 @@ export async function createStripeCheckoutSession(
   env: WorkerEnv,
   order: OrderJson
 ): Promise<StripeCheckoutSession> {
-  if (!stripeConfigured(env)) throw new StripeNotConfiguredError();
+  if (!stripeConfigured(env)) throw new StripeNotConfiguredError(stripeNotConfiguredMessage(env));
   const headers = stripeHeaders(env, { 'Content-Type': 'application/x-www-form-urlencoded' });
   const params = new URLSearchParams();
   params.set('mode', 'payment');

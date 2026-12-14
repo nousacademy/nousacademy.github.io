@@ -18,17 +18,15 @@ import {
   StripeApiError,
   StripeNotConfiguredError,
   stripeConfigured,
+  stripeNotConfiguredMessage,
+  stripePublishableKey,
+  stripeSecretKey,
+  stripeWebhookSecret,
   verifyStripeWebhookSignature
 } from '../store/stripe';
 
-function stripeUnavailable(): Response {
-  return json(
-    apiError(
-      'service_unavailable',
-      'Payment is not configured (set STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY).'
-    ),
-    503
-  );
+function stripeUnavailable(env: WorkerEnv): Response {
+  return json(apiError('service_unavailable', stripeNotConfiguredMessage(env)), 503);
 }
 
 async function parseJsonBody(request: Request): Promise<unknown | Response> {
@@ -79,7 +77,7 @@ export async function handleCheckoutSession(
   env: WorkerEnv,
   db: D1Database
 ): Promise<Response> {
-  if (!stripeConfigured(env)) return stripeUnavailable();
+  if (!stripeConfigured(env)) return stripeUnavailable(env);
 
   const body = await parseJsonBody(request);
   if (body instanceof Response) return body;
@@ -104,7 +102,7 @@ export async function handleCheckoutSession(
       {
         clientSecret: session.clientSecret,
         sessionId: session.id,
-        publishableKey: env.STRIPE_PUBLISHABLE_KEY,
+        publishableKey: stripePublishableKey(env),
         orderId: prepared.order.id,
         orderNumber: prepared.order.orderNumber
       },
@@ -131,8 +129,8 @@ export async function handleCheckoutComplete(
   env: WorkerEnv,
   db: D1Database
 ): Promise<Response> {
-  if (!env.STRIPE_SECRET_KEY?.trim()) {
-    return json(apiError('service_unavailable', 'Payment is not configured (set STRIPE_SECRET_KEY).'), 503);
+  if (!stripeSecretKey(env)) {
+    return stripeUnavailable(env);
   }
   const body = await parseJsonBody(request);
   if (body instanceof Response) return body;
@@ -179,7 +177,7 @@ export async function handleStripeWebhook(
   env: WorkerEnv,
   db: D1Database
 ): Promise<Response> {
-  const secret = env.STRIPE_WEBHOOK_SECRET?.trim();
+  const secret = stripeWebhookSecret(env);
   if (!secret) {
     return json(apiError('service_unavailable', 'Stripe webhook is not configured'), 503);
   }
