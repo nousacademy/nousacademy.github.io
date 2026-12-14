@@ -110,7 +110,7 @@ export async function createStripeCheckoutSession(
   params.set('client_reference_id', order.orderNumber);
   params.set('metadata[orderId]', order.id);
   params.set('metadata[orderNumber]', order.orderNumber);
-  params.append('payment_method_types[0]', 'card');
+  params.append('allowed_payment_method_types[0]', 'card');
 
   let index = 0;
   for (const item of order.items) {

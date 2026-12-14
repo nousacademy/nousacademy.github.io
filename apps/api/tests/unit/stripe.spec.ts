@@ -103,7 +103,7 @@ describe('Stripe checkout sessions', () => {
     expect(params.get('client_reference_id')).toBe('NA-20261214-ABC123');
     expect(params.get('metadata[orderId]')).toBe('order-1');
     expect(params.get('metadata[orderNumber]')).toBe('NA-20261214-ABC123');
-    expect(params.getAll('payment_method_types[0]')).toEqual(['card']);
+    expect(params.getAll('allowed_payment_method_types[0]')).toEqual(['card']);
     expect(params.get('line_items[0][price_data][currency]')).toBe('usd');
     expect(params.get('line_items[0][price_data][product_data][name]')).toBe('Tee (Medium)');
     expect(params.get('line_items[0][price_data][unit_amount]')).toBe('3000');
