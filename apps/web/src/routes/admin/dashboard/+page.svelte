@@ -298,18 +298,21 @@
 		}
 		const variants: { id?: string; label: string; stock: number }[] = [];
 		const seenLabels = new Set<string>();
-		for (const variant of fVariants) {
+		for (let i = 0; i < fVariants.length; i++) {
+			const variant = fVariants[i];
 			const label = variant.label.trim();
+			const stockStr = String(variant.stock ?? '').trim();
+			// An untouched "Add size" row (no label and no stock) is ignored.
+			if (!label && stockStr === '') continue;
 			if (!label) {
-				formError = 'Each size needs a label.';
+				formError = `Size row ${i + 1} needs a label.`;
 				return;
 			}
 			if (seenLabels.has(label.toLowerCase())) {
-				formError = 'Size labels must be unique.';
+				formError = `Size labels must be unique ("${label}" is repeated).`;
 				return;
 			}
 			seenLabels.add(label.toLowerCase());
-			const stockStr = String(variant.stock ?? '').trim();
 			const stock = Number(stockStr);
 			if (stockStr === '' || !Number.isInteger(stock) || stock < 0) {
 				formError = `Enter a whole-number stock for "${label}".`;
