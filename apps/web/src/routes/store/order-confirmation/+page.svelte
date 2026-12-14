@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
+	import { fade } from 'svelte/transition';
 	import { completeCheckout, formatPrice } from '$lib/store/api';
 	import { clearCart, initCart } from '$lib/store/cart';
 	import { clearCheckoutDraft } from '$lib/store/checkoutDraft';
@@ -9,6 +10,23 @@
 	let error = '';
 	let order: Order | null = null;
 	let sessionId = '';
+	let bubbleVisible = true;
+	let bubbleTimer: ReturnType<typeof setTimeout> | undefined;
+
+	onDestroy(() => {
+		if (bubbleTimer) clearTimeout(bubbleTimer);
+	});
+
+	function scheduleBubbleHide(email: string) {
+		const text = `Our messenger has been dispatched and your order is being prepared. We'll send tracking details to ${email} as soon as it's ready.`;
+		const words = text.trim().split(/\s+/).filter(Boolean).length;
+		// Average adult silent reading speed is about 200 words per minute.
+		const readingMs = Math.max(4000, Math.round((words / 200) * 60_000));
+		if (bubbleTimer) clearTimeout(bubbleTimer);
+		bubbleTimer = setTimeout(() => {
+			bubbleVisible = false;
+		}, readingMs);
+	}
 
 	onMount(() => {
 		initCart();
@@ -28,6 +46,8 @@
 		try {
 			const confirmed = await completeCheckout(sessionId);
 			order = confirmed;
+			bubbleVisible = true;
+			scheduleBubbleHide(confirmed.customer.email);
 			clearCart();
 			clearCheckoutDraft();
 		} catch (err) {
@@ -69,10 +89,12 @@
 					src="/img/hermes-with-package.jpeg"
 					alt="Hermes carrying a package"
 				/>
-				<div class="hermes-bubble">
-					Our messenger has been dispatched and your order is being prepared. We&apos;ll send
-					tracking details to <strong>{order.customer.email}</strong> as soon as it&apos;s ready.
-				</div>
+				{#if bubbleVisible}
+					<div class="hermes-bubble" out:fade={{ duration: 400 }}>
+						Our messenger has been dispatched and your order is being prepared. We&apos;ll send
+						tracking details to <strong>{order.customer.email}</strong> as soon as it&apos;s ready.
+					</div>
+				{/if}
 			</div>
 
 			<div class="success-card">
