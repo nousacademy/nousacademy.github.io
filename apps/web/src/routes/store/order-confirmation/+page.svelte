@@ -17,8 +17,8 @@
 		if (bubbleTimer) clearTimeout(bubbleTimer);
 	});
 
-	function scheduleBubbleHide(email: string) {
-		const text = `Our messenger has been dispatched and your order is being prepared. We'll send tracking details to ${email} as soon as it's ready.`;
+	function scheduleBubbleHide() {
+		const text = 'Our messenger has been dispatched and your order is being prepared.';
 		const words = text.trim().split(/\s+/).filter(Boolean).length;
 		// Average adult silent reading speed is about 200 words per minute.
 		const readingMs = Math.max(4000, Math.round((words / 200) * 60_000));
@@ -47,7 +47,7 @@
 			const confirmed = await completeCheckout(sessionId);
 			order = confirmed;
 			bubbleVisible = true;
-			scheduleBubbleHide(confirmed.customer.email);
+			scheduleBubbleHide();
 			clearCart();
 			clearCheckoutDraft();
 		} catch (err) {
@@ -91,8 +91,7 @@
 				/>
 				{#if bubbleVisible}
 					<div class="hermes-bubble" out:fade={{ duration: 400 }}>
-						Our messenger has been dispatched and your order is being prepared. We&apos;ll send
-						tracking details to <strong>{order.customer.email}</strong> as soon as it&apos;s ready.
+						Our messenger has been dispatched and your order is being prepared.
 					</div>
 				{/if}
 			</div>
@@ -285,12 +284,6 @@
 		border-left: 1.5px solid #d8cfc0;
 		border-bottom: 1.5px solid #d8cfc0;
 		transform: rotate(45deg);
-	}
-
-	.hermes-bubble strong {
-		font-weight: 500;
-		color: #1d1a16;
-		word-break: break-word;
 	}
 
 	.success-card {
