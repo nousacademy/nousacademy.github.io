@@ -1,3 +1,5 @@
-# allow crawling everything by default
+# Keep the admin login and dashboard out of search engines.
 User-agent: *
-Disallow:
+Disallow: /admin
+Disallow: /admin/
+Allow: /

@@ -487,7 +487,8 @@
 
 <svelte:head>
 	<title>Dashboard · Nous Academy Admin</title>
-	<meta name="robots" content="noindex" />
+	<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+	<meta name="googlebot" content="noindex, nofollow" />
 </svelte:head>
 
 <section class="admin">

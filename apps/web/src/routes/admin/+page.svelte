@@ -29,7 +29,8 @@
 
 <svelte:head>
 	<title>Admin sign in · Nous Academy</title>
-	<meta name="robots" content="noindex" />
+	<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+	<meta name="googlebot" content="noindex, nofollow" />
 </svelte:head>
 
 <section class="login">
