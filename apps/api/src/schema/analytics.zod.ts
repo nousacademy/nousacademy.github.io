@@ -10,7 +10,21 @@ export const TrackEventSchema = z.object({
   path: z.string().trim().max(512).optional(),
   product_slug: z.string().trim().max(128).optional(),
   price: z.number().finite().nonnegative().optional(),
-  referrer_host: z.string().trim().max(255).optional()
+  referrer_host: z.string().trim().max(255).optional(),
+  visitor_id: z
+    .string()
+    .trim()
+    .min(8)
+    .max(64)
+    .regex(/^[A-Za-z0-9_-]+$/)
+    .optional(),
+  session_id: z
+    .string()
+    .trim()
+    .min(8)
+    .max(64)
+    .regex(/^[A-Za-z0-9_-]+$/)
+    .optional()
 });
 
 export const TrackPayloadSchema = z.union([

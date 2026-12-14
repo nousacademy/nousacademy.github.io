@@ -57,7 +57,21 @@ describe('router/analytics.ts handleEvents', () => {
     expect(await readJson(res)).toEqual({ events: rows, total: 12, limit: 100, offset: 0 });
     const select = queries.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
     expect(select.sql).toContain('ORDER BY id DESC');
+    expect(select.sql).toContain('visitor_id, session_id');
     expect(select.values).toEqual([100, 0]);
+  });
+
+  it('filters by visitor_id and session_id', async () => {
+    const { db, queries } = mockReadDb({ first: () => ({ count: 1 }), all: () => [] });
+    const url = new URL(
+      'http://local.test/api/v1/psychopompos/events?visitor_id=v-12345678&session_id=s-12345678'
+    );
+    const res = await handleEvents(url, { ANALYTICS_DB: db });
+    expect(res.status).toBe(200);
+    const select = queries.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
+    expect(select.sql).toContain('visitor_id = ?');
+    expect(select.sql).toContain('session_id = ?');
+    expect(select.values.slice(0, 2)).toEqual(['v-12345678', 's-12345678']);
   });
 
   it('applies event, product_slug, since, limit and offset filters', async () => {
@@ -112,7 +126,12 @@ describe('router/analytics.ts handleEvents', () => {
 describe('router/analytics.ts handleSummary', () => {
   it('returns total and grouped counts', async () => {
     const { db, queries } = mockReadDb({
-      first: (sql) => (sql.includes('COUNT(*)') ? { count: 7 } : null),
+      first: (sql) => {
+        if (sql.includes('COUNT(DISTINCT visitor_id)')) return { count: 4 };
+        if (sql.includes('COUNT(DISTINCT session_id)')) return { count: 6 };
+        if (sql.includes('COUNT(*)')) return { count: 7 };
+        return null;
+      },
       all: (sql) => {
         if (sql.includes('GROUP BY event')) return [{ event: 'pageview', count: 5 }];
         if (sql.includes('GROUP BY product_slug'))
@@ -130,6 +149,9 @@ describe('router/analytics.ts handleSummary', () => {
     expect(await readJson(res)).toEqual({
       total: 7,
       days: null,
+      uniqueVisitors: 4,
+      sessions: 6,
+      newVsReturning: { new: 4, returning: 0 },
       byEvent: [{ event: 'pageview', count: 5 }],
       byProduct: [{ product_slug: 'a', count: 1 }],
       byPath: [{ path: '/store', count: 3 }],
@@ -160,6 +182,32 @@ describe('router/analytics.ts handleSummary', () => {
       { ANALYTICS_DB: db }
     );
     expect(bad.status).toBe(400);
+  });
+
+  it('computes new vs returning visitors for a window', async () => {
+    const { db, queries } = mockReadDb({
+      first: (sql) => {
+        if (sql.includes('COUNT(DISTINCT visitor_id)')) return { count: 5 };
+        if (sql.includes('COUNT(DISTINCT session_id)')) return { count: 8 };
+        if (sql.includes('HAVING MIN(ts) >=')) return { count: 3 };
+        if (sql.includes('HAVING MIN(ts) < ?')) return { count: 2 };
+        if (sql.includes('COUNT(*)')) return { count: 9 };
+        return null;
+      },
+      all: () => []
+    });
+    const res = await handleSummary(
+      new URL('http://local.test/api/v1/psychopompos/summary?days=30'),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(200);
+    const body = await readJson(res);
+    expect(body.uniqueVisitors).toBe(5);
+    expect(body.sessions).toBe(8);
+    expect(body.newVsReturning).toEqual({ new: 3, returning: 2 });
+    const returningQuery = queries.find((q) => q.sql.includes('HAVING MIN(ts) < ?'))!;
+    expect(returningQuery.values).toHaveLength(2);
+    expect(returningQuery.values[0]).toBe(returningQuery.values[1]);
   });
 
   it('returns 503 service_unavailable without a DB binding', async () => {

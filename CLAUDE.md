@@ -45,7 +45,7 @@ apps/
 │   │   │                    vedic.ts, hekhalot.ts, sefer_yetzirah.ts
 │   │   │                    (back-view entities combined with their front dataset)
 │   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
-│   ├── migrations/          0001_create_events.sql (D1 analytics schema)
+│   ├── migrations/          0001_create_events.sql, 0002_add_visitor_session.sql (D1 analytics schema)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
 │   ├── tsconfig.json        typecheck; includes src + ../shared
@@ -87,9 +87,9 @@ No web framework — `src/index.ts` dispatches manually.
 | GET | `/api/v1/sources[?region=front\|back]` | `{ sources: [{ id, label, regions, regionStats }] }`. Without `region`, lists every source and stats for all its regions. With `region`, lists only sources available in that view, scopes each item's `regions` to the requested view and returns stats for that region only. Invalid region → `400 invalid_param` (`allowed: ["front","back"]`). Sends `ETag`, answers `304` when `If-None-Match` matches; `Cache-Control: public, max-age=0, s-maxage=3600` |
 | GET | `/api/v1/bodymap?source=<id>[&region=front\|back]` | `BodymapCollection`. `source` required. For combined front/back sources the entities carry a `view` and `region` returns only that view; without `region` all entities are returned. Single-view datasets are unaffected. |
 | GET | `/api/v1/bodymap/entities/:id?source=<id>` | Single entity; `404` `not_found` if the id is unknown; `source` required |
-| POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, referrer_host? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
-| GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `since` (ISO 8601), `limit` (1–500, default 100), `offset` (default 0). Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
-| GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, byEvent, byProduct, byPath, byCountry, byDay }`; optional `days` (1–365) limits the window. `byPath` caps at top 50; `byDay` ascending. `503 service_unavailable` without a binding. |
+| POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, referrer_host?, visitor_id?, session_id? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
+| GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `visitor_id`, `session_id`, `since` (ISO 8601), `limit` (1–500, default 100), `offset` (default 0). Rows include `visitor_id` and `session_id`. Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
+| GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, uniqueVisitors, sessions, newVsReturning: { new, returning }, byEvent, byProduct, byPath, byCountry, byDay }`; optional `days` (1–365) limits the window (new = first event in window; returning = first event before it). `byPath` caps at top 50; `byDay` ascending. `503 service_unavailable` without a binding. |
 | OPTIONS | any | `204` with CORS headers |
 | * | anything else | `404` `route_not_found` |
 
@@ -176,7 +176,8 @@ value.
   `npx wrangler d1 create bodymap-analytics-dev`; then apply
   `migrations/0001_create_events.sql` with
   `npx wrangler d1 migrations apply ANALYTICS_DB --remote [--env dev]`
-  (`--local` for local dev). Deploys do not run migrations.
+  (`--local` for local dev). Deploys do not run migrations; currently 0001 and 0002
+  exist.
 - The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
   uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.
 
@@ -325,7 +326,13 @@ element never render a hotspot. `region` entities are clickable too (handling of
 `${PUBLIC_API_BASE}/api/v1/psychopompos` (fire-and-forget, `keepalive`, silent on
 failure, no-op during SSR). Events sent today: `pageview` from the layout's
 `afterNavigate`, `store_view` on `/store`, and `product_view` (slug + numeric price)
-on `/store/[slug]`. No PII or client identifiers are sent.
+on `/store/[slug]`.
+
+Every event carries two pseudonymous IDs: `visitor_id` (random UUID in `localStorage`,
+rotated every 90 days) and `session_id` (random UUID in `sessionStorage`, per tab).
+No PII (email/name/IP) is stored; the Worker records only `request.cf.country`. A
+privacy note/consent consideration applies in the EU/UK since this is a client-side
+identifier.
 
 Read endpoints `GET /api/v1/psychopompos/events` and `/summary` are public (no auth) for
 the upcoming dashboard; add a token check before exposing anything sensitive.

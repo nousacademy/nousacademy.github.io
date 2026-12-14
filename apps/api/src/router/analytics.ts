@@ -16,12 +16,15 @@ type EventRow = {
   price: number | null;
   referrer_host: string | null;
   country: string | null;
+  visitor_id: string | null;
+  session_id: string | null;
 };
 
 const INSERT_SQL =
-  'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country) VALUES (?, ?, ?, ?, ?, ?, ?)';
+  'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
 const EVENT_NAME_RE = /^[a-z0-9_.-]+$/;
+const ID_RE = /^[A-Za-z0-9_-]+$/;
 
 function unavailable(): Response {
   return json(
@@ -113,7 +116,9 @@ export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<
       event.product_slug ?? null,
       event.price ?? null,
       event.referrer_host ?? null,
-      country
+      country,
+      event.visitor_id ?? null,
+      event.session_id ?? null
     )
   );
 
@@ -146,6 +151,10 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
   if (eventOrErr instanceof Response) return eventOrErr;
   const slugOrErr = parseOptionalText(url, 'product_slug', 128);
   if (slugOrErr instanceof Response) return slugOrErr;
+  const visitorOrErr = parseOptionalText(url, 'visitor_id', 64, ID_RE);
+  if (visitorOrErr instanceof Response) return visitorOrErr;
+  const sessionOrErr = parseOptionalText(url, 'session_id', 64, ID_RE);
+  if (sessionOrErr instanceof Response) return sessionOrErr;
   const sinceOrErr = parseSince(url);
   if (sinceOrErr instanceof Response) return sinceOrErr;
 
@@ -162,6 +171,14 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
     conditions.push('product_slug = ?');
     params.push(slugOrErr);
   }
+  if (visitorOrErr) {
+    conditions.push('visitor_id = ?');
+    params.push(visitorOrErr);
+  }
+  if (sessionOrErr) {
+    conditions.push('session_id = ?');
+    params.push(sessionOrErr);
+  }
   if (sinceOrErr) {
     conditions.push('ts >= ?');
     params.push(sinceOrErr);
@@ -176,7 +193,7 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
 
   const rows = await db
     .prepare(
-      `SELECT id, ts, event, path, product_slug, price, referrer_host, country FROM events${where} ORDER BY id DESC LIMIT ? OFFSET ?`
+      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id FROM events${where} ORDER BY id DESC LIMIT ? OFFSET ?`
     )
     .bind(...filterParams, limitOrErr, offsetOrErr)
     .all<EventRow>();
@@ -255,9 +272,47 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     .bind(...baseParams)
     .all<{ day: string; count: number }>();
 
+  const visitorWhere = since
+    ? ' WHERE ts >= ? AND visitor_id IS NOT NULL'
+    : ' WHERE visitor_id IS NOT NULL';
+  const uniqueVisitorRow = await db
+    .prepare(`SELECT COUNT(DISTINCT visitor_id) AS count FROM events${visitorWhere}`)
+    .bind(...baseParams)
+    .first<{ count: number }>();
+
+  const sessionWhere = since
+    ? ' WHERE ts >= ? AND session_id IS NOT NULL'
+    : ' WHERE session_id IS NOT NULL';
+  const sessionRow = await db
+    .prepare(`SELECT COUNT(DISTINCT session_id) AS count FROM events${sessionWhere}`)
+    .bind(...baseParams)
+    .first<{ count: number }>();
+
+  let newVisitors = Number(uniqueVisitorRow?.count ?? 0);
+  let returningVisitors = 0;
+  if (since) {
+    const newRow = await db
+      .prepare(
+        'SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE visitor_id IS NOT NULL GROUP BY visitor_id HAVING MIN(ts) >= ?)'
+      )
+      .bind(since)
+      .first<{ count: number }>();
+    const returningRow = await db
+      .prepare(
+        'SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE visitor_id IS NOT NULL GROUP BY visitor_id HAVING MIN(ts) < ? AND MAX(ts) >= ?)'
+      )
+      .bind(since, since)
+      .first<{ count: number }>();
+    newVisitors = Number(newRow?.count ?? 0);
+    returningVisitors = Number(returningRow?.count ?? 0);
+  }
+
   return json({
     total: Number(totalRow?.count ?? 0),
     days: days ?? null,
+    uniqueVisitors: Number(uniqueVisitorRow?.count ?? 0),
+    sessions: Number(sessionRow?.count ?? 0),
+    newVsReturning: { new: newVisitors, returning: returningVisitors },
     byEvent: byEvent.results ?? [],
     byProduct: byProduct.results ?? [],
     byPath: byPath.results ?? [],

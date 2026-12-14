@@ -58,6 +58,34 @@ describe('router/analytics.ts handleTrack', () => {
     expect(values[3]).toBe('a');
     expect(values[4]).toBe(24.99);
     expect(values[6]).toBe('US');
+    expect(values[7]).toBeNull();
+    expect(values[8]).toBeNull();
+  });
+
+  it('stores visitor_id and session_id when provided', async () => {
+    const { db, statements } = mockDb();
+    const res = await handleTrack(
+      makeRequest({
+        event: 'pageview',
+        path: '/',
+        visitor_id: '11111111-2222-4333-8444-555555555555',
+        session_id: 'session-abc-123'
+      }),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(202);
+    expect(statements[0].values[7]).toBe('11111111-2222-4333-8444-555555555555');
+    expect(statements[0].values[8]).toBe('session-abc-123');
+  });
+
+  it('rejects malformed visitor_id / session_id', async () => {
+    const { db, statements } = mockDb();
+    const res = await handleTrack(
+      makeRequest({ event: 'pageview', visitor_id: 'bad id!' }),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(400);
+    expect(statements).toHaveLength(0);
   });
 
   it('inserts a batch of events via batch()', async () => {
