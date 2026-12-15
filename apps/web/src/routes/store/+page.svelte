@@ -3,7 +3,20 @@
 	import ProductGallery from '$lib/components/store/ProductGallery.svelte';
 	import { escort } from '$lib/analytics';
 	import { fetchProducts, formatPrice } from '$lib/store/api';
+	import Seo from '$lib/components/Seo.svelte';
+	import { SITE_URL } from '$lib/seo';
 	import type { Product } from '$lib/store/types';
+
+	const description =
+		'Shop the Nous Academy store — apparel and objects from the academy, including symbolic-anatomy and philosophical designs.';
+	const jsonLd = {
+		'@context': 'https://schema.org',
+		'@type': 'OnlineStore',
+		name: 'Nous Academy Store',
+		url: `${SITE_URL}/store`,
+		description,
+		parentOrganization: { '@type': 'Organization', name: 'Nous Academy', url: SITE_URL }
+	};
 
 	let products: Product[] = [];
 	let loading = true;
@@ -21,9 +34,14 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Store — Nous Academy</title>
-</svelte:head>
+<Seo
+	title="Store — Nous Academy"
+	{description}
+	path="/store"
+	image="/img/store-burgundy-tee.jpg"
+	imageAlt="Nous Academy Store apparel"
+	{jsonLd}
+/>
 
 <section class="store">
 	<header class="store-head">

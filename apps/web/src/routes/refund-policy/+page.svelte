@@ -1,10 +1,27 @@
-<svelte:head>
-	<title>Refund &amp; Return Policy — Nous Academy</title>
-	<meta
-		name="description"
-		content="Nous Academy refund and return policy: items may be returned within 14 days; return shipping is not covered."
-	/>
-</svelte:head>
+<script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
+	import { SITE_URL } from '$lib/seo';
+
+	const description =
+		'Nous Academy refund and return policy: items may be returned within 14 days of delivery; return shipping costs are not covered by Nous Academy.';
+	const jsonLd = {
+		'@context': 'https://schema.org',
+		'@type': 'WebPage',
+		name: 'Refund & Return Policy — Nous Academy',
+		url: `${SITE_URL}/refund-policy`,
+		description,
+		isPartOf: { '@type': 'WebSite', name: 'Nous Academy', url: SITE_URL }
+	};
+</script>
+
+<Seo
+	title="Refund & Return Policy — Nous Academy"
+	{description}
+	path="/refund-policy"
+	image="/img/hermes-themis-zeus-athena.jpeg"
+	imageAlt="Hermes, Themis, Zeus, and Athena gathered in council"
+	{jsonLd}
+/>
 
 <section class="policy">
 	<div class="policy-hero">

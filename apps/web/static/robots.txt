@@ -1,5 +1,8 @@
-# Keep the admin login and dashboard out of search engines.
+# Public pages are open to search engines and AI crawlers.
+# Keep the admin login, admin dashboard, and transactional pages out of search engines.
 User-agent: *
 Disallow: /admin
 Disallow: /admin/
 Allow: /
+
+Sitemap: https://nousacademy.github.io/sitemap.xml

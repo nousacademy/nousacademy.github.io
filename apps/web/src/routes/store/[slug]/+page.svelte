@@ -2,8 +2,10 @@
 	import { page } from '$app/stores';
 	import ProductGallery from '$lib/components/store/ProductGallery.svelte';
 	import { escort } from '$lib/analytics';
-	import { fetchProduct, formatPrice } from '$lib/store/api';
+	import { fetchProduct, formatPrice, resolveImageUrl } from '$lib/store/api';
 	import { addToCart } from '$lib/store/cart';
+	import Seo from '$lib/components/Seo.svelte';
+	import { SITE_URL, absoluteAssetUrl } from '$lib/seo';
 	import type { Product } from '$lib/store/types';
 
 	let product: Product | null = null;
@@ -16,6 +18,37 @@
 	let quantity = 1;
 
 	$: slug = $page.params.slug ?? '';
+	$: productPath = `/store/${slug}`;
+	$: productImage = product?.images[0]
+		? resolveImageUrl(product.images[0].url).startsWith('http')
+			? resolveImageUrl(product.images[0].url)
+			: absoluteAssetUrl(product.images[0].url)
+		: undefined;
+	$: productLd =
+		product === null
+			? null
+			: {
+					'@context': 'https://schema.org',
+					'@type': 'Product',
+					name: product.name,
+					description: product.lead || `${product.name} from the Nous Academy Store.`,
+					sku: product.slug,
+					brand: { '@type': 'Brand', name: 'Nous Academy' },
+					image: product.images.map((image) => {
+						const resolved = resolveImageUrl(image.url);
+						return resolved.startsWith('http') ? resolved : absoluteAssetUrl(resolved);
+					}),
+					offers: {
+						'@type': 'Offer',
+						url: `${SITE_URL}${productPath}`,
+						priceCurrency: 'USD',
+						price: ((product.salePriceCents ?? product.priceCents) / 100).toFixed(2),
+						availability:
+							product.variants.length > 0 && !product.variants.some((variant) => variant.stock > 0)
+								? 'https://schema.org/OutOfStock'
+								: 'https://schema.org/InStock'
+					}
+				};
 	$: variants = product?.variants ?? [];
 	$: selectedVariant = variants.find((variant) => variant.id === selectedVariantId) ?? null;
 	$: maxQuantity = variants.length > 0 ? Math.max(0, selectedVariant?.stock ?? 0) : 99;
@@ -112,12 +145,15 @@
 	$: if (slug) loadProduct(slug);
 </script>
 
-<svelte:head>
-	<title>{product ? `${product.name} · Nous Academy Store` : 'Store · Nous Academy'}</title>
-	{#if product}
-		<meta name="description" content={product.lead} />
-	{/if}
-</svelte:head>
+<Seo
+	title={product ? `${product.name} — Nous Academy Store` : 'Store — Nous Academy'}
+	description={product?.lead || 'Shop apparel and objects from the Nous Academy Store.'}
+	path={productPath}
+	image={productImage}
+	imageAlt={product?.name || 'Nous Academy Store'}
+	type="product"
+	jsonLd={productLd}
+/>
 
 <section class="detail">
 	<a class="back" href="/store">← Store</a>

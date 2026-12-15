@@ -429,6 +429,14 @@ importing other `.svelte`-shipping packages.
   401 responses clear the token and return to `/admin`.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
+- **SEO / crawler discovery:** `lib/components/Seo.svelte` + `lib/seo.ts` emit per-page
+  title/description/canonical/Open Graph/Twitter tags and JSON-LD (Organization site-wide
+  in the layout; WebSite, WebApplication, OnlineStore, Product, CollectionPage, WebPage
+  per route via `lib/bodymapSeo.ts`). `/front` and `/back` render visible atlas copy +
+  knowledge-set links below the map, `/magic-squares` has an About section, the footer
+  carries crawlable nav links, and `static/robots.txt` points to `static/sitemap.xml`;
+  `static/llms.txt` summarizes the site, datasets, and public API for LLM crawlers.
+  Checkout and order-confirmation carry `noindex` like admin.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,
   original full-width footer, then `Sidebar`. It resets `body { margin: 0 }`, imports
   global `bodymap.css`, and is the only runes-mode component (`$props`, `$effect`): its

@@ -268,6 +268,8 @@
 
 <svelte:head>
 	<title>Checkout — Nous Academy</title>
+	<meta name="robots" content="noindex, nofollow, noarchive" />
+	<meta name="googlebot" content="noindex, nofollow" />
 </svelte:head>
 
 <section class="checkout">

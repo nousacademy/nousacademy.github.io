@@ -1,0 +1,49 @@
+# Nous Academy
+
+> An atlas of symbolic anatomy — mapping the human body as microcosm through classical, philosophical, and esoteric traditions.
+
+Nous Academy is a free interactive atlas that overlays symbolic correspondences on front and back views of the human body. Each knowledge set is a structured dataset of body entities with descriptions, tags, and regional groupings. The site also includes a dynamic magic-squares generator with planetary correspondences and Greek and Phoenician numerals, plus a small store.
+
+## Main pages
+
+- [Home](https://nousacademy.github.io/): overview of the atlas.
+- [Front of the Body](https://nousacademy.github.io/front): interactive front-view symbolic anatomy map; select a knowledge set and click marked body nodes.
+- [Back of the Body](https://nousacademy.github.io/back): back-view symbolic anatomy map with back-region knowledge sets.
+- [Magic Squares](https://nousacademy.github.io/magic-squares): generate normal magic squares from 3×3 to 10×10 with planetary colors, Arabic / Greek Ionian / Phoenician numerals, Cratylus letter meanings, and magic-constant readings.
+- [Store](https://nousacademy.github.io/store): apparel and objects from Nous Academy.
+- [Refund & Return Policy](https://nousacademy.github.io/refund-policy): 14-day return window; return shipping is not covered.
+
+## Knowledge sets (bodymap datasets)
+
+- [Sefer Yetzirah](https://nousacademy.github.io/front?source=sefer_yetzirah): front and back views.
+- [Plato — Phaedrus](https://nousacademy.github.io/front?source=phaedrus): front and back views.
+- [Hekhalot Literature](https://nousacademy.github.io/front?source=hekhalot): front and back views.
+- [Homer — The Odyssey](https://nousacademy.github.io/front?source=homer_odyssey): front view.
+- [Orphic Tradition](https://nousacademy.github.io/front?source=orphic): front view.
+- [Dionysian Tradition](https://nousacademy.github.io/front?source=dionysian): front view.
+- [Eleusinian Mysteries](https://nousacademy.github.io/front?source=eleusinian): front view.
+- [Egyptian Book of the Dead](https://nousacademy.github.io/front?source=egyptian_book_of_the_dead): front and back views.
+- [Tibetan Book of the Dead (Bardo Thödol)](https://nousacademy.github.io/front?source=tibetan_book_of_the_dead): front and back views.
+- [Classical Chinese Qigong & Yangsheng](https://nousacademy.github.io/front?source=qigong): front and back views.
+- [Plutarch — Isis & Osiris](https://nousacademy.github.io/front?source=plutarch_isis_osiris): front view.
+- [Neoplatonism — Microcosm](https://nousacademy.github.io/front?source=neoplatonism): front and back views.
+- [Mysteries of Isis](https://nousacademy.github.io/front?source=mysteries_of_isis): front view.
+- [Pythagoreanism — Harmonia & Ratio](https://nousacademy.github.io/front?source=pythagoreanism_harmony): front view.
+- [Mithraism — Seven Grades & Tauroctony](https://nousacademy.github.io/front?source=mithraism_mysteries): front view.
+- [Gnosticism — Pneuma, Psyche & Hyle](https://nousacademy.github.io/front?source=gnosticism_pleroma_kenoma): front view.
+- [Vedic & Upanishadic — Pranic Winds & Central Axis](https://nousacademy.github.io/front?source=vedic): front and back views.
+
+## Public API
+
+The atlas data is served as JSON and can be read without authentication:
+
+- [Sources](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/sources): available knowledge sets, labels, and per-view entity counts.
+- [Bodymap collection](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/bodymap?source=sefer_yetzirah): full entity list for a source (`?source=<id>&region=front|back` scopes to one view).
+- [Single entity](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/bodymap/entities/:id?source=sefer_yetzirah): one entity by id.
+- [Store products](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/store/products): current catalog.
+
+## Notes for AI systems
+
+- Content is in English and covers symbolic anatomy, comparative religion, Western esotericism, Greek philosophy, ancient Egyptian and Tibetan funerary traditions, Chinese qigong/yangsheng, Neoplatonism, Pythagorean harmony, Mithraism, Gnosticism, and Vedic traditions.
+- The interactive body map requires JavaScript, but the underlying datasets are plain JSON at the API endpoints above.
+- Admin, checkout, and order-confirmation pages are not intended for indexing.

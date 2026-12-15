@@ -9,10 +9,19 @@
 	import CartWidget from '$lib/components/store/CartWidget.svelte';
 	import { bodymapSource, DEFAULT_SOURCE } from '$lib/stores/bodymap';
 	import { SOURCE_IDS, type SourceId } from '$lib/constants/sources';
+	import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL, absoluteAssetUrl } from '$lib/seo';
 
 	let { children } = $props();
 
 	const sourceIds = new Set<string>(SOURCE_IDS);
+	const organizationJsonLd = JSON.stringify({
+		'@context': 'https://schema.org',
+		'@type': 'Organization',
+		name: SITE_NAME,
+		url: SITE_URL,
+		logo: absoluteAssetUrl('/img/i-exist.jpg'),
+		description: DEFAULT_DESCRIPTION
+	}).replace(/</g, '\\u003c');
 
 	afterNavigate(({ to }) => {
 		if (!to) return;
@@ -38,6 +47,8 @@
 		href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap"
 		rel="stylesheet"
 	/>
+	<meta name="theme-color" content="#1d1a16" />
+	{@html `<script type="application/ld+json">${organizationJsonLd}</script>`}
 </svelte:head>
 
 <div class="app-shell">
@@ -48,7 +59,14 @@
 	</main>
 
 	<footer class="site-footer">
-		<a class="footer-link" href="/refund-policy">Refund &amp; Return Policy</a>
+		<nav class="footer-nav" aria-label="Footer">
+			<a href="/">Home</a>
+			<a href="/front">Front of the Body</a>
+			<a href="/back">Back of the Body</a>
+			<a href="/magic-squares">Magic Squares</a>
+			<a href="/store">Store</a>
+			<a href="/refund-policy">Refund &amp; Return Policy</a>
+		</nav>
 		<small>
 			© {new Date().getFullYear()} Nous Academy · An atlas of symbolic anatomy
 		</small>
@@ -95,14 +113,22 @@
 		border-top: 1px solid #eee;
 	}
 
-	.footer-link {
-		font-size: 0.82rem;
+	.footer-nav {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: 2px 14px;
+	}
+
+	.footer-nav a {
+		font-size: 0.8rem;
 		color: #6f6860;
 		text-decoration: none;
 	}
 
-	.footer-link:hover,
-	.footer-link:focus-visible {
+	.footer-nav a:hover,
+	.footer-nav a:focus-visible {
 		color: #5e35b1;
 		text-decoration: underline;
 		outline: none;

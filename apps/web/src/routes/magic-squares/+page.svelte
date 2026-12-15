@@ -27,7 +27,23 @@
 	} from '$lib/magic/letters';
 	import { getSelectedLetterSystem } from '$lib/components/header/header.logic';
 	import InfoModal from '$lib/components/InfoModal.svelte';
+	import Seo from '$lib/components/Seo.svelte';
+	import { SITE_URL } from '$lib/seo';
 	import './magic-squares.css';
+
+	const description =
+		'Generate normal magic squares from 3×3 to 10×10 with planetary correspondences, Arabic, Greek Ionian and Phoenician numerals, Cratylus letter meanings, magic-constant readings, and insights from Plato and Aristotle.';
+	const jsonLd = {
+		'@context': 'https://schema.org',
+		'@type': 'WebApplication',
+		name: 'Magic Squares — Nous Academy',
+		url: `${SITE_URL}/magic-squares`,
+		description,
+		applicationCategory: 'EducationalApplication',
+		operatingSystem: 'Any',
+		offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+		isPartOf: { '@type': 'WebSite', name: 'Nous Academy', url: SITE_URL }
+	};
 
 	const sizes = [3, 4, 5, 6, 7, 8, 9, 10];
 	const items = sizes.map((n) => ({ value: String(n), label: `${n}×${n}` }));
@@ -226,9 +242,13 @@
 	$: constantGlyph = numeralForNumber(constant, system) ?? String(constant);
 </script>
 
-<svelte:head>
-	<title>Magic Squares</title>
-</svelte:head>
+<Seo
+	title="Magic Squares — Planetary, Greek & Phoenician Readings | Nous Academy"
+	{description}
+	path="/magic-squares"
+	image="/img/school-of-athens-hall.jpg"
+	{jsonLd}
+/>
 
 <section class="ms-page">
 	<div class="ms-head">
@@ -332,6 +352,23 @@
 			{/each}
 		{/each}
 	</div>
+
+	<section class="ms-about" aria-labelledby="ms-about-title">
+		<h2 id="ms-about-title">About magic squares</h2>
+		<p>
+			A normal magic square arranges the numbers 1 through n² so every row, column, and main
+			diagonal adds up to the same magic constant. Nous Academy builds odd and doubly-even orders
+			from 3×3 through 10×10 using Siamese (Lo Shu) and Strachey/complement methods, tinted by
+			classical planetary correspondences: Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, and
+			Earth.
+		</p>
+		<p>
+			Switch the Numerals menu to view each value as a Greek Ionian (Milesian) or Phoenician letter.
+			In Greek, clicking a letter opens its Cratylus sound and form meanings; clicking the magic
+			constant or the order label opens readings from the Platonic and Aristotelian mathematical
+			tradition.
+		</p>
+	</section>
 </section>
 
 {#if selectedInfo}
