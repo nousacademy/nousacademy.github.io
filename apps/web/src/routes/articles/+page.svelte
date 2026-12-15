@@ -5,25 +5,38 @@
 
 	export let data: PageData;
 
-	let query = '';
+	let titleQuery = '';
+	let selectedTag = '';
 
 	const description =
 		'Articles and notes from Nous Academy — essays on symbolic anatomy, the graphs, and the classical traditions behind them.';
 	$: articles = data.articles;
 	$: allTags = [...new Set(articles.flatMap((article) => article.tags))].sort();
-	$: terms = query
-		.trim()
-		.toLowerCase()
-		.split(/[\s,]+/)
-		.map((term) => term.replace(/_/g, '-'))
-		.filter(Boolean);
-	$: filteredArticles =
-		terms.length === 0
+	$: titleTerms = titleQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+	$: filteredArticles = selectedTag
+		? articles.filter((article) =>
+				article.tags.some((tag) => tag.toLowerCase() === selectedTag.toLowerCase())
+			)
+		: titleTerms.length === 0
 			? articles
 			: articles.filter((article) => {
-					const tags = article.tags.map((tag) => tag.toLowerCase());
-					return terms.every((term) => tags.some((tag) => tag.includes(term)));
+					const title = article.title.toLowerCase();
+					return titleTerms.every((term) => title.includes(term));
 				});
+
+	function selectTag(tag: string) {
+		if (selectedTag.toLowerCase() === tag.toLowerCase()) {
+			selectedTag = '';
+			return;
+		}
+		selectedTag = tag;
+		titleQuery = '';
+	}
+
+	function onTitleInput() {
+		selectedTag = '';
+	}
+
 	$: jsonLd = {
 		'@context': 'https://schema.org',
 		'@type': 'CollectionPage',
@@ -83,48 +96,39 @@
 						<path d="m20 20-3.5-3.5" />
 					</svg>
 				</span>
-				<label class="sr-only" for="article-tag-search">Search articles by tag</label>
+				<label class="sr-only" for="article-title-search">Search articles by title</label>
 				<input
-					id="article-tag-search"
-					type="search"
-					list="article-tags"
-					placeholder="Search articles by tag…"
+					id="article-title-search"
+					type="text"
+					placeholder="Search articles by title…"
 					autocomplete="off"
-					bind:value={query}
+					bind:value={titleQuery}
+					on:input={onTitleInput}
 				/>
-				<datalist id="article-tags">
-					{#each allTags as tag (tag)}
-						<option value={tag}></option>
-					{/each}
-				</datalist>
-				{#if query}
-					<button
-						class="search-clear"
-						type="button"
-						aria-label="Clear tag search"
-						on:click={() => (query = '')}
-					>
-						Clear
-					</button>
-				{/if}
 			</div>
 			{#if allTags.length}
 				<div class="tag-suggestions" aria-label="Filter by tag">
 					{#each allTags as tag (tag)}
 						<button
 							type="button"
-							class:is-active={terms.length === 1 && terms[0] === tag.toLowerCase()}
-							on:click={() => (query = tag)}
+							class:is-active={selectedTag.toLowerCase() === tag.toLowerCase()}
+							on:click={() => selectTag(tag)}
 						>
 							{tag}
 						</button>
 					{/each}
 				</div>
 			{/if}
-			{#if terms.length}
+			{#if selectedTag}
 				<p class="search-meta" role="status">
 					{filteredArticles.length}
-					{filteredArticles.length === 1 ? 'article' : 'articles'} matching “{query.trim()}”
+					{filteredArticles.length === 1 ? 'article' : 'articles'} tagged “{selectedTag}”
+				</p>
+			{:else if titleTerms.length}
+				<p class="search-meta" role="status">
+					{filteredArticles.length}
+					{filteredArticles.length === 1 ? 'article' : 'articles'} matching “{titleQuery.trim()}” in
+					title
 				</p>
 			{/if}
 		</div>
@@ -150,7 +154,7 @@
 										<li>
 											<button
 												type="button"
-												on:click={() => (query = tag)}
+												on:click={() => selectTag(tag)}
 												title={`Filter by ${tag}`}
 											>
 												{tag}
@@ -164,8 +168,10 @@
 					</article>
 				{/each}
 			</div>
-		{:else}
-			<p class="empty">No articles match “{query.trim()}”.</p>
+		{:else if selectedTag}
+			<p class="empty">No articles tagged “{selectedTag}”.</p>
+		{:else if titleTerms.length}
+			<p class="empty">No articles with “{titleQuery.trim()}” in the title.</p>
 		{/if}
 	{:else}
 		<p class="empty">Articles are coming soon.</p>
@@ -240,7 +246,7 @@
 	.search-field input {
 		width: 100%;
 		box-sizing: border-box;
-		padding: 11px 70px 11px 38px;
+		padding: 11px 16px 11px 38px;
 		border: 1px solid #ddd6ca;
 		border-radius: 999px;
 		background: #fff;
@@ -253,25 +259,6 @@
 		outline: 2px solid #5e35b1;
 		outline-offset: 1px;
 		border-color: #5e35b1;
-	}
-
-	.search-clear {
-		position: absolute;
-		right: 8px;
-		top: 50%;
-		transform: translateY(-50%);
-		padding: 5px 10px;
-		border: none;
-		border-radius: 999px;
-		background: #f4f1ea;
-		color: #3d3832;
-		font: inherit;
-		font-size: 0.75rem;
-		cursor: pointer;
-	}
-
-	.search-clear:hover {
-		background: #ece7df;
 	}
 
 	.sr-only {
