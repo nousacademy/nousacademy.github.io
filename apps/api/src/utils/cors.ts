@@ -22,6 +22,10 @@ export type WorkerEnv = {
 	ADMIN_EMAIL?: string;
 	ADMIN_PASSWORD?: string;
 	ADMIN_SESSION_SECRET?: string;
+	// Contact form forwarding via Resend.
+	RESEND_API_KEY?: string;
+	CONTACT_TO_EMAIL?: string;
+	CONTACT_FROM_EMAIL?: string;
 	// Shipping quote signing (falls back to ADMIN_SESSION_SECRET / ADMIN_PASSWORD).
 	SHIPPING_QUOTE_SECRET?: string;
 	// Origin (ship-from) address used for live carrier rates.

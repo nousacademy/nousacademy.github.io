@@ -149,6 +149,8 @@ D1 schema changes are SQL migrations in `apps/api/migrations/`:
 - `0009` Stripe session/payment fields on orders
 - `0010` remove legacy static-path seeded product images (images live in D1)
 
+Public routes include `/front`, `/back`, `/magic-squares`, `/articles`, `/store`, `/contact`, and `/refund-policy`.
+
 Apply migrations manually; deploys do not run them:
 
 ```sh

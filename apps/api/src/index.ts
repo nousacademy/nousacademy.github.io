@@ -3,6 +3,7 @@ import { handleBodymap } from './router/bodymap';
 import { handleSources } from './router/sources';
 import { handleEvents, handleSummary, handleTrack } from './router/analytics';
 import { handleAdmin } from './router/admin';
+import { handleContact } from './router/contact';
 import { handleStore } from './router/store';
 import { applyCors, type WorkerEnv } from './utils/cors';
 
@@ -24,6 +25,8 @@ export default {
         res = await handleEvents(url, env);
       } else if (request.method === 'GET' && url.pathname === '/api/v1/psychopompos/summary') {
         res = await handleSummary(url, env);
+      } else if (request.method === 'POST' && url.pathname === '/api/v1/contact') {
+        res = await handleContact(request, env);
       } else if (url.pathname.startsWith('/api/v1/admin')) {
         res = await handleAdmin(request, url, env);
       } else if (url.pathname.startsWith('/api/v1/store')) {

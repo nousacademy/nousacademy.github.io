@@ -11,6 +11,7 @@
 	$: isMagicSquares = pathname === '/magic-squares';
 	$: isArticles = pathname === '/articles' || pathname.startsWith('/articles/');
 	$: isStore = pathname === '/store' || pathname.startsWith('/store/');
+	$: isContact = pathname === '/contact';
 
 	function close() {
 		mobileSidebarOpen.set(false);
@@ -48,6 +49,9 @@
 					Articles
 				</a>
 				<a href="/store" aria-current={isStore ? 'page' : undefined} on:click={close}> Store </a>
+				<a href="/contact" aria-current={isContact ? 'page' : undefined} on:click={close}>
+					Contact
+				</a>
 			</nav>
 		</Dialog.Content>
 	</Dialog.Portal>

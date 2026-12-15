@@ -66,6 +66,7 @@
 	<footer class="site-footer">
 		<nav class="footer-nav" aria-label="Footer">
 			<a href="/">Home</a>
+			<a href="/contact">Contact</a>
 			<a href="/refund-policy">Refund &amp; Return Policy</a>
 		</nav>
 		<small>
