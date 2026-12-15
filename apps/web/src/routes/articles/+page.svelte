@@ -5,9 +5,25 @@
 
 	export let data: PageData;
 
+	let query = '';
+
 	const description =
 		'Articles and notes from Nous Academy — essays on symbolic anatomy, the graphs, and the classical traditions behind them.';
 	$: articles = data.articles;
+	$: allTags = [...new Set(articles.flatMap((article) => article.tags))].sort();
+	$: terms = query
+		.trim()
+		.toLowerCase()
+		.split(/[\s,]+/)
+		.map((term) => term.replace(/_/g, '-'))
+		.filter(Boolean);
+	$: filteredArticles =
+		terms.length === 0
+			? articles
+			: articles.filter((article) => {
+					const tags = article.tags.map((tag) => tag.toLowerCase());
+					return terms.every((term) => tags.some((tag) => tag.includes(term)));
+				});
 	$: jsonLd = {
 		'@context': 'https://schema.org',
 		'@type': 'CollectionPage',
@@ -51,32 +67,106 @@
 	</header>
 
 	{#if articles.length}
-		<div class="article-list">
-			{#each articles as article (article.slug)}
-				<article class="card">
-					{#if article.cover}
-						<a class="thumb" href={`/articles/${article.slug}`} tabindex="-1" aria-hidden="true">
-							<img src={article.cover} alt="" loading="lazy" />
-						</a>
-					{/if}
-					<div class="card-body">
-						<p class="meta">
-							{formatDate(article.date)} · {article.readingMinutes} min read
-						</p>
-						<h2><a href={`/articles/${article.slug}`}>{article.title}</a></h2>
-						<p class="desc">{article.description}</p>
-						{#if article.tags.length}
-							<ul class="tags">
-								{#each article.tags as tag (tag)}
-									<li>{tag}</li>
-								{/each}
-							</ul>
-						{/if}
-						<a class="read" href={`/articles/${article.slug}`}>Read article →</a>
-					</div>
-				</article>
-			{/each}
+		<div class="search">
+			<div class="search-field">
+				<span class="search-icon" aria-hidden="true">
+					<svg
+						viewBox="0 0 24 24"
+						width="16"
+						height="16"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+					>
+						<circle cx="11" cy="11" r="7" />
+						<path d="m20 20-3.5-3.5" />
+					</svg>
+				</span>
+				<label class="sr-only" for="article-tag-search">Search articles by tag</label>
+				<input
+					id="article-tag-search"
+					type="search"
+					list="article-tags"
+					placeholder="Search articles by tag…"
+					autocomplete="off"
+					bind:value={query}
+				/>
+				<datalist id="article-tags">
+					{#each allTags as tag (tag)}
+						<option value={tag}></option>
+					{/each}
+				</datalist>
+				{#if query}
+					<button
+						class="search-clear"
+						type="button"
+						aria-label="Clear tag search"
+						on:click={() => (query = '')}
+					>
+						Clear
+					</button>
+				{/if}
+			</div>
+			{#if allTags.length}
+				<div class="tag-suggestions" aria-label="Filter by tag">
+					{#each allTags as tag (tag)}
+						<button
+							type="button"
+							class:is-active={terms.length === 1 && terms[0] === tag.toLowerCase()}
+							on:click={() => (query = tag)}
+						>
+							{tag}
+						</button>
+					{/each}
+				</div>
+			{/if}
+			{#if terms.length}
+				<p class="search-meta" role="status">
+					{filteredArticles.length}
+					{filteredArticles.length === 1 ? 'article' : 'articles'} matching “{query.trim()}”
+				</p>
+			{/if}
 		</div>
+
+		{#if filteredArticles.length}
+			<div class="article-list">
+				{#each filteredArticles as article (article.slug)}
+					<article class="card">
+						{#if article.cover}
+							<a class="thumb" href={`/articles/${article.slug}`} tabindex="-1" aria-hidden="true">
+								<img src={article.cover} alt="" loading="lazy" />
+							</a>
+						{/if}
+						<div class="card-body">
+							<p class="meta">
+								{formatDate(article.date)} · {article.readingMinutes} min read
+							</p>
+							<h2><a href={`/articles/${article.slug}`}>{article.title}</a></h2>
+							<p class="desc">{article.description}</p>
+							{#if article.tags.length}
+								<ul class="tags">
+									{#each article.tags as tag (tag)}
+										<li>
+											<button
+												type="button"
+												on:click={() => (query = tag)}
+												title={`Filter by ${tag}`}
+											>
+												{tag}
+											</button>
+										</li>
+									{/each}
+								</ul>
+							{/if}
+							<a class="read" href={`/articles/${article.slug}`}>Read article →</a>
+						</div>
+					</article>
+				{/each}
+			</div>
+		{:else}
+			<p class="empty">No articles match “{query.trim()}”.</p>
+		{/if}
 	{:else}
 		<p class="empty">Articles are coming soon.</p>
 	{/if}
@@ -126,6 +216,106 @@
 	.empty {
 		margin: 24px 0;
 		font-size: 0.95rem;
+		color: #8a8178;
+	}
+
+	.search {
+		margin: 0 0 24px;
+	}
+
+	.search-field {
+		position: relative;
+	}
+
+	.search-icon {
+		position: absolute;
+		left: 14px;
+		top: 50%;
+		transform: translateY(-50%);
+		display: inline-flex;
+		color: #8a8178;
+		pointer-events: none;
+	}
+
+	.search-field input {
+		width: 100%;
+		box-sizing: border-box;
+		padding: 11px 70px 11px 38px;
+		border: 1px solid #ddd6ca;
+		border-radius: 999px;
+		background: #fff;
+		font: inherit;
+		font-size: 0.9rem;
+		color: #1d1a16;
+	}
+
+	.search-field input:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 1px;
+		border-color: #5e35b1;
+	}
+
+	.search-clear {
+		position: absolute;
+		right: 8px;
+		top: 50%;
+		transform: translateY(-50%);
+		padding: 5px 10px;
+		border: none;
+		border-radius: 999px;
+		background: #f4f1ea;
+		color: #3d3832;
+		font: inherit;
+		font-size: 0.75rem;
+		cursor: pointer;
+	}
+
+	.search-clear:hover {
+		background: #ece7df;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+
+	.tag-suggestions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-top: 10px;
+	}
+
+	.tag-suggestions button {
+		padding: 4px 10px;
+		border: 1px solid #e2dbcf;
+		border-radius: 999px;
+		background: #f8f6f1;
+		font: inherit;
+		font-size: 0.75rem;
+		color: #6f6860;
+		cursor: pointer;
+	}
+
+	.tag-suggestions button:hover,
+	.tag-suggestions button:focus-visible,
+	.tag-suggestions button.is-active {
+		border-color: #5e35b1;
+		background: #f4efff;
+		color: #5e35b1;
+		outline: none;
+	}
+
+	.search-meta {
+		margin: 10px 0 0;
+		font-size: 0.78rem;
 		color: #8a8178;
 	}
 
@@ -208,12 +398,25 @@
 	}
 
 	.tags li {
+		margin: 0;
+	}
+
+	.tags button {
 		padding: 3px 9px;
 		border: 1px solid #e2dbcf;
 		border-radius: 999px;
 		background: #f8f6f1;
+		font: inherit;
 		font-size: 0.72rem;
 		color: #6f6860;
+		cursor: pointer;
+	}
+
+	.tags button:hover,
+	.tags button:focus-visible {
+		border-color: #5e35b1;
+		color: #5e35b1;
+		outline: none;
 	}
 
 	.read {
