@@ -434,9 +434,19 @@ importing other `.svelte`-shipping packages.
   in the layout; WebSite, WebApplication, OnlineStore, Product, CollectionPage, WebPage
   per route via `lib/bodymapSeo.ts`). `/front` and `/back` render visible atlas copy +
   knowledge-set links below the map, `/magic-squares` has an About section, the footer
-  carries crawlable nav links, and `static/robots.txt` points to `static/sitemap.xml`;
-  `static/llms.txt` summarizes the site, datasets, and public API for LLM crawlers.
-  Checkout and order-confirmation carry `noindex` like admin.
+  carries crawlable nav links, and `static/robots.txt` points to `/sitemap.xml`
+  (generated at build by `src/routes/sitemap.xml/+server.ts`, including published
+  articles); `static/llms.txt` summarizes the site, datasets, and public API for LLM
+  crawlers. Checkout and order-confirmation carry `noindex` like admin.
+- **Articles (Git-as-CMS):** Markdown files live in `src/content/articles/*.md`
+  (`_template.md` documents frontmatter; files starting `_` or `draft: true` are
+  skipped). Required frontmatter: `title`, `description`, `date` (`YYYY-MM-DD`);
+  optional `updated`, `slug` (defaults to filename minus `YYYY-MM-DD-` prefix),
+  `tags` (inline array or comma string), `cover` (static path), `draft`. `lib/articles.ts`
+  parses frontmatter, renders Markdown with `marked` at build time and computes reading
+  time. `/articles` lists summaries; `/articles/[slug]` prerenders each via
+  `entries()` and shows `BlogPosting` JSON-LD + `.prose` styling. Pushing to `master`
+  rebuilds/deploys; no admin/D1 involvement.
 - `+layout.svelte` — MUI-style "app bar + drawer" shell: sticky `Header`, main slot,
   original full-width footer, then `Sidebar`. It resets `body { margin: 0 }`, imports
   global `bodymap.css`, and is the only runes-mode component (`$props`, `$effect`): its

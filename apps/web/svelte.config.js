@@ -15,7 +15,10 @@ const config = {
 		// /front and /back are not linked from prerendered HTML (the nav lives
 		// inside a closed dialog), so list all routes explicitly.
 		prerender: {
-			entries: ['*']
+			entries: ['*'],
+			// /articles/[slug] has no concrete pages until at least one article
+			// is published; entries() supplies them once content exists.
+			handleUnseenRoutes: 'ignore'
 		}
 	}
 };

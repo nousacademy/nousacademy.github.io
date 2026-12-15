@@ -1,0 +1,327 @@
+<script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
+	import { DEFAULT_OG_IMAGE, SITE_URL, absoluteAssetUrl } from '$lib/seo';
+	import type { PageData } from './$types';
+
+	export let data: PageData;
+
+	$: article = data.article;
+	$: articleImage = article.cover ? absoluteAssetUrl(article.cover) : DEFAULT_OG_IMAGE;
+	$: jsonLd = {
+		'@context': 'https://schema.org',
+		'@type': 'BlogPosting',
+		headline: article.title,
+		description: article.description,
+		datePublished: article.date,
+		dateModified: article.updated ?? article.date,
+		url: `${SITE_URL}/articles/${article.slug}`,
+		mainEntityOfPage: `${SITE_URL}/articles/${article.slug}`,
+		image: articleImage,
+		keywords: article.tags.join(', '),
+		author: { '@type': 'Organization', name: 'Nous Academy', url: SITE_URL },
+		publisher: {
+			'@type': 'Organization',
+			name: 'Nous Academy',
+			logo: { '@type': 'ImageObject', url: absoluteAssetUrl('/img/i-exist.jpg') }
+		}
+	};
+
+	function formatDate(date: string): string {
+		const parsed = new Date(`${date}T00:00:00Z`);
+		return Number.isNaN(parsed.getTime())
+			? date
+			: parsed.toLocaleDateString('en-US', {
+					year: 'numeric',
+					month: 'long',
+					day: 'numeric',
+					timeZone: 'UTC'
+				});
+	}
+</script>
+
+<Seo
+	title={`${article.title} — Nous Academy`}
+	description={article.description}
+	path={`/articles/${article.slug}`}
+	image={articleImage}
+	imageAlt={article.title}
+	type="article"
+	{jsonLd}
+/>
+
+<article class="article">
+	<a class="back" href="/articles">← Articles</a>
+
+	<header class="article-head">
+		<p class="meta">
+			{formatDate(article.date)}{#if article.updated && article.updated !== article.date}
+				· Updated {formatDate(article.updated)}{/if}
+			· {article.readingMinutes} min read
+		</p>
+		<h1>{article.title}</h1>
+		<p class="lead">{article.description}</p>
+		{#if article.tags.length}
+			<ul class="tags">
+				{#each article.tags as tag (tag)}
+					<li>{tag}</li>
+				{/each}
+			</ul>
+		{/if}
+	</header>
+
+	{#if article.cover}
+		<figure class="cover">
+			<img src={article.cover} alt={article.title} />
+		</figure>
+	{/if}
+
+	<div class="prose">
+		{@html article.html}
+	</div>
+
+	<footer class="article-foot">
+		<a class="button" href="/articles">More articles</a>
+		<a class="button button--ghost" href="/front">Open the atlas</a>
+	</footer>
+</article>
+
+<style>
+	.article {
+		max-width: 760px;
+		margin: 0 auto;
+		padding: 36px 20px 72px;
+		font-family:
+			'Roboto',
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
+		color: #1d1a16;
+	}
+
+	.back {
+		display: inline-block;
+		margin-bottom: 22px;
+		font-size: 0.875rem;
+		color: #8a8178;
+		text-decoration: none;
+	}
+
+	.back:hover {
+		color: #1d1a16;
+	}
+
+	.article-head h1 {
+		margin: 10px 0 0;
+		font-size: 2rem;
+		font-weight: 500;
+		line-height: 1.2;
+	}
+
+	.meta {
+		margin: 0;
+		font-size: 0.78rem;
+		color: #8a8178;
+	}
+
+	.lead {
+		margin: 14px 0 0;
+		font-size: 1rem;
+		line-height: 1.6;
+		color: #3d3832;
+	}
+
+	.tags {
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 16px 0 0;
+		padding: 0;
+	}
+
+	.tags li {
+		padding: 3px 9px;
+		border: 1px solid #e2dbcf;
+		border-radius: 999px;
+		background: #f8f6f1;
+		font-size: 0.72rem;
+		color: #6f6860;
+	}
+
+	.cover {
+		margin: 26px 0 0;
+	}
+
+	.cover img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 16px;
+	}
+
+	.prose {
+		margin-top: 28px;
+		font-size: 1rem;
+		line-height: 1.75;
+		color: #2f2a25;
+	}
+
+	.prose :global(h2) {
+		margin: 36px 0 14px;
+		font-size: 1.35rem;
+		font-weight: 500;
+		line-height: 1.3;
+		color: #1d1a16;
+	}
+
+	.prose :global(h3) {
+		margin: 28px 0 10px;
+		font-size: 1.1rem;
+		font-weight: 500;
+		color: #1d1a16;
+	}
+
+	.prose :global(p) {
+		margin: 16px 0 0;
+	}
+
+	.prose :global(a) {
+		color: #5e35b1;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	.prose :global(ul),
+	.prose :global(ol) {
+		margin: 16px 0 0;
+		padding-left: 24px;
+	}
+
+	.prose :global(li) {
+		margin-top: 6px;
+	}
+
+	.prose :global(blockquote) {
+		margin: 22px 0 0;
+		padding: 4px 0 4px 18px;
+		border-left: 3px solid #d8cfc0;
+		color: #6f6860;
+	}
+
+	.prose :global(img) {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		margin: 24px auto;
+		border-radius: 12px;
+	}
+
+	.prose :global(figure) {
+		margin: 24px 0;
+	}
+
+	.prose :global(figcaption) {
+		margin-top: 8px;
+		font-size: 0.8rem;
+		color: #8a8178;
+		text-align: center;
+	}
+
+	.prose :global(code) {
+		padding: 2px 5px;
+		border-radius: 4px;
+		background: #f4f1ea;
+		font-size: 0.88em;
+	}
+
+	.prose :global(pre) {
+		margin: 20px 0;
+		padding: 14px 16px;
+		border-radius: 10px;
+		background: #1d1a16;
+		color: #f8f6f1;
+		overflow-x: auto;
+	}
+
+	.prose :global(pre code) {
+		padding: 0;
+		background: transparent;
+		color: inherit;
+	}
+
+	.prose :global(hr) {
+		margin: 32px 0;
+		border: none;
+		border-top: 1px solid #ece7df;
+	}
+
+	.prose :global(table) {
+		width: 100%;
+		margin: 22px 0;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+	}
+
+	.prose :global(th),
+	.prose :global(td) {
+		padding: 8px 10px;
+		border: 1px solid #e8e4dd;
+		text-align: left;
+	}
+
+	.prose :global(th) {
+		background: #f8f6f1;
+		font-weight: 500;
+	}
+
+	.article-foot {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 42px;
+		padding-top: 22px;
+		border-top: 1px solid #ece7df;
+	}
+
+	.button {
+		display: inline-block;
+		padding: 10px 18px;
+		border: none;
+		border-radius: 999px;
+		background: #1d1a16;
+		color: #fff;
+		font-size: 0.88rem;
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.button--ghost {
+		background: #fff;
+		border: 1px solid #ddd6ca;
+		color: #3d3832;
+	}
+
+	.button:hover,
+	.button:focus-visible {
+		background: #5e35b1;
+		outline: none;
+	}
+
+	.button--ghost:hover,
+	.button--ghost:focus-visible {
+		background: #f8f6f1;
+		color: #3d3832;
+	}
+
+	@media (max-width: 640px) {
+		.article {
+			padding: 26px 14px 56px;
+		}
+
+		.article-head h1 {
+			font-size: 1.55rem;
+		}
+	}
+</style>

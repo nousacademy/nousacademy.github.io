@@ -9,6 +9,7 @@
 	$: isFront = pathname === '/front';
 	$: isBack = pathname === '/back';
 	$: isMagicSquares = pathname === '/magic-squares';
+	$: isArticles = pathname === '/articles' || pathname.startsWith('/articles/');
 	$: isStore = pathname === '/store' || pathname.startsWith('/store/');
 
 	function close() {
@@ -42,6 +43,9 @@
 					on:click={close}
 				>
 					Magic Squares
+				</a>
+				<a href="/articles" aria-current={isArticles ? 'page' : undefined} on:click={close}>
+					Articles
 				</a>
 				<a href="/store" aria-current={isStore ? 'page' : undefined} on:click={close}> Store </a>
 			</nav>

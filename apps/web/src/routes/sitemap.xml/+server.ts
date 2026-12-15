@@ -1,0 +1,53 @@
+import { getAllArticles } from '$lib/articles';
+import { SITE_URL } from '$lib/seo';
+import type { RequestHandler } from './$types';
+
+export const prerender = true;
+
+type SitemapEntry = {
+	path: string;
+	changefreq: string;
+	priority: string;
+	lastmod?: string;
+};
+
+const staticPages: SitemapEntry[] = [
+	{ path: '/', changefreq: 'monthly', priority: '1.0' },
+	{ path: '/front', changefreq: 'monthly', priority: '0.9' },
+	{ path: '/back', changefreq: 'monthly', priority: '0.8' },
+	{ path: '/magic-squares', changefreq: 'monthly', priority: '0.8' },
+	{ path: '/articles', changefreq: 'weekly', priority: '0.8' },
+	{ path: '/store', changefreq: 'weekly', priority: '0.7' },
+	{ path: '/refund-policy', changefreq: 'yearly', priority: '0.3' }
+];
+
+function escapeXml(value: string): string {
+	return value
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&apos;');
+}
+
+export const GET: RequestHandler = () => {
+	const articleEntries: SitemapEntry[] = getAllArticles().map((article) => ({
+		path: `/articles/${article.slug}`,
+		lastmod: article.updated ?? article.date,
+		changefreq: 'monthly',
+		priority: '0.7'
+	}));
+	const urls = [...staticPages, ...articleEntries]
+		.map((entry) => {
+			const lines = [`    <loc>${escapeXml(`${SITE_URL}${entry.path}`)}</loc>`];
+			if (entry.lastmod) lines.push(`    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`);
+			lines.push(`    <changefreq>${entry.changefreq}</changefreq>`);
+			lines.push(`    <priority>${entry.priority}</priority>`);
+			return `  <url>\n${lines.join('\n')}\n  </url>`;
+		})
+		.join('\n');
+	const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+	return new Response(xml, {
+		headers: { 'Content-Type': 'application/xml; charset=utf-8' }
+	});
+};

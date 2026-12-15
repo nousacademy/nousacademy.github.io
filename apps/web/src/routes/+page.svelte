@@ -36,6 +36,7 @@
 			<a href="/front">Front of the Body</a>
 			<a href="/back">Back of the Body</a>
 			<a href="/magic-squares">Magic Squares</a>
+			<a href="/articles">Articles</a>
 			<a href="/store">Store</a>
 		</nav>
 	</div>
