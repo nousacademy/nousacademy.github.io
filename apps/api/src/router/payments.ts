@@ -4,6 +4,7 @@ import { apiError } from '../utils/errors';
 import { invalidParam, json, notFoundEntity } from '../utils/http';
 import { CheckoutCompleteSchema, OrderCreateSchema } from '../schema/store.zod';
 import { createValidatedOrder } from '../store/orderFlow';
+import { sendPaidOrderNotification } from '../store/orderNotifications';
 import {
   attachStripeSession,
   cancelPendingOrder,
@@ -160,11 +161,12 @@ export async function handleCheckoutComplete(
   const order = await findOrderForStripeSession(db, session, parsed.data.sessionId);
   if (!order) return notFoundEntity(parsed.data.sessionId, 'order');
 
-  const updated = await markOrderPaid(db, order.id, {
+  const { order: updated, newlyPaid } = await markOrderPaid(db, order.id, {
     sessionId: typeof session.id === 'string' ? session.id : parsed.data.sessionId,
     paymentIntentId: paymentIntentIdOf(session)
   });
   if (!updated) return notFoundEntity(order.id, 'order');
+  if (newlyPaid) await sendPaidOrderNotification(env, updated);
   return json({ order: updated });
 }
 
@@ -203,10 +205,11 @@ export async function handleStripeWebhook(
   ) {
     const order = await findOrderForStripeSession(db, session);
     if (order) {
-      await markOrderPaid(db, order.id, {
+      const { order: updated, newlyPaid } = await markOrderPaid(db, order.id, {
         sessionId: typeof session.id === 'string' ? session.id : undefined,
         paymentIntentId: paymentIntentIdOf(session)
       });
+      if (updated && newlyPaid) await sendPaidOrderNotification(env, updated);
     }
   } else if (type === 'checkout.session.expired') {
     const order = await findOrderForStripeSession(db, session);

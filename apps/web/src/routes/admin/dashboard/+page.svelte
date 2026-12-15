@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { clearAdminToken, getAdminToken } from '$lib/admin/auth';
 	import {
@@ -22,6 +22,8 @@
 	import type { Order, Product, ProductImage, StorySection } from '$lib/store/types';
 
 	const MAX_IMAGE_BYTES = 1_200_000;
+	const SEEN_ORDERS_KEY = 'nous_admin_seen_orders_v1';
+	const ORDERS_POLL_MS = 15_000;
 
 	let authed = false;
 	let tab: 'overview' | 'products' | 'orders' = 'overview';
@@ -65,6 +67,8 @@
 	let orders: Order[] = [];
 	let ordersLoading = false;
 	let ordersError = '';
+	let unseenOrders: string[] = [];
+	let ordersPoll: ReturnType<typeof setInterval> | null = null;
 
 	// Editor
 	let editorOpen = false;
@@ -101,6 +105,13 @@
 		void loadAnalytics();
 		void loadProducts();
 		void loadOrders();
+		ordersPoll = setInterval(() => {
+			if (!document.hidden) void loadOrders({ silent: true });
+		}, ORDERS_POLL_MS);
+	});
+
+	onDestroy(() => {
+		if (ordersPoll) clearInterval(ordersPoll);
 	});
 
 	function errorMessage(err: unknown): string {
@@ -232,15 +243,78 @@
 		}
 	}
 
-	async function loadOrders() {
-		ordersLoading = true;
-		ordersError = '';
+	function readSeenOrderIds(): string[] | null {
 		try {
-			orders = await adminListOrders();
+			const raw = localStorage.getItem(SEEN_ORDERS_KEY);
+			if (raw === null) return null;
+			const parsed = JSON.parse(raw);
+			return Array.isArray(parsed)
+				? parsed.filter((id): id is string => typeof id === 'string')
+				: null;
+		} catch {
+			return null;
+		}
+	}
+
+	function writeSeenOrderIds(ids: string[]) {
+		try {
+			localStorage.setItem(SEEN_ORDERS_KEY, JSON.stringify(ids.slice(-1000)));
+		} catch {
+			// ignore storage errors
+		}
+	}
+
+	function markOrdersSeen() {
+		const seen = new Set(readSeenOrderIds() ?? []);
+		for (const order of orders) seen.add(order.id);
+		writeSeenOrderIds([...seen]);
+		unseenOrders = [];
+	}
+
+	function syncUnseenOrders(nextOrders: Order[]) {
+		const stored = readSeenOrderIds();
+		if (stored === null) {
+			// First visit: remember existing orders without flagging them as new.
+			writeSeenOrderIds(nextOrders.map((order) => order.id));
+			unseenOrders = [];
+			return;
+		}
+		if (tab === 'orders') {
+			const seen = new Set(stored);
+			for (const order of nextOrders) seen.add(order.id);
+			writeSeenOrderIds([...seen]);
+			unseenOrders = [];
+			return;
+		}
+		const seen = new Set(stored);
+		unseenOrders = nextOrders.filter((order) => !seen.has(order.id)).map((order) => order.id);
+	}
+
+	function selectTab(nextTab: 'overview' | 'products' | 'orders') {
+		tab = nextTab;
+		if (nextTab === 'orders') {
+			markOrdersSeen();
+			void loadOrders({ silent: true });
+		}
+	}
+
+	async function loadOrders(options: { silent?: boolean } = {}) {
+		if (!options.silent) {
+			ordersLoading = true;
+			ordersError = '';
+		}
+		try {
+			const nextOrders = await adminListOrders();
+			orders = nextOrders;
+			syncUnseenOrders(nextOrders);
 		} catch (err) {
-			handleAdminError(err, (message) => (ordersError = message));
+			if (err instanceof AdminApiError && err.status === 401) {
+				goto('/admin', { replaceState: true });
+				return;
+			}
+			if (!options.silent) ordersError = errorMessage(err);
 		} finally {
-			ordersLoading = false;
+			if (!options.silent) ordersLoading = false;
 		}
 	}
 
@@ -630,7 +704,7 @@
 				aria-selected={tab === 'overview'}
 				class="tab"
 				class:is-active={tab === 'overview'}
-				on:click={() => (tab = 'overview')}
+				on:click={() => selectTab('overview')}
 			>
 				Overview
 			</button>
@@ -640,7 +714,7 @@
 				aria-selected={tab === 'products'}
 				class="tab"
 				class:is-active={tab === 'products'}
-				on:click={() => (tab = 'products')}
+				on:click={() => selectTab('products')}
 			>
 				Products
 			</button>
@@ -650,9 +724,18 @@
 				aria-selected={tab === 'orders'}
 				class="tab"
 				class:is-active={tab === 'orders'}
-				on:click={() => (tab = 'orders')}
+				title={unseenOrders.length ? `${unseenOrders.length} new order${unseenOrders.length === 1 ? '' : 's'}` : undefined}
+				on:click={() => selectTab('orders')}
 			>
 				Orders
+				{#if unseenOrders.length > 0}
+					<span class="tab-badge" aria-hidden="true">
+						{unseenOrders.length > 9 ? '9+' : unseenOrders.length}
+					</span>
+					<span class="sr-only">
+						{unseenOrders.length} new order{unseenOrders.length === 1 ? '' : 's'}
+					</span>
+				{/if}
 			</button>
 		</div>
 
@@ -1175,7 +1258,10 @@
 					<button
 						class="button button--ghost"
 						type="button"
-						on:click={loadOrders}
+						on:click={() => {
+							markOrdersSeen();
+							void loadOrders();
+						}}
 						disabled={ordersLoading}
 					>
 						{ordersLoading ? 'Loading…' : 'Refresh'}
@@ -1326,6 +1412,7 @@
 	}
 
 	.tab {
+		position: relative;
 		padding: 8px 16px;
 		border: 1px solid #e8e4dd;
 		border-radius: 999px;
@@ -1340,6 +1427,38 @@
 		background: #1d1a16;
 		border-color: #1d1a16;
 		color: #fff;
+	}
+
+	.tab-badge {
+		position: absolute;
+		top: -6px;
+		right: -6px;
+		min-width: 16px;
+		height: 16px;
+		padding: 0 4px;
+		box-sizing: border-box;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 999px;
+		background: #d32f2f;
+		color: #fff;
+		font-size: 0.65rem;
+		font-weight: 500;
+		line-height: 1;
+		box-shadow: 0 0 0 2px #fff;
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
 	}
 
 	.panel {

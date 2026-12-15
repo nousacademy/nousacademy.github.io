@@ -432,21 +432,23 @@ export async function markOrderPaid(
   db: D1Database,
   orderId: string,
   opts: { sessionId?: string; paymentIntentId?: string } = {}
-): Promise<OrderJson | null> {
+): Promise<{ order: OrderJson | null; newlyPaid: boolean }> {
   const paidAt = new Date().toISOString();
-  await db
+  const result = (await db
     .prepare(
-      'UPDATE orders SET status = ?, paid_at = COALESCE(paid_at, ?), stripe_session_id = COALESCE(stripe_session_id, ?), stripe_payment_intent_id = COALESCE(stripe_payment_intent_id, ?) WHERE id = ?'
+      'UPDATE orders SET status = ?, paid_at = COALESCE(paid_at, ?), stripe_session_id = COALESCE(stripe_session_id, ?), stripe_payment_intent_id = COALESCE(stripe_payment_intent_id, ?) WHERE id = ? AND status != ?'
     )
     .bind(
       'paid',
       paidAt,
       opts.sessionId ?? null,
       opts.paymentIntentId ?? null,
-      orderId
+      orderId,
+      'paid'
     )
-    .run();
-  return getOrderById(db, orderId);
+    .run()) as RunResult | undefined;
+  const order = await getOrderById(db, orderId);
+  return { order, newlyPaid: (result?.meta?.changes ?? 0) > 0 };
 }
 
 /**
