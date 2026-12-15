@@ -153,6 +153,8 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
   if (slugOrErr instanceof Response) return slugOrErr;
   const visitorOrErr = parseOptionalText(url, 'visitor_id', 64, ID_RE);
   if (visitorOrErr instanceof Response) return visitorOrErr;
+  const visitorPrefixOrErr = parseOptionalText(url, 'visitor_prefix', 64, ID_RE);
+  if (visitorPrefixOrErr instanceof Response) return visitorPrefixOrErr;
   const sessionOrErr = parseOptionalText(url, 'session_id', 64, ID_RE);
   if (sessionOrErr instanceof Response) return sessionOrErr;
   const sinceOrErr = parseSince(url);
@@ -174,6 +176,10 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
   if (visitorOrErr) {
     conditions.push('visitor_id = ?');
     params.push(visitorOrErr);
+  }
+  if (visitorPrefixOrErr) {
+    conditions.push('visitor_id LIKE ?');
+    params.push(`${visitorPrefixOrErr}%`);
   }
   if (sessionOrErr) {
     conditions.push('session_id = ?');

@@ -74,6 +74,18 @@ describe('router/analytics.ts handleEvents', () => {
     expect(select.values.slice(0, 2)).toEqual(['v-12345678', 's-12345678']);
   });
 
+  it('filters by visitor_prefix', async () => {
+    const { db, queries } = mockReadDb({ first: () => ({ count: 0 }), all: () => [] });
+    const res = await handleEvents(
+      new URL('http://local.test/api/v1/psychopompos/events?visitor_prefix=b5dfa136'),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(200);
+    const select = queries.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
+    expect(select.sql).toContain('visitor_id LIKE ?');
+    expect(select.values.slice(0, 1)).toEqual(['b5dfa136%']);
+  });
+
   it('applies event, product_slug, since, limit and offset filters', async () => {
     const { db, queries } = mockReadDb({
       first: () => ({ count: 3 }),

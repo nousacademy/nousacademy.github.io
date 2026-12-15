@@ -155,3 +155,18 @@ export async function fetchRecentEvents(limit = 25): Promise<AnalyticsEventRow[]
 	const data = (await res.json()) as { events: AnalyticsEventRow[] };
 	return data.events ?? [];
 }
+
+export async function fetchVisitorPageviews(
+	visitorQuery: string,
+	limit = 500
+): Promise<AnalyticsEventRow[]> {
+	const params = new URLSearchParams({
+		event: 'pageview',
+		visitor_prefix: visitorQuery.trim(),
+		limit: String(limit)
+	});
+	const res = await fetch(`${API_BASE}/psychopompos/events?${params}`);
+	if (!res.ok) throw new Error(await parseError(res, 'Failed to load visitor journey'));
+	const data = (await res.json()) as { events: AnalyticsEventRow[] };
+	return data.events ?? [];
+}

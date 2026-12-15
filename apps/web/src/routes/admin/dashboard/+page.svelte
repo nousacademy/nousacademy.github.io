@@ -14,6 +14,7 @@
 		adminUploadImage,
 		fetchRecentEvents,
 		fetchSummary,
+		fetchVisitorPageviews,
 		type AnalyticsEventRow,
 		type AnalyticsSummary
 	} from '$lib/admin/api';
@@ -37,6 +38,28 @@
 	let productsLoading = false;
 	let productsError = '';
 	let saveMessage = '';
+
+	type JourneyStop = {
+		path: string;
+		ts: string;
+		durationMs: number | null;
+	};
+
+	type JourneySession = {
+		key: string;
+		visitorId: string | null;
+		sessionId: string | null;
+		startTs: string;
+		endTs: string;
+		stops: JourneyStop[];
+	};
+
+	// Visitor flow
+	let journeyQuery = '';
+	let journeyFor = '';
+	let journeySessions: JourneySession[] = [];
+	let journeyLoading = false;
+	let journeyError = '';
 
 	// Orders
 	let orders: Order[] = [];
@@ -118,6 +141,83 @@
 		const value = (event.target as HTMLSelectElement).value;
 		days = value === 'all' ? null : Number(value);
 		void loadAnalytics();
+	}
+
+	function buildJourneySessions(rows: AnalyticsEventRow[]): JourneySession[] {
+		const pageviews = rows
+			.filter((row) => row.event === 'pageview' && row.path)
+			.slice()
+			.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts) || a.id - b.id);
+
+		type Group = { visitorId: string | null; sessionId: string | null; rows: AnalyticsEventRow[] };
+		const groups: Group[] = [];
+		for (const row of pageviews) {
+			const tsMs = Date.parse(row.ts);
+			const previous = groups[groups.length - 1];
+			let join = false;
+			if (previous && previous.visitorId === (row.visitor_id ?? null)) {
+				if (previous.sessionId && row.session_id) {
+					join = previous.sessionId === row.session_id;
+				} else {
+					const previousEnd = Date.parse(previous.rows[previous.rows.length - 1].ts);
+					join = tsMs - previousEnd <= 30 * 60 * 1000;
+				}
+			}
+			if (join && previous) previous.rows.push(row);
+			else {
+				groups.push({
+					visitorId: row.visitor_id ?? null,
+					sessionId: row.session_id ?? null,
+					rows: [row]
+				});
+			}
+		}
+
+		return groups
+			.map((group) => {
+				const ordered = group.rows;
+				const stops: JourneyStop[] = ordered.map((row, index) => {
+					const next = ordered[index + 1];
+					return {
+						path: row.path ?? '/',
+						ts: row.ts,
+						durationMs: next ? Math.max(0, Date.parse(next.ts) - Date.parse(row.ts)) : null
+					};
+				});
+				return {
+					key: `${group.visitorId ?? 'anon'}:${group.sessionId ?? ordered[0]?.ts ?? ''}:${ordered[0]?.id ?? ''}`,
+					visitorId: group.visitorId,
+					sessionId: group.sessionId,
+					startTs: ordered[0]?.ts ?? '',
+					endTs: ordered[ordered.length - 1]?.ts ?? '',
+					stops
+				};
+			})
+			.sort((a, b) => Date.parse(b.endTs) - Date.parse(a.endTs));
+	}
+
+	async function loadJourney(queryOverride?: string) {
+		const query = (queryOverride ?? journeyQuery).trim();
+		if (!query) return;
+		journeyQuery = query;
+		journeyLoading = true;
+		journeyError = '';
+		try {
+			const rows = await fetchVisitorPageviews(query);
+			journeySessions = buildJourneySessions(rows);
+			journeyFor = query;
+		} catch (err) {
+			journeySessions = [];
+			journeyFor = '';
+			journeyError = errorMessage(err);
+		} finally {
+			journeyLoading = false;
+		}
+	}
+
+	function onJourneySubmit(event: SubmitEvent) {
+		event.preventDefault();
+		void loadJourney();
 	}
 
 	async function loadProducts() {
@@ -484,6 +584,25 @@
 		const date = new Date(ts);
 		return Number.isNaN(date.getTime()) ? ts : date.toLocaleString();
 	}
+
+	function formatClock(ts: string): string {
+		const date = new Date(ts);
+		return Number.isNaN(date.getTime())
+			? ts
+			: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+	}
+
+	function formatDuration(ms: number): string {
+		if (ms < 1000) return `${Math.max(0, Math.round(ms))} ms`;
+		const totalSeconds = Math.round(ms / 1000);
+		if (totalSeconds < 60) return `${totalSeconds}s`;
+		const minutes = Math.floor(totalSeconds / 60);
+		const seconds = totalSeconds % 60;
+		if (minutes < 60) return seconds ? `${minutes}m ${seconds}s` : `${minutes}m`;
+		const hours = Math.floor(minutes / 60);
+		const remainingMinutes = minutes % 60;
+		return remainingMinutes ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
+	}
 </script>
 
 <svelte:head>
@@ -706,6 +825,93 @@
 						{/if}
 					</div>
 
+					<div class="card" id="visitor-flow">
+						<div class="journey-head">
+							<div>
+								<h3>Visitor flow</h3>
+								<p class="muted small">
+									Time spent on each page between consecutive pageviews, grouped by session.
+								</p>
+							</div>
+							<form class="journey-form" on:submit={onJourneySubmit}>
+								<label class="field">
+									<span>Visitor ID or prefix</span>
+									<input bind:value={journeyQuery} placeholder="e.g. b5dfa136" />
+								</label>
+								<button
+									class="button button--primary"
+									type="submit"
+									disabled={journeyLoading || !journeyQuery.trim()}
+								>
+									{journeyLoading ? 'Loading…' : 'Show flow'}
+								</button>
+							</form>
+						</div>
+
+						{#if journeyError}
+							<p class="error" role="alert">{journeyError}</p>
+						{:else if journeyLoading}
+							<p class="muted">Loading visitor journey…</p>
+						{:else if journeySessions.length}
+							<div class="journey-results">
+								{#each journeySessions as session (session.key)}
+									<div class="journey-session">
+										<div class="journey-session-head">
+											<span class="journey-session-title">
+												Visitor {session.visitorId ? session.visitorId.slice(0, 8) : '—'}
+												{#if session.sessionId}
+													· Session {session.sessionId.slice(0, 8)}
+												{/if}
+											</span>
+											<span class="muted small">
+												{formatTs(session.startTs)} → {formatClock(session.endTs)} · {session.stops.length}
+												page{session.stops.length === 1 ? '' : 's'}
+											</span>
+										</div>
+										<div
+											class="journey-flow"
+											role="img"
+											aria-label={`Page flow: ${session.stops.map((stop) => stop.path).join(', then ')}`}
+										>
+											{#each session.stops as stop, index (stop.ts + stop.path + index)}
+												<div class="journey-node" class:journey-node--last={stop.durationMs === null}>
+													<span class="journey-step">Step {index + 1}</span>
+													<span class="journey-path" title={stop.path}>{stop.path}</span>
+													<span class="journey-duration">
+														{stop.durationMs === null
+															? 'Last page'
+															: `Spent ${formatDuration(stop.durationMs)}`}
+													</span>
+													<span class="journey-clock">{formatClock(stop.ts)}</span>
+												</div>
+												{#if index < session.stops.length - 1}
+													<div class="journey-arrow" aria-hidden="true">
+														<svg viewBox="0 0 36 12" width="36" height="12" fill="none">
+															<path d="M0 6h28" stroke="currentColor" stroke-width="1.5" />
+															<path
+																d="M27 1.5 33 6l-6 4.5"
+																stroke="currentColor"
+																stroke-width="1.5"
+																stroke-linecap="round"
+																stroke-linejoin="round"
+															/>
+														</svg>
+													</div>
+												{/if}
+											{/each}
+										</div>
+									</div>
+								{/each}
+							</div>
+						{:else if journeyFor}
+							<p class="muted">No pageviews found for “{journeyFor}”.</p>
+						{:else}
+							<p class="muted small">
+								Enter a visitor ID/prefix or click a visitor in Recent events below.
+							</p>
+						{/if}
+					</div>
+
 					<div class="card">
 						<h3>Recent events</h3>
 						{#if events.length}
@@ -731,7 +937,19 @@
 												<td>{event.product_slug ?? '—'}</td>
 												<td>{event.referrer_host ?? '—'}</td>
 												<td>{event.country ?? '—'}</td>
-												<td>{event.visitor_id ? event.visitor_id.slice(0, 8) : '—'}</td>
+												<td>
+													{#if event.visitor_id}
+														<button
+															class="visitor-link"
+															type="button"
+															on:click={() => loadJourney(event.visitor_id ?? '')}
+														>
+															{event.visitor_id.slice(0, 8)}
+														</button>
+													{:else}
+														—
+													{/if}
+												</td>
 											</tr>
 										{/each}
 									</tbody>
@@ -1284,6 +1502,128 @@
 		text-align: right;
 		color: #3d3832;
 		font-variant-numeric: tabular-nums;
+	}
+
+	.visitor-link {
+		padding: 0;
+		border: none;
+		background: none;
+		font: inherit;
+		color: #5e35b1;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+
+	.journey-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+		margin-bottom: 14px;
+	}
+
+	.journey-head h3 {
+		margin-bottom: 4px;
+	}
+
+	.journey-head .muted {
+		margin: 0;
+	}
+
+	.journey-form {
+		display: flex;
+		align-items: flex-end;
+		gap: 8px;
+	}
+
+	.journey-form .field {
+		min-width: 220px;
+	}
+
+	.journey-session {
+		margin-top: 14px;
+		padding-top: 14px;
+		border-top: 1px solid #f0ece4;
+	}
+
+	.journey-results > .journey-session:first-child {
+		margin-top: 0;
+		padding-top: 0;
+		border-top: none;
+	}
+
+	.journey-session-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 10px;
+		flex-wrap: wrap;
+		margin-bottom: 10px;
+	}
+
+	.journey-session-title {
+		font-size: 0.82rem;
+		font-weight: 500;
+	}
+
+	.journey-flow {
+		display: flex;
+		align-items: stretch;
+		gap: 8px;
+		overflow-x: auto;
+		padding: 4px 2px 10px;
+	}
+
+	.journey-node {
+		flex: 0 0 auto;
+		width: 190px;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		padding: 12px;
+		border: 1px solid #e4ddd1;
+		border-radius: 12px;
+		background: #f8f6f1;
+	}
+
+	.journey-node--last {
+		border-style: dashed;
+		background: #fff;
+	}
+
+	.journey-step {
+		font-size: 0.68rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #8a8178;
+	}
+
+	.journey-path {
+		font-size: 0.82rem;
+		font-weight: 500;
+		color: #1d1a16;
+		overflow-wrap: anywhere;
+	}
+
+	.journey-duration {
+		margin-top: 2px;
+		font-size: 0.8rem;
+		color: #5e35b1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.journey-clock {
+		font-size: 0.72rem;
+		color: #8a8178;
+	}
+
+	.journey-arrow {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: center;
+		color: #5e35b1;
 	}
 
 	.table-wrap {
