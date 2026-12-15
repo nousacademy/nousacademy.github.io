@@ -1,4 +1,5 @@
 export type AdminAuthEnv = {
+  ADMIN_EMAIL?: string;
   ADMIN_PASSWORD?: string;
   ADMIN_SESSION_SECRET?: string;
 };
@@ -44,6 +45,10 @@ export async function passwordMatches(input: string, expected: string): Promise<
   let diff = 0;
   for (let i = 0; i < ua.length; i++) diff |= ua[i] ^ ub[i];
   return diff === 0;
+}
+
+export async function emailMatches(input: string, expected: string): Promise<boolean> {
+  return passwordMatches(input.trim().toLowerCase(), expected.trim().toLowerCase());
 }
 
 export async function createAdminToken(

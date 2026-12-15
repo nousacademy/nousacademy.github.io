@@ -1,7 +1,7 @@
 import { segments } from '../utils/path';
 import { json, invalidParam, routeNotFound, notFoundEntity } from '../utils/http';
 import { apiError } from '../utils/errors';
-import { isAdminRequest, createAdminToken, passwordMatches } from '../utils/adminAuth';
+import { isAdminRequest, createAdminToken, passwordMatches, emailMatches } from '../utils/adminAuth';
 import {
   LoginSchema,
   ProductCreateSchema,
@@ -51,13 +51,23 @@ export async function handleAdmin(
   }
 
   if (request.method === 'POST' && seg[3] === 'login' && seg.length === 4) {
-    if (!env.ADMIN_PASSWORD) return serviceUnavailable('Admin login is not configured');
+    if (!env.ADMIN_PASSWORD || !env.ADMIN_EMAIL) {
+      return serviceUnavailable('Admin login is not configured');
+    }
     const body = await parseJsonBody(request);
     if (body instanceof Response) return body;
     const parsed = LoginSchema.safeParse(body);
-    if (!parsed.success) return invalidParam('password', null, ['non-empty password']);
-    if (!(await passwordMatches(parsed.data.password, env.ADMIN_PASSWORD))) {
-      return json(apiError('unauthorized', 'Invalid password'), 401);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const field = issue?.path[0] === 'email' ? 'email' : 'password';
+      return invalidParam(field, null, [field === 'email' ? 'valid email' : 'non-empty password']);
+    }
+    const [emailOk, passwordOk] = await Promise.all([
+      emailMatches(parsed.data.email, env.ADMIN_EMAIL),
+      passwordMatches(parsed.data.password, env.ADMIN_PASSWORD)
+    ]);
+    if (!emailOk || !passwordOk) {
+      return json(apiError('unauthorized', 'Invalid email or password'), 401);
     }
     const token = await createAdminToken(env);
     if (!token) return serviceUnavailable('Admin login is not configured');

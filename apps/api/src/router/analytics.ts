@@ -265,6 +265,16 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     .bind(...baseParams)
     .all<{ country: string | null; count: number }>();
 
+  const referrerWhere = since
+    ? ' WHERE ts >= ? AND referrer_host IS NOT NULL'
+    : ' WHERE referrer_host IS NOT NULL';
+  const byReferrer = await db
+    .prepare(
+      `SELECT referrer_host, COUNT(*) AS count FROM events${referrerWhere} GROUP BY referrer_host ORDER BY count DESC, referrer_host ASC LIMIT 50`
+    )
+    .bind(...baseParams)
+    .all<{ referrer_host: string; count: number }>();
+
   const byDay = await db
     .prepare(
       `SELECT substr(ts, 1, 10) AS day, COUNT(*) AS count FROM events${baseWhere} GROUP BY day ORDER BY day ASC`
@@ -317,6 +327,7 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     byProduct: byProduct.results ?? [],
     byPath: byPath.results ?? [],
     byCountry: byCountry.results ?? [],
+    byReferrer: byReferrer.results ?? [],
     byDay: byDay.results ?? []
   });
 }

@@ -81,6 +81,7 @@ export const ProductUpdateSchema = ProductFieldsSchema.omit({ slug: true }).supe
 );
 
 export const LoginSchema = z.object({
+  email: z.string().trim().email().max(200),
   password: z.string().min(1).max(200)
 });
 

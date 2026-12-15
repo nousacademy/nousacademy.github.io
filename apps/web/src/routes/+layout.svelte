@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
-	import { applyAnalyticsUrlParam, escort } from '$lib/analytics';
+	import { applyAnalyticsUrlParam, escort, externalReferrerHost } from '$lib/analytics';
 
 	import '$lib/styles/bodymap.css';
 	import Header from '$lib/components/header/Header.svelte';
@@ -23,10 +23,15 @@
 		description: DEFAULT_DESCRIPTION
 	}).replace(/</g, '\\u003c');
 
-	afterNavigate(({ to }) => {
+	afterNavigate(({ from, to }) => {
 		if (!to) return;
 		applyAnalyticsUrlParam(to.url.searchParams.get('analytics'));
-		escort('pageview', { path: to.url.pathname });
+		const props: { path: string; referrer_host?: string } = { path: to.url.pathname };
+		if (!from) {
+			const referrerHost = externalReferrerHost();
+			if (referrerHost) props.referrer_host = referrerHost;
+		}
+		escort('pageview', props);
 	});
 
 	// Keep the map in sync with ?source= for every route. Effects never run

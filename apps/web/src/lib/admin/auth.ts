@@ -30,17 +30,20 @@ export function clearAdminToken() {
 	}
 }
 
-export async function adminLogin(password: string): Promise<{ token: string; expiresAt: string }> {
+export async function adminLogin(
+	email: string,
+	password: string
+): Promise<{ token: string; expiresAt: string }> {
 	const res = await fetch(`${PUBLIC_API_BASE}/api/v1/admin/login`, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ password })
+		body: JSON.stringify({ email, password })
 	});
 	const data = await res.json().catch(() => null);
 	if (!res.ok) {
 		const message =
 			res.status === 401
-				? 'Incorrect password.'
+				? 'Incorrect email or password.'
 				: res.status === 503
 					? 'Admin login is not configured on the API yet.'
 					: (data?.error?.message ?? 'Login failed.');

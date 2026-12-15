@@ -66,6 +66,7 @@
 	$: maxProduct = Math.max(1, ...(summary?.byProduct.map((item) => item.count) ?? [1]));
 	$: maxPath = Math.max(1, ...(summary?.byPath.map((item) => item.count) ?? [1]));
 	$: maxCountry = Math.max(1, ...(summary?.byCountry.map((item) => item.count) ?? [1]));
+	$: maxReferrer = Math.max(1, ...(summary?.byReferrer?.map((item) => item.count) ?? [1]));
 	$: maxDay = Math.max(1, ...(summary?.byDay.map((item) => item.count) ?? [1]));
 
 	onMount(() => {
@@ -686,6 +687,25 @@
 						</div>
 					</div>
 
+					<div class="card chart-card">
+						<h3>Referrers</h3>
+						{#if summary.byReferrer?.length}
+							{#each summary.byReferrer as item (item.referrer_host)}
+								<div class="row">
+									<span class="row-label">{item.referrer_host}</span>
+									<div class="row-bar">
+										<div
+											style={`width:${Math.max(2, Math.round((item.count / maxReferrer) * 100))}%`}
+										></div>
+									</div>
+									<span class="row-count">{item.count}</span>
+								</div>
+							{/each}
+						{:else}
+							<p class="muted">No external referrers yet.</p>
+						{/if}
+					</div>
+
 					<div class="card">
 						<h3>Recent events</h3>
 						{#if events.length}
@@ -697,6 +717,7 @@
 											<th>Event</th>
 											<th>Path</th>
 											<th>Product</th>
+											<th>Referrer</th>
 											<th>Country</th>
 											<th>Visitor</th>
 										</tr>
@@ -708,6 +729,7 @@
 												<td>{event.event}</td>
 												<td>{event.path ?? '—'}</td>
 												<td>{event.product_slug ?? '—'}</td>
+												<td>{event.referrer_host ?? '—'}</td>
 												<td>{event.country ?? '—'}</td>
 												<td>{event.visitor_id ? event.visitor_id.slice(0, 8) : '—'}</td>
 											</tr>

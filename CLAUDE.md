@@ -102,8 +102,8 @@ No web framework — `src/index.ts` dispatches manually.
 | GET | `/api/v1/bodymap/entities/:id?source=<id>` | Single entity; `404` `not_found` if the id is unknown; `source` required |
 | POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, referrer_host?, visitor_id?, session_id? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
 | GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `visitor_id`, `session_id`, `since` (ISO 8601), `limit` (1–500, default 100), `offset` (default 0). Rows include `visitor_id` and `session_id`. Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
-| GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, uniqueVisitors, sessions, newVsReturning: { new, returning }, byEvent, byProduct, byPath, byCountry, byDay }`; optional `days` (1–365) limits the window (new = first event in window; returning = first event before it). `byPath` caps at top 50; `byDay` ascending. `503 service_unavailable` without a binding. |
-| POST | `/api/v1/admin/login` | `{ password }` → `{ token, expiresAt }` (HMAC token, 12h). `401 unauthorized` on bad password; `503 service_unavailable` if `ADMIN_PASSWORD` secret is unset. |
+| GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, uniqueVisitors, sessions, newVsReturning: { new, returning }, byEvent, byProduct, byPath, byCountry, byReferrer, byDay }`; optional `days` (1–365) limits the window (new = first event in window; returning = first event before it). `byPath` and `byReferrer` cap at top 50; `byDay` ascending. `503 service_unavailable` without a binding. |
+| POST | `/api/v1/admin/login` | `{ email, password }` → `{ token, expiresAt }` (HMAC token, 12h). Email is matched case-insensitively against `ADMIN_EMAIL`; `401 unauthorized` on bad credentials; `503 service_unavailable` if `ADMIN_EMAIL` or `ADMIN_PASSWORD` secret is unset. |
 | GET/POST | `/api/v1/admin/products` | Bearer-protected. List all products / create one (`ProductCreateSchema`; `409 conflict` on duplicate slug). |
 | GET/PUT/DELETE | `/api/v1/admin/products/:slug` | Bearer-protected. Read, update (`ProductUpdateSchema`, slug immutable) or delete a product (also deletes its images). |
 | POST | `/api/v1/admin/products/:slug/images` | Bearer-protected. Upload `{ dataBase64, contentType, alt? }` (jpeg/png/webp, ≤ 1.2 MB decoded); returns `{ id, url, alt }` (`201`). |
@@ -172,8 +172,9 @@ images are stored as base64 in `store_images.data_base64` and served from
 fresh databases need product images uploaded via the admin dashboard). Admin
 routes require `Authorization: Bearer <token>` from `POST /api/v1/admin/login`; the
 token is HMAC-SHA256 signed (`ADMIN_SESSION_SECRET` or `ADMIN_PASSWORD`) and expires in
-12h. Set the password as a Worker secret (`npx wrangler secret put ADMIN_PASSWORD`, and
-`--env dev`); local dev reads `apps/api/.dev.vars` (gitignored).
+12h. Set both `ADMIN_EMAIL` and `ADMIN_PASSWORD` as Worker secrets
+(`npx wrangler secret put ADMIN_EMAIL`, `npx wrangler secret put ADMIN_PASSWORD`, and
+with `--env dev`); local dev reads `apps/api/.dev.vars` (gitignored).
 
 ### Shipping rates
 
@@ -279,8 +280,9 @@ value.
   - prod: `https://bodymap-api.alex-elkan5-6b9.workers.dev`
   - dev: `https://bodymap-api-dev.alex-elkan5-6b9.workers.dev`
 - Both workflows need `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` secrets.
-- **Admin secret:** both workers need `ADMIN_PASSWORD` (and optionally
-  `ADMIN_SESSION_SECRET`): `npx wrangler secret put ADMIN_PASSWORD [--env dev]`.
+- **Admin secrets:** both workers need `ADMIN_EMAIL` and `ADMIN_PASSWORD` (and optionally
+  `ADMIN_SESSION_SECRET`): `npx wrangler secret put ADMIN_EMAIL [--env dev]` and
+  `npx wrangler secret put ADMIN_PASSWORD [--env dev]`.
 - **D1 analytics binding:** `wrangler.toml` binds `ANALYTICS_DB` for prod and dev,
   with placeholder `database_id`s. Create the databases once and replace the IDs:
   `npx wrangler d1 create bodymap-analytics` and
@@ -416,7 +418,7 @@ importing other `.svelte`-shipping packages.
   items, subtotal, shipping method/cost, total, shipping address, notes and contact
   details. Missing session or API error shows a message with Try again (when a session
   id exists) / Back to checkout / Back to store.
-- `/admin` (`src/routes/admin/+page.svelte`) — admin sign-in form (password →
+- `/admin` (`src/routes/admin/+page.svelte`) — admin sign-in form (email + password →
   `POST /api/v1/admin/login`, token kept in `sessionStorage`, noindex). Not linked in
   the sidebar.
 - `/admin/dashboard` (`src/routes/admin/dashboard/+page.svelte`) — client-guarded
@@ -497,7 +499,8 @@ element never render a hotspot. `region` entities are clickable too (handling of
 `${PUBLIC_API_BASE}/api/v1/psychopompos` (fire-and-forget, `keepalive`, silent on
 failure, no-op during SSR). Events sent today: `pageview` from the layout's
 `afterNavigate`, `store_view` on `/store`, and `product_view` (slug + numeric price)
-on `/store/[slug]`.
+on `/store/[slug]`. The initial pageview of a full page load also carries
+`referrer_host` when the visitor arrived from an external host (from `document.referrer`).
 
 Every event carries two pseudonymous IDs: `visitor_id` (random UUID in `localStorage`,
 rotated every 90 days) and `session_id` (random UUID in `sessionStorage`, per tab).

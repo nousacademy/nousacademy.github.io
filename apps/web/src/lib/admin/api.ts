@@ -125,6 +125,7 @@ export type AnalyticsSummary = {
 	byProduct: { product_slug: string; count: number }[];
 	byPath: { path: string; count: number }[];
 	byCountry: { country: string | null; count: number }[];
+	byReferrer: { referrer_host: string; count: number }[];
 	byDay: { day: string; count: number }[];
 };
 

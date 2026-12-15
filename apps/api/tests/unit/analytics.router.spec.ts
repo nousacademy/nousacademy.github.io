@@ -62,6 +62,16 @@ describe('router/analytics.ts handleTrack', () => {
     expect(values[8]).toBeNull();
   });
 
+  it('stores referrer_host when provided', async () => {
+    const { db, statements } = mockDb();
+    const res = await handleTrack(
+      makeRequest({ event: 'pageview', path: '/', referrer_host: 'news.ycombinator.com' }),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(202);
+    expect(statements[0].values[5]).toBe('news.ycombinator.com');
+  });
+
   it('stores visitor_id and session_id when provided', async () => {
     const { db, statements } = mockDb();
     const res = await handleTrack(

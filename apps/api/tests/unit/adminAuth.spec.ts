@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import {
   passwordMatches,
+  emailMatches,
   createAdminToken,
   verifyAdminToken,
   isAdminRequest
@@ -15,6 +16,11 @@ describe('adminAuth', () => {
   it('matches passwords', async () => {
     expect(await passwordMatches('secret', 'secret')).toBe(true);
     expect(await passwordMatches('nope', 'secret')).toBe(false);
+  });
+
+  it('matches emails case-insensitively', async () => {
+    expect(await emailMatches('Admin@Example.com', ' admin@example.com ')).toBe(true);
+    expect(await emailMatches('other@example.com', 'admin@example.com')).toBe(false);
   });
 
   it('creates and verifies signed tokens', async () => {

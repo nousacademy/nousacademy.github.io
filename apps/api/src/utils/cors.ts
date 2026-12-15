@@ -19,6 +19,7 @@ import type { D1Database } from '../types/d1';
 export type WorkerEnv = {
 	ENVIRONMENT?: string;
 	ANALYTICS_DB?: D1Database;
+	ADMIN_EMAIL?: string;
 	ADMIN_PASSWORD?: string;
 	ADMIN_SESSION_SECRET?: string;
 	// Shipping quote signing (falls back to ADMIN_SESSION_SECRET / ADMIN_PASSWORD).

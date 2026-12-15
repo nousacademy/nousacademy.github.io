@@ -62,6 +62,19 @@ export function applyAnalyticsUrlParam(value: string | null | undefined) {
 	else if (value === 'on') setAnalyticsOptOut(false);
 }
 
+/** Hostname of the external page that sent the visitor here, if any. */
+export function externalReferrerHost(): string | undefined {
+	if (!browser) return undefined;
+	try {
+		if (!document.referrer) return undefined;
+		const referrer = new URL(document.referrer);
+		if (referrer.hostname === window.location.hostname) return undefined;
+		return referrer.hostname.toLowerCase().slice(0, 255);
+	} catch {
+		return undefined;
+	}
+}
+
 function randomId(): string {
 	try {
 		if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {

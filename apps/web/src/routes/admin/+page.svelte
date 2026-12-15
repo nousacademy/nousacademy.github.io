@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { adminLogin, getAdminToken, setAdminToken } from '$lib/admin/auth';
 
+	let email = '';
 	let password = '';
 	let error = '';
 	let submitting = false;
@@ -16,7 +17,7 @@
 		error = '';
 		submitting = true;
 		try {
-			const { token } = await adminLogin(password);
+			const { token } = await adminLogin(email, password);
 			setAdminToken(token);
 			await goto('/admin/dashboard', { replaceState: true });
 		} catch (err) {
@@ -38,6 +39,17 @@
 		<p class="eyebrow">Nous Academy</p>
 		<h1>Admin sign in</h1>
 		<p class="sub">Manage products and view analytics for the store.</p>
+
+		<label class="field" for="admin-email">
+			<span>Email</span>
+			<input
+				id="admin-email"
+				type="email"
+				bind:value={email}
+				autocomplete="username"
+				required
+			/>
+		</label>
 
 		<label class="field" for="admin-password">
 			<span>Password</span>
@@ -111,6 +123,10 @@
 
 	.field {
 		display: block;
+	}
+
+	.field + .field {
+		margin-top: 12px;
 	}
 
 	.field span {

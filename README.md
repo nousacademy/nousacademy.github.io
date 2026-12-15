@@ -96,12 +96,12 @@ Requires Node (CI uses Node 22) and npm. Each app has its own `node_modules`.
 ```sh
 cd apps/api
 npm ci
-# create .dev.vars with local secrets (gitignored); ADMIN_PASSWORD is required for admin
+# create .dev.vars with local secrets (gitignored); ADMIN_EMAIL and ADMIN_PASSWORD are required for admin
 npx wrangler d1 migrations apply ANALYTICS_DB --local --env dev
 npm run dev          # http://localhost:8787
 ```
 
-Optional local `.dev.vars` keys include `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `SHIP_FROM_*`, carrier credentials (`USPS_*`, `UPS_*`, `FEDEX_*`), and Stripe test keys (`STRIPE_TEST_*`). `.dev.vars` is gitignored and must never be committed.
+Required local `.dev.vars` admin keys are `ADMIN_EMAIL` and `ADMIN_PASSWORD`; optional keys include `ADMIN_SESSION_SECRET`, `SHIP_FROM_*`, carrier credentials (`USPS_*`, `UPS_*`, `FEDEX_*`), and Stripe test keys (`STRIPE_TEST_*`). `.dev.vars` is gitignored and must never be committed.
 
 ### 2. Web
 
@@ -169,7 +169,7 @@ GitHub Actions workflows in `.github/workflows/`:
 Environment variables and secrets (see `CLAUDE.md` for the full list):
 
 - **Web build:** `PUBLIC_API_BASE` set in the workflow to the production Worker URL.
-- **Worker environments:** `ENVIRONMENT` is `production` on the top-level Worker and `dev` on `[env.dev]`. Stripe keys are mode-specific: `STRIPE_TEST_*` in dev, `STRIPE_PROD_*` in production. Carrier hosts follow `ENVIRONMENT` (test/sandbox in dev, production in prod). Shipping origin (`SHIP_FROM_*`), carrier credentials (`USPS_*`, `UPS_*`, `FEDEX_*`), admin password (`ADMIN_PASSWORD`), and Stripe/webhook secrets are configured as Worker secrets via `npx wrangler secret put NAME [--env dev]`.
+- **Worker environments:** `ENVIRONMENT` is `production` on the top-level Worker and `dev` on `[env.dev]`. Stripe keys are mode-specific: `STRIPE_TEST_*` in dev, `STRIPE_PROD_*` in production. Carrier hosts follow `ENVIRONMENT` (test/sandbox in dev, production in prod). Shipping origin (`SHIP_FROM_*`), carrier credentials (`USPS_*`, `UPS_*`, `FEDEX_*`), admin email/password (`ADMIN_EMAIL`, `ADMIN_PASSWORD`), and Stripe/webhook secrets are configured as Worker secrets via `npx wrangler secret put NAME [--env dev]`.
 
 ## Common change recipes
 

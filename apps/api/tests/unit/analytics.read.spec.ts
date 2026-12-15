@@ -138,6 +138,8 @@ describe('router/analytics.ts handleSummary', () => {
           return [{ product_slug: 'a', count: 1 }];
         if (sql.includes('GROUP BY path')) return [{ path: '/store', count: 3 }];
         if (sql.includes('GROUP BY country')) return [{ country: 'US', count: 7 }];
+        if (sql.includes('GROUP BY referrer_host'))
+          return [{ referrer_host: 'google.com', count: 2 }];
         if (sql.includes('GROUP BY day')) return [{ day: '2026-12-14', count: 7 }];
         return [];
       }
@@ -156,6 +158,7 @@ describe('router/analytics.ts handleSummary', () => {
       byProduct: [{ product_slug: 'a', count: 1 }],
       byPath: [{ path: '/store', count: 3 }],
       byCountry: [{ country: 'US', count: 7 }],
+      byReferrer: [{ referrer_host: 'google.com', count: 2 }],
       byDay: [{ day: '2026-12-14', count: 7 }]
     });
     // no since filter: queries bind no timestamp
