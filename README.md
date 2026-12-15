@@ -10,7 +10,7 @@ This repository is a monorepo with **two independently deployable apps** and a s
 .
 ├── apps/
 │   ├── api/              Cloudflare Worker JSON API (TypeScript, Wrangler, D1, Zod)
-│   │   ├── migrations/   D1 SQL migrations (0001–0009)
+│   │   ├── migrations/   D1 SQL migrations (0001–0010)
 │   │   ├── src/
 │   │   │   ├── index.ts  manual router + CORS entrypoint
 │   │   │   ├── router/   sources, bodymap, analytics, admin, store, shipping, payments
@@ -147,6 +147,7 @@ D1 schema changes are SQL migrations in `apps/api/migrations/`:
 - `0007` orders + order items
 - `0008` shipping fields on orders
 - `0009` Stripe session/payment fields on orders
+- `0010` remove legacy static-path seeded product images (images live in D1)
 
 Apply migrations manually; deploys do not run them:
 

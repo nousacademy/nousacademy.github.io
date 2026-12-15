@@ -11,7 +11,7 @@ What makes the ancient `head` so rich for comparative study is that it is never 
 
 ---
 
-## 1. Identity, Masks, and Sacred Oaths
+## Identity, Masks, and Sacred Oaths
 
 In many ancient frameworks, the head anchors who a person is and what happens when fixed identity is tested or transformed:
 
@@ -23,7 +23,7 @@ In many ancient frameworks, the head anchors who a person is and what happens wh
 
 ---
 
-## 2. Sight, Darkness, and Revelatory Vision
+## Sight, Darkness, and Revelatory Vision
 
 Eyes and brows appear repeatedly in the datasets as instruments of **contrast** between illusion and clarity, concealment and epiphany, or night and light:
 
@@ -36,7 +36,7 @@ Eyes and brows appear repeatedly in the datasets as instruments of **contrast** 
 
 ---
 
-## 3. Hearing, Breath, and Speech (or Sacred Silence)
+## Hearing, Breath, and Speech (or Sacred Silence)
 
 The `head` is also the primary crossroads of **sound, scent, and utterance** where what enters through ears and nostrils shapes what leaves through the mouth:
 
@@ -47,7 +47,7 @@ The `head` is also the primary crossroads of **sound, scent, and utterance** whe
 
 ---
 
-## 4. Initiation Marks and Crowns of Passage
+## Initiation Marks and Crowns of Passage
 
 In mystery and ritual traditions, the crown and brow of the head frequently bear **visible or symbolic markers of initiation and status**:
 

@@ -55,8 +55,8 @@ apps/
 │   ├── migrations/          0001_create_events.sql, 0002_add_visitor_session.sql (analytics);
 │   │                        0003_create_store.sql, 0004_seed_store.sql, 0005_add_sale_price.sql,
 │   │                        0006_create_variants.sql, 0007_create_orders.sql,
-│   │                        0008_add_order_shipping.sql, 0009_add_order_payment.sql
-│   │                        (catalog/orders)
+│   │                        0008_add_order_shipping.sql, 0009_add_order_payment.sql,
+│   │                        0010_remove_static_seeded_images.sql (catalog/orders)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
 │   ├── tsconfig.json        typecheck; includes src + ../shared
@@ -80,7 +80,7 @@ apps/
     │       └── types/       bodymap.ts, sources.ts
     ├── static/svg/          human-body-front.svg (class names are the API contract)
     ├── static/img/          i-exist.jpg, school-of-athens-hall.jpg,
-    │                        store-black-tee.jpg, store-burgundy-tee*.jpg
+    │                        hermes-themis-zeus-athena.jpeg, hermes-with-package.jpeg
     └── vite.config.ts       dev proxy /api → :8787; fs.allow for apps/shared;
                              ssr.noExternal for bits-ui
 ```
@@ -110,7 +110,7 @@ No web framework — `src/index.ts` dispatches manually.
 | POST | `/api/v1/admin/products/:slug/images/:id/default` | Bearer-protected. Promotes the image to position 0 (default/cover), renumbering the rest; returns the updated product. |
 | DELETE | `/api/v1/admin/images/:id` | Bearer-protected. Delete a product image. |
 | GET | `/api/v1/admin/orders` | Bearer-protected. List recent orders (newest first) with customer/shipping details and line items. |
-| GET | `/api/v1/store/products` | Public catalog list `{ products }` (D1 `products` + `store_images`; seeded products use static `/img/...` paths). |
+| GET | `/api/v1/store/products` | Public catalog list `{ products }` (D1 `products` + `store_images`; product images are stored in D1 and served via `/api/v1/store/images/:id`). |
 | GET | `/api/v1/store/products/:slug` | Public single product (404 `not_found` if missing). |
 | POST | `/api/v1/store/shipping/rates` | Public live rate shop. Body `{ address: { name?, addressLine1, addressLine2?, city, region?, postalCode, country }, items: [{ slug, quantity }] }` validated by `ShippingRateRequestSchema`. Quotes USPS, UPS and FedEx in parallel, returns `{ rates: [{ id, carrier, carrierName, serviceCode, serviceName, amountCents, currency, transitDays, estimatedDelivery, quoteToken }], unavailable: [{ carrier, carrierName, message }], package, destination, origin }` sorted cheapest first. Each rate carries an HMAC-signed `quoteToken` (30 min) used to price orders. Invalid country/weight → `400 invalid_param`; per-carrier failures/unconfigured carriers appear in `unavailable` and do not fail the request. |
 | POST | `/api/v1/store/orders` | Direct order placement (no payment): `{ customer, notes?, items: [{ slug, variantId?, quantity }], shippingQuote? }` validated by `OrderCreateSchema`. Re-prices from the catalog, verifies sizes/stock, validates the optional signed shipping quote (must match destination postal/country and package weight), reserves variant stock, inserts `orders` + `order_items`, returns `201` with the order (`orderNumber`, subtotal, shipping, total, items). Total = subtotal + shipping. Stale stock/missing size/product → `409 conflict` with a user-facing message; invalid payload/quote → `400 invalid_param`. |
@@ -166,8 +166,10 @@ when `ENVIRONMENT=dev` the Worker reads `STRIPE_TEST_SECRET_KEY`,
 read `STRIPE_PROD_SECRET_KEY`, `STRIPE_PROD_PUBLISHABLE_KEY`,
 `STRIPE_PROD_WEBHOOK_SECRET` (no cross-mode fallback). Shared optional env:
 `STRIPE_API_VERSION`, `WEB_BASE_URL`. If keys are unset, `/checkout/session`
-returns `503 service_unavailable` and the payment section shows that message. Uploaded images are stored
-as base64 in `store_images.data_base64`; seeded rows use `static_path` instead. Admin
+returns `503 service_unavailable` and the payment section shows that message. Product
+images are stored as base64 in `store_images.data_base64` and served from
+`/api/v1/store/images/:id` (migration 0010 removed the legacy static-path seed rows;
+fresh databases need product images uploaded via the admin dashboard). Admin
 routes require `Authorization: Bearer <token>` from `POST /api/v1/admin/login`; the
 token is HMAC-SHA256 signed (`ADMIN_SESSION_SECRET` or `ADMIN_PASSWORD`) and expires in
 12h. Set the password as a Worker secret (`npx wrangler secret put ADMIN_PASSWORD`, and
@@ -285,8 +287,8 @@ value.
   `npx wrangler d1 create bodymap-analytics-dev`; then apply
   `migrations/0001_create_events.sql` with
   `npx wrangler d1 migrations apply ANALYTICS_DB --remote [--env dev]`
-  (`--local` for local dev). Deploys do not run migrations; currently 0001–0009
-  exist (prod/dev D1 need 0008 and 0009 applied when deployed; older pending ones too
+  (`--local` for local dev). Deploys do not run migrations; currently 0001–0010
+  exist (prod/dev D1 need 0008–0010 applied when deployed; older pending ones too
   when skipping releases).
 - The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
   uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.

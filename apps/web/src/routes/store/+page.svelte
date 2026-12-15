@@ -38,8 +38,6 @@
 	title="Store — Nous Academy"
 	{description}
 	path="/store"
-	image="/img/store-burgundy-tee.jpg"
-	imageAlt="Nous Academy Store apparel"
 	{jsonLd}
 />
 
