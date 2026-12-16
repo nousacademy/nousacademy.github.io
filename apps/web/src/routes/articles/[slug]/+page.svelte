@@ -142,12 +142,12 @@
 	}
 
 	.author-link {
-		color: #5e35b1;
+		color: #7a5c28;
 		text-decoration: underline;
 	}
 
 	.author-link:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 1px;
 	}
 
@@ -214,7 +214,7 @@
 	}
 
 	.prose :global(a) {
-		color: #5e35b1;
+		color: #7a5c28;
 		text-decoration: underline;
 		text-underline-offset: 2px;
 	}
@@ -337,7 +337,7 @@
 
 	.button:hover,
 	.button:focus-visible {
-		background: #5e35b1;
+		background: #3a2636;
 		outline: none;
 	}
 

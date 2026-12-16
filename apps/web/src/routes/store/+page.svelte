@@ -166,7 +166,7 @@
 
 	.store-trust a:focus-visible,
 	.store-policy-links a:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 1px;
 	}
 
@@ -293,7 +293,7 @@
 	}
 
 	.product-link:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 2px;
 	}
 

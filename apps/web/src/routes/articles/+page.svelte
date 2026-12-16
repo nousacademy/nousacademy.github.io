@@ -205,7 +205,7 @@
 		font-weight: 500;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		color: #5e35b1;
+		color: #7a5c28;
 	}
 
 	h1 {
@@ -258,9 +258,9 @@
 	}
 
 	.search-field input:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 1px;
-		border-color: #5e35b1;
+		border-color: #7a5c28;
 	}
 
 	.sr-only {
@@ -296,9 +296,9 @@
 	.tag-suggestions button:hover,
 	.tag-suggestions button:focus-visible,
 	.tag-suggestions button.is-active {
-		border-color: #5e35b1;
-		background: #f4efff;
-		color: #5e35b1;
+		border-color: #7a5c28;
+		background: #f6eedb;
+		color: #7a5c28;
 		outline: none;
 	}
 
@@ -355,12 +355,12 @@
 	}
 
 	.meta a {
-		color: #5e35b1;
+		color: #7a5c28;
 		text-decoration: underline;
 	}
 
 	.meta a:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 1px;
 	}
 
@@ -377,7 +377,7 @@
 	}
 
 	.card h2 a:hover {
-		color: #5e35b1;
+		color: #7a5c28;
 	}
 
 	.desc {
@@ -413,8 +413,8 @@
 
 	.tags button:hover,
 	.tags button:focus-visible {
-		border-color: #5e35b1;
-		color: #5e35b1;
+		border-color: #7a5c28;
+		color: #7a5c28;
 		outline: none;
 	}
 
@@ -428,8 +428,8 @@
 	}
 
 	.read:hover {
-		color: #5e35b1;
-		border-color: #5e35b1;
+		color: #7a5c28;
+		border-color: #7a5c28;
 	}
 
 	@media (max-width: 640px) {

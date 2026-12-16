@@ -232,7 +232,7 @@
 		font-weight: 500;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		color: #5e35b1;
+		color: #7a5c28;
 	}
 
 	.success-lead {
@@ -446,7 +446,7 @@
 
 	.button:hover,
 	.button:focus-visible {
-		background: #5e35b1;
+		background: #3a2636;
 		outline: none;
 	}
 

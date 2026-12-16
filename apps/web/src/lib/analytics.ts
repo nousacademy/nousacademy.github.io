@@ -29,7 +29,16 @@ export function isOptedOut(): boolean {
 		const urlParam = new URLSearchParams(window.location.search).get('analytics');
 		if (urlParam === 'off') return true;
 		if (urlParam === 'on') return false;
-		if (localStorage.getItem(OPT_OUT_KEY) === '1') return true;
+		try {
+			if (localStorage.getItem(OPT_OUT_KEY) === '1') return true;
+		} catch {
+			// storage unavailable
+		}
+		try {
+			if (sessionStorage.getItem(OPT_OUT_KEY) === '1') return true;
+		} catch {
+			// storage unavailable
+		}
 	} catch {
 		// fall through to navigator checks
 	}
@@ -47,9 +56,11 @@ export function setAnalyticsOptOut(optOut: boolean) {
 			localStorage.setItem(OPT_OUT_KEY, '1');
 			localStorage.removeItem(VISITOR_KEY);
 			localStorage.removeItem(VISITOR_ISSUED_KEY);
+			sessionStorage.setItem(OPT_OUT_KEY, '1');
 			sessionStorage.removeItem(SESSION_KEY);
 		} else {
 			localStorage.removeItem(OPT_OUT_KEY);
+			sessionStorage.removeItem(OPT_OUT_KEY);
 		}
 	} catch {
 		// storage unavailable: nothing to persist

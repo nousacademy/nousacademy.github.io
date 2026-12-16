@@ -812,9 +812,9 @@
 
 	.field input:focus-visible,
 	.field textarea:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 1px;
-		border-color: #5e35b1;
+		border-color: #7a5c28;
 	}
 
 	.error {
@@ -869,7 +869,7 @@
 	.primary-button:focus-visible,
 	.button:hover:not(.button--ghost),
 	.button:focus-visible:not(.button--ghost) {
-		background: #5e35b1;
+		background: #3a2636;
 		outline: none;
 	}
 
@@ -969,7 +969,7 @@
 		padding: 0;
 		font: inherit;
 		font-size: 0.8rem;
-		color: #5e35b1;
+		color: #7a5c28;
 		cursor: pointer;
 	}
 
@@ -1007,7 +1007,7 @@
 	}
 
 	.rate.is-selected {
-		border-color: #5e35b1;
+		border-color: #7a5c28;
 		background: #f8f4ff;
 	}
 
@@ -1017,7 +1017,7 @@
 	}
 
 	.rate input[type='radio'] {
-		accent-color: #5e35b1;
+		accent-color: #7a5c28;
 		margin: 0;
 	}
 
@@ -1201,7 +1201,7 @@
 		display: inline-block;
 		margin-top: 10px;
 		font-size: 0.82rem;
-		color: #5e35b1;
+		color: #7a5c28;
 		text-decoration: none;
 	}
 

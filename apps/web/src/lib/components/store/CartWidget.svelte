@@ -218,7 +218,7 @@
 	}
 
 	:global(.cart-browse:focus-visible) {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 2px;
 	}
 
@@ -275,7 +275,7 @@
 
 	:global(.cart-item-variant) {
 		font-size: 0.78rem;
-		color: #5e35b1;
+		color: #7a5c28;
 	}
 
 	:global(.cart-item-price) {
@@ -393,7 +393,7 @@
 
 	:global(.cart-checkout:hover),
 	:global(.cart-checkout:focus-visible) {
-		background: #5e35b1;
+		background: #3a2636;
 		outline: none;
 	}
 

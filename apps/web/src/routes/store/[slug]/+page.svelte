@@ -4,6 +4,7 @@
 	import { escort } from '$lib/analytics';
 	import { fetchProduct, formatPrice, resolveImageUrl } from '$lib/store/api';
 	import { addToCart } from '$lib/store/cart';
+	import { cartOpen } from '$lib/stores/ui';
 	import Seo from '$lib/components/Seo.svelte';
 	import { SITE_URL, absoluteAssetUrl } from '$lib/seo';
 	import type { Product } from '$lib/store/types';
@@ -136,7 +137,7 @@
 		}
 		added = true;
 		clearTimeout(addedTimer);
-		addedTimer = setTimeout(() => (added = false), 1800);
+		addedTimer = setTimeout(() => (added = false), 6000);
 	}
 
 	async function loadProduct(slugValue: string) {
@@ -306,15 +307,22 @@
 					(customer covers return shipping) · <a href="/shipping">Shipping policy</a>
 				</p>
 
-				<button class="add-to-cart" type="button" disabled={!canAdd} on:click={onAddToCart}>
-					{added
-						? 'Added to cart ✓'
-						: variants.length > 0 && !selectedVariant
-							? 'Select a size'
-							: variants.length > 0 && maxQuantity === 0
-								? 'Sold out'
-								: 'Add to cart'}
-				</button>
+				<div class="add-actions">
+					<button class="add-to-cart" type="button" disabled={!canAdd} on:click={onAddToCart}>
+						{added
+							? 'Added to cart ✓'
+							: variants.length > 0 && !selectedVariant
+								? 'Select a size'
+								: variants.length > 0 && maxQuantity === 0
+									? 'Sold out'
+									: 'Add to cart'}
+					</button>
+					{#if added}
+						<button class="view-cart" type="button" on:click={() => cartOpen.set(true)}>
+							View cart
+						</button>
+					{/if}
+				</div>
 			</div>
 		</div>
 
@@ -368,7 +376,7 @@
 	}
 
 	.back:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 2px;
 	}
 
@@ -505,7 +513,7 @@
 	}
 
 	.size-option:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 2px;
 	}
 
@@ -602,7 +610,7 @@
 	}
 
 	.size-guide summary:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 2px;
 		border-radius: 4px;
 	}
@@ -646,12 +654,19 @@
 	}
 
 	.fulfilment-note a:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 1px;
 	}
 
-	.add-to-cart {
+	.add-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
 		margin-top: 16px;
+	}
+
+	.add-to-cart {
 		padding: 12px 22px;
 		border: none;
 		border-radius: 999px;
@@ -672,13 +687,33 @@
 	}
 
 	.add-to-cart:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 2px;
 	}
 
 	.add-to-cart:disabled {
 		opacity: 0.45;
 		cursor: default;
+	}
+
+	.view-cart {
+		padding: 11px 18px;
+		border: 1px solid var(--gold);
+		border-radius: 999px;
+		background: #fffdf8;
+		color: var(--plum);
+		font-family: var(--font-serif);
+		font-size: 0.95rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition:
+			background 140ms ease,
+			border-color 140ms ease;
+	}
+
+	.view-cart:hover {
+		background: #f8f1e5;
+		border-color: var(--plum);
 	}
 
 	.story {

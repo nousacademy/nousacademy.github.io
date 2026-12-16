@@ -112,7 +112,7 @@
 		font-weight: 500;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		color: #5e35b1;
+		color: #7a5c28;
 	}
 
 	h1 {
@@ -154,13 +154,13 @@
 	}
 
 	.about-section a {
-		color: #5e35b1;
+		color: #7a5c28;
 		text-decoration: underline;
 		text-underline-offset: 2px;
 	}
 
 	.about-section a:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 1px;
 	}
 

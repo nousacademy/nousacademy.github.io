@@ -492,10 +492,11 @@ importing other `.svelte`-shipping packages.
 3. `resetSvg(container)` clears inline styles, removes generated `.hit-target` /
    `.node-label` elements and accessibility attributes, and clones classed SVG elements
    to drop old listeners. `wireSvg(container, byId, { onSelect })` walks every `[class]`
-   element, takes the **first class that matches an entity id**, styles `type: 'node'`
-   entities white with a grey stroke, and wires controls: regions get `role=button` +
-   keyboard handling; nodes get a transparent ≥40px-diameter `.hit-target` button with
-   `aria-label`/tooltip, focus/hover labels, and Enter/Space activation. `BodymapView`
+   element and takes the **first class that matches an entity id**. Region rects become
+   keyboard-accessible buttons; node circles are hidden and replaced with uniform numbered
+   `.node-marker` discs (plum `#221420` fill, gold `#c9a86a` ring, cream number matching the
+   list view) plus a transparent 40px-diameter `.hit-target` control with `aria-label`/
+   tooltip, focus/hover labels, and Enter/Space activation. `BodymapView`
    also renders visible instructions above the figure and an accessible button list-view
    alternative below it.
 4. Click → `selected = entity` → `<InfoModal>`.

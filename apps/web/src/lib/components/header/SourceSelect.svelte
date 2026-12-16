@@ -78,11 +78,11 @@
 	}
 
 	.source-label {
-		font-size: 0.7rem;
-		font-weight: 500;
-		letter-spacing: 0.08em;
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.07em;
 		text-transform: uppercase;
-		color: #8a8178;
+		color: #5d4a3f;
 		white-space: nowrap;
 	}
 
@@ -91,16 +91,16 @@
 		font-size: 0.875rem;
 		padding: 6px 8px;
 		border-radius: 6px;
-		border: 1px solid #ddd6ca;
-		background: #fff;
-		color: #1d1a16;
+		border: 1px solid #c9b89c;
+		background: #fffdf8;
+		color: #221420;
 		max-width: 240px;
 	}
 
 	.source-select:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 1px;
-		border-color: #5e35b1;
+		border-color: #7a5c28;
 	}
 
 	@media (max-width: 600px) {

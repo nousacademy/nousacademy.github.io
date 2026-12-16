@@ -5,6 +5,11 @@ type WireHandlers = {
 };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const MARKER_RADIUS = 8;
+const HIT_RADIUS = 20;
+const MARKER_FILL = '#221420';
+const MARKER_STROKE = '#c9a86a';
+const MARKER_TEXT = '#f0e4c8';
 
 function addTitle(el: SVGElement, label: string) {
 	if (el.querySelector(':scope > title')) return;
@@ -42,7 +47,7 @@ function wireRegion(el: SVGElement, entity: BodyEntity, handlers: WireHandlers) 
 		el.style.opacity = '1';
 	});
 	el.addEventListener('focus', () => {
-		el.style.stroke = '#5e35b1';
+		el.style.stroke = '#7a5c28';
 		el.style.strokeWidth = '2';
 	});
 	el.addEventListener('blur', () => {
@@ -53,9 +58,14 @@ function wireRegion(el: SVGElement, entity: BodyEntity, handlers: WireHandlers) 
 	addKeyboardHandler(el, entity, handlers);
 }
 
-function wireNode(el: SVGElement, entity: BodyEntity, container: HTMLElement, handlers: WireHandlers) {
-	el.style.fill = 'white';
-	el.style.stroke = '#646464';
+function wireNode(
+	el: SVGElement,
+	entity: BodyEntity,
+	container: HTMLElement,
+	handlers: WireHandlers,
+	nodeNumber: number
+) {
+	el.style.opacity = '0';
 	el.style.pointerEvents = 'none';
 	el.setAttribute('aria-hidden', 'true');
 
@@ -64,12 +74,42 @@ function wireNode(el: SVGElement, entity: BodyEntity, container: HTMLElement, ha
 	if (el instanceof SVGCircleElement) {
 		const svg = el.ownerSVGElement ?? container.querySelector('svg');
 		if (svg) {
-			const radius = Number.parseFloat(el.getAttribute('r') ?? '0') || 0;
+			const cx = Number.parseFloat(el.getAttribute('cx') ?? '0') || 0;
+			const cy = Number.parseFloat(el.getAttribute('cy') ?? '0') || 0;
+
+			const marker = document.createElementNS(SVG_NS, 'g');
+			marker.setAttribute('class', 'node-marker');
+			marker.setAttribute('aria-hidden', 'true');
+			marker.style.pointerEvents = 'none';
+
+			const disc = document.createElementNS(SVG_NS, 'circle');
+			disc.setAttribute('cx', String(cx));
+			disc.setAttribute('cy', String(cy));
+			disc.setAttribute('r', String(MARKER_RADIUS));
+			disc.style.fill = MARKER_FILL;
+			disc.style.stroke = MARKER_STROKE;
+			disc.style.strokeWidth = '2';
+			disc.style.pointerEvents = 'none';
+
+			const number = document.createElementNS(SVG_NS, 'text');
+			number.setAttribute('x', String(cx));
+			number.setAttribute('y', String(cy));
+			number.setAttribute('text-anchor', 'middle');
+			number.setAttribute('dominant-baseline', 'central');
+			number.setAttribute('font-size', nodeNumber >= 10 ? '7' : '8.5');
+			number.setAttribute('font-weight', '700');
+			number.setAttribute('font-family', 'Roboto, system-ui, -apple-system, sans-serif');
+			number.style.fill = MARKER_TEXT;
+			number.style.pointerEvents = 'none';
+			number.textContent = String(nodeNumber);
+			marker.appendChild(disc);
+			marker.appendChild(number);
+
 			const hit = document.createElementNS(SVG_NS, 'circle');
 			hit.setAttribute('class', 'hit-target');
-			hit.setAttribute('cx', el.getAttribute('cx') ?? '0');
-			hit.setAttribute('cy', el.getAttribute('cy') ?? '0');
-			hit.setAttribute('r', String(Math.max(20, radius)));
+			hit.setAttribute('cx', String(cx));
+			hit.setAttribute('cy', String(cy));
+			hit.setAttribute('r', String(HIT_RADIUS));
 			hit.setAttribute('fill', 'transparent');
 			hit.setAttribute('stroke', 'transparent');
 			hit.setAttribute('role', 'button');
@@ -82,10 +122,8 @@ function wireNode(el: SVGElement, entity: BodyEntity, container: HTMLElement, ha
 			const label = document.createElementNS(SVG_NS, 'text');
 			label.setAttribute('class', 'node-label');
 			label.setAttribute('aria-hidden', 'true');
-			const cx = Number.parseFloat(el.getAttribute('cx') ?? '0') || 0;
-			const cy = Number.parseFloat(el.getAttribute('cy') ?? '0') || 0;
 			const placeLeft = cx > 500;
-			label.setAttribute('x', String(placeLeft ? cx - Math.max(radius, 20) - 6 : cx + Math.max(radius, 20) + 6));
+			label.setAttribute('x', String(placeLeft ? cx - HIT_RADIUS - 6 : cx + HIT_RADIUS + 6));
 			label.setAttribute('y', String(cy + 4));
 			label.setAttribute('text-anchor', placeLeft ? 'end' : 'start');
 			label.textContent = entity.title.split('—')[0].trim();
@@ -101,41 +139,35 @@ function wireNode(el: SVGElement, entity: BodyEntity, container: HTMLElement, ha
 
 			const showLabel = () => {
 				label.style.opacity = '1';
+				disc.style.stroke = '#c9a86a';
+				disc.style.strokeWidth = '3';
 			};
 			const hideLabel = () => {
 				label.style.opacity = '0';
+				disc.style.stroke = MARKER_STROKE;
+				disc.style.strokeWidth = '2';
 			};
 
 			hit.addEventListener('click', activate);
 			addKeyboardHandler(hit, entity, handlers);
-			hit.addEventListener('mouseenter', () => {
-				el.style.opacity = '0.85';
-				showLabel();
-			});
-			hit.addEventListener('mouseleave', () => {
-				el.style.opacity = '1';
-				hideLabel();
-			});
-			hit.addEventListener('focus', () => {
-				el.style.stroke = '#5e35b1';
-				el.style.strokeWidth = '2';
-				showLabel();
-			});
-			hit.addEventListener('blur', () => {
-				el.style.stroke = '#646464';
-				el.style.strokeWidth = '';
-				hideLabel();
-			});
+			hit.addEventListener('mouseenter', showLabel);
+			hit.addEventListener('mouseleave', hideLabel);
+			hit.addEventListener('focus', showLabel);
+			hit.addEventListener('blur', hideLabel);
 
-			svg.appendChild(hit);
+			svg.appendChild(marker);
 			svg.appendChild(label);
+			svg.appendChild(hit);
 			return;
 		}
 	}
 
 	// Fallback for non-circle node elements.
+	el.style.opacity = '';
 	el.style.pointerEvents = 'all';
 	el.style.cursor = 'pointer';
+	el.style.fill = MARKER_FILL;
+	el.style.stroke = MARKER_STROKE;
 	el.removeAttribute('aria-hidden');
 	el.setAttribute('role', 'button');
 	el.setAttribute('tabindex', '0');
@@ -150,11 +182,23 @@ export function wireSvg(
 	byId: Record<string, BodyEntity>,
 	handlers: WireHandlers = {}
 ) {
+	const nodeNumbers = new Map<string, number>();
+	let nextNodeNumber = 1;
+	for (const [id, entity] of Object.entries(byId)) {
+		if (entity.type === 'node') nodeNumbers.set(id, nextNodeNumber++);
+	}
+
 	// Select anything with a class
 	const elements = container.querySelectorAll<SVGElement>('[class]');
 
 	elements.forEach((el) => {
-		if (el.classList.contains('hit-target')) return;
+		if (
+			el.classList.contains('hit-target') ||
+			el.classList.contains('node-label') ||
+			el.classList.contains('node-marker')
+		) {
+			return;
+		}
 		const classes = Array.from(el.classList);
 
 		// first class that matches an entity id
@@ -164,7 +208,7 @@ export function wireSvg(
 		const entity = byId[key];
 
 		if (entity.type === 'node') {
-			wireNode(el, entity, container, handlers);
+			wireNode(el, entity, container, handlers, nodeNumbers.get(key) ?? 0);
 		} else {
 			wireRegion(el, entity, handlers);
 		}
@@ -176,7 +220,9 @@ export function wireSvg(
  * Use this when the SVG DOM stays mounted and you re-bind to new data.
  */
 export function resetSvg(container: HTMLElement) {
-	container.querySelectorAll('.hit-target, .node-label').forEach((el) => el.remove());
+	container
+		.querySelectorAll('.hit-target, .node-label, .node-marker')
+		.forEach((el) => el.remove());
 
 	// Only touch elements we might have wired (classed hit areas / nodes)
 	const els = container.querySelectorAll<SVGElement>('[class]');

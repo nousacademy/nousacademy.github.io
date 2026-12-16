@@ -29,14 +29,6 @@
 			traditions.
 		</p>
 		<a class="cta" href="/front">Explore the Front of the Body</a>
-		<nav class="hero-nav" aria-label="Explore">
-			<a href="/front">Front of the Body</a>
-			<a href="/back">Back of the Body</a>
-			<a href="/magic-squares">Magic Squares</a>
-			<a href="/articles">Articles</a>
-			<a href="/store">Store</a>
-			<a href="/contact">Contact</a>
-		</nav>
 	</div>
 
 	<div class="sr-only">
@@ -222,47 +214,13 @@
 	}
 
 	.cta:hover {
-		background: #5e35b1;
+		background: #3a2636;
 		color: #fff;
 	}
 
 	.cta:focus-visible {
-		outline: 2px solid #5e35b1;
-		outline-offset: 1px;
-	}
-
-	.hero-nav {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin-top: 22px;
-	}
-
-	.hero-nav a {
-		display: inline-block;
-		padding: 7px 12px;
-		border: 1px solid #e2dbcf;
-		border-radius: 999px;
-		background: #fff;
-		color: #1d1a16;
-		font-size: 0.82rem;
-		text-decoration: none;
-		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-		transition:
-			background 140ms ease,
-			color 140ms ease,
-			border-color 140ms ease;
-	}
-
-	.hero-nav a:hover {
-		border-color: #5e35b1;
-		color: #5e35b1;
-	}
-
-	.hero-nav a:focus-visible {
-		outline: 2px solid #5e35b1;
-		outline-offset: 1px;
-		border-color: #5e35b1;
+		outline: 2px solid #c9a86a;
+		outline-offset: 2px;
 	}
 
 	@media (max-width: 600px) {

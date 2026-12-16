@@ -172,7 +172,7 @@
 .nav-link:focus-visible,
 .header-cart:focus-visible,
 .menu-button:focus-visible {
-	outline: 2px solid #f0e4c8;
+	outline: 2px solid #c9a86a;
 	outline-offset: 2px;
 }
 

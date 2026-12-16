@@ -282,9 +282,9 @@
 
 	input:focus-visible,
 	textarea:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 1px;
-		border-color: #5e35b1;
+		border-color: #7a5c28;
 	}
 
 	.error {
@@ -313,7 +313,7 @@
 	}
 
 	.submit:hover {
-		background: #5e35b1;
+		background: #3a2636;
 	}
 
 	.submit:disabled {
@@ -330,7 +330,7 @@
 	}
 
 	.direct a {
-		color: #5e35b1;
+		color: #7a5c28;
 	}
 
 	.success {

@@ -3,6 +3,45 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<script>
+			(function () {
+				var KEY = 'nous_chunk_reload_at';
+				var reloading = false;
+				function recover() {
+					if (reloading) return;
+					try {
+						var last = Number(sessionStorage.getItem(KEY) || 0);
+						if (Date.now() - last < 30000) return;
+						sessionStorage.setItem(KEY, String(Date.now()));
+					} catch (e) {}
+					reloading = true;
+					location.reload();
+				}
+				window.addEventListener('vite:preloadError', function (event) {
+					event.preventDefault();
+					recover();
+				});
+				window.addEventListener('unhandledrejection', function (event) {
+					var reason = event.reason;
+					var message = reason && reason.message ? reason.message : String(reason || '');
+					if (/Failed to fetch dynamically imported module|Importing a module script failed|Unable to preload CSS|error loading dynamically imported module|Loading chunk/i.test(message)) {
+						event.preventDefault();
+						recover();
+					}
+				});
+				window.addEventListener(
+					'error',
+					function (event) {
+						var target = event.target;
+						if (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) {
+							var url = target.src || target.href || '';
+							if (url.indexOf('/_app/immutable/') !== -1) recover();
+						}
+					},
+					true
+				);
+			})();
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

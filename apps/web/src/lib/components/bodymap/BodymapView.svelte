@@ -24,9 +24,23 @@
 	let svgHtml = '';
 	let selected: BodyEntity | null = null;
 	let collection: BodymapCollection | null = null;
+	$: nodeNumbers = collection
+		? new Map(
+				collection.entities
+					.filter((entity) => entity.type === 'node')
+					.map((entity, index) => [entity.id, index + 1])
+			)
+		: new Map<string, number>();
 	let loading = false;
 	let loadError = '';
 	let loadToken = 0;
+	let listPanel: HTMLDetailsElement | null = null;
+
+	function openList(event: Event) {
+		event.preventDefault();
+		if (listPanel) listPanel.open = true;
+		document.getElementById('atlas-list')?.scrollIntoView({ block: 'nearest' });
+	}
 
 	onMount(async () => {
 		const res = await fetch(svgPath);
@@ -59,31 +73,76 @@
 
 <div class="wrap">
 	<header class="atlas-header">
-		<div class="atlas-head-row">
-			<div>
-				<h1 id="atlas-heading">{regionTitle} — Symbolic Anatomy Atlas</h1>
-				<p>{regionDescription}</p>
-			</div>
+		<h1 id="atlas-heading">{regionTitle} — Symbolic Anatomy Atlas</h1>
+		<p>{regionDescription}</p>
+
+		<div class="atlas-toolbar">
 			<SourceSelect />
+			<details class="atlas-list-panel" id="atlas-list" bind:this={listPanel}>
+				<summary class="atlas-list-summary">
+					List view
+					{#if collection}
+						<span class="atlas-list-count">({collection.entities.length})</span>
+					{:else if !loadError}
+						<span class="atlas-list-count">(loading…)</span>
+					{/if}
+				</summary>
+				{#if collection}
+					<div class="atlas-list-body">
+						<ul class="entity-list">
+							{#each collection.entities as entity (entity.id)}
+								<li>
+									<button type="button" class="entity-button" on:click={() => (selected = entity)}>
+										<span class="entity-kind">
+											{entity.type === 'region' ? 'Region' : `Node ${nodeNumbers.get(entity.id) ?? ''}`}
+										</span>
+										<span class="entity-title">{entity.title}</span>
+									</button>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				{:else if !loadError}
+					<div class="atlas-list-body">
+						<p class="atlas-list-loading" role="status">
+							<span class="mini-spinner" aria-hidden="true"></span>
+							Loading list of entries…
+						</p>
+					</div>
+				{/if}
+			</details>
 		</div>
+
 		<p class="atlas-instructions" id="atlas-instructions">
-			Choose a knowledge set above, then select a point on the figure (hover or focus to see its
-			label) or choose an entry from the <a href="#atlas-list">list view</a>. Keyboard users can Tab
-			through the points and press Enter to open them.
+			Choose a knowledge set from the selector, then select a numbered marker on the figure (hover
+			or focus to see its label) or open the <a href="#atlas-list" on:click={openList}>list view</a>.
+			Keyboard users can Tab through the points and press Enter to open them.
 		</p>
 	</header>
 
-	<div
-		class="svg"
-		bind:this={container}
-		role="group"
-		aria-label={`Interactive ${regionTitle.toLowerCase()} diagram`}
-		aria-describedby="atlas-instructions"
-	>
-		{@html svgHtml}
+	<div class="svg-frame">
+		{#if !collection && !loadError}
+			<div class="atlas-skeleton" role="status" aria-live="polite">
+				<div class="skeleton-spinner" aria-hidden="true"></div>
+				<p>Loading {regionTitle.toLowerCase()} diagram…</p>
+				<div class="skeleton-figure" aria-hidden="true">
+					<span class="skeleton-head"></span>
+					<span class="skeleton-torso"></span>
+				</div>
+			</div>
+		{/if}
+		<div
+			class="svg"
+			bind:this={container}
+			role="group"
+			aria-label={`Interactive ${regionTitle.toLowerCase()} diagram`}
+			aria-describedby="atlas-instructions"
+		>
+			{@html svgHtml}
+		</div>
 	</div>
 
-	{#if loading && !collection}
+	{#if loading && collection}
 		<p class="atlas-status" role="status">Loading knowledge set…</p>
 	{/if}
 	{#if loadError}
@@ -93,29 +152,6 @@
 	{#if selected}
 		<InfoModal entity={selected} onClose={() => (selected = null)} />
 	{/if}
-
-	<section class="atlas-list" id="atlas-list" aria-labelledby="atlas-list-heading">
-		<div class="atlas-list-head">
-			<h2 id="atlas-list-heading">List view</h2>
-			{#if collection}
-				<p class="atlas-list-hint">
-					Every region and node in {SOURCE_META[collection.source]?.label ?? collection.source}.
-				</p>
-			{/if}
-		</div>
-		{#if collection}
-			<ul class="entity-list">
-				{#each collection.entities as entity (entity.id)}
-					<li>
-						<button type="button" class="entity-button" on:click={() => (selected = entity)}>
-							<span class="entity-kind">{entity.type === 'region' ? 'Region' : 'Node'}</span>
-							<span class="entity-title">{entity.title}</span>
-						</button>
-					</li>
-				{/each}
-			</ul>
-		{/if}
-	</section>
 
 	<section class="atlas-copy" aria-labelledby="knowledge-sets-heading">
 		<h2 id="knowledge-sets-heading">Knowledge sets in this view</h2>
@@ -144,19 +180,6 @@
 		color: #3d3832;
 	}
 
-	.atlas-head-row {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: 16px;
-		flex-wrap: wrap;
-	}
-
-	.atlas-head-row > div {
-		flex: 1 1 360px;
-		min-width: 0;
-	}
-
 	.atlas-header h1 {
 		margin: 0 0 10px;
 		font-size: 1.35rem;
@@ -172,14 +195,14 @@
 
 	.atlas-instructions {
 		padding: 10px 12px;
-		border-left: 3px solid #5e35b1;
+		border-left: 3px solid #c9a86a;
 		border-radius: 6px;
 		background: #f8f6f1;
 		font-size: 0.88rem !important;
 	}
 
 	.atlas-instructions a {
-		color: #5e35b1;
+		color: #7a5c28;
 	}
 
 	.atlas-status,
@@ -198,10 +221,30 @@
 		color: #a5281b;
 	}
 
-	.atlas-list {
-		max-width: 900px;
-		margin: 28px auto 0;
-		padding: 0 20px;
+	.svg-frame {
+		position: relative;
+		width: 100%;
+		max-width: 832px;
+		margin: 0 auto;
+		aspect-ratio: 2 / 3;
+	}
+
+	.atlas-skeleton {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 10px;
+		padding: 52px 16px 16px;
+		border: 1px solid #e4d9c5;
+		border-radius: 12px;
+		background: #fbf7ef;
+		overflow: hidden;
+		text-align: center;
 		font-family:
 			'Roboto',
 			system-ui,
@@ -209,33 +252,143 @@
 			BlinkMacSystemFont,
 			'Segoe UI',
 			sans-serif;
+		color: #5d4a3f;
 	}
 
-	.atlas-list-head {
+	.atlas-skeleton::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		transform: translateX(-100%);
+		background: linear-gradient(
+			90deg,
+			transparent,
+			rgba(255, 255, 255, 0.65),
+			transparent
+		);
+		animation: skeleton-shimmer 1.6s infinite;
+	}
+
+	.skeleton-figure {
 		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		opacity: 0.55;
+	}
+
+	.skeleton-head {
+		width: 46px;
+		height: 56px;
+		border-radius: 50%;
+		background: #e8dcc9;
+	}
+
+	.skeleton-torso {
+		width: 88px;
+		height: 150px;
+		border-radius: 44px 44px 26px 26px;
+		background: #e8dcc9;
+	}
+
+	.skeleton-spinner,
+	.mini-spinner {
+		border-radius: 50%;
+		border: 3px solid #e4d9c5;
+		border-top-color: #7a5c28;
+		animation: skeleton-spin 0.9s linear infinite;
+	}
+
+	.skeleton-spinner {
+		width: 26px;
+		height: 26px;
+	}
+
+	.mini-spinner {
+		display: inline-block;
+		width: 12px;
+		height: 12px;
+		border-width: 2px;
+		margin-right: 6px;
+		vertical-align: -1px;
+	}
+
+	.atlas-skeleton p {
+		margin: 0;
+		font-size: 0.85rem;
+		font-weight: 500;
+	}
+
+	.atlas-list-loading {
+		margin: 10px 0 0;
+		font-size: 0.82rem;
+		color: #6f5e52;
+	}
+
+	@keyframes skeleton-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	@keyframes skeleton-shimmer {
+		to {
+			transform: translateX(100%);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.skeleton-spinner,
+		.mini-spinner,
+		.atlas-skeleton::after {
+			animation: none;
+		}
+	}
+
+	.atlas-toolbar {
+		display: flex;
+		align-items: flex-start;
 		gap: 12px;
 		flex-wrap: wrap;
-		margin-bottom: 10px;
+		margin-top: 16px;
 	}
 
-	.atlas-list h2 {
-		margin: 0;
-		font-size: 1.05rem;
+	.atlas-list-panel {
+		flex: 1 1 320px;
+		min-width: 0;
+		border: 1px solid #e2dbcf;
+		border-radius: 10px;
+		background: #fffdf8;
+	}
+
+	.atlas-list-summary {
+		padding: 8px 12px;
+		font-size: 0.875rem;
 		font-weight: 500;
 		color: #1d1a16;
+		cursor: pointer;
 	}
 
-	.atlas-list-hint {
-		margin: 0;
-		font-size: 0.82rem;
-		color: #8a8178;
+	.atlas-list-summary:focus-visible {
+		outline: 2px solid #7a5c28;
+		outline-offset: 2px;
+		border-radius: 8px;
+	}
+
+	.atlas-list-count {
+		margin-left: 4px;
+		font-weight: 400;
+		color: #6f5e52;
+	}
+
+	.atlas-list-body {
+		padding: 0 12px 12px;
+		border-top: 1px solid #ece7df;
 	}
 
 	.entity-list {
 		list-style: none;
-		margin: 0;
+		margin: 10px 0 0;
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -261,12 +414,12 @@
 	}
 
 	.entity-button:hover {
-		border-color: #5e35b1;
+		border-color: #c9a86a;
 		background: #f8f6f1;
 	}
 
 	.entity-button:focus-visible {
-		outline: 2px solid #5e35b1;
+		outline: 2px solid #7a5c28;
 		outline-offset: 1px;
 	}
 
@@ -326,8 +479,8 @@
 
 	.atlas-sources a:hover,
 	.atlas-sources a:focus-visible {
-		border-color: #5e35b1;
-		color: #5e35b1;
+		border-color: #c9a86a;
+		color: #7a5c28;
 		outline: none;
 	}
 

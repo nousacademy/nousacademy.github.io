@@ -4,6 +4,10 @@
 
 	$: status = $page.status;
 	$: notFound = status === 404;
+
+	function retry() {
+		window.location.reload();
+	}
 </script>
 
 <Seo
@@ -24,7 +28,8 @@
 				: 'An unexpected error occurred while loading this page. You can return to one of these pages:'}
 		</p>
 		<nav class="recovery" aria-label="Recovery links">
-			<a class="recovery-primary" href="/">Back to home</a>
+			<button class="recovery-primary" type="button" on:click={retry}>Try again</button>
+			<a href="/">Back to home</a>
 			<a href="/front">Explore the body atlas</a>
 			<a href="/magic-squares">Magic Squares</a>
 			<a href="/articles">Articles</a>
@@ -69,7 +74,7 @@
 		font-weight: 500;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		color: #5e35b1;
+		color: #7a5c28;
 	}
 
 	.code {
@@ -101,31 +106,36 @@
 		margin-top: 22px;
 	}
 
-	.recovery a {
+	.recovery a,
+	.recovery button {
 		display: inline-block;
 		padding: 8px 14px;
 		border: 1px solid #ddd6ca;
 		border-radius: 999px;
 		background: #fff;
 		color: #1d1a16;
+		font-family: inherit;
 		font-size: 0.85rem;
 		font-weight: 500;
 		text-decoration: none;
+		cursor: pointer;
 		transition:
 			background 140ms ease,
 			color 140ms ease,
 			border-color 140ms ease;
 	}
 
-	.recovery a:hover {
-		border-color: #5e35b1;
-		color: #5e35b1;
+	.recovery a:hover,
+	.recovery button:hover {
+		border-color: #7a5c28;
+		color: #7a5c28;
 	}
 
-	.recovery a:focus-visible {
-		outline: 2px solid #5e35b1;
+	.recovery a:focus-visible,
+	.recovery button:focus-visible {
+		outline: 2px solid #7a5c28;
 		outline-offset: 1px;
-		border-color: #5e35b1;
+		border-color: #7a5c28;
 	}
 
 	.recovery .recovery-primary {

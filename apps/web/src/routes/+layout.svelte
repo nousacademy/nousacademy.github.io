@@ -64,9 +64,15 @@
 </svelte:head>
 
 <div class="app-shell">
+	<a class="skip-link" href="#main-content">Skip to main content</a>
 	<Header />
 
-	<main class="site-main" class:site-main--home={$page.url.pathname === '/'}>
+	<main
+		id="main-content"
+		tabindex="-1"
+		class="site-main"
+		class:site-main--home={$page.url.pathname === '/'}
+	>
 		{@render children()}
 	</main>
 
@@ -90,9 +96,56 @@
 </div>
 
 <style>
+	:global(:root) {
+		--focus-ring: #7a5c28;
+		--focus-ring-dark: #c9a86a;
+	}
+
 	:global(body) {
 		margin: 0;
 		background: #f6f0e4;
+	}
+
+	:global(*:focus-visible) {
+		outline: 2px solid var(--focus-ring) !important;
+		outline-offset: 2px !important;
+	}
+
+	:global(.site-header *:focus-visible),
+	:global(.hero-copy *:focus-visible),
+	:global(.drawer *:focus-visible),
+	:global(.drawer-close:focus-visible) {
+		outline-color: var(--focus-ring-dark) !important;
+	}
+
+	.skip-link {
+		position: fixed;
+		top: 8px;
+		left: 8px;
+		z-index: 300;
+		padding: 10px 16px;
+		border-radius: 999px;
+		background: #fffdf8;
+		color: #221420;
+		font-family:
+			'Roboto',
+			system-ui,
+			-apple-system,
+			sans-serif;
+		font-size: 0.9rem;
+		font-weight: 600;
+		text-decoration: none;
+		box-shadow: 0 6px 20px rgba(34, 20, 32, 0.25);
+		transform: translateY(-200%);
+	}
+
+	.skip-link:focus,
+	.skip-link:focus-visible {
+		transform: translateY(0);
+	}
+
+	.site-main:focus {
+		outline: none !important;
 	}
 
 	.app-shell {
@@ -155,13 +208,7 @@
 
 	.footer-nav a:hover,
 	.footer-nav a:focus-visible {
-		color: #5e35b1;
+		color: #7a5c28;
 		text-decoration: underline;
-		outline: none;
-	}
-
-	.footer-nav a:focus-visible {
-		outline: 2px solid #5e35b1;
-		outline-offset: 1px;
 	}
 </style>
