@@ -15,22 +15,20 @@
 	height: auto;
 }
 
+/* raster back-view artwork has a white JPEG background; blend it into the page */
+.svg svg image {
+	mix-blend-mode: multiply;
+}
+
 /* everything in the injected SVG ignores clicks */
 svg * {
 	pointer-events: none;
 }
 
-/* only node hit targets accept clicks */
+/* only node/region hit targets accept clicks */
 svg circle,
 svg rect {
 	fill: transparent;
 	pointer-events: all;
 	cursor: pointer;
-}
-
-/* no knowledge set selected yet: keep hotspots non-interactive */
-.svg.is-empty svg circle,
-.svg.is-empty svg rect {
-	pointer-events: none;
-	cursor: default;
 }

@@ -17,7 +17,7 @@ function makeRequest(body: unknown) {
 const validBody = {
   name: 'Ada Lovelace',
   email: 'ada@example.com',
-  title: 'Hello',
+  subject: 'Hello',
   message: 'A message.'
 };
 

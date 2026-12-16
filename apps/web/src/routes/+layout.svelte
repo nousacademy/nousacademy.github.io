@@ -7,9 +7,15 @@
 	import Header from '$lib/components/header/Header.svelte';
 	import Sidebar from '$lib/components/sidebar/Sidebar.svelte';
 	import CartWidget from '$lib/components/store/CartWidget.svelte';
-	import { bodymapSource } from '$lib/stores/bodymap';
+	import { bodymapSource, DEFAULT_SOURCE } from '$lib/stores/bodymap';
 	import { SOURCE_IDS, type SourceId } from '$lib/constants/sources';
-	import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL, absoluteAssetUrl } from '$lib/seo';
+	import {
+		DEFAULT_DESCRIPTION,
+		SITE_NAME,
+		SITE_URL,
+		absoluteAssetUrl,
+		INSTAGRAM_URL
+	} from '$lib/seo';
 
 	let { children } = $props();
 
@@ -20,7 +26,8 @@
 		name: SITE_NAME,
 		url: SITE_URL,
 		logo: absoluteAssetUrl('/img/i-exist.jpg'),
-		description: DEFAULT_DESCRIPTION
+		description: DEFAULT_DESCRIPTION,
+		sameAs: [INSTAGRAM_URL]
 	}).replace(/</g, '\\u003c');
 
 	afterNavigate(({ from, to }) => {
@@ -38,7 +45,7 @@
 	// during SSR, so the module-singleton store can't leak between requests.
 	$effect(() => {
 		const selected = $page.url.searchParams.get('source') ?? '';
-		bodymapSource.set(sourceIds.has(selected) ? (selected as SourceId) : null);
+		bodymapSource.set(sourceIds.has(selected) ? (selected as SourceId) : DEFAULT_SOURCE);
 	});
 </script>
 
@@ -52,21 +59,25 @@
 		href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap"
 		rel="stylesheet"
 	/>
-	<meta name="theme-color" content="#1d1a16" />
+	<meta name="theme-color" content="#221420" />
 	{@html `<script type="application/ld+json">${organizationJsonLd}</script>`}
 </svelte:head>
 
 <div class="app-shell">
 	<Header />
 
-	<main class="site-main">
+	<main class="site-main" class:site-main--home={$page.url.pathname === '/'}>
 		{@render children()}
 	</main>
 
 	<footer class="site-footer">
 		<nav class="footer-nav" aria-label="Footer">
 			<a href="/">Home</a>
+			<a href="/about">About</a>
 			<a href="/contact">Contact</a>
+			<a href="/shipping">Shipping</a>
+			<a href="/privacy">Privacy</a>
+			<a href="/terms">Terms</a>
 			<a href="/refund-policy">Refund &amp; Return Policy</a>
 		</nav>
 		<small>
@@ -81,6 +92,7 @@
 <style>
 	:global(body) {
 		margin: 0;
+		background: #f6f0e4;
 	}
 
 	.app-shell {
@@ -92,6 +104,12 @@
 	.site-main {
 		flex: 1;
 		min-height: calc(100vh - 96px);
+		padding-top: 56px;
+		box-sizing: border-box;
+	}
+
+	.site-main--home {
+		padding-top: 0;
 	}
 
 	.site-footer {
@@ -110,9 +128,11 @@
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: 2px;
+		gap: 10px;
 		text-align: center;
-		border-top: 1px solid #eee;
+		border-top: 1px solid #d8cfc0;
+		color: #3d3832;
+		background: #f6f0e4;
 	}
 
 	.footer-nav {
@@ -120,13 +140,17 @@
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: center;
-		gap: 2px 14px;
+		gap: 6px 18px;
 	}
 
 	.footer-nav a {
 		font-size: 0.8rem;
-		color: #6f6860;
+		color: #3d3832;
 		text-decoration: none;
+	}
+
+	.site-footer small {
+		color: #4a443c;
 	}
 
 	.footer-nav a:hover,
@@ -134,5 +158,10 @@
 		color: #5e35b1;
 		text-decoration: underline;
 		outline: none;
+	}
+
+	.footer-nav a:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 1px;
 	}
 </style>

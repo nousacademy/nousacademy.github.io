@@ -6,6 +6,7 @@
 
 	import type { SourceItem } from '$lib/types/sources';
 	import { SOURCE_META } from '$lib/constants/sources';
+	import { DEFAULT_SOURCE } from '$lib/stores/bodymap';
 	import { fetchSources, getRegion, getSelectedSource, setSourceInUrl } from './header.logic';
 
 	// Seed from the shared registry, refresh from the API.
@@ -18,11 +19,18 @@
 	let sources: SourceItem[] = sharedSources;
 	let selected = '';
 
-	// searchParams is unavailable during prerendering; read it on the client.
-	$: if (browser) selected = getSelectedSource($page.url);
 	$: region = getRegion($page.url.pathname);
 	// Only offer sources that declare the current view.
 	$: visibleSources = sources.filter((s) => s.regions?.includes(region));
+	// searchParams is unavailable during prerendering; read it on the client.
+	// Fall back to the preselected default source when no valid ?source is present.
+	$: if (browser) {
+		const raw = getSelectedSource($page.url);
+		const matching = visibleSources.find((s) => s.id === raw);
+		const fallback =
+			visibleSources.find((s) => s.id === DEFAULT_SOURCE) ?? visibleSources[0];
+		selected = matching?.id ?? fallback?.id ?? '';
+	}
 
 	onMount(async () => {
 		try {
@@ -54,3 +62,54 @@
 		</select>
 	{/if}
 </div>
+
+<style>
+	.source-control {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-family:
+			'Roboto',
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
+	}
+
+	.source-label {
+		font-size: 0.7rem;
+		font-weight: 500;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #8a8178;
+		white-space: nowrap;
+	}
+
+	.source-select {
+		font: inherit;
+		font-size: 0.875rem;
+		padding: 6px 8px;
+		border-radius: 6px;
+		border: 1px solid #ddd6ca;
+		background: #fff;
+		color: #1d1a16;
+		max-width: 240px;
+	}
+
+	.source-select:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 1px;
+		border-color: #5e35b1;
+	}
+
+	@media (max-width: 600px) {
+		.source-label {
+			display: none;
+		}
+
+		.source-select {
+			max-width: 180px;
+		}
+	}
+</style>

@@ -2,7 +2,7 @@ import { getBodymapCollection } from '$lib/api/bodymap';
 import { buildLookups } from '$lib/bodymap/helpers';
 import { resetSvg, wireSvg } from '$lib/bodymap/svg';
 
-import type { BodyEntity, RegionId, SourceId } from '$lib/types/bodymap';
+import type { BodymapCollection, BodyEntity, RegionId, SourceId } from '$lib/types/bodymap';
 
 export async function bindBodymapSvg(
 	container: HTMLDivElement,
@@ -10,8 +10,8 @@ export async function bindBodymapSvg(
 	source: SourceId,
 	region: RegionId,
 	onSelect: (entity: BodyEntity) => void
-) {
-	if (!container || !svgHtml) return;
+): Promise<BodymapCollection | null> {
+	if (!container || !svgHtml) return null;
 
 	const collection = await getBodymapCollection(source, region);
 	const { byId } = buildLookups(collection);
@@ -29,4 +29,5 @@ export async function bindBodymapSvg(
 
 	resetSvg(container);
 	wireSvg(container, byId, { onSelect });
+	return collection;
 }

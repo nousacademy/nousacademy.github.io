@@ -18,7 +18,11 @@ const staticPages: SitemapEntry[] = [
 	{ path: '/magic-squares', changefreq: 'monthly', priority: '0.8' },
 	{ path: '/articles', changefreq: 'weekly', priority: '0.8' },
 	{ path: '/store', changefreq: 'weekly', priority: '0.7' },
+	{ path: '/about', changefreq: 'yearly', priority: '0.5' },
 	{ path: '/contact', changefreq: 'yearly', priority: '0.4' },
+	{ path: '/shipping', changefreq: 'yearly', priority: '0.4' },
+	{ path: '/privacy', changefreq: 'yearly', priority: '0.3' },
+	{ path: '/terms', changefreq: 'yearly', priority: '0.3' },
 	{ path: '/refund-policy', changefreq: 'yearly', priority: '0.3' }
 ];
 

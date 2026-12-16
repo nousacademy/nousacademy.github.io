@@ -1,87 +1,211 @@
 .site-header {
-	position: sticky;
+	position: fixed;
 	top: 0;
+	left: 0;
+	right: 0;
 	z-index: 100;
 	height: 56px;
+	background: rgba(34, 20, 32, 0.92);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	border-bottom: 1px solid rgba(201, 168, 106, 0.35);
+	color: #f0e4c8;
+	font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+	transition: background 180ms ease;
+}
+
+.site-header.is-scrolled {
+	background: #221420;
+}
+
+.header-inner {
+	height: 100%;
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 0 20px;
+	box-sizing: border-box;
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	padding: 0 1rem;
-	background: #fff;
-	border-bottom: 1px solid #eee;
-	font-family:
-		'Roboto',
-		system-ui,
-		-apple-system,
-		BlinkMacSystemFont,
-		'Segoe UI',
-		sans-serif;
-	font-size: 0.875rem; /* MUI default-ish */
+	gap: 20px;
 }
 
-.logo-button {
-	display: grid;
-	place-items: center;
-	padding: 0;
-	border: none;
-	border-radius: 50%;
-	background: transparent;
-	cursor: pointer;
+.brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	flex: 0 0 auto;
+	color: #f0e4c8;
+	text-decoration: none;
+	border-radius: 8px;
 }
 
-.logo-button img {
+.brand-icon {
 	display: block;
-	height: 48px;
-	width: 48px;
+	width: 36px;
+	height: 36px;
 	border-radius: 50%;
+	object-fit: cover;
+	border: 1px solid rgba(201, 168, 106, 0.55);
+	box-sizing: border-box;
+	transition:
+		opacity 120ms ease,
+		border-color 120ms ease;
 }
 
-.logo-button:hover img,
-.logo-button:focus-visible img {
-	opacity: 0.85;
+.brand:hover .brand-icon {
+	opacity: 0.9;
+	border-color: #f0e4c8;
 }
 
-.logo-button:focus-visible {
-	outline: 2px solid #1d1a16;
-	outline-offset: 2px;
+.main-nav {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 4px;
 }
 
-.source-control {
+.nav-link {
+	padding: 6px 12px;
+	border-radius: 999px;
+	color: #f0e4c8;
+	text-decoration: none;
+	font-size: 0.95rem;
+	line-height: 1.2;
+	white-space: nowrap;
+	transition:
+		color 120ms ease,
+		background 120ms ease;
+}
+
+.nav-link:hover {
+	color: #fff;
+}
+
+.nav-link[aria-current='page'] {
+	background: #c9a86a;
+	color: #221420;
+}
+
+.nav-link[aria-current='page']:hover {
+	color: #221420;
+}
+
+.header-actions {
 	display: flex;
 	align-items: center;
 	gap: 8px;
 }
 
-.source-label {
-	font-size: 0.7rem;
-	font-weight: 500;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: #8a8178;
+.header-cart {
+	position: relative;
+	width: 40px;
+	height: 40px;
+	display: grid;
+	place-items: center;
+	border: none;
+	border-radius: 50%;
+	background: transparent;
+	color: #f0e4c8;
+	cursor: pointer;
+	transition:
+		background 120ms ease,
+		color 120ms ease;
 }
 
-.source-select {
+.header-cart:hover {
+	background: rgba(240, 228, 200, 0.12);
+	color: #fff;
+}
+
+.cart-count {
+	position: absolute;
+	top: 1px;
+	right: 1px;
+	min-width: 18px;
+	height: 18px;
+	padding: 0 4px;
+	box-sizing: border-box;
+	display: grid;
+	place-items: center;
+	border-radius: 999px;
+	background: #c9a86a;
+	color: #221420;
+	font-family:
+		'Roboto',
+		system-ui,
+		-apple-system,
+		sans-serif;
+	font-size: 0.65rem;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.menu-button {
+	display: none;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 12px;
+	border: 1px solid rgba(240, 228, 200, 0.35);
+	border-radius: 999px;
+	background: transparent;
+	color: #f0e4c8;
 	font: inherit;
-	font-size: 0.875rem;
-	padding: 6px 8px;
-	border-radius: 6px;
-	border: 1px solid #ddd6ca;
-	background: #fff;
-	color: #1d1a16;
-	max-width: 240px;
+	font-size: 0.9rem;
+	line-height: 1.1;
+	cursor: pointer;
+	transition:
+		color 120ms ease,
+		border-color 120ms ease;
 }
 
-.source-select:focus-visible {
-	outline: 2px solid #1d1a16;
-	outline-offset: 1px;
+.menu-button:hover {
+	color: #fff;
+	border-color: #c9a86a;
 }
 
-@media (max-width: 600px) {
-	.source-label {
+.menu-icon {
+	font-size: 0.95rem;
+	line-height: 1;
+}
+
+.brand:focus-visible,
+.nav-link:focus-visible,
+.header-cart:focus-visible,
+.menu-button:focus-visible {
+	outline: 2px solid #f0e4c8;
+	outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+	.header-inner {
+		padding: 0 14px;
+		gap: 10px;
+	}
+
+	.main-nav {
 		display: none;
 	}
 
-	.source-select {
-		max-width: 180px;
+	.header-actions {
+		margin-left: auto;
+	}
+
+	.menu-button {
+		display: inline-flex;
+	}
+
+	.brand-icon {
+		width: 34px;
+		height: 34px;
+	}
+}
+
+@media (max-width: 380px) {
+	.header-actions {
+		gap: 4px;
+	}
+
+	.menu-button {
+		padding: 6px 10px;
 	}
 }

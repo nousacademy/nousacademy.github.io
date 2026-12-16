@@ -1,30 +1,102 @@
 <script lang="ts">
+	import { onDestroy, onMount } from 'svelte';
 	import { page } from '$app/stores';
-	import { mobileSidebarOpen } from '$lib/stores/ui';
-	import SourceSelect from './SourceSelect.svelte';
-	import LetterSelect from './LetterSelect.svelte';
+	import { mobileSidebarOpen, cartOpen } from '$lib/stores/ui';
+	import { cartCount } from '$lib/store/cart';
 	import './header.styles.css';
 
+	let scrolled = false;
+
+	function onScroll() {
+		scrolled = window.scrollY > 40;
+	}
+
+	onMount(() => {
+		onScroll();
+		window.addEventListener('scroll', onScroll, { passive: true });
+	});
+
+	onDestroy(() => {
+		if (typeof window !== 'undefined') window.removeEventListener('scroll', onScroll);
+	});
+
 	$: pathname = $page.url.pathname;
+	$: isFront = pathname === '/front';
+	$: isBack = pathname === '/back';
 	$: isMagicSquares = pathname === '/magic-squares';
-	$: isBodymap = pathname === '/front' || pathname === '/back';
+	$: isArticles = pathname === '/articles' || pathname.startsWith('/articles/');
+	$: isStore = pathname === '/store' || pathname.startsWith('/store/');
+	$: isAbout = pathname === '/about';
+	$: hideCart =
+		pathname.startsWith('/admin') ||
+		pathname === '/store/checkout' ||
+		pathname.startsWith('/store/checkout/');
 </script>
 
-<header class="site-header">
-	<button
-		id="nav-toggle"
-		class="logo-button"
-		type="button"
-		aria-label="Open navigation"
-		aria-expanded={$mobileSidebarOpen}
-		on:click={() => mobileSidebarOpen.update((open) => !open)}
-	>
-		<img src="/img/i-exist.jpg" alt="Nous Academy" />
-	</button>
+<header class="site-header" class:is-scrolled={scrolled}>
+	<div class="header-inner">
+		<a class="brand" href="/" aria-label="Nous Academy — home">
+			<img class="brand-icon" src="/img/i-exist.jpg" alt="" />
+		</a>
 
-	{#if isMagicSquares}
-		<LetterSelect />
-	{:else if isBodymap}
-		<SourceSelect />
-	{/if}
+		<nav class="main-nav" aria-label="Primary">
+			<a class="nav-link" href="/front" aria-current={isFront ? 'page' : undefined}>Front</a>
+			<a class="nav-link" href="/back" aria-current={isBack ? 'page' : undefined}>Back</a>
+			<a
+				class="nav-link"
+				href="/magic-squares"
+				aria-current={isMagicSquares ? 'page' : undefined}
+			>
+				Magic Squares
+			</a>
+			<a class="nav-link" href="/articles" aria-current={isArticles ? 'page' : undefined}>
+				Articles
+			</a>
+			<a class="nav-link" href="/store" aria-current={isStore ? 'page' : undefined}>Store</a>
+			<a class="nav-link" href="/about" aria-current={isAbout ? 'page' : undefined}>About</a>
+		</nav>
+
+		<div class="header-actions">
+			{#if !hideCart}
+				<button
+					class="header-cart"
+					type="button"
+					aria-label={`Cart, ${$cartCount} ${$cartCount === 1 ? 'item' : 'items'}`}
+					on:click={() => cartOpen.set(true)}
+				>
+					<svg
+						viewBox="0 0 24 24"
+						width="22"
+						height="22"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<circle cx="9.5" cy="20" r="1.4" fill="currentColor" stroke="none" />
+						<circle cx="17.5" cy="20" r="1.4" fill="currentColor" stroke="none" />
+						<path d="M2.5 3.5h2.2l2.5 11.4a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.2L21 7.5H6" />
+					</svg>
+					{#if $cartCount > 0}
+						<span class="cart-count" aria-hidden="true">{$cartCount > 99 ? '99+' : $cartCount}</span>
+					{/if}
+				</button>
+			{/if}
+
+			<button
+				id="menu-toggle"
+				class="menu-button"
+				type="button"
+				aria-label="Menu"
+				aria-expanded={$mobileSidebarOpen}
+				aria-controls="site-drawer"
+				on:click={() => mobileSidebarOpen.update((open) => !open)}
+			>
+				<span class="menu-icon" aria-hidden="true">☰</span>
+				<span>Menu</span>
+			</button>
+		</div>
+	</div>
 </header>

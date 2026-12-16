@@ -2,7 +2,7 @@
 	position: fixed;
 	inset: 0;
 	z-index: 90;
-	background: rgba(0, 0, 0, 0.45);
+	background: rgba(12, 7, 11, 0.55);
 	animation: drawer-overlay-in 160ms ease-out;
 }
 
@@ -14,39 +14,93 @@
 	z-index: 95;
 	width: min(300px, 84vw);
 	height: calc(100dvh - 56px);
-	padding: 12px;
-	background: #fff;
-	border-right: 1px solid #e8e4dd;
-	box-shadow: 8px 0 24px rgba(0, 0, 0, 0.12);
+	padding: 14px 12px 18px;
+	background: #221420;
+	border-right: 1px solid rgba(201, 168, 106, 0.35);
+	box-shadow: 8px 0 24px rgba(0, 0, 0, 0.35);
+	color: #f0e4c8;
+	font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
 	overflow-y: auto;
 	animation: drawer-in 180ms ease-out;
+}
+
+.drawer-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 2px 6px 12px;
+	margin-bottom: 8px;
+	border-bottom: 1px solid rgba(201, 168, 106, 0.2);
+}
+
+.drawer-title {
+	font-size: 1.1rem;
+	font-weight: 600;
+	font-variant: small-caps;
+	letter-spacing: 0.07em;
+	color: #f0e4c8;
+}
+
+.drawer-close {
+	width: 36px;
+	height: 36px;
+	display: grid;
+	place-items: center;
+	border: none;
+	border-radius: 50%;
+	background: transparent;
+	color: #f0e4c8;
+	font-family: system-ui, -apple-system, sans-serif;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.drawer-close:hover {
+	background: rgba(240, 228, 200, 0.12);
+	color: #fff;
+}
+
+.drawer-close:focus-visible {
+	outline: 2px solid #f0e4c8;
+	outline-offset: 2px;
 }
 
 .drawer-nav {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: 4px;
 }
 
 .drawer-nav a {
-	padding: 10px 12px;
-	border-radius: 8px;
-	color: #3d3832;
+	padding: 10px 14px;
+	border-radius: 999px;
+	color: #f0e4c8;
 	text-decoration: none;
-	font-size: 0.95rem;
+	font-size: 1rem;
 	transition:
 		background 120ms ease,
 		color 120ms ease;
 }
 
 .drawer-nav a:hover {
-	background: #f2ede5;
-	color: #1d1a16;
+	background: rgba(240, 228, 200, 0.1);
+	color: #fff;
 }
 
 .drawer-nav a[aria-current='page'] {
-	background: #1d1a16;
-	color: #fff;
+	background: #c9a86a;
+	color: #221420;
+}
+
+.drawer-nav a[aria-current='page']:hover {
+	color: #221420;
+}
+
+.drawer-nav a:focus-visible {
+	outline: 2px solid #f0e4c8;
+	outline-offset: 1px;
 }
 
 @keyframes drawer-in {

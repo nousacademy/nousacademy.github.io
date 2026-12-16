@@ -29,11 +29,11 @@ function escapeHtml(value: string): string {
 }
 
 function emailBodies(submission: ContactSubmission): { subject: string; text: string; html: string } {
-  const subject = `Nous Academy contact: ${submission.title}`;
+  const subject = `Nous Academy contact: ${submission.subject}`;
   const text = [
     `Name: ${submission.name}`,
     `Email: ${submission.email}`,
-    `Title: ${submission.title}`,
+    `Subject: ${submission.subject}`,
     '',
     submission.message
   ].join('\n');
@@ -41,7 +41,7 @@ function emailBodies(submission: ContactSubmission): { subject: string; text: st
     <h2>New contact message</h2>
     <p><strong>Name:</strong> ${escapeHtml(submission.name)}</p>
     <p><strong>Email:</strong> ${escapeHtml(submission.email)}</p>
-    <p><strong>Title:</strong> ${escapeHtml(submission.title)}</p>
+    <p><strong>Subject:</strong> ${escapeHtml(submission.subject)}</p>
     <hr />
     <p style="white-space:pre-wrap">${escapeHtml(submission.message)}</p>
   `.trim();

@@ -1,6 +1,13 @@
 <script lang="ts">
 	import Seo from '$lib/components/Seo.svelte';
-	import { DEFAULT_OG_IMAGE, SITE_URL, absoluteAssetUrl } from '$lib/seo';
+	import { humanizeTag } from '$lib/tags';
+	import {
+		AUTHOR_HANDLE,
+		DEFAULT_OG_IMAGE,
+		INSTAGRAM_URL,
+		SITE_URL,
+		absoluteAssetUrl
+	} from '$lib/seo';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
@@ -18,7 +25,13 @@
 		mainEntityOfPage: `${SITE_URL}/articles/${article.slug}`,
 		image: articleImage,
 		keywords: article.tags.join(', '),
-		author: { '@type': 'Organization', name: 'Nous Academy', url: SITE_URL },
+		author: {
+			'@type': 'Person',
+			name: 'Nous Academy',
+			alternateName: AUTHOR_HANDLE,
+			url: INSTAGRAM_URL,
+			sameAs: [INSTAGRAM_URL]
+		},
 		publisher: {
 			'@type': 'Organization',
 			name: 'Nous Academy',
@@ -56,14 +69,17 @@
 		<p class="meta">
 			{formatDate(article.date)}{#if article.updated && article.updated !== article.date}
 				· Updated {formatDate(article.updated)}{/if}
-			· {article.readingMinutes} min read
+			· {article.readingMinutes} min read · By
+			<a class="author-link" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer"
+				>{AUTHOR_HANDLE}</a
+			>
 		</p>
 		<h1>{article.title}</h1>
 		<p class="lead">{article.description}</p>
 		{#if article.tags.length}
 			<ul class="tags">
 				{#each article.tags as tag (tag)}
-					<li>{tag}</li>
+					<li>{humanizeTag(tag)}</li>
 				{/each}
 			</ul>
 		{/if}
@@ -123,6 +139,16 @@
 		margin: 0;
 		font-size: 0.78rem;
 		color: #8a8178;
+	}
+
+	.author-link {
+		color: #5e35b1;
+		text-decoration: underline;
+	}
+
+	.author-link:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 1px;
 	}
 
 	.lead {

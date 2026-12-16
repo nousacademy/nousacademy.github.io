@@ -4,7 +4,7 @@
 	import { escort } from '$lib/analytics';
 	import { fetchProducts, formatPrice } from '$lib/store/api';
 	import Seo from '$lib/components/Seo.svelte';
-	import { SITE_URL } from '$lib/seo';
+	import { AUTHOR_HANDLE, INSTAGRAM_URL, SITE_URL } from '$lib/seo';
 	import type { Product } from '$lib/store/types';
 
 	const description =
@@ -45,6 +45,13 @@
 	<header class="store-head">
 		<h1 class="store-title">Store</h1>
 		<p class="store-sub">Objects from the academy.</p>
+		<p class="store-trust">
+			Curated by <a href="/about">Nous Academy</a> · Follow
+			<a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">{AUTHOR_HANDLE}</a> on Instagram
+		</p>
+		<p class="store-policy-links">
+			<a href="/shipping">Live shipping rates</a> · <a href="/refund-policy">14-day returns</a>
+		</p>
 	</header>
 
 	{#if loading}
@@ -93,6 +100,12 @@
 
 <style>
 	.store {
+		--font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+		--plum: #221420;
+		--gold: #c9a86a;
+		--ink: #2a211b;
+		--muted: #6f5e52;
+		--line: #e4d9c5;
 		max-width: 980px;
 		margin: 0 auto;
 		padding: 44px 20px 64px;
@@ -103,6 +116,7 @@
 			BlinkMacSystemFont,
 			'Segoe UI',
 			sans-serif;
+		color: var(--ink);
 	}
 
 	.store-head {
@@ -111,15 +125,49 @@
 
 	.store-title {
 		margin: 0;
-		font-size: 1.6rem;
-		font-weight: 500;
-		color: #1d1a16;
+		font-family: var(--font-serif);
+		font-size: 2rem;
+		font-weight: 600;
+		letter-spacing: 0.01em;
+		color: var(--plum);
 	}
 
 	.store-sub {
 		margin: 6px 0 0;
-		font-size: 0.875rem;
-		color: #8a8178;
+		font-family: var(--font-serif);
+		font-size: 1rem;
+		font-style: italic;
+		color: var(--muted);
+	}
+
+	.store-trust,
+	.store-policy-links {
+		margin: 10px 0 0;
+		font-size: 0.82rem;
+		color: var(--muted);
+	}
+
+	.store-policy-links {
+		margin-top: 6px;
+	}
+
+	.store-trust a,
+	.store-policy-links a {
+		color: var(--plum);
+		text-decoration: underline;
+		text-decoration-color: var(--gold);
+		text-underline-offset: 2px;
+	}
+
+	.store-trust a:hover,
+	.store-policy-links a:hover {
+		color: #7a5c28;
+	}
+
+	.store-trust a:focus-visible,
+	.store-policy-links a:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 1px;
 	}
 
 	.store-state {
@@ -137,11 +185,11 @@
 		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 		gap: 32px;
 		align-items: center;
-		background: #fff;
-		border: 1px solid #e8e4dd;
-		border-radius: 16px;
+		background: #fffdf8;
+		border: 1px solid var(--line);
+		border-radius: 18px;
 		padding: 24px;
-		box-shadow: 0 10px 28px rgba(40, 32, 20, 0.08);
+		box-shadow: 0 12px 30px rgba(34, 20, 32, 0.08);
 	}
 
 	.product + .product {
@@ -156,16 +204,17 @@
 		margin: 0;
 		font-size: 0.7rem;
 		font-weight: 500;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
-		color: #8a8178;
+		color: #7a5c28;
 	}
 
 	.product-name {
 		margin: 8px 0 0;
-		font-size: 1.5rem;
-		font-weight: 500;
-		color: #1d1a16;
+		font-family: var(--font-serif);
+		font-size: 1.75rem;
+		font-weight: 600;
+		color: var(--plum);
 	}
 
 	.product-name a {
@@ -175,13 +224,15 @@
 
 	.product-name a:hover {
 		text-decoration: underline;
+		text-decoration-color: var(--gold);
 	}
 
 	.product-price {
 		margin: 10px 0 0;
-		font-size: 1.25rem;
-		font-weight: 500;
-		color: #1d1a16;
+		font-family: var(--font-serif);
+		font-size: 1.35rem;
+		font-weight: 600;
+		color: var(--plum);
 	}
 
 	.price-sale {
@@ -198,8 +249,8 @@
 	.product-desc {
 		margin: 16px 0 0;
 		font-size: 0.95rem;
-		line-height: 1.6;
-		color: #3d3832;
+		line-height: 1.65;
+		color: var(--ink);
 	}
 
 	.product-details {
@@ -216,26 +267,34 @@
 	}
 
 	.product-detail dt {
-		color: #8a8178;
+		color: var(--muted);
 	}
 
 	.product-detail dd {
 		margin: 0;
-		color: #3d3832;
+		color: var(--ink);
 	}
 
 	.product-link {
 		display: inline-block;
 		margin-top: 20px;
-		font-size: 0.875rem;
-		color: #1d1a16;
+		font-family: var(--font-serif);
+		font-size: 1rem;
+		font-weight: 600;
+		color: var(--plum);
 		text-decoration: none;
-		border-bottom: 1px solid #1d1a16;
+		border-bottom: 1px solid var(--gold);
+		padding-bottom: 2px;
 	}
 
 	.product-link:hover {
-		color: #5e35b1;
-		border-color: #5e35b1;
+		color: #7a5c28;
+		border-color: var(--plum);
+	}
+
+	.product-link:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 2px;
 	}
 
 	@media (max-width: 720px) {

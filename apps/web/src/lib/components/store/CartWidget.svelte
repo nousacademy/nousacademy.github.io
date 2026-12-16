@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { Dialog } from 'bits-ui';
 	import { page } from '$app/stores';
+	import { cartOpen } from '$lib/stores/ui';
 	import { formatPrice, resolveImageUrl } from '$lib/store/api';
 	import {
 		cart,
@@ -11,8 +12,6 @@
 		removeFromCart,
 		setQuantity
 	} from '$lib/store/cart';
-
-	let open = false;
 
 	$: pathname = $page.url.pathname;
 	$: hidden =
@@ -24,33 +23,7 @@
 </script>
 
 {#if !hidden}
-	<button
-		class="cart-fab"
-		type="button"
-		aria-label={`Open cart, ${$cartCount} ${$cartCount === 1 ? 'item' : 'items'}`}
-		on:click={() => (open = true)}
-	>
-		<svg
-			viewBox="0 0 24 24"
-			width="24"
-			height="24"
-			fill="none"
-			stroke="currentColor"
-			stroke-width="1.8"
-			stroke-linecap="round"
-			stroke-linejoin="round"
-			aria-hidden="true"
-		>
-			<circle cx="9.5" cy="20" r="1.4" fill="currentColor" stroke="none" />
-			<circle cx="17.5" cy="20" r="1.4" fill="currentColor" stroke="none" />
-			<path d="M2.5 3.5h2.2l2.5 11.4a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.2L21 7.5H6" />
-		</svg>
-		{#if $cartCount > 0}
-			<span class="cart-badge">{$cartCount > 99 ? '99+' : $cartCount}</span>
-		{/if}
-	</button>
-
-	<Dialog.Root {open} onOpenChange={(next) => (open = next)}>
+	<Dialog.Root open={$cartOpen} onOpenChange={(next) => cartOpen.set(next)}>
 		<Dialog.Portal>
 			<Dialog.Overlay class="cart-overlay" />
 			<Dialog.Content class="cart-panel" aria-describedby="cart-desc">
@@ -64,7 +37,7 @@
 
 				{#if $cart.length === 0}
 					<p class="cart-empty">Your cart is empty.</p>
-					<a class="cart-browse" href="/store" on:click={() => (open = false)}>
+					<a class="cart-browse" href="/store" on:click={() => cartOpen.set(false)}>
 						Browse the store
 					</a>
 				{:else}
@@ -80,7 +53,7 @@
 									<a
 										class="cart-item-name"
 										href={`/store/${item.slug}`}
-										on:click={() => (open = false)}
+										on:click={() => cartOpen.set(false)}
 									>
 										{item.name}
 									</a>
@@ -130,7 +103,8 @@
 						<span>Subtotal</span>
 						<strong>{formatPrice($cartSubtotal)}</strong>
 					</div>
-					<a class="cart-checkout" href="/store/checkout" on:click={() => (open = false)}>
+					<p class="cart-note">Shipping and taxes calculated at checkout.</p>
+					<a class="cart-checkout" href="/store/checkout" on:click={() => cartOpen.set(false)}>
 						Checkout
 					</a>
 				{/if}
@@ -140,53 +114,6 @@
 {/if}
 
 <style>
-	.cart-fab {
-		position: fixed;
-		right: 20px;
-		bottom: 20px;
-		z-index: 80;
-		width: 56px;
-		height: 56px;
-		display: grid;
-		place-items: center;
-		border: none;
-		border-radius: 50%;
-		background: #1d1a16;
-		color: #fff;
-		cursor: pointer;
-		box-shadow: 0 10px 24px rgba(29, 26, 22, 0.3);
-		transition:
-			background 140ms ease,
-			transform 140ms ease;
-	}
-
-	.cart-fab:hover,
-	.cart-fab:focus-visible {
-		background: #5e35b1;
-		outline: none;
-		transform: translateY(-1px);
-	}
-
-	.cart-badge {
-		position: absolute;
-		top: -4px;
-		right: -4px;
-		min-width: 22px;
-		height: 22px;
-		padding: 0 5px;
-		box-sizing: border-box;
-		display: grid;
-		place-items: center;
-		border-radius: 999px;
-		border: 2px solid #fff;
-		background: #a5281b;
-		color: #fff;
-		font-family: 'Roboto', system-ui, sans-serif;
-		font-size: 0.7rem;
-		font-weight: 700;
-		line-height: 1;
-	}
-
 	:global(.cart-overlay) {
 		position: fixed;
 		inset: 0;
@@ -271,8 +198,28 @@
 	}
 
 	:global(.cart-browse) {
-		color: #5e35b1;
+		display: inline-block;
+		margin-top: 4px;
+		padding: 10px 16px;
+		border-radius: 999px;
+		background: #221420;
+		color: #f0e4c8;
 		font-size: 0.9rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition:
+			background 140ms ease,
+			color 140ms ease;
+	}
+
+	:global(.cart-browse:hover) {
+		background: #3a2636;
+		color: #fff;
+	}
+
+	:global(.cart-browse:focus-visible) {
+		outline: 2px solid #5e35b1;
+		outline-offset: 2px;
 	}
 
 	:global(.cart-items) {
@@ -421,6 +368,13 @@
 		font-weight: 500;
 	}
 
+	:global(.cart-note) {
+		margin: 8px 0 0;
+		font-size: 0.78rem;
+		line-height: 1.45;
+		color: #6f5e52;
+	}
+
 	:global(.cart-checkout) {
 		display: block;
 		box-sizing: border-box;
@@ -462,10 +416,6 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.cart-fab {
-			transition: none;
-		}
-
 		:global(.cart-overlay),
 		:global(.cart-panel) {
 			animation: none;

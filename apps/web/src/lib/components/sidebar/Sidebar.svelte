@@ -6,11 +6,14 @@
 	import './sidebar.styles.css';
 
 	$: pathname = $page.url.pathname;
+	$: isHome = pathname === '/';
 	$: isFront = pathname === '/front';
 	$: isBack = pathname === '/back';
 	$: isMagicSquares = pathname === '/magic-squares';
 	$: isArticles = pathname === '/articles' || pathname.startsWith('/articles/');
 	$: isStore = pathname === '/store' || pathname.startsWith('/store/');
+	$: isAbout = pathname === '/about';
+	$: isContact = pathname === '/contact';
 
 	function close() {
 		mobileSidebarOpen.set(false);
@@ -19,9 +22,9 @@
 	function handleOpenChange(open: boolean) {
 		mobileSidebarOpen.set(open);
 		if (!open && browser) {
-			// The drawer is opened from the header button, not a Dialog.Trigger,
+			// The drawer is opened from the header menu button, not a Dialog.Trigger,
 			// so return focus to it after the dialog's own restoration runs.
-			setTimeout(() => document.getElementById('nav-toggle')?.focus(), 0);
+			setTimeout(() => document.getElementById('menu-toggle')?.focus(), 0);
 		}
 	}
 </script>
@@ -29,14 +32,15 @@
 <Dialog.Root open={$mobileSidebarOpen} onOpenChange={handleOpenChange}>
 	<Dialog.Portal>
 		<Dialog.Overlay class="drawer-overlay" />
-		<Dialog.Content class="drawer" aria-label="Site navigation">
+		<Dialog.Content id="site-drawer" class="drawer" aria-label="Site navigation">
+			<div class="drawer-head">
+				<span class="drawer-title">Menu</span>
+				<Dialog.Close class="drawer-close" aria-label="Close menu">×</Dialog.Close>
+			</div>
 			<nav class="drawer-nav" aria-label="Primary">
-				<a href="/front" aria-current={isFront ? 'page' : undefined} on:click={close}>
-					Front of the body
-				</a>
-				<a href="/back" aria-current={isBack ? 'page' : undefined} on:click={close}>
-					Back of the body
-				</a>
+				<a href="/" aria-current={isHome ? 'page' : undefined} on:click={close}> Home </a>
+				<a href="/front" aria-current={isFront ? 'page' : undefined} on:click={close}> Front </a>
+				<a href="/back" aria-current={isBack ? 'page' : undefined} on:click={close}> Back </a>
 				<a
 					href="/magic-squares"
 					aria-current={isMagicSquares ? 'page' : undefined}
@@ -48,6 +52,10 @@
 					Articles
 				</a>
 				<a href="/store" aria-current={isStore ? 'page' : undefined} on:click={close}> Store </a>
+				<a href="/about" aria-current={isAbout ? 'page' : undefined} on:click={close}> About </a>
+				<a href="/contact" aria-current={isContact ? 'page' : undefined} on:click={close}>
+					Contact
+				</a>
 			</nav>
 		</Dialog.Content>
 	</Dialog.Portal>

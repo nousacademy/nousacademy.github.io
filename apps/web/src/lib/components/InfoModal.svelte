@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
+	import { humanizeTag } from '$lib/tags';
 
 	interface InfoItem {
 		label: string;
@@ -45,7 +46,7 @@
 			{#if entity.tags?.length}
 				<div class="modal-tags">
 					{#each entity.tags as tag}
-						<span class="modal-tag">{tag}</span>
+						<span class="modal-tag">{humanizeTag(tag)}</span>
 					{/each}
 				</div>
 			{/if}

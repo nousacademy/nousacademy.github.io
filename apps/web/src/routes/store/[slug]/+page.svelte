@@ -17,6 +17,31 @@
 	let selectedVariantId: string | null = null;
 	let quantity = 1;
 
+	const SIZE_ORDER: Record<string, number> = {
+		XXS: 0,
+		XS: 1,
+		S: 2,
+		SMALL: 2,
+		M: 3,
+		MEDIUM: 3,
+		L: 4,
+		LARGE: 4,
+		XL: 5,
+		'EXTRA LARGE': 5,
+		XXL: 6,
+		'2XL': 6,
+		XXXL: 7,
+		'3XL': 7
+	};
+
+	function sizeRank(label: string): number {
+		const key = label.trim().toUpperCase().replace(/\s+/g, ' ');
+		if (key in SIZE_ORDER) return SIZE_ORDER[key];
+		const match = key.match(/^(\d+)XL$/);
+		if (match) return 4 + Number(match[1]);
+		return 100;
+	}
+
 	$: slug = $page.params.slug ?? '';
 	$: productPath = `/store/${slug}`;
 	$: productImage = product?.images[0]
@@ -49,7 +74,9 @@
 								: 'https://schema.org/InStock'
 					}
 				};
-	$: variants = product?.variants ?? [];
+	$: variants = [...(product?.variants ?? [])].sort(
+		(a, b) => sizeRank(a.label) - sizeRank(b.label) || a.label.localeCompare(b.label)
+	);
 	$: selectedVariant = variants.find((variant) => variant.id === selectedVariantId) ?? null;
 	$: maxQuantity = variants.length > 0 ? Math.max(0, selectedVariant?.stock ?? 0) : 99;
 	$: canAdd =
@@ -123,9 +150,8 @@
 				return;
 			}
 			product = found;
-			const firstAvailable =
-				found.variants.find((variant) => variant.stock > 0) ?? found.variants[0] ?? null;
-			selectedVariantId = firstAvailable ? firstAvailable.id : null;
+			// Require an explicit size choice so no wrong-size order is preselected.
+			selectedVariantId = null;
 			quantity = 1;
 			if (lastTracked !== slugValue) {
 				lastTracked = slugValue;
@@ -214,7 +240,9 @@
 									</button>
 								{/each}
 							</div>
-							{#if selectedVariant && selectedVariant.stock > 0}
+							{#if !selectedVariant}
+								<span class="stock-note">Select a size to see availability</span>
+							{:else if selectedVariant.stock > 0}
 								<span class="stock-note">{selectedVariant.stock} in stock</span>
 							{:else}
 								<span class="stock-note stock-note--out">Out of stock</span>
@@ -254,12 +282,38 @@
 					</div>
 				</div>
 
+				<details class="size-guide">
+					<summary>Size guide</summary>
+					<div class="size-guide-body">
+						<p>
+							Our shirts use standard adult unisex sizing. Choose your usual t-shirt size for a
+							regular fit, or size up for a looser fit.
+						</p>
+						<ul>
+							<li><strong>Medium:</strong> standard fit</li>
+							<li><strong>Large:</strong> relaxed fit</li>
+							<li><strong>XL:</strong> roomy fit</li>
+						</ul>
+						<p>
+							Between sizes or unsure? Send us your usual size through the contact page and
+							we&apos;ll help before you order.
+						</p>
+					</div>
+				</details>
+
+				<p class="fulfilment-note">
+					Shipping is calculated at checkout · <a href="/refund-policy">14-day returns</a>
+					(customer covers return shipping) · <a href="/shipping">Shipping policy</a>
+				</p>
+
 				<button class="add-to-cart" type="button" disabled={!canAdd} on:click={onAddToCart}>
 					{added
 						? 'Added to cart ✓'
-						: variants.length > 0 && maxQuantity === 0
-							? 'Sold out'
-							: 'Add to cart'}
+						: variants.length > 0 && !selectedVariant
+							? 'Select a size'
+							: variants.length > 0 && maxQuantity === 0
+								? 'Sold out'
+								: 'Add to cart'}
 				</button>
 			</div>
 		</div>
@@ -281,6 +335,12 @@
 
 <style>
 	.detail {
+		--font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+		--plum: #221420;
+		--gold: #c9a86a;
+		--ink: #2a211b;
+		--muted: #6f5e52;
+		--line: #e4d9c5;
 		max-width: 980px;
 		margin: 0 auto;
 		padding: 32px 20px 72px;
@@ -291,18 +351,25 @@
 			BlinkMacSystemFont,
 			'Segoe UI',
 			sans-serif;
+		color: var(--ink);
 	}
 
 	.back {
 		display: inline-block;
 		margin-bottom: 20px;
-		font-size: 0.875rem;
-		color: #8a8178;
+		font-family: var(--font-serif);
+		font-size: 0.95rem;
+		color: var(--muted);
 		text-decoration: none;
 	}
 
 	.back:hover {
-		color: #1d1a16;
+		color: var(--plum);
+	}
+
+	.back:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 2px;
 	}
 
 	.state {
@@ -320,35 +387,37 @@
 		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
 		gap: 36px;
 		align-items: center;
-		background: #fff;
-		border: 1px solid #e8e4dd;
-		border-radius: 16px;
+		background: #fffdf8;
+		border: 1px solid var(--line);
+		border-radius: 18px;
 		padding: 24px;
-		box-shadow: 0 10px 28px rgba(40, 32, 20, 0.08);
+		box-shadow: 0 12px 30px rgba(34, 20, 32, 0.08);
 	}
 
 	.eyebrow {
 		margin: 0;
 		font-size: 0.7rem;
 		font-weight: 500;
-		letter-spacing: 0.1em;
+		letter-spacing: 0.12em;
 		text-transform: uppercase;
-		color: #8a8178;
+		color: #7a5c28;
 	}
 
 	.name {
 		margin: 8px 0 0;
-		font-size: 1.65rem;
-		font-weight: 500;
-		line-height: 1.25;
-		color: #1d1a16;
+		font-family: var(--font-serif);
+		font-size: 2rem;
+		font-weight: 600;
+		line-height: 1.2;
+		color: var(--plum);
 	}
 
 	.price {
 		margin: 12px 0 0;
-		font-size: 1.3rem;
-		font-weight: 500;
-		color: #1d1a16;
+		font-family: var(--font-serif);
+		font-size: 1.4rem;
+		font-weight: 600;
+		color: var(--plum);
 	}
 
 	.price-sale {
@@ -365,8 +434,8 @@
 	.lead {
 		margin: 16px 0 0;
 		font-size: 0.95rem;
-		line-height: 1.6;
-		color: #3d3832;
+		line-height: 1.65;
+		color: var(--ink);
 	}
 
 	.details {
@@ -383,12 +452,12 @@
 	}
 
 	.detail-row dt {
-		color: #8a8178;
+		color: var(--muted);
 	}
 
 	.detail-row dd {
 		margin: 0;
-		color: #3d3832;
+		color: var(--ink);
 	}
 
 	.options {
@@ -405,9 +474,10 @@
 	}
 
 	.option-label {
-		font-size: 0.78rem;
-		font-weight: 500;
-		color: #3d3832;
+		font-family: var(--font-serif);
+		font-size: 0.92rem;
+		font-weight: 600;
+		color: var(--plum);
 	}
 
 	.size-options {
@@ -421,23 +491,28 @@
 		align-items: center;
 		gap: 6px;
 		padding: 8px 14px;
-		border: 1px solid #ddd6ca;
+		border: 1px solid #ddd1bc;
 		border-radius: 999px;
 		background: #fff;
 		font: inherit;
 		font-size: 0.85rem;
-		color: #1d1a16;
+		color: var(--plum);
 		cursor: pointer;
 	}
 
 	.size-option:hover:not(:disabled) {
-		border-color: #1d1a16;
+		border-color: var(--gold);
+	}
+
+	.size-option:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 2px;
 	}
 
 	.size-option.is-selected {
-		background: #1d1a16;
-		border-color: #1d1a16;
-		color: #fff;
+		background: var(--plum);
+		border-color: var(--plum);
+		color: #f0e4c8;
 	}
 
 	.size-option:disabled {
@@ -453,7 +528,7 @@
 
 	.stock-note {
 		font-size: 0.75rem;
-		color: #8a8178;
+		color: var(--muted);
 	}
 
 	.stock-note--out {
@@ -464,9 +539,10 @@
 		display: inline-flex;
 		align-items: center;
 		align-self: flex-start;
-		border: 1px solid #ddd6ca;
+		border: 1px solid #ddd1bc;
 		border-radius: 8px;
 		overflow: hidden;
+		background: #fff;
 	}
 
 	.quantity button {
@@ -508,24 +584,96 @@
 		margin: 0;
 	}
 
-	.add-to-cart {
-		margin-top: 22px;
-		padding: 11px 20px;
-		border: none;
-		border-radius: 999px;
-		background: #1d1a16;
-		color: #fff;
-		font: inherit;
-		font-size: 0.95rem;
-		font-weight: 500;
-		cursor: pointer;
-		transition: background 140ms ease;
+	.size-guide {
+		margin-top: 16px;
+		border: 1px solid var(--line);
+		border-radius: 10px;
+		background: #fffdf8;
+		padding: 0 14px;
 	}
 
-	.add-to-cart:hover:not(:disabled),
+	.size-guide summary {
+		padding: 10px 0;
+		font-family: var(--font-serif);
+		font-size: 0.95rem;
+		font-weight: 600;
+		color: var(--plum);
+		cursor: pointer;
+	}
+
+	.size-guide summary:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 2px;
+		border-radius: 4px;
+	}
+
+	.size-guide-body {
+		padding: 10px 0 12px;
+		border-top: 1px solid #efe6d5;
+	}
+
+	.size-guide-body p {
+		margin: 0;
+		font-size: 0.84rem;
+		line-height: 1.6;
+		color: var(--ink);
+	}
+
+	.size-guide-body ul {
+		margin: 8px 0;
+		padding-left: 18px;
+		font-size: 0.84rem;
+		line-height: 1.6;
+		color: var(--ink);
+	}
+
+	.fulfilment-note {
+		margin: 14px 0 0;
+		font-size: 0.8rem;
+		line-height: 1.55;
+		color: var(--muted);
+	}
+
+	.fulfilment-note a {
+		color: var(--plum);
+		text-decoration: underline;
+		text-decoration-color: var(--gold);
+		text-underline-offset: 2px;
+	}
+
+	.fulfilment-note a:hover {
+		color: #7a5c28;
+	}
+
+	.fulfilment-note a:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 1px;
+	}
+
+	.add-to-cart {
+		margin-top: 16px;
+		padding: 12px 22px;
+		border: none;
+		border-radius: 999px;
+		background: var(--plum);
+		color: #f0e4c8;
+		font-family: var(--font-serif);
+		font-size: 1rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition:
+			background 140ms ease,
+			color 140ms ease;
+	}
+
+	.add-to-cart:hover:not(:disabled) {
+		background: #3a2636;
+		color: #fff;
+	}
+
 	.add-to-cart:focus-visible {
-		background: #5e35b1;
-		outline: none;
+		outline: 2px solid #5e35b1;
+		outline-offset: 2px;
 	}
 
 	.add-to-cart:disabled {
@@ -544,16 +692,17 @@
 
 	.story-section h2 {
 		margin: 0 0 10px;
-		font-size: 1.05rem;
-		font-weight: 500;
-		color: #1d1a16;
+		font-family: var(--font-serif);
+		font-size: 1.25rem;
+		font-weight: 600;
+		color: var(--plum);
 	}
 
 	.story-section p {
 		margin: 0;
 		font-size: 0.95rem;
 		line-height: 1.7;
-		color: #3d3832;
+		color: var(--ink);
 	}
 
 	.story-section p + p {

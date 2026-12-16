@@ -21,7 +21,7 @@
 
 	let name = '';
 	let email = '';
-	let title = '';
+	let subject = '';
 	let message = '';
 	let error = '';
 	let submitting = false;
@@ -38,7 +38,7 @@
 			const payload = {
 				name: name.trim(),
 				email: email.trim(),
-				title: title.trim(),
+				subject: subject.trim(),
 				message: message.trim()
 			};
 			const res = await fetch(FORM_ENDPOINT, {
@@ -72,15 +72,15 @@
 	}
 
 	function mailtoHref(): string {
-		const subject = title.trim() || 'Nous Academy contact';
-		const body = `Name: ${name.trim()}\nEmail: ${email.trim()}\nTitle: ${title.trim()}\n\n${message.trim()}`;
-		return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+		const mailSubject = subject.trim() || 'Nous Academy contact';
+		const body = `Name: ${name.trim()}\nEmail: ${email.trim()}\nSubject: ${subject.trim()}\n\n${message.trim()}`;
+		return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(mailSubject)}&body=${encodeURIComponent(body)}`;
 	}
 
 	function sendAnother() {
 		name = '';
 		email = '';
-		title = '';
+		subject = '';
 		message = '';
 		error = '';
 		sent = null;
@@ -114,11 +114,12 @@
 				Questions about the atlas, an order, or a collaboration? Send a note and we&apos;ll get
 				back to you.
 			</p>
+			<p class="required-note"><span aria-hidden="true">*</span> Required fields</p>
 
 			<form on:submit={onSubmit}>
 				<div class="field-row">
 					<label class="field" for="contact-name">
-						<span>Name</span>
+						<span>Name <span class="required" aria-hidden="true">*</span></span>
 						<input
 							id="contact-name"
 							type="text"
@@ -129,7 +130,7 @@
 					</label>
 
 					<label class="field" for="contact-email">
-						<span>Email</span>
+						<span>Email <span class="required" aria-hidden="true">*</span></span>
 						<input
 							id="contact-email"
 							type="email"
@@ -140,19 +141,19 @@
 					</label>
 				</div>
 
-				<label class="field" for="contact-title">
-					<span>Title</span>
+				<label class="field" for="contact-subject">
+					<span>Subject <span class="required" aria-hidden="true">*</span></span>
 					<input
-						id="contact-title"
+						id="contact-subject"
 						type="text"
-						bind:value={title}
+						bind:value={subject}
 						autocomplete="off"
 						required
 					/>
 				</label>
 
 				<label class="field" for="contact-message">
-					<span>Message</span>
+					<span>Message <span class="required" aria-hidden="true">*</span></span>
 					<textarea id="contact-message" rows="6" bind:value={message} required></textarea>
 				</label>
 
@@ -219,10 +220,20 @@
 	}
 
 	.sub {
-		margin: 8px 0 20px;
+		margin: 8px 0 12px;
 		font-size: 0.9rem;
 		line-height: 1.5;
 		color: #8a8178;
+	}
+
+	.required-note {
+		margin: 0 0 16px;
+		font-size: 0.78rem;
+		color: #8a8178;
+	}
+
+	.required {
+		color: #a5281b;
 	}
 
 	.field-row {

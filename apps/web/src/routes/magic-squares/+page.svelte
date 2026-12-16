@@ -25,6 +25,7 @@
 		type LetterSystemId,
 		type PhoenicianLetterMeaning
 	} from '$lib/magic/letters';
+	import LetterSelect from '$lib/components/header/LetterSelect.svelte';
 	import { getSelectedLetterSystem } from '$lib/components/header/header.logic';
 	import InfoModal from '$lib/components/InfoModal.svelte';
 	import Seo from '$lib/components/Seo.svelte';
@@ -283,26 +284,39 @@
 			</p>
 		</div>
 
-		<div class="ms-control">
-			<span class="ms-label" id="ms-size-label">Grid</span>
-			<Select.Root type="single" value={sizeValue} onValueChange={(v) => (sizeValue = v)} {items}>
-				<Select.Trigger class="ms-trigger" aria-labelledby="ms-size-label">
-					{size}×{size} <span class="ms-caret" aria-hidden="true">▾</span>
-				</Select.Trigger>
-				<Select.Portal>
-					<Select.Content class="ms-content">
-						<Select.Viewport class="ms-viewport">
-							{#each sizes as n}
-								<Select.Item value={String(n)} label={`${n}×${n}`} class="ms-item">
-									{n}×{n}
-								</Select.Item>
-							{/each}
-						</Select.Viewport>
-					</Select.Content>
-				</Select.Portal>
-			</Select.Root>
+		<div class="ms-controls">
+			<div class="ms-control">
+				<span class="ms-label" id="ms-size-label">Grid</span>
+				<Select.Root type="single" value={sizeValue} onValueChange={(v) => (sizeValue = v)} {items}>
+					<Select.Trigger class="ms-trigger" aria-labelledby="ms-size-label">
+						{size}×{size} <span class="ms-caret" aria-hidden="true">▾</span>
+					</Select.Trigger>
+					<Select.Portal>
+						<Select.Content class="ms-content">
+							<Select.Viewport class="ms-viewport">
+								{#each sizes as n}
+									<Select.Item value={String(n)} label={`${n}×${n}`} class="ms-item">
+										{n}×{n}
+									</Select.Item>
+								{/each}
+							</Select.Viewport>
+						</Select.Content>
+					</Select.Portal>
+				</Select.Root>
+			</div>
+			<LetterSelect />
 		</div>
 	</div>
+
+	<section class="ms-intro" aria-label="What this tool shows">
+		<p>
+			<strong>What is a magic square?</strong> A magic square is a grid in which the numbers 1
+			through n² are placed so that every row, column, and main diagonal adds up to the same
+			total — the magic constant. This tool builds normal magic squares from 3×3 to 10×10; choose
+			a grid size and numeral system above, then in Greek or Phoenician click any letter, the
+			order label, or the magic constant to open its meaning and reading.
+		</p>
+	</section>
 
 	<div class={`ms-grid ms-grid--${size}`} style={`--n:${size}`}>
 		{#each square as row}
@@ -354,19 +368,19 @@
 	</div>
 
 	<section class="ms-about" aria-labelledby="ms-about-title">
-		<h2 id="ms-about-title">About magic squares</h2>
+		<h2 id="ms-about-title">How these squares are built</h2>
 		<p>
-			A normal magic square arranges the numbers 1 through n² so every row, column, and main
-			diagonal adds up to the same magic constant. Nous Academy builds odd and doubly-even orders
-			from 3×3 through 10×10 using Siamese (Lo Shu) and Strachey/complement methods, tinted by
-			classical planetary correspondences: Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, and
-			Earth.
+			The generator follows classical construction methods by parity: odd orders use the Delphic
+			method, doubly-even orders use the complement method, and the singly-even 6×6 and
+			10×10 orders use Strachey&apos;s method. Each order is tinted by its planetary
+			correspondence — Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, and Earth — echoing the
+			Hellenistic association of number, planet, and temperament.
 		</p>
 		<p>
-			Switch the Numerals menu to view each value as a Greek Ionian (Milesian) or Phoenician letter.
-			In Greek, clicking a letter opens its Cratylus sound and form meanings; clicking the magic
-			constant or the order label opens readings from the Platonic and Aristotelian mathematical
-			tradition.
+			Values can be read in Arabic numerals, Greek Ionian (Milesian) numerals, or Phoenician
+			letters. The Greek and Phoenician notes draw on Cratylus-style letter meanings, while the
+			order and magic-constant readings connect the arithmetic to Platonic and Aristotelian
+			discussions of proportion, number, and the good.
 		</p>
 	</section>
 </section>

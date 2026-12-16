@@ -22,8 +22,24 @@
 />
 
 <section class="content" aria-label="Raphael’s School of Athens — Nous Academy">
+	<div class="hero-copy">
+		<h1>Nous Academy — an interactive atlas of symbolic anatomy</h1>
+		<p class="purpose">
+			Mapping the human body as microcosm through classical, philosophical, and esoteric
+			traditions.
+		</p>
+		<a class="cta" href="/front">Explore the Front of the Body</a>
+		<nav class="hero-nav" aria-label="Explore">
+			<a href="/front">Front of the Body</a>
+			<a href="/back">Back of the Body</a>
+			<a href="/magic-squares">Magic Squares</a>
+			<a href="/articles">Articles</a>
+			<a href="/store">Store</a>
+			<a href="/contact">Contact</a>
+		</nav>
+	</div>
+
 	<div class="sr-only">
-		<h1>Nous Academy — An interactive atlas of symbolic anatomy</h1>
 		<p>
 			Nous Academy is an interactive atlas of symbolic anatomy — a study of the human body as
 			microcosm. It brings together classical, philosophical, religious, and esoteric traditions
@@ -106,7 +122,7 @@
 		<p>
 			Begin with the front view to see how a tradition organizes the senses, the throat, the
 			heart, the lungs, the organs of digestion, and the limbs. Switch between knowledge sets
-			using the selector in the header to compare how the same point on the diagram — the head,
+			using the knowledge-set selector above the figure to compare how the same point on the diagram — the head,
 			the diaphragm, the navel, the hands, or the feet — carries different meanings in different
 			systems. Then move to the back view to follow the spine and posterior body, where many
 			traditions place the axis of ascent, the seat of the subtle channels, or the anatomical
@@ -123,25 +139,140 @@
 			themselves and the cosmos.
 		</p>
 
-		<nav aria-label="Explore">
-			<a href="/front">Front of the Body</a>
-			<a href="/back">Back of the Body</a>
-			<a href="/magic-squares">Magic Squares</a>
-			<a href="/articles">Articles</a>
-			<a href="/store">Store</a>
-			<a href="/contact">Contact</a>
-		</nav>
 	</div>
 </section>
 
 <style>
 	.content {
-		min-height: calc(100vh - 96px);
+		min-height: calc(100vh - 48px);
 		background-image: url('/img/school-of-athens-hall.jpg');
 		background-size: cover;
 		background-position: center;
 		background-repeat: no-repeat;
 		position: relative;
+		display: flex;
+		align-items: flex-end;
+	}
+
+	.content::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			180deg,
+			rgba(18, 15, 12, 0) 0%,
+			rgba(18, 15, 12, 0.08) 40%,
+			rgba(18, 15, 12, 0.72) 74%,
+			rgba(18, 15, 12, 0.9) 100%
+		);
+		pointer-events: none;
+	}
+
+	.hero-copy {
+		position: relative;
+		z-index: 1;
+		width: 100%;
+		max-width: 1100px;
+		margin: 0 auto;
+		padding: 40px 24px 52px;
+		box-sizing: border-box;
+		color: #fff;
+		font-family:
+			'Roboto',
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
+	}
+
+	.hero-copy h1 {
+		margin: 0;
+		max-width: 760px;
+		font-size: clamp(1.9rem, 4vw, 3rem);
+		font-weight: 500;
+		line-height: 1.12;
+		letter-spacing: -0.01em;
+		text-shadow: 0 2px 18px rgba(0, 0, 0, 0.35);
+	}
+
+	.purpose {
+		margin: 14px 0 0;
+		max-width: 600px;
+		font-size: clamp(1rem, 1.5vw, 1.15rem);
+		line-height: 1.55;
+		color: rgba(255, 255, 255, 0.9);
+		text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+	}
+
+	.cta {
+		display: inline-block;
+		margin-top: 24px;
+		padding: 12px 22px;
+		border-radius: 999px;
+		background: #fff;
+		color: #1d1a16;
+		font-size: 0.95rem;
+		font-weight: 500;
+		text-decoration: none;
+		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+		transition:
+			background 140ms ease,
+			color 140ms ease;
+	}
+
+	.cta:hover {
+		background: #5e35b1;
+		color: #fff;
+	}
+
+	.cta:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 1px;
+	}
+
+	.hero-nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 22px;
+	}
+
+	.hero-nav a {
+		display: inline-block;
+		padding: 7px 12px;
+		border: 1px solid #e2dbcf;
+		border-radius: 999px;
+		background: #fff;
+		color: #1d1a16;
+		font-size: 0.82rem;
+		text-decoration: none;
+		box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+		transition:
+			background 140ms ease,
+			color 140ms ease,
+			border-color 140ms ease;
+	}
+
+	.hero-nav a:hover {
+		border-color: #5e35b1;
+		color: #5e35b1;
+	}
+
+	.hero-nav a:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 1px;
+		border-color: #5e35b1;
+	}
+
+	@media (max-width: 600px) {
+		.hero-copy {
+			padding: 28px 18px 88px;
+		}
+
+		.cta {
+			padding: 11px 18px;
+		}
 	}
 
 	.sr-only {

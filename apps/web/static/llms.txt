@@ -7,11 +7,15 @@ Nous Academy is a free interactive atlas that overlays symbolic correspondences 
 ## Main pages
 
 - [Home](https://nousacademy.github.io/): overview of the atlas.
+- [About](https://nousacademy.github.io/about): about Nous Academy, its author @nousacademy on Instagram, and the project.
 - [Front of the Body](https://nousacademy.github.io/front): interactive front-view symbolic anatomy map; select a knowledge set and click marked body nodes.
 - [Back of the Body](https://nousacademy.github.io/back): back-view symbolic anatomy map with back-region knowledge sets.
 - [Magic Squares](https://nousacademy.github.io/magic-squares): generate normal magic squares from 3×3 to 10×10 with planetary colors, Arabic / Greek Ionian / Phoenician numerals, Cratylus letter meanings, and magic-constant readings.
 - [Articles](https://nousacademy.github.io/articles): essays and notes explaining symbolic anatomy, the graphs, and the traditions behind them.
 - [Store](https://nousacademy.github.io/store): apparel and objects from Nous Academy.
+- [Shipping Policy](https://nousacademy.github.io/shipping): live USPS/UPS/FedEx rates, delivery estimates, and order handling.
+- [Privacy Policy](https://nousacademy.github.io/privacy): analytics, order, and contact data practices and opt-out options.
+- [Terms of Service](https://nousacademy.github.io/terms): site use, orders, intellectual property, and disclaimers.
 - [Refund & Return Policy](https://nousacademy.github.io/refund-policy): 14-day return window; return shipping is not covered.
 
 ## Knowledge sets (bodymap datasets)

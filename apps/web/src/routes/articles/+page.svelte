@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/components/Seo.svelte';
-	import { SITE_URL } from '$lib/seo';
+	import { AUTHOR_HANDLE, INSTAGRAM_URL, SITE_URL } from '$lib/seo';
+	import { humanizeTag } from '$lib/tags';
 	import type { PageData } from './$types';
 
 	export let data: PageData;
@@ -114,7 +115,7 @@
 							class:is-active={selectedTag.toLowerCase() === tag.toLowerCase()}
 							on:click={() => selectTag(tag)}
 						>
-							{tag}
+							{humanizeTag(tag)}
 						</button>
 					{/each}
 				</div>
@@ -122,7 +123,7 @@
 			{#if selectedTag}
 				<p class="search-meta" role="status">
 					{filteredArticles.length}
-					{filteredArticles.length === 1 ? 'article' : 'articles'} tagged “{selectedTag}”
+					{filteredArticles.length === 1 ? 'article' : 'articles'} tagged “{humanizeTag(selectedTag)}”
 				</p>
 			{:else if titleTerms.length}
 				<p class="search-meta" role="status">
@@ -144,7 +145,8 @@
 						{/if}
 						<div class="card-body">
 							<p class="meta">
-								{formatDate(article.date)} · {article.readingMinutes} min read
+								{formatDate(article.date)} · {article.readingMinutes} min read · By
+								<a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">{AUTHOR_HANDLE}</a>
 							</p>
 							<h2><a href={`/articles/${article.slug}`}>{article.title}</a></h2>
 							<p class="desc">{article.description}</p>
@@ -155,9 +157,9 @@
 											<button
 												type="button"
 												on:click={() => selectTag(tag)}
-												title={`Filter by ${tag}`}
+												title={`Filter by ${humanizeTag(tag)}`}
 											>
-												{tag}
+												{humanizeTag(tag)}
 											</button>
 										</li>
 									{/each}
@@ -169,7 +171,7 @@
 				{/each}
 			</div>
 		{:else if selectedTag}
-			<p class="empty">No articles tagged “{selectedTag}”.</p>
+			<p class="empty">No articles tagged “{humanizeTag(selectedTag)}”.</p>
 		{:else if titleTerms.length}
 			<p class="empty">No articles with “{titleQuery.trim()}” in the title.</p>
 		{/if}
@@ -350,6 +352,16 @@
 		margin: 0;
 		font-size: 0.76rem;
 		color: #8a8178;
+	}
+
+	.meta a {
+		color: #5e35b1;
+		text-decoration: underline;
+	}
+
+	.meta a:focus-visible {
+		outline: 2px solid #5e35b1;
+		outline-offset: 1px;
 	}
 
 	.card h2 {
