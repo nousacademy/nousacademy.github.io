@@ -3,6 +3,7 @@ title: "The Crowned Head of the God: Symbolic Anatomy, Ivy, and the Mask in the 
 description: "How the Dionysian tradition treats the head — its masks, crowns, and ivy wreaths — as a threshold of transformation where civic identity loosens and the god enters perception, posture, and breath."
 date: 2026-12-14
 tags: [symbolic-anatomy, dionysian, head, comparative-religion]
+cover: /img/polychrome-dionysian-mask.png
 ---
 
 In the Dionysian tradition, the head (*kephalē*) is the primary site where civic containment meets divine possession. Unlike frameworks that reduce the head to detached intellect, Dionysian ritual, theater, symposium practice, and visual art treat the head—and every emblem bound to or crowning it—as a **threshold of transformation**, where fixed social identity loosens and the god enters human perception, posture, and breath.

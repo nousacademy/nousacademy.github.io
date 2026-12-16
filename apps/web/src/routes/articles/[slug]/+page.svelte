@@ -49,7 +49,7 @@
 	{jsonLd}
 />
 
-<article class="article">
+<article class="article" data-slug={article.slug}>
 	<a class="back" href="/articles">← Articles</a>
 
 	<header class="article-head">
@@ -274,6 +274,12 @@
 	.prose :global(th) {
 		background: #f8f6f1;
 		font-weight: 500;
+	}
+
+	.article[data-slug='light-darkness-and-the-zodiacal-body'] .prose :global(th:nth-child(4)),
+	.article[data-slug='light-darkness-and-the-zodiacal-body'] .prose :global(td:nth-child(4)) {
+		min-width: 110px;
+		white-space: nowrap;
 	}
 
 	.article-foot {

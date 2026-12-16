@@ -5,7 +5,7 @@ export const DEFAULT_OG_IMAGE = `${SITE_URL}/img/school-of-athens-hall.jpg`;
 export const API_BASE_URL = 'https://bodymap-api.alex-elkan5-6b9.workers.dev';
 
 export const DEFAULT_DESCRIPTION =
-	'Nous Academy is an interactive atlas of symbolic anatomy — mapping the body as microcosm through Sefer Yetzirah, Plato, Homer, the Egyptian and Tibetan Books of the Dead, Classical Chinese Qigong, Neoplatonism, Pythagorean harmony, Mithraism, Gnosticism, Vedic traditions, and more.';
+	'Explore symbolic anatomy — an interactive atlas mapping the human body as microcosm through classical, philosophical, and esoteric traditions.';
 
 export function absoluteSiteUrl(path = '/'): string {
 	if (path.startsWith('http://') || path.startsWith('https://')) return path;

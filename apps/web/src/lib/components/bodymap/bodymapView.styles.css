@@ -27,3 +27,10 @@ svg rect {
 	pointer-events: all;
 	cursor: pointer;
 }
+
+/* no knowledge set selected yet: keep hotspots non-interactive */
+.svg.is-empty svg circle,
+.svg.is-empty svg rect {
+	pointer-events: none;
+	cursor: default;
+}

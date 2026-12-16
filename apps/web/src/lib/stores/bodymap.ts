@@ -2,10 +2,9 @@ import { writable } from 'svelte/store';
 import type { SourceId } from '$lib/types/bodymap';
 
 /**
- * Product default used before the user picks a knowledge set.
+ * Currently selected knowledge set. Null until the user picks one (or arrives
+ * with a valid ?source= query), so no hotspots are shown on initial load.
  * Source ids themselves live in apps/shared/sources.ts and are re-exported
  * through $lib/constants/sources.
  */
-export const DEFAULT_SOURCE: SourceId = 'sefer_yetzirah';
-
-export const bodymapSource = writable<SourceId>(DEFAULT_SOURCE);
+export const bodymapSource = writable<SourceId | null>(null);

@@ -289,6 +289,13 @@
     <circle class="left_hand" cx="715" cy="600" r="18" />
     <circle class="right_hand" cx="115" cy="600" r="18" /> 
     <circle class="left_foot" cx="445" cy="1200" r="18" />
-    <circle class="right_foot" cx="385" cy="1200" r="18" /> 
+    <circle class="right_foot" cx="385" cy="1200" r="18" />
+    <circle class="throat" cx="415" cy="195" r="10" />
+    <circle class="thighs" cx="355" cy="775" r="10" />
+    <circle class="thighs" cx="475" cy="775" r="10" />
+    <circle class="knees" cx="370" cy="885" r="10" />
+    <circle class="knees" cx="460" cy="885" r="10" />
+    <circle class="calves" cx="365" cy="1015" r="10" />
+    <circle class="calves" cx="465" cy="1015" r="10" /> 
 </g>
 </svg>

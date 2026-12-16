@@ -7,7 +7,7 @@
 	import Header from '$lib/components/header/Header.svelte';
 	import Sidebar from '$lib/components/sidebar/Sidebar.svelte';
 	import CartWidget from '$lib/components/store/CartWidget.svelte';
-	import { bodymapSource, DEFAULT_SOURCE } from '$lib/stores/bodymap';
+	import { bodymapSource } from '$lib/stores/bodymap';
 	import { SOURCE_IDS, type SourceId } from '$lib/constants/sources';
 	import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL, absoluteAssetUrl } from '$lib/seo';
 
@@ -38,7 +38,7 @@
 	// during SSR, so the module-singleton store can't leak between requests.
 	$effect(() => {
 		const selected = $page.url.searchParams.get('source') ?? '';
-		bodymapSource.set(sourceIds.has(selected) ? (selected as SourceId) : DEFAULT_SOURCE);
+		bodymapSource.set(sourceIds.has(selected) ? (selected as SourceId) : null);
 	});
 </script>
 

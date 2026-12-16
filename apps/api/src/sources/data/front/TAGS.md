@@ -35,7 +35,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-605 distinct tags, 1055 instances, across 335 entities in 25 dataset files (combined into 17 sources).
+628 distinct tags, 1124 instances, across 350 entities in 26 dataset files (combined into 18 sources).
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|
@@ -60,7 +60,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `dissolution:` | Elemental dissolution | tibetan_book_of_the_dead | 4 |
 | `earth:` | Earth / vine / harvest | dionysian, eleusinian | 4 |
 | `egyptian:` | Transliterated Egyptian anatomical/funerary term | egyptian_book_of_the_dead | 14 |
-| `element:` | Material element | qigong, tibetan_book_of_the_dead | 6 |
+| `element:` | Material element | qigong, qumran_zodiac, tibetan_book_of_the_dead | 7 |
 | `emblem:` | Ritual emblem | mysteries_of_isis | 2 |
 | `emotion:` | Sacred affect | eleusinian, tibetan_book_of_the_dead | 3 |
 | `energy:` | Lunar / solar energy | tibetan_book_of_the_dead | 2 |
@@ -94,7 +94,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `merkabah:` | One of the four living creatures | hekhalot | 4 |
 | `mirror:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
 | `mother:` | Element of a mother letter | sefer_yetzirah | 3 |
-| `motif:` | Mythic motif keyword | gnosticism_pleroma_kenoma, hekhalot, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 87 |
+| `motif:` | Mythic motif keyword | gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 99 |
 | `motion:` | Movement / dance | dionysian, egyptian_book_of_the_dead, homer_odyssey | 4 |
 | `myth:` | Mythic motif | eleusinian, orphic, plutarch_isis_osiris | 4 |
 | `nature:` | Wild / elemental nature | dionysian, eleusinian, orphic | 4 |
@@ -112,6 +112,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `psyche:` | Tripartite soul (Plato) | phaedrus | 3 |
 | `purification:` | Purification | egyptian_book_of_the_dead, eleusinian | 4 |
 | `purity:` | Ritual purity | orphic | 2 |
+| `ratio:` | Light/darkness ratio | qumran_zodiac | 8 |
 | `rebirth:` | Rebirth / reconstitution | egyptian_book_of_the_dead, eleusinian, orphic | 4 |
 | `release:` | Release / loosening | dionysian | 3 |
 | `rhythm:` | Rhythm / percussion | dionysian | 2 |
@@ -125,7 +126,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `song:` | Song / hymn | dionysian, homer_odyssey, orphic | 4 |
 | `soul:` | Egyptian soul components | egyptian_book_of_the_dead | 2 |
 | `sound:` | Sound / music | dionysian, eleusinian, tibetan_book_of_the_dead | 4 |
-| `source:` | Classical text cited | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 34 |
+| `source:` | Classical text cited | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 35 |
 | `speech:` | Speech / renown | dionysian, egyptian_book_of_the_dead, eleusinian, homer_odyssey, orphic, phaedrus, tibetan_book_of_the_dead | 11 |
 | `spell:` | Spell / incantation | egyptian_book_of_the_dead | 3 |
 | `strength:` | Odyssey-only concept keywords | homer_odyssey | 1 |
@@ -136,7 +137,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `thumos:` | Spiritedness | homer_odyssey, phaedrus | 3 |
 | `tibetan:` | Transliterated Tibetan anatomical/doctrinal term | tibetan_book_of_the_dead | 14 |
 | `torment:` | Odyssey-only concept keywords | homer_odyssey | 1 |
-| `tradition:` | Philosophical tradition | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraic_mysteries, mysteries_of_isis, neoplatonism, phaedrus, pythagoreanism_harmony, qigong, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 12 |
+| `tradition:` | Philosophical tradition | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 13 |
 | `trance:` | Trance / awakening | dionysian | 1 |
 | `transference:` | Transference (phowa) | tibetan_book_of_the_dead | 1 |
 | `twelve:` | Membership in the twelve elementals | sefer_yetzirah | 1 |
@@ -148,7 +149,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `vitality:` | Odyssey-only concept keywords | homer_odyssey | 4 |
 | `wisdom:` | Wisdom aspect | tibetan_book_of_the_dead | 2 |
 | `zang:` | Zang / Fu organ pairing | qigong | 5 |
-| `zodiac:` | Zodiac sign | hekhalot, sefer_yetzirah | 12 |
+| `zodiac:` | Zodiac sign | hekhalot, qumran_zodiac, sefer_yetzirah | 12 |
 
 Values per namespace:
 
@@ -174,7 +175,7 @@ Values per namespace:
 - `dissolution:` breath, dryness, elements, warmth
 - `earth:` pennyroyal, seed, vine, womb
 - `egyptian:` drt, fnd, ggt, ib, inh, irt, khet, mht, mist, msdr, r, rd, taw, tp
-- `element:` earth, fire, metal, water, wind, wood
+- `element:` air, earth, fire, metal, water, wind, wood
 - `emblem:` libation-vessel, sistrum
 - `emotion:` anger, awe, phrike
 - `energy:` lunar, solar
@@ -213,23 +214,25 @@ Values per namespace:
 - `merkabah:` eagle, human, lion, ox
 - `mirror:` illusion
 - `mother:` air, fire, water
-- `motif:` archontic-melothesia, ascent-past-archons, base-of-axis, base-pole, bowed-head-praxis,
-  breath-revival, bridal-chamber-seal, brow-disc-serpent, cautes-ascent, cautopates-descent,
-  central-axis, central-channel, central-pole, charioteer-nous, charioteer-reins,
-  corporeal-boundary, cranial-junction, crown-ascent, cult-banquet, descent-into-hyle,
+- `motif:` archontic-melothesia, ascent-past-archons, autumn-equinox, base-of-axis, base-pole,
+  bowed-head-praxis, breath-revival, bridal-chamber-seal, brow-disc-serpent, cautes-ascent,
+  cautopates-descent, central-axis, central-channel, central-pole, charioteer-nous, charioteer-
+  reins, corporeal-boundary, cranial-junction, crown-ascent, cult-banquet, descent-into-hyle,
   devotion-revelation, dexiosis-dagger, dexiosis-pact, dissolution-stages, earth-dissolution,
-  embodied-contact, epinoia-illumination, epistrophe-one, eye-of-horus, formative-heat,
-  guarded-secret, han-xiong-ba-bei, hylic-appetite, hyperuranian-ascent, immortality-path,
-  inbreathed-pneuma, initiation-renewal, inner-spark, katharsis-regimen, kenoma-action,
-  left-limb-pole, left-pole, left-wing-growth, limit-unlimited, lower-animation,
-  lower-axial-conduit, lower-axis, lower-midline, luna-nocturnal, merkavah-posture,
-  microcosmic-orbit, mid-axis, noetic-clarity, nous-soul-hinge, nutritive-process, palm-slippers,
-  phowa-crown, phowa-exit, pneuma-breath, posture-threshold, prayer-invocation, right-limb-pole,
-  right-pole, right-wing-growth, ritual-emblem, root-of-axis, rooting-song, sleep-oblivion,
-  solar-crown-initiate, sovereignty-memory, spherical-nous, tauroctony-dadophoroi,
-  tauroctony-grip, throne-orientation, unbroken-series, upper-axial-gate, upper-axis, upper-gate,
-  upper-path, upright-posture, vertical-procession, vision-ascent, vital-center,
-  weak-lower-limbs, wind-dissolution, wind-recession, wing-sprouting
+  embodied-contact, epinoia-illumination, epistrophe-one, eye-of-horus, formative-heat, guarded-
+  secret, han-xiong-ba-bei, harvest-transition, heptad-dyad, high-solar-arc, hylic-appetite,
+  hyperuranian-ascent, immortality-path, inbreathed-pneuma, initiation-renewal, inner-spark,
+  katharsis-regimen, kenoma-action, left-limb-pole, left-pole, left-wing-growth, light-return,
+  limit-unlimited, lower-animation, lower-axial-conduit, lower-axis, lower-midline, luna-
+  nocturnal, merkavah-posture, microcosmic-orbit, mid-axis, noetic-clarity, nous-soul-hinge,
+  nutritive-process, palm-slippers, phowa-crown, phowa-exit, pneuma-breath, posture-threshold,
+  prayer-invocation, pre-solstice, right-limb-pole, right-pole, right-wing-growth, ritual-
+  emblem, root-of-axis, rooting-song, shade-descent, sleep-oblivion, solar-apex, solar-crown-
+  initiate, sovereignty-memory, spherical-nous, summer-solstice, tauroctony-dadophoroi,
+  tauroctony-grip, throne-orientation, unbroken-series, upper-axial-gate, upper-axis, upper-
+  gate, upper-path, upright-posture, vernal-approach, vernal-threshold, vertical-procession,
+  vision-ascent, vital-center, weak-lower-limbs, wind-dissolution, wind-recession, wing-
+  sprouting, winter-nadir
 - `motion:` advance, choreia, oreibasia, stride
 - `myth:` isis-osiris, kore, mirror, zagreus
 - `nature:` harvest, spring, titanic, wild
@@ -248,6 +251,7 @@ Values per namespace:
 - `psyche:` epithumia, intellect, thumos
 - `purification:` libation, natron, sea, water
 - `purity:` abstinence, diet
+- `ratio:` 1:8, 2:7, 3:6, 4:5, 5:4, 6:3, 7:2, 8:1
 - `rebirth:` continuity, hope, maa-kheru, seed
 - `release:` ekstasis, inhibition, lysios
 - `rhythm:` step, tympanon
@@ -262,13 +266,13 @@ Values per namespace:
 - `song:` chorus, dithyramb, enchantment, hymn
 - `soul:` ba, ka
 - `sound:` aulos, bromios, gong, thunder
-- `source:` apocryphon-of-john, apuleius, aristotle-metaphysics-1-5, aristoxenus, bardo-thodol,
-  book-of-the-dead, chandogya-upanishad, gospel-of-philip, gospel-of-thomas, gospel-of-truth,
-  hekhalot-rabbati, hekhalot-zutarti, hippolytus-refutatio, huangdi-neijing, huangting-jing,
-  iamblichus-vp, jerome-ep-107, kshurika-upanishad, nicomachus, ostia-felicissimus, philolaus,
-  pistis-sophia, plato-phaedrus, plotinus-enneads, plutarch, porphyry-de-antro, prasna-upanishad,
-  proclus-elements, santa-prisca, sefer-yetzirah, suwen, tertullian, tripartite-tractate,
-  upanishads
+- `source:` 4q186, apocryphon-of-john, apuleius, aristotle-metaphysics-1-5, aristoxenus, bardo-
+  thodol, book-of-the-dead, chandogya-upanishad, gospel-of-philip, gospel-of-thomas, gospel-of-
+  truth, hekhalot-rabbati, hekhalot-zutarti, hippolytus-refutatio, huangdi-neijing, huangting-
+  jing, iamblichus-vp, jerome-ep-107, kshurika-upanishad, nicomachus, ostia-felicissimus,
+  philolaus, pistis-sophia, plato-phaedrus, plotinus-enneads, plutarch, porphyry-de-antro,
+  prasna-upanishad, proclus-elements, santa-prisca, sefer-yetzirah, suwen, tertullian,
+  tripartite-tractate, upanishads
 - `speech:` catharsis, euoi, heka, hieros-logos, iacchus, kleos, legomena, mantra, restraint,
   rhythm, synthema
 - `spell:` 155-djed, 42, 42-backbone
@@ -283,7 +287,7 @@ Values per namespace:
   sna, snying-ga, thig-le, zhabs
 - `torment:` hubris
 - `tradition:` egyptian, gnosticism, hekhalot, kabbalah, mithraism, mysteries-of-isis,
-  neoplatonism, platonism, pythagoreanism, qigong, tibetan-buddhism, vedic
+  neoplatonism, platonism, pythagoreanism, qigong, qumran, tibetan-buddhism, vedic
 - `trance:` awakening
 - `transference:` phowa
 - `twelve:` elementals
@@ -297,8 +301,8 @@ Values per namespace:
 - `vitality:` endurance, limbs, mortal, strength
 - `wisdom:` emptiness, mirror-like
 - `zang:` fei, gan, pi-wei, shen, xin-fei
-- `zodiac:` aquarius, aries, cancer, capricorn, gemini, leo, libra, pisces, sagittarius, scorpio,
-  taurus, virgo
+- `zodiac:` aquarius, aries, cancer, capricorn, gemini, leo, libra, pisces, sagittarius,
+  scorpio, taurus, virgo
 
 ## Sefer Yetzirah (`sefer_yetzirah.ts`)
 
@@ -965,6 +969,30 @@ Back-view entities for the `sefer_yetzirah` source, combined with the front data
 | `right_scapula` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:right-pole` | Right Scapula — Right Upper-Back Pole |
 | `left_dorsal_hand` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:left-limb-pole` | Left Dorsal Hand — Left Hand Counterpart |
 | `right_dorsal_hand` | node | `tradition:kabbalah`, `source:sefer-yetzirah`, `motif:right-limb-pole` | Right Dorsal Hand — Right Hand Counterpart |
+
+## Qumran Physiognomy & Zodiac Man (`front/qumran.ts`)
+
+Front-view entities for the `qumran_zodiac` source, combining 4Q186 physiognomic light/darkness ratios with zodiac-man body correspondences. Uses standard front SVG ids so the map wires them directly.
+
+15 entities, 69 tag instances, 38 distinct tags.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `tradition:qumran`, `source:4q186`, `motif:vernal-threshold` | Head & Throat — Cranial Impulse & Vocal Ground |
+| `diaphragm` | region | `tradition:qumran`, `source:4q186`, `motif:solar-apex` | Diaphragm & Thorax — High-Light Respiratory & Visceral Core |
+| `torso` | region | `tradition:qumran`, `source:4q186`, `motif:winter-nadir` | Torso & Extremities — Equilibrium, Descent & Locomotor Base |
+| `brain` | node | `tradition:qumran`, `zodiac:aries`, `element:fire`, `ratio:5:4`, `motif:vernal-threshold` | Aries (5:4 Fire) — Brow, Cranium & Eyes |
+| `throat` | node | `tradition:qumran`, `source:4q186`, `zodiac:taurus`, `element:earth`, `ratio:6:3` | Taurus (6:3 Earth) — Neck, Throat & 4Q186 Anchor |
+| `lungs` | node | `tradition:qumran`, `zodiac:gemini`, `element:air`, `ratio:7:2`, `motif:heptad-dyad` | Gemini (7:2 Air) — Lungs, Shoulders & Arms |
+| `stomach` | node | `tradition:qumran`, `zodiac:cancer`, `element:water`, `ratio:8:1`, `motif:summer-solstice` | Cancer (8:1 Water) — Chest, Stomach & Upper GI |
+| `heart` | node | `tradition:qumran`, `zodiac:leo`, `element:fire`, `ratio:7:2`, `motif:high-solar-arc` | Leo (7:2 Fire) — Heart & Thoracic Carriage |
+| `liver` | node | `tradition:qumran`, `zodiac:virgo`, `element:earth`, `ratio:6:3`, `motif:harvest-transition` | Virgo (6:3 Earth) — Abdomen & Digestive Assimilation |
+| `left_kidney` | node | `tradition:qumran`, `zodiac:libra`, `element:air`, `ratio:5:4`, `motif:autumn-equinox` | Libra (5:4 Air) — Kidneys & Lumbar Equilibrium |
+| `bladder` | node | `tradition:qumran`, `zodiac:scorpio`, `element:water`, `ratio:4:5`, `motif:shade-descent` | Scorpio (4:5 Water) — Pelvis, Groin & Lower Basin |
+| `thighs` | node | `tradition:qumran`, `zodiac:sagittarius`, `element:fire`, `ratio:3:6`, `motif:pre-solstice` | Sagittarius (3:6 Fire) — Hips, Thighs & Femoral Hinge |
+| `knees` | node | `tradition:qumran`, `zodiac:capricorn`, `element:earth`, `ratio:1:8`, `motif:winter-nadir` | Capricorn (1:8 Earth) — Knees, Joints & Skeletal Frame |
+| `calves` | node | `tradition:qumran`, `zodiac:aquarius`, `element:air`, `ratio:2:7`, `motif:light-return` | Aquarius (2:7 Air) — Lower Legs, Calves & Distal Nerves |
+| `left_foot` | node | `tradition:qumran`, `zodiac:pisces`, `element:water`, `ratio:4:5`, `motif:vernal-approach` | Pisces (4:5 Water) — Feet, Ankles & Soles |
 
 ## Gotchas
 

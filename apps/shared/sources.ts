@@ -29,7 +29,8 @@ export const SOURCE_IDS = [
   'pythagoreanism_harmony',
   'mithraism_mysteries',
   'gnosticism_pleroma_kenoma',
-  'vedic'
+  'vedic',
+  'qumran_zodiac'
 ] as const;
 
 export type SourceId = (typeof SOURCE_IDS)[number];
@@ -109,5 +110,9 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
   vedic: {
     label: 'Vedic & Upanishadic — Pranic Winds & Central Axis',
     regions: ['front', 'back']
+  },
+  qumran_zodiac: {
+    label: 'Qumran Physiognomy & Zodiac Man',
+    regions: ['front']
   }
 };

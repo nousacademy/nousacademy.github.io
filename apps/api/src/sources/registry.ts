@@ -94,7 +94,8 @@ export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = 
       import('./data/back/vedic')
     ]);
     return combine(front.vedic, back.vedic);
-  }
+  },
+  qumran_zodiac: async () => (await import('./data/front/qumran')).qumranZodiac
 };
 
 // Cache built SourceModules per isolate

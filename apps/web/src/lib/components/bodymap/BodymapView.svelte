@@ -3,6 +3,7 @@
 	import { bindBodymapSvg } from './bodymapView.logic';
 	import InfoModal from '$lib/components/InfoModal.svelte';
 	import { bodymapSource } from '$lib/stores/bodymap';
+	import { resetSvg } from '$lib/bodymap/svg';
 	import { SOURCE_IDS, SOURCE_META, type SourceId } from '$lib/constants/sources';
 	import { BACK_DESCRIPTION, FRONT_DESCRIPTION } from '$lib/bodymapSeo';
 	import './bodymapView.styles.css';
@@ -33,12 +34,17 @@
 		selected = null;
 		if (!container || !svgHtml) return;
 
+		if (!source) {
+			resetSvg(container);
+			return;
+		}
+
 		await bindBodymapSvg(container, svgHtml, source, region, (entity) => (selected = entity));
 	})();
 </script>
 
 <div class="wrap">
-	<div class="svg" bind:this={container}>
+	<div class="svg" class:is-empty={!$bodymapSource} bind:this={container}>
 		{@html svgHtml}
 	</div>
 

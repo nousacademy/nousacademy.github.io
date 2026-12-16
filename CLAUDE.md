@@ -42,7 +42,7 @@ apps/
 │   │   │   ├── types.ts     SourceModule
 │   │   │   ├── utils/makeSource.ts
 │   │   │   └── data/        types.ts (BodymapDataset)
-│   │   │                    front/  all 16 front datasets, TAGS.md, e.g.
+│   │   │                    front/  all 18 front datasets, TAGS.md, e.g.
 │   │   │                    sefer_yetzirah.ts,
 │   │   │                    phaedrus.ts, egyptian_book_of_the_dead.ts
 │   │   │                    (id book_of_the_dead), neoplatonism.ts
@@ -242,11 +242,11 @@ endpoint verifies the token and prices shipping server-side.
   neoplatonism, egyptian_book_of_the_dead, tibetan_book_of_the_dead, qigong, vedic,
   hekhalot, sefer_yetzirah). Entity ids
   must be unique across the combined set.
-  The seventeen ids: `sefer_yetzirah`, `hekhalot`, `phaedrus`, `homer_odyssey`, `orphic`,
+  The eighteen ids: `sefer_yetzirah`, `hekhalot`, `phaedrus`, `homer_odyssey`, `orphic`,
   `dionysian`, `eleusinian`, `egyptian_book_of_the_dead`, `tibetan_book_of_the_dead`,
   `qigong`, `plutarch_isis_osiris`, `neoplatonism`, `mysteries_of_isis`,
-  `pythagoreanism_harmony`, `mithraism_mysteries`, `gnosticism_pleroma_kenoma`, `vedic`.
-- The tag vocabulary (605 distinct `key:value` tags across 335 entities, free-form, rendered as UI pills) is
+  `pythagoreanism_harmony`, `mithraism_mysteries`, `gnosticism_pleroma_kenoma`, `vedic`, `qumran_zodiac`.
+- The tag vocabulary (628 distinct `key:value` tags across 350 entities, free-form, rendered as UI pills) is
   documented in **`src/sources/data/front/TAGS.md`** — update it when changing tags.
 - **`src/schema/bodymap.ts` is stale** (it still lists source id `'odyssey'`). Do not
   import it; use `src/schema/bodymap.zod.ts`.
@@ -467,7 +467,8 @@ importing other `.svelte`-shipping packages.
   original full-width footer, then `Sidebar`. It resets `body { margin: 0 }`, imports
   global `bodymap.css`, and is the only runes-mode component (`$props`, `$effect`): its
   `$effect` mirrors the `?source=` URL param into `bodymapSource` (validated against
-  `SOURCE_IDS`, falling back to `DEFAULT_SOURCE`). Effects never run during SSR, so the
+  `SOURCE_IDS`, falling back to `null` — initial load shows no hotspots until a
+  knowledge set is selected). Effects never run during SSR, so the
   module-singleton store can't leak between requests.
 - `Header.svelte` — the app bar (56px, sticky, white, bottom border). The logo image is
   a button (`#nav-toggle`) that toggles the navigation drawer
