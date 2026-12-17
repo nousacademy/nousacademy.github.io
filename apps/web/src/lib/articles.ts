@@ -16,6 +16,7 @@ export type ArticleSummary = ArticleMeta & {
 
 export type Article = ArticleSummary & {
 	html: string;
+	markdown: string;
 };
 
 const rawFiles = import.meta.glob('../content/articles/*.md', {
@@ -144,7 +145,8 @@ function loadArticles(): Article[] {
 			tags: asTags(data.tags),
 			cover,
 			readingMinutes: Math.max(1, Math.ceil(words / 200)),
-			html
+			html,
+			markdown: body.trim()
 		});
 	}
 	return articles.sort((a, b) => {
@@ -154,7 +156,11 @@ function loadArticles(): Article[] {
 }
 
 export function getAllArticles(): ArticleSummary[] {
-	return loadArticles().map(({ html: _html, ...summary }) => summary);
+	return loadArticles().map(({ html: _html, markdown: _markdown, ...summary }) => summary);
+}
+
+export function getAllArticlesWithMarkdown(): Array<ArticleSummary & { markdown: string }> {
+	return loadArticles().map(({ html: _html, ...rest }) => rest);
 }
 
 export function getArticle(slug: string): Article | null {

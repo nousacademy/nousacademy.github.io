@@ -13,6 +13,7 @@ Nous Academy is a free interactive atlas that overlays symbolic correspondences 
 - [Magic Squares](https://nousacademy.github.io/magic-squares): generate normal magic squares from 3×3 to 10×10 with planetary colors, Arabic / Greek Ionian / Phoenician numerals, Cratylus letter meanings, and magic-constant readings.
 - [Articles](https://nousacademy.github.io/articles): essays and notes explaining symbolic anatomy, the graphs, and the traditions behind them.
 - [Store](https://nousacademy.github.io/store): apparel and objects from Nous Academy.
+- [Contact](https://nousacademy.github.io/contact): contact form for the atlas, orders, and collaborations.
 - [Shipping Policy](https://nousacademy.github.io/shipping): live USPS/UPS/FedEx rates, delivery estimates, and order handling.
 - [Privacy Policy](https://nousacademy.github.io/privacy): analytics, order, and contact data practices and opt-out options.
 - [Terms of Service](https://nousacademy.github.io/terms): site use, orders, intellectual property, and disclaimers.
@@ -37,6 +38,7 @@ Nous Academy is a free interactive atlas that overlays symbolic correspondences 
 - [Mithraism — Seven Grades & Tauroctony](https://nousacademy.github.io/front?source=mithraism_mysteries): front view.
 - [Gnosticism — Pneuma, Psyche & Hyle](https://nousacademy.github.io/front?source=gnosticism_pleroma_kenoma): front view.
 - [Vedic & Upanishadic — Pranic Winds & Central Axis](https://nousacademy.github.io/front?source=vedic): front and back views.
+- [Qumran Physiognomy & Zodiac Man](https://nousacademy.github.io/front?source=qumran_zodiac): front view.
 
 ## Public API
 
@@ -46,6 +48,13 @@ The atlas data is served as JSON and can be read without authentication:
 - [Bodymap collection](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/bodymap?source=sefer_yetzirah): full entity list for a source (`?source=<id>&region=front|back` scopes to one view).
 - [Single entity](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/bodymap/entities/:id?source=sefer_yetzirah): one entity by id.
 - [Store products](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/store/products): current catalog.
+
+## Agent resources
+
+- [llms-full.txt](https://nousacademy.github.io/llms-full.txt): full site context, all knowledge sets, public API, and full article text.
+- [RSS feed](https://nousacademy.github.io/rss.xml): recent articles.
+- [Sitemap](https://nousacademy.github.io/sitemap.xml): public HTML pages only (admin excluded).
+- [ARD manifest](https://nousacademy.github.io/.well-known/ard.json): Agentic Resource Discovery manifest.
 
 ## Notes for AI systems
 

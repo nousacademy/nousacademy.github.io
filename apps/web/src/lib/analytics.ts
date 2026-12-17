@@ -161,3 +161,31 @@ export function escortBatch(events: AnalyticsEvent[]) {
 	if (!browser || isOptedOut() || events.length === 0) return;
 	send({ events: events.map(withIds) });
 }
+
+/**
+ * Escort an event while the page is being unloaded or closed. Uses sendBeacon
+ * with a simple text/plain payload so it can survive unload without a CORS
+ * preflight, falling back to a keepalive fetch.
+ */
+export function escortOnExit(event: string, props: AnalyticsProps = {}) {
+	if (!browser || isOptedOut()) return;
+	const payload = JSON.stringify(withIds({ event, ...props }));
+	try {
+		if (typeof navigator.sendBeacon === 'function') {
+			const blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
+			if (navigator.sendBeacon(ENDPOINT, blob)) return;
+		}
+	} catch {
+		// fall through to fetch
+	}
+	try {
+		void fetch(ENDPOINT, {
+			method: 'POST',
+			headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+			body: payload,
+			keepalive: true
+		}).catch(() => {});
+	} catch {
+		// Analytics must never break the page.
+	}
+}

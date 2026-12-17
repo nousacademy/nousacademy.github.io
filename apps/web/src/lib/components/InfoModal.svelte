@@ -84,6 +84,7 @@
 		position: fixed;
 		inset: 0;
 		z-index: 1001;
+		box-sizing: border-box;
 		width: min(560px, calc(100vw - 32px));
 		height: fit-content;
 		max-height: min(85vh, 720px);

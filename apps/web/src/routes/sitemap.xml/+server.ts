@@ -43,6 +43,7 @@ export const GET: RequestHandler = () => {
 		priority: '0.7'
 	}));
 	const urls = [...staticPages, ...articleEntries]
+		.filter((entry) => !entry.path.startsWith('/admin'))
 		.map((entry) => {
 			const lines = [`    <loc>${escapeXml(`${SITE_URL}${entry.path}`)}</loc>`];
 			if (entry.lastmod) lines.push(`    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`);

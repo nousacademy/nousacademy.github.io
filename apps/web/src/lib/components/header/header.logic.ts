@@ -2,21 +2,44 @@ import type { Page } from '@sveltejs/kit';
 import { goto } from '$app/navigation';
 import { PUBLIC_API_BASE } from '$env/static/public';
 import type { SourcesResponse } from '$lib/types/sources';
-import {
-	DEFAULT_LETTER_SYSTEM,
-	LETTER_SYSTEMS,
-	type LetterSystemId
-} from '$lib/magic/letters';
+import { DEFAULT_LETTER_SYSTEM, LETTER_SYSTEMS, type LetterSystemId } from '$lib/magic/letters';
+
+export const MAGIC_SQUARE_SIZES = [3, 4, 5, 6, 7, 8, 9, 10] as const;
+export type MagicSquareSize = (typeof MAGIC_SQUARE_SIZES)[number];
+export const DEFAULT_MAGIC_SQUARE_SIZE: MagicSquareSize = 3;
 
 export function getSelectedSource(url: URL): string {
 	return url.searchParams.get('source') ?? '';
 }
 
+export function getSelectedGridSize(url: URL): MagicSquareSize {
+	const raw = url.searchParams.get('grid')?.trim();
+	if (!raw) return DEFAULT_MAGIC_SQUARE_SIZE;
+
+	const match = raw.match(/^(\d+)\s*[x×]\s*(\d+)$/i);
+	if (!match) return DEFAULT_MAGIC_SQUARE_SIZE;
+
+	const width = Number(match[1]);
+	const height = Number(match[2]);
+	return width === height && MAGIC_SQUARE_SIZES.includes(width as MagicSquareSize)
+		? (width as MagicSquareSize)
+		: DEFAULT_MAGIC_SQUARE_SIZE;
+}
+
+export async function setGridInUrl(page: Page, size: MagicSquareSize) {
+	const url = new URL(page.url);
+	url.searchParams.set('grid', `${size}x${size}`);
+
+	await goto(url, {
+		replaceState: true,
+		keepFocus: true,
+		noScroll: true
+	});
+}
+
 export function getSelectedLetterSystem(url: URL): LetterSystemId {
 	const raw = url.searchParams.get('letters');
-	return LETTER_SYSTEMS.some((s) => s.id === raw)
-		? (raw as LetterSystemId)
-		: DEFAULT_LETTER_SYSTEM;
+	return LETTER_SYSTEMS.some((s) => s.id === raw) ? (raw as LetterSystemId) : DEFAULT_LETTER_SYSTEM;
 }
 
 export async function setLettersInUrl(page: Page, system: LetterSystemId) {

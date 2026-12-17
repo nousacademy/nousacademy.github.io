@@ -1,0 +1,96 @@
+import { getAllArticlesWithMarkdown } from '$lib/articles';
+import { SOURCE_IDS, SOURCE_META } from '$lib/constants/sources';
+import { API_BASE_URL, AUTHOR_HANDLE, INSTAGRAM_URL, SITE_NAME, SITE_URL } from '$lib/seo';
+import type { RequestHandler } from './$types';
+
+export const prerender = true;
+
+function regionLabel(regions: string[]): string {
+	return regions.join(' and ');
+}
+
+export const GET: RequestHandler = () => {
+	const articles = getAllArticlesWithMarkdown();
+	const knowledgeSets = SOURCE_IDS.map((id) => {
+		const meta = SOURCE_META[id];
+		return `- **${meta.label}** (\`${id}\`, ${regionLabel(meta.regions)}): [${SITE_URL}/front?source=${id}](${SITE_URL}/front?source=${id})`;
+	}).join('\n');
+
+	const articleText = articles
+		.map(
+			(article) => `---
+
+## ${article.title}
+
+- URL: ${SITE_URL}/articles/${article.slug}
+- Published: ${article.date}${article.updated ? ` (updated ${article.updated})` : ''}
+- Reading time: ${article.readingMinutes} minutes
+- Tags: ${article.tags.join(', ')}
+- Description: ${article.description}
+
+${article.markdown}
+`
+		)
+		.join('\n');
+
+	const content = `# ${SITE_NAME} — Full Site Context for AI Agents
+
+> An interactive atlas of symbolic anatomy — mapping the human body as microcosm through classical, philosophical, and esoteric traditions — plus a magic-squares generator, articles, and a small store.
+
+Canonical site: ${SITE_URL}
+Author: ${SITE_NAME} (${AUTHOR_HANDLE}) — ${INSTAGRAM_URL}
+Contact: ${SITE_URL}/contact
+License / reuse: See ${SITE_URL}/terms
+
+## Main pages
+
+- Home: ${SITE_URL}/
+- Front of the Body atlas: ${SITE_URL}/front
+- Back of the Body atlas: ${SITE_URL}/back
+- Magic Squares: ${SITE_URL}/magic-squares
+- Articles: ${SITE_URL}/articles
+- Store: ${SITE_URL}/store
+- About: ${SITE_URL}/about
+- Contact: ${SITE_URL}/contact
+- Shipping Policy: ${SITE_URL}/shipping
+- Privacy Policy: ${SITE_URL}/privacy
+- Terms of Service: ${SITE_URL}/terms
+- Refund & Return Policy: ${SITE_URL}/refund-policy
+
+## Knowledge sets (${SOURCE_IDS.length})
+
+${knowledgeSets}
+
+## Public JSON API
+
+Base URL: ${API_BASE_URL}
+
+- Sources: GET ${API_BASE_URL}/api/v1/sources — list knowledge sets, labels, and per-view entity counts. Add \`?region=front\` or \`?region=back\`.
+- Bodymap collection: GET ${API_BASE_URL}/api/v1/bodymap?source=<id>&region=front|back — entities for one knowledge set.
+- Single entity: GET ${API_BASE_URL}/api/v1/bodymap/entities/<entity-id>?source=<id> — one entity by id.
+- Store products: GET ${API_BASE_URL}/api/v1/store/products — current catalog.
+- Store product: GET ${API_BASE_URL}/api/v1/store/products/<slug> — one product.
+
+## Store policies
+
+- Shipping is calculated live at checkout from USPS, UPS, and FedEx rates based on destination and package details.
+- Returns are accepted within 14 days of delivery; return shipping is covered by the customer.
+- Payments are processed by Stripe. See ${SITE_URL}/shipping, ${SITE_URL}/refund-policy, ${SITE_URL}/privacy, and ${SITE_URL}/terms.
+
+## Articles (${articles.length})
+
+${articleText}
+
+## Agent resources
+
+- llms.txt: ${SITE_URL}/llms.txt
+- llms-full.txt: ${SITE_URL}/llms-full.txt
+- RSS feed: ${SITE_URL}/rss.xml
+- Sitemap: ${SITE_URL}/sitemap.xml
+- ARD manifest: ${SITE_URL}/.well-known/ard.json
+`;
+
+	return new Response(content, {
+		headers: { 'Content-Type': 'text/markdown; charset=utf-8' }
+	});
+};

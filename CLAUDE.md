@@ -510,10 +510,14 @@ element never render a hotspot. `region` entities are clickable too (handling of
 
 `lib/analytics.ts` exposes `escort(event, props)` / `escortBatch(events)`, which POST to
 `${PUBLIC_API_BASE}/api/v1/psychopompos` (fire-and-forget, `keepalive`, silent on
-failure, no-op during SSR). Events sent today: `pageview` from the layout's
-`afterNavigate`, `store_view` on `/store`, and `product_view` (slug + numeric price)
-on `/store/[slug]`. The initial pageview of a full page load also carries
-`referrer_host` when the visitor arrived from an external host (from `document.referrer`).
+failure, no-op during SSR), plus `escortOnExit(event, props)` which uses a text/plain
+`sendBeacon` payload for unload events. Events sent today: `pageview` from the layout's
+`afterNavigate`, `store_view` on `/store`, `product_view` (slug + numeric price) and
+`add_to_cart` (slug + numeric price) on `/store/[slug]`, and `cart_abandoned` (path +
+cart subtotal in `price`) from `lib/store/cartTracking.ts` on `pagehide` when a cart
+modified in that tab is left without a confirmed order. The initial pageview of a full
+page load also carries `referrer_host` when the visitor arrived from an external host
+(from `document.referrer`).
 
 Every event carries two pseudonymous IDs: `visitor_id` (random UUID in `localStorage`,
 rotated every 90 days) and `session_id` (random UUID in `sessionStorage`, per tab).

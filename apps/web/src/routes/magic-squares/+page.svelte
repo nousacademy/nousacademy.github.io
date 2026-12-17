@@ -26,7 +26,13 @@
 		type PhoenicianLetterMeaning
 	} from '$lib/magic/letters';
 	import LetterSelect from '$lib/components/header/LetterSelect.svelte';
-	import { getSelectedLetterSystem } from '$lib/components/header/header.logic';
+	import {
+		MAGIC_SQUARE_SIZES,
+		getSelectedGridSize,
+		getSelectedLetterSystem,
+		setGridInUrl,
+		type MagicSquareSize
+	} from '$lib/components/header/header.logic';
 	import InfoModal from '$lib/components/InfoModal.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 	import { SITE_URL } from '$lib/seo';
@@ -46,7 +52,7 @@
 		isPartOf: { '@type': 'WebSite', name: 'Nous Academy', url: SITE_URL }
 	};
 
-	const sizes = [3, 4, 5, 6, 7, 8, 9, 10];
+	const sizes = MAGIC_SQUARE_SIZES;
 	const items = sizes.map((n) => ({ value: String(n), label: `${n}×${n}` }));
 
 	type LetterModalInfo = {
@@ -65,8 +71,18 @@
 	let selectedInfo: LetterModalInfo | null = null;
 	let modalSystem: LetterSystemId = DEFAULT_LETTER_SYSTEM;
 
-	// searchParams is unavailable during prerendering; read it on the client.
-	$: if (browser) system = getSelectedLetterSystem($page.url);
+	// searchParams is unavailable during prerendering; read them on the client.
+	$: if (browser) {
+		system = getSelectedLetterSystem($page.url);
+		sizeValue = String(getSelectedGridSize($page.url));
+	}
+
+	function onGridChange(value: string) {
+		const next = Number(value) as MagicSquareSize;
+		if (!MAGIC_SQUARE_SIZES.includes(next)) return;
+		sizeValue = String(next);
+		setGridInUrl($page, next);
+	}
 
 	// Changing the numeral system closes any open letter modal.
 	$: if (system !== modalSystem) {
@@ -287,7 +303,7 @@
 		<div class="ms-controls">
 			<div class="ms-control">
 				<span class="ms-label" id="ms-size-label">Grid</span>
-				<Select.Root type="single" value={sizeValue} onValueChange={(v) => (sizeValue = v)} {items}>
+				<Select.Root type="single" value={sizeValue} onValueChange={onGridChange} {items}>
 					<Select.Trigger class="ms-trigger" aria-labelledby="ms-size-label">
 						{size}×{size} <span class="ms-caret" aria-hidden="true">▾</span>
 					</Select.Trigger>
@@ -310,11 +326,11 @@
 
 	<section class="ms-intro" aria-label="What this tool shows">
 		<p>
-			<strong>What is a magic square?</strong> A magic square is a grid in which the numbers 1
-			through n² are placed so that every row, column, and main diagonal adds up to the same
-			total — the magic constant. This tool builds normal magic squares from 3×3 to 10×10; choose
-			a grid size and numeral system above, then in Greek or Phoenician click any letter, the
-			order label, or the magic constant to open its meaning and reading.
+			<strong>What is a magic square?</strong> A magic square is a grid in which the numbers 1 through
+			n² are placed so that every row, column, and main diagonal adds up to the same total — the magic
+			constant. This tool builds normal magic squares from 3×3 to 10×10; choose a grid size and numeral
+			system above, then in Greek or Phoenician click any letter, the order label, or the magic constant
+			to open its meaning and reading.
 		</p>
 	</section>
 
@@ -371,10 +387,10 @@
 		<h2 id="ms-about-title">How these squares are built</h2>
 		<p>
 			The generator follows classical construction methods by parity: odd orders use the Delphic
-			method, doubly-even orders use the complement method, and the singly-even 6×6 and
-			10×10 orders use Strachey&apos;s method. Each order is tinted by its planetary
-			correspondence — Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, and Earth — echoing the
-			Hellenistic association of number, planet, and temperament.
+			method, doubly-even orders use the complement method, and the singly-even 6×6 and 10×10 orders
+			use Strachey&apos;s method. Each order is tinted by its planetary correspondence — Saturn,
+			Jupiter, Mars, Sun, Venus, Mercury, Moon, and Earth — echoing the Hellenistic association of
+			number, planet, and temperament.
 		</p>
 		<p>
 			Values can be read in Arabic numerals, Greek Ionian (Milesian) numerals, or Phoenician

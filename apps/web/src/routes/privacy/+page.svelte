@@ -20,7 +20,7 @@
 <LegalPage
 	title="Privacy Policy"
 	lead="What Nous Academy collects when you read the atlas, use the store, or send a message — and the choices you have."
-	updated="December 16, 2026"
+	updated="December 17, 2026"
 >
 	<section>
 		<h2>Overview</h2>
@@ -34,16 +34,17 @@
 	<section>
 		<h2>Analytics</h2>
 		<p>
-			The site records pageview and store interaction events (such as pageview, store_view, and
-			product_view). Events may include the page path, product slug,
-			price, external referrer hostname, and the country inferred from the network request.
+			The site records pageview and store interaction events (such as pageview, store_view,
+			product_view, add_to_cart, and cart_abandoned). Events may include the page path, product
+			slug, price or cart subtotal, external referrer hostname, and the country inferred from the
+			network request.
 		</p>
 		<p>
-			We use two pseudonymous identifiers stored in your browser rather than a name or email:
-			a visitor ID in localStorage that rotates every 90 days, and a tab-scoped session ID in
+			We use two pseudonymous identifiers stored in your browser rather than a name or email: a
+			visitor ID in localStorage that rotates every 90 days, and a tab-scoped session ID in
 			sessionStorage. We do not store IP addresses in the analytics table. You can opt out by
-			visiting any page with <code>?analytics=off</code>, and the site also respects Global
-			Privacy Control and Do Not Track signals.
+			visiting any page with <code>?analytics=off</code>, and the site also respects Global Privacy
+			Control and Do Not Track signals.
 		</p>
 	</section>
 
@@ -51,30 +52,29 @@
 		<h2>Orders and payments</h2>
 		<p>
 			When you place an order, we store your name, email, optional phone number, shipping address,
-			order notes, ordered items, totals, and order status so we can prepare and support the
-			order. Email receipts and payment notifications are delivered through Stripe. Payment card
-			details are entered on Stripe and are not stored by Nous Academy.
+			order notes, ordered items, totals, and order status so we can prepare and support the order.
+			Email receipts and payment notifications are delivered through Stripe. Payment card details
+			are entered on Stripe and are not stored by Nous Academy.
 		</p>
 		<p>
-			Live shipping quotes are requested from USPS, UPS, and FedEx using the destination address
-			and package details. Order and contact notifications are sent through Resend using the
-			email addresses you provide.
+			Live shipping quotes are requested from USPS, UPS, and FedEx using the destination address and
+			package details. Order and contact notifications are sent through Resend using the email
+			addresses you provide.
 		</p>
 	</section>
 
 	<section>
 		<h2>Contact messages</h2>
 		<p>
-			When you submit the contact form, your name, email address, subject, and message are sent to the Nous Academy inbox so we can reply. Please do
-			not include sensitive information in the message field.
+			When you submit the contact form, your name, email address, subject, and message are sent to
+			the Nous Academy inbox so we can reply. Please do not include sensitive information in the
+			message field.
 		</p>
 	</section>
 
 	<section>
 		<h2>Local storage and cookies</h2>
-		<p>
-			We do not use advertising or third-party tracking cookies. Browser storage is used for:
-		</p>
+		<p>We do not use advertising or third-party tracking cookies. Browser storage is used for:</p>
 		<ul>
 			<li>Your shopping cart in localStorage.</li>
 			<li>A checkout draft in sessionStorage while you complete an order.</li>
@@ -86,9 +86,9 @@
 	<section>
 		<h2>Service providers</h2>
 		<p>
-			The site is hosted on GitHub Pages. Payments are processed by Stripe, email delivery by Resend, and shipping quotes are provided
-			by the selected carriers. These providers process data on our behalf to deliver their
-			services.
+			The site is hosted on GitHub Pages. Payments are processed by Stripe, email delivery by
+			Resend, and shipping quotes are provided by the selected carriers. These providers process
+			data on our behalf to deliver their services.
 		</p>
 	</section>
 
@@ -97,8 +97,8 @@
 		<p>
 			Order records are kept as needed for accounting, customer service, and legal obligations.
 			Analytics events are retained until cleared from the analytics database. You may ask for
-			access to, correction of, or deletion of personal information by contacting us; we may need
-			to keep certain order records where required by law.
+			access to, correction of, or deletion of personal information by contacting us; we may need to
+			keep certain order records where required by law.
 		</p>
 	</section>
 

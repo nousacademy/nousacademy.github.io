@@ -89,6 +89,8 @@
 	let uploading = false;
 
 	$: productViews = summary?.byEvent.find((item) => item.event === 'product_view')?.count ?? 0;
+	$: addToCarts = summary?.byEvent.find((item) => item.event === 'add_to_cart')?.count ?? 0;
+	$: abandonedCarts = summary?.byEvent.find((item) => item.event === 'cart_abandoned')?.count ?? 0;
 	$: maxEvent = Math.max(1, ...(summary?.byEvent.map((item) => item.count) ?? [1]));
 	$: maxProduct = Math.max(1, ...(summary?.byProduct.map((item) => item.count) ?? [1]));
 	$: maxPath = Math.max(1, ...(summary?.byPath.map((item) => item.count) ?? [1]));
@@ -724,7 +726,9 @@
 				aria-selected={tab === 'orders'}
 				class="tab"
 				class:is-active={tab === 'orders'}
-				title={unseenOrders.length ? `${unseenOrders.length} new order${unseenOrders.length === 1 ? '' : 's'}` : undefined}
+				title={unseenOrders.length
+					? `${unseenOrders.length} new order${unseenOrders.length === 1 ? '' : 's'}`
+					: undefined}
 				on:click={() => selectTab('orders')}
 			>
 				Orders
@@ -779,6 +783,14 @@
 						<div class="metric">
 							<span class="metric-label">Product views</span>
 							<span class="metric-value">{productViews}</span>
+						</div>
+						<div class="metric">
+							<span class="metric-label">Add to cart</span>
+							<span class="metric-value">{addToCarts}</span>
+						</div>
+						<div class="metric">
+							<span class="metric-label">Cart abandoned</span>
+							<span class="metric-value">{abandonedCarts}</span>
 						</div>
 					</div>
 					<p class="muted small">
@@ -947,7 +959,8 @@
 												{/if}
 											</span>
 											<span class="muted small">
-												{formatTs(session.startTs)} → {formatClock(session.endTs)} · {session.stops.length}
+												{formatTs(session.startTs)} → {formatClock(session.endTs)} · {session.stops
+													.length}
 												page{session.stops.length === 1 ? '' : 's'}
 											</span>
 										</div>
@@ -957,7 +970,10 @@
 											aria-label={`Page flow: ${session.stops.map((stop) => stop.path).join(', then ')}`}
 										>
 											{#each session.stops as stop, index (stop.ts + stop.path + index)}
-												<div class="journey-node" class:journey-node--last={stop.durationMs === null}>
+												<div
+													class="journey-node"
+													class:journey-node--last={stop.durationMs === null}
+												>
 													<span class="journey-step">Step {index + 1}</span>
 													<span class="journey-path" title={stop.path}>{stop.path}</span>
 													<span class="journey-duration">
@@ -1497,7 +1513,7 @@
 
 	.metrics {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 12px;
 	}
 

@@ -6,3 +6,5 @@ Disallow: /admin/
 Allow: /
 
 Sitemap: https://nousacademy.github.io/sitemap.xml
+
+Agentmap: https://nousacademy.github.io/.well-known/ard.json

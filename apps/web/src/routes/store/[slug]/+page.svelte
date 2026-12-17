@@ -135,6 +135,11 @@
 				quantity
 			);
 		}
+		escort('add_to_cart', {
+			path: `/store/${product.slug}`,
+			product_slug: product.slug,
+			price: (product.salePriceCents ?? product.priceCents) / 100
+		});
 		added = true;
 		clearTimeout(addedTimer);
 		addedTimer = setTimeout(() => (added = false), 6000);
@@ -343,7 +348,8 @@
 
 <style>
 	.detail {
-		--font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+		--font-serif:
+			'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
 		--plum: #221420;
 		--gold: #c9a86a;
 		--ink: #2a211b;

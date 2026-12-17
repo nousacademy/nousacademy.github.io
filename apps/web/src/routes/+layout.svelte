@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
 	import { applyAnalyticsUrlParam, escort, externalReferrerHost } from '$lib/analytics';
@@ -7,6 +8,8 @@
 	import Header from '$lib/components/header/Header.svelte';
 	import Sidebar from '$lib/components/sidebar/Sidebar.svelte';
 	import CartWidget from '$lib/components/store/CartWidget.svelte';
+	import { initCart } from '$lib/store/cart';
+	import { initCartAbandonmentTracking } from '$lib/store/cartTracking';
 	import { bodymapSource, DEFAULT_SOURCE } from '$lib/stores/bodymap';
 	import { SOURCE_IDS, type SourceId } from '$lib/constants/sources';
 	import {
@@ -29,6 +32,11 @@
 		description: DEFAULT_DESCRIPTION,
 		sameAs: [INSTAGRAM_URL]
 	}).replace(/</g, '\\u003c');
+
+	onMount(() => {
+		initCart();
+		initCartAbandonmentTracking();
+	});
 
 	afterNavigate(({ from, to }) => {
 		if (!to) return;
