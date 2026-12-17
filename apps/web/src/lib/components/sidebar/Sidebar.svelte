@@ -3,6 +3,7 @@
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
 	import { mobileSidebarOpen } from '$lib/stores/ui';
+	import CloseIcon from '$lib/components/CloseIcon.svelte';
 	import './sidebar.styles.css';
 
 	$: pathname = $page.url.pathname;
@@ -35,7 +36,9 @@
 		<Dialog.Content id="site-drawer" class="drawer" aria-label="Site navigation">
 			<div class="drawer-head">
 				<span class="drawer-title">Menu</span>
-				<Dialog.Close class="drawer-close" aria-label="Close menu">×</Dialog.Close>
+				<Dialog.Close class="drawer-close" aria-label="Close menu">
+					<CloseIcon />
+				</Dialog.Close>
 			</div>
 			<nav class="drawer-nav" aria-label="Primary">
 				<a href="/" aria-current={isHome ? 'page' : undefined} on:click={close}> Home </a>

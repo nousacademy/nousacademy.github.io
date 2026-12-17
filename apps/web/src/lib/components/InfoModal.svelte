@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
+	import CloseIcon from '$lib/components/CloseIcon.svelte';
 	import { humanizeTag } from '$lib/tags';
 
 	interface InfoItem {
@@ -37,7 +38,9 @@
 			aria-labelledby="info-modal-title"
 			aria-describedby="info-modal-desc"
 		>
-			<Dialog.Close class="modal-close" aria-label="Close info panel">✕</Dialog.Close>
+			<Dialog.Close class="modal-close" aria-label="Close info panel">
+				<CloseIcon />
+			</Dialog.Close>
 
 			<Dialog.Title id="info-modal-title" level={2} class="modal-title">
 				{entity.title}
@@ -102,18 +105,30 @@
 		position: absolute;
 		top: 12px;
 		right: 12px;
+		box-sizing: border-box;
 		width: 36px;
 		height: 36px;
-		display: grid;
-		place-items: center;
+		padding: 0;
+		margin: 0;
+		display: block;
+		-webkit-appearance: none;
+		appearance: none;
 		border: none;
 		border-radius: 50%;
 		background: transparent;
 		color: #555;
-		font-size: 18px;
-		line-height: 1;
 		cursor: pointer;
 		transition: background 120ms ease;
+	}
+
+	:global(.modal-close svg) {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 14px;
+		height: 14px;
+		transform: translate(-50%, -50%);
+		pointer-events: none;
 	}
 
 	:global(.modal-close:hover),

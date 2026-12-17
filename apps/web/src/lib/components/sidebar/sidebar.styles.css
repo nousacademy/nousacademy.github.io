@@ -43,18 +43,31 @@
 }
 
 .drawer-close {
+	position: relative;
+	box-sizing: border-box;
+	flex: 0 0 36px;
 	width: 36px;
 	height: 36px;
-	display: grid;
-	place-items: center;
+	padding: 0;
+	margin: 0;
+	display: block;
+	-webkit-appearance: none;
+	appearance: none;
 	border: none;
 	border-radius: 50%;
 	background: transparent;
 	color: #f0e4c8;
-	font-family: system-ui, -apple-system, sans-serif;
-	font-size: 22px;
-	line-height: 1;
 	cursor: pointer;
+}
+
+.drawer-close svg {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 15px;
+	height: 15px;
+	transform: translate(-50%, -50%);
+	pointer-events: none;
 }
 
 .drawer-close:hover {

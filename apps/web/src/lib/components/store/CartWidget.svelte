@@ -3,6 +3,7 @@
 	import { Dialog } from 'bits-ui';
 	import { page } from '$app/stores';
 	import { cartOpen } from '$lib/stores/ui';
+	import CloseIcon from '$lib/components/CloseIcon.svelte';
 	import { formatPrice, resolveImageUrl } from '$lib/store/api';
 	import {
 		cart,
@@ -29,7 +30,9 @@
 			<Dialog.Content class="cart-panel" aria-describedby="cart-desc">
 				<div class="cart-head">
 					<Dialog.Title class="cart-title" level={2}>Your cart</Dialog.Title>
-					<Dialog.Close class="cart-close" aria-label="Close cart">✕</Dialog.Close>
+					<Dialog.Close class="cart-close" aria-label="Close cart">
+						<CloseIcon />
+					</Dialog.Close>
 				</div>
 				<Dialog.Description id="cart-desc" class="cart-sr-only">
 					Items currently in your shopping cart
@@ -160,16 +163,31 @@
 	}
 
 	:global(.cart-close) {
+		position: relative;
+		box-sizing: border-box;
+		flex: 0 0 34px;
 		width: 34px;
 		height: 34px;
-		display: grid;
-		place-items: center;
+		padding: 0;
+		margin: 0;
+		display: block;
+		-webkit-appearance: none;
+		appearance: none;
 		border: none;
 		border-radius: 50%;
 		background: transparent;
 		color: #555;
-		font-size: 16px;
 		cursor: pointer;
+	}
+
+	:global(.cart-close svg) {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 14px;
+		height: 14px;
+		transform: translate(-50%, -50%);
+		pointer-events: none;
 	}
 
 	:global(.cart-close:hover),
