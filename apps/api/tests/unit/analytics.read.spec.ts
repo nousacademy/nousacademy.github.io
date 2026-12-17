@@ -58,6 +58,7 @@ describe('router/analytics.ts handleEvents', () => {
     const select = queries.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
     expect(select.sql).toContain('ORDER BY id DESC');
     expect(select.sql).toContain('visitor_id, session_id');
+    expect(select.sql).toContain('button, viewport_width');
     expect(select.values).toEqual([100, 0]);
   });
 
@@ -152,6 +153,9 @@ describe('router/analytics.ts handleSummary', () => {
         if (sql.includes('GROUP BY country')) return [{ country: 'US', count: 7 }];
         if (sql.includes('GROUP BY referrer_host'))
           return [{ referrer_host: 'google.com', count: 2 }];
+        if (sql.includes('GROUP BY button')) return [{ button: 'Add to cart', count: 2 }];
+        if (sql.includes('GROUP BY device')) return [{ device: 'mobile', count: 4 }];
+        if (sql.includes('GROUP BY viewport_width')) return [{ width: 390, count: 4 }];
         if (sql.includes('GROUP BY day')) return [{ day: '2026-12-14', count: 7 }];
         return [];
       }
@@ -171,6 +175,9 @@ describe('router/analytics.ts handleSummary', () => {
       byPath: [{ path: '/store', count: 3 }],
       byCountry: [{ country: 'US', count: 7 }],
       byReferrer: [{ referrer_host: 'google.com', count: 2 }],
+      byButton: [{ button: 'Add to cart', count: 2 }],
+      byDevice: [{ device: 'mobile', count: 4 }],
+      byViewport: [{ width: 390, count: 4 }],
       byDay: [{ day: '2026-12-14', count: 7 }]
     });
     // no since filter: queries bind no timestamp

@@ -10,6 +10,8 @@ export const TrackEventSchema = z.object({
   path: z.string().trim().max(512).optional(),
   product_slug: z.string().trim().max(128).optional(),
   price: z.number().finite().nonnegative().optional(),
+  button: z.string().trim().min(1).max(160).optional(),
+  viewport_width: z.number().int().min(1).max(20000).optional(),
   referrer_host: z.string().trim().max(255).optional(),
   visitor_id: z
     .string()

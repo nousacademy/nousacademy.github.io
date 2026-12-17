@@ -5,6 +5,8 @@ export type AnalyticsProps = {
 	path?: string;
 	product_slug?: string;
 	price?: number;
+	button?: string;
+	viewport_width?: number;
 	referrer_host?: string;
 	visitor_id?: string;
 	session_id?: string;
@@ -128,11 +130,17 @@ function getSessionId(): string | undefined {
 	}
 }
 
+function getViewportWidth(): number | undefined {
+	const width = Math.round(window.innerWidth);
+	return Number.isFinite(width) && width > 0 ? width : undefined;
+}
+
 function withIds(event: AnalyticsEvent): AnalyticsEvent {
 	return {
 		...event,
 		visitor_id: getVisitorId(),
-		session_id: getSessionId()
+		session_id: getSessionId(),
+		viewport_width: event.viewport_width ?? getViewportWidth()
 	};
 }
 
@@ -160,6 +168,78 @@ export function escort(event: string, props: AnalyticsProps = {}) {
 export function escortBatch(events: AnalyticsEvent[]) {
 	if (!browser || isOptedOut() || events.length === 0) return;
 	send({ events: events.map(withIds) });
+}
+
+const BUTTON_SELECTOR = 'button, [role="button"], input[type="button"], input[type="submit"]';
+
+const MAX_BUTTON_LABEL = 160;
+
+function normalizeButtonLabel(value: string): string {
+	return value.replace(/\s+/g, ' ').trim().slice(0, MAX_BUTTON_LABEL);
+}
+
+function buttonLabel(button: Element): string | undefined {
+	const explicit = button.getAttribute('data-analytics-label');
+	if (explicit) {
+		const label = normalizeButtonLabel(explicit);
+		if (label) return label;
+	}
+
+	const aria = button.getAttribute('aria-label');
+	if (aria) {
+		const label = normalizeButtonLabel(aria);
+		if (label) return label;
+	}
+
+	const labelledBy = button.getAttribute('aria-labelledby');
+	if (labelledBy) {
+		const text = labelledBy
+			.split(/\s+/)
+			.map((id) => document.getElementById(id)?.textContent ?? '')
+			.join(' ');
+		const label = normalizeButtonLabel(text);
+		if (label) return label;
+	}
+
+	if (button instanceof HTMLInputElement) {
+		const label = normalizeButtonLabel(button.value);
+		if (label) return label;
+	}
+
+	const text = normalizeButtonLabel(button.textContent ?? '');
+	if (text) return text;
+
+	const title = button.getAttribute('title');
+	if (title) {
+		const label = normalizeButtonLabel(title);
+		if (label) return label;
+	}
+
+	const id = button.id ? `#${button.id}` : button.tagName.toLowerCase();
+	return normalizeButtonLabel(id) || undefined;
+}
+
+/** Track clicks on buttons across the public site with a stable label. */
+export function initButtonClickTracking() {
+	if (!browser) return;
+
+	document.addEventListener(
+		'click',
+		(event) => {
+			const target = event.target instanceof Element ? event.target : null;
+			const button = target?.closest(BUTTON_SELECTOR);
+			if (!button) return;
+
+			const path = window.location.pathname;
+			if (path === '/admin' || path.startsWith('/admin/')) return;
+
+			const label = buttonLabel(button);
+			if (!label) return;
+
+			escort('button_click', { path, button: label });
+		},
+		true
+	);
 }
 
 /**

@@ -91,12 +91,22 @@
 	$: productViews = summary?.byEvent.find((item) => item.event === 'product_view')?.count ?? 0;
 	$: addToCarts = summary?.byEvent.find((item) => item.event === 'add_to_cart')?.count ?? 0;
 	$: abandonedCarts = summary?.byEvent.find((item) => item.event === 'cart_abandoned')?.count ?? 0;
+	$: buttonClicks = summary?.byEvent.find((item) => item.event === 'button_click')?.count ?? 0;
 	$: maxEvent = Math.max(1, ...(summary?.byEvent.map((item) => item.count) ?? [1]));
 	$: maxProduct = Math.max(1, ...(summary?.byProduct.map((item) => item.count) ?? [1]));
 	$: maxPath = Math.max(1, ...(summary?.byPath.map((item) => item.count) ?? [1]));
 	$: maxCountry = Math.max(1, ...(summary?.byCountry.map((item) => item.count) ?? [1]));
 	$: maxReferrer = Math.max(1, ...(summary?.byReferrer?.map((item) => item.count) ?? [1]));
+	$: maxButton = Math.max(1, ...(summary?.byButton?.map((item) => item.count) ?? [1]));
+	$: maxDevice = Math.max(1, ...(summary?.byDevice?.map((item) => item.count) ?? [1]));
+	$: maxViewport = Math.max(1, ...(summary?.byViewport?.map((item) => item.count) ?? [1]));
 	$: maxDay = Math.max(1, ...(summary?.byDay.map((item) => item.count) ?? [1]));
+
+	function formatDevice(device: string): string {
+		if (device === 'mobile') return 'Mobile (<768px)';
+		if (device === 'desktop') return 'Desktop (≥768px)';
+		return 'Unknown';
+	}
 
 	onMount(() => {
 		if (!getAdminToken()) {
@@ -901,6 +911,63 @@
 						</div>
 					</div>
 
+					<div class="grid-two">
+						<div class="card chart-card">
+							<h3>Button clicks <span class="muted small">{buttonClicks}</span></h3>
+							{#if summary.byButton?.length}
+								{#each summary.byButton as item (item.button)}
+									<div class="row">
+										<span class="row-label" title={item.button}>{item.button}</span>
+										<div class="row-bar">
+											<div
+												style={`width:${Math.max(2, Math.round((item.count / maxButton) * 100))}%`}
+											></div>
+										</div>
+										<span class="row-count">{item.count}</span>
+									</div>
+								{/each}
+							{:else}
+								<p class="muted">No button clicks yet.</p>
+							{/if}
+						</div>
+
+						<div class="card chart-card">
+							<h3>Device &amp; viewport</h3>
+							<h4 class="chart-subhead">Device</h4>
+							{#if summary.byDevice?.length}
+								{#each summary.byDevice as item (item.device)}
+									<div class="row">
+										<span class="row-label">{formatDevice(item.device)}</span>
+										<div class="row-bar">
+											<div
+												style={`width:${Math.max(2, Math.round((item.count / maxDevice) * 100))}%`}
+											></div>
+										</div>
+										<span class="row-count">{item.count}</span>
+									</div>
+								{/each}
+							{:else}
+								<p class="muted">No device data yet.</p>
+							{/if}
+							<h4 class="chart-subhead chart-subhead--spaced">Top widths</h4>
+							{#if summary.byViewport?.length}
+								{#each summary.byViewport.slice(0, 10) as item (item.width)}
+									<div class="row">
+										<span class="row-label">{item.width}px</span>
+										<div class="row-bar">
+											<div
+												style={`width:${Math.max(2, Math.round((item.count / maxViewport) * 100))}%`}
+											></div>
+										</div>
+										<span class="row-count">{item.count}</span>
+									</div>
+								{/each}
+							{:else}
+								<p class="muted">No viewport widths yet.</p>
+							{/if}
+						</div>
+					</div>
+
 					<div class="card chart-card">
 						<h3>Referrers</h3>
 						{#if summary.byReferrer?.length}
@@ -1020,8 +1087,10 @@
 										<tr>
 											<th>Time</th>
 											<th>Event</th>
+											<th>Button</th>
 											<th>Path</th>
 											<th>Product</th>
+											<th>Width</th>
 											<th>Referrer</th>
 											<th>Country</th>
 											<th>Visitor</th>
@@ -1032,8 +1101,10 @@
 											<tr>
 												<td>{formatTs(event.ts)}</td>
 												<td>{event.event}</td>
+												<td>{event.button ?? '—'}</td>
 												<td>{event.path ?? '—'}</td>
 												<td>{event.product_slug ?? '—'}</td>
+												<td>{event.viewport_width ? `${event.viewport_width}px` : '—'}</td>
 												<td>{event.referrer_host ?? '—'}</td>
 												<td>{event.country ?? '—'}</td>
 												<td>
@@ -1637,6 +1708,17 @@
 		text-align: right;
 		color: #3d3832;
 		font-variant-numeric: tabular-nums;
+	}
+
+	.chart-subhead {
+		margin: 0 0 6px;
+		color: #8a8178;
+		font-size: 0.75rem;
+		font-weight: 500;
+	}
+
+	.chart-subhead--spaced {
+		margin-top: 14px;
 	}
 
 	.visitor-link {

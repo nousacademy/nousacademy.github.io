@@ -18,10 +18,12 @@ type EventRow = {
   country: string | null;
   visitor_id: string | null;
   session_id: string | null;
+  button: string | null;
+  viewport_width: number | null;
 };
 
 const INSERT_SQL =
-  'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)';
+  'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
 const EVENT_NAME_RE = /^[a-z0-9_.-]+$/;
 const ID_RE = /^[A-Za-z0-9_-]+$/;
@@ -118,7 +120,9 @@ export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<
       event.referrer_host ?? null,
       country,
       event.visitor_id ?? null,
-      event.session_id ?? null
+      event.session_id ?? null,
+      event.button ?? null,
+      event.viewport_width ?? null
     )
   );
 
@@ -199,7 +203,7 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
 
   const rows = await db
     .prepare(
-      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id FROM events${where} ORDER BY id DESC LIMIT ? OFFSET ?`
+      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width FROM events${where} ORDER BY id DESC LIMIT ? OFFSET ?`
     )
     .bind(...filterParams, limitOrErr, offsetOrErr)
     .all<EventRow>();
@@ -281,6 +285,33 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     .bind(...baseParams)
     .all<{ referrer_host: string; count: number }>();
 
+  const buttonWhere = since
+    ? " WHERE ts >= ? AND event = 'button_click' AND button IS NOT NULL"
+    : " WHERE event = 'button_click' AND button IS NOT NULL";
+  const byButton = await db
+    .prepare(
+      `SELECT button, COUNT(*) AS count FROM events${buttonWhere} GROUP BY button ORDER BY count DESC, button ASC LIMIT 50`
+    )
+    .bind(...baseParams)
+    .all<{ button: string; count: number }>();
+
+  const byDevice = await db
+    .prepare(
+      `SELECT CASE WHEN viewport_width IS NULL THEN 'unknown' WHEN viewport_width < 768 THEN 'mobile' ELSE 'desktop' END AS device, COUNT(*) AS count FROM events${baseWhere} GROUP BY device ORDER BY count DESC, device ASC`
+    )
+    .bind(...baseParams)
+    .all<{ device: string; count: number }>();
+
+  const viewportWhere = since
+    ? ' WHERE ts >= ? AND viewport_width IS NOT NULL'
+    : ' WHERE viewport_width IS NOT NULL';
+  const byViewport = await db
+    .prepare(
+      `SELECT viewport_width AS width, COUNT(*) AS count FROM events${viewportWhere} GROUP BY viewport_width ORDER BY count DESC, viewport_width ASC LIMIT 50`
+    )
+    .bind(...baseParams)
+    .all<{ width: number; count: number }>();
+
   const byDay = await db
     .prepare(
       `SELECT substr(ts, 1, 10) AS day, COUNT(*) AS count FROM events${baseWhere} GROUP BY day ORDER BY day ASC`
@@ -334,6 +365,9 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     byPath: byPath.results ?? [],
     byCountry: byCountry.results ?? [],
     byReferrer: byReferrer.results ?? [],
+    byButton: byButton.results ?? [],
+    byDevice: byDevice.results ?? [],
+    byViewport: byViewport.results ?? [],
     byDay: byDay.results ?? []
   });
 }

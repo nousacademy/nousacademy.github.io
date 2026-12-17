@@ -101,9 +101,9 @@ No web framework — `src/index.ts` dispatches manually.
 | GET | `/api/v1/bodymap?source=<id>[&region=front\|back]` | `BodymapCollection`. `source` required. For combined front/back sources the entities carry a `view` and `region` returns only that view; without `region` all entities are returned. Single-view datasets are unaffected. |
 | GET | `/api/v1/bodymap/entities/:id?source=<id>` | Single entity; `404` `not_found` if the id is unknown; `source` required |
 | POST | `/api/v1/contact` | Public contact form. Body `{ name, email, subject, message }` validated by `ContactSchema`. Forwards the message via Resend (`RESEND_API_KEY`) to `CONTACT_TO_EMAIL` (default `shuffling-skimpily30@bravealias.com`) from `CONTACT_FROM_EMAIL` (default `Nous Academy <onboarding@resend.dev>`), with `reply_to` set to the sender. Returns `202 { ok: true, id }`; `502 service_unavailable` if Resend fails, `503` if `RESEND_API_KEY` is unset. |
-| POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, referrer_host?, visitor_id?, session_id? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
-| GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `visitor_id`, `visitor_prefix`, `session_id`, `since` (ISO 8601), `limit` (1–500, default 100), `offset` (default 0). Rows include `visitor_id` and `session_id`. Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
-| GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, uniqueVisitors, sessions, newVsReturning: { new, returning }, byEvent, byProduct, byPath, byCountry, byReferrer, byDay }`; optional `days` (1–365) limits the window (new = first event in window; returning = first event before it). `byPath` and `byReferrer` cap at top 50; `byDay` ascending. `503 service_unavailable` without a binding. |
+| POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, button?, viewport_width?, referrer_host?, visitor_id?, session_id? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
+| GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `visitor_id`, `visitor_prefix`, `session_id`, `since` (ISO 8601), `limit` (1–500, default 100), `offset` (default 0). Rows include `visitor_id`, `session_id`, `button`, and `viewport_width`. Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
+| GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, uniqueVisitors, sessions, newVsReturning: { new, returning }, byEvent, byProduct, byPath, byCountry, byReferrer, byButton, byDevice, byViewport, byDay }`; optional `days` (1–365) limits the window (new = first event in window; returning = first event before it). `byPath`, `byReferrer`, `byButton`, and `byViewport` cap at top 50; `byDevice` groups `viewport_width` into mobile (<768px), desktop, and unknown; `byDay` ascending. `503 service_unavailable` without a binding. |
 | POST | `/api/v1/admin/login` | `{ email, password }` → `{ token, expiresAt }` (HMAC token, 12h). Email is matched case-insensitively against `ADMIN_EMAIL`; `401 unauthorized` on bad credentials; `503 service_unavailable` if `ADMIN_EMAIL` or `ADMIN_PASSWORD` secret is unset. |
 | GET/POST | `/api/v1/admin/products` | Bearer-protected. List all products / create one (`ProductCreateSchema`; `409 conflict` on duplicate slug). |
 | GET/PUT/DELETE | `/api/v1/admin/products/:slug` | Bearer-protected. Read, update (`ProductUpdateSchema`, slug immutable) or delete a product (also deletes its images). |
@@ -295,8 +295,8 @@ value.
   `npx wrangler d1 create bodymap-analytics-dev`; then apply
   `migrations/0001_create_events.sql` with
   `npx wrangler d1 migrations apply ANALYTICS_DB --remote [--env dev]`
-  (`--local` for local dev). Deploys do not run migrations; currently 0001–0010
-  exist (prod/dev D1 need 0008–0010 applied when deployed; older pending ones too
+  (`--local` for local dev). Deploys do not run migrations; currently 0001–0011
+  exist (prod/dev D1 need 0008–0011 applied when deployed; older pending ones too
   when skipping releases).
 - The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
   uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.
@@ -513,14 +513,18 @@ element never render a hotspot. `region` entities are clickable too (handling of
 failure, no-op during SSR), plus `escortOnExit(event, props)` which uses a text/plain
 `sendBeacon` payload for unload events. Events sent today: `pageview` from the layout's
 `afterNavigate`, `store_view` on `/store`, `product_view` (slug + numeric price) and
-`add_to_cart` (slug + numeric price) on `/store/[slug]`, and `cart_abandoned` (path +
+`add_to_cart` (slug + numeric price) on `/store/[slug]`, `cart_abandoned` (path +
 cart subtotal in `price`) from `lib/store/cartTracking.ts` on `pagehide` when a cart
-modified in that tab is left without a confirmed order. The initial pageview of a full
-page load also carries `referrer_host` when the visitor arrived from an external host
+modified in that tab is left without a confirmed order, and `button_click` (stable
+accessible label in `button`) from the delegated document click listener installed by
+`initButtonClickTracking()` (admin routes excluded). The initial pageview of a full page
+load also carries `referrer_host` when the visitor arrived from an external host
 (from `document.referrer`).
 
-Every event carries two pseudonymous IDs: `visitor_id` (random UUID in `localStorage`,
-rotated every 90 days) and `session_id` (random UUID in `sessionStorage`, per tab).
+Every event carries two pseudonymous IDs — `visitor_id` (random UUID in `localStorage`,
+rotated every 90 days) and `session_id` (random UUID in `sessionStorage`, per tab) —
+plus `viewport_width` (`window.innerWidth`, used to group mobile <768px vs desktop in
+the dashboard summary).
 No PII (email/name/IP) is stored; the Worker records only `request.cf.country`. A
 privacy note/consent consideration applies in the EU/UK since this is a client-side
 identifier.

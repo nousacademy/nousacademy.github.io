@@ -126,6 +126,9 @@ export type AnalyticsSummary = {
 	byPath: { path: string; count: number }[];
 	byCountry: { country: string | null; count: number }[];
 	byReferrer: { referrer_host: string; count: number }[];
+	byButton: { button: string; count: number }[];
+	byDevice: { device: string; count: number }[];
+	byViewport: { width: number; count: number }[];
 	byDay: { day: string; count: number }[];
 };
 
@@ -143,6 +146,8 @@ export type AnalyticsEventRow = {
 	path: string | null;
 	product_slug: string | null;
 	price: number | null;
+	button: string | null;
+	viewport_width: number | null;
 	referrer_host: string | null;
 	country: string | null;
 	visitor_id: string | null;

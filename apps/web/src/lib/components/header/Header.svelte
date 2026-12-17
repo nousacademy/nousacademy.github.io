@@ -42,11 +42,7 @@
 		<nav class="main-nav" aria-label="Primary">
 			<a class="nav-link" href="/front" aria-current={isFront ? 'page' : undefined}>Front</a>
 			<a class="nav-link" href="/back" aria-current={isBack ? 'page' : undefined}>Back</a>
-			<a
-				class="nav-link"
-				href="/magic-squares"
-				aria-current={isMagicSquares ? 'page' : undefined}
-			>
+			<a class="nav-link" href="/magic-squares" aria-current={isMagicSquares ? 'page' : undefined}>
 				Magic Squares
 			</a>
 			<a class="nav-link" href="/articles" aria-current={isArticles ? 'page' : undefined}>
@@ -61,6 +57,7 @@
 				<button
 					class="header-cart"
 					type="button"
+					data-analytics-label="Cart"
 					aria-label={`Cart, ${$cartCount} ${$cartCount === 1 ? 'item' : 'items'}`}
 					on:click={() => cartOpen.set(true)}
 				>
@@ -77,10 +74,13 @@
 					>
 						<circle cx="9.5" cy="20" r="1.4" fill="currentColor" stroke="none" />
 						<circle cx="17.5" cy="20" r="1.4" fill="currentColor" stroke="none" />
-						<path d="M2.5 3.5h2.2l2.5 11.4a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.2L21 7.5H6" />
+						<path
+							d="M2.5 3.5h2.2l2.5 11.4a1.5 1.5 0 0 0 1.5 1.2h8.7a1.5 1.5 0 0 0 1.5-1.2L21 7.5H6"
+						/>
 					</svg>
 					{#if $cartCount > 0}
-						<span class="cart-count" aria-hidden="true">{$cartCount > 99 ? '99+' : $cartCount}</span>
+						<span class="cart-count" aria-hidden="true">{$cartCount > 99 ? '99+' : $cartCount}</span
+						>
 					{/if}
 				</button>
 			{/if}

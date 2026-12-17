@@ -2,7 +2,12 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
-	import { applyAnalyticsUrlParam, escort, externalReferrerHost } from '$lib/analytics';
+	import {
+		applyAnalyticsUrlParam,
+		escort,
+		externalReferrerHost,
+		initButtonClickTracking
+	} from '$lib/analytics';
 
 	import '$lib/styles/bodymap.css';
 	import Header from '$lib/components/header/Header.svelte';
@@ -36,6 +41,7 @@
 	onMount(() => {
 		initCart();
 		initCartAbandonmentTracking();
+		initButtonClickTracking();
 	});
 
 	afterNavigate(({ from, to }) => {

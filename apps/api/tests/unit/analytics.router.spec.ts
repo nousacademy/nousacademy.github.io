@@ -88,6 +88,38 @@ describe('router/analytics.ts handleTrack', () => {
     expect(statements[0].values[8]).toBe('session-abc-123');
   });
 
+  it('stores button and viewport_width when provided', async () => {
+    const { db, statements } = mockDb();
+    const res = await handleTrack(
+      makeRequest({
+        event: 'button_click',
+        path: '/store/a',
+        button: 'Add to cart',
+        viewport_width: 390
+      }),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(202);
+    expect(statements[0].values[1]).toBe('button_click');
+    expect(statements[0].values[9]).toBe('Add to cart');
+    expect(statements[0].values[10]).toBe(390);
+  });
+
+  it('rejects malformed button and viewport_width values', async () => {
+    const { db, statements } = mockDb();
+    const badButton = await handleTrack(
+      makeRequest({ event: 'button_click', button: '   ' }),
+      { ANALYTICS_DB: db }
+    );
+    expect(badButton.status).toBe(400);
+    const badWidth = await handleTrack(
+      makeRequest({ event: 'button_click', viewport_width: 0 }),
+      { ANALYTICS_DB: db }
+    );
+    expect(badWidth.status).toBe(400);
+    expect(statements).toHaveLength(0);
+  });
+
   it('rejects malformed visitor_id / session_id', async () => {
     const { db, statements } = mockDb();
     const res = await handleTrack(
