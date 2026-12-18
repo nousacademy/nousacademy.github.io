@@ -1,6 +1,13 @@
 import { getAllArticlesWithMarkdown } from '$lib/articles';
 import { SOURCE_IDS, SOURCE_META } from '$lib/constants/sources';
-import { API_BASE_URL, AUTHOR_HANDLE, INSTAGRAM_URL, SITE_NAME, SITE_URL } from '$lib/seo';
+import {
+	API_BASE_URL,
+	AUTHOR_HANDLE,
+	INSTAGRAM_URL,
+	SITE_NAME,
+	SITE_UPDATED,
+	SITE_URL
+} from '$lib/seo';
 import type { RequestHandler } from './$types';
 
 export const prerender = true;
@@ -38,6 +45,7 @@ ${article.markdown}
 > An interactive atlas of symbolic anatomy — mapping the human body as microcosm through classical, philosophical, and esoteric traditions — plus a magic-squares generator, articles, and a small store.
 
 Canonical site: ${SITE_URL}
+Last updated: ${SITE_UPDATED}
 Author: ${SITE_NAME} (${AUTHOR_HANDLE}) — ${INSTAGRAM_URL}
 Contact: ${SITE_URL}/contact
 License / reuse: See ${SITE_URL}/terms

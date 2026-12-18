@@ -102,12 +102,21 @@
 </article>
 
 <style>
+	@font-face {
+		font-family: 'Noto Sans Egyptian Hieroglyphs';
+		src: url('/fonts/noto-sans-egyptian-hieroglyphs.ttf') format('truetype');
+		font-display: swap;
+		unicode-range: U+13000-1342F;
+		size-adjust: 135%;
+	}
+
 	.article {
 		max-width: 760px;
 		margin: 0 auto;
 		padding: 36px 20px 72px;
 		font-family:
 			'Roboto',
+			'Noto Sans Egyptian Hieroglyphs',
 			system-ui,
 			-apple-system,
 			BlinkMacSystemFont,

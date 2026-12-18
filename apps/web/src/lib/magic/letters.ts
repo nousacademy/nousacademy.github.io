@@ -317,6 +317,8 @@ export interface GreekLetterMeaning {
 	value: number;
 	/** Glyph origin / articulatory note, when one is recorded. */
 	glyphNote?: string;
+	/** Elemental correspondence shown as a modal label. */
+	element?: 'earth' | 'water' | 'air' | 'fire';
 	mimema: string;
 	formRelation: string;
 }
@@ -357,6 +359,7 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 	Ζ: {
 		name: 'Zeta',
 		value: 7,
+		element: 'air',
 		mimema:
 			'Grouped with Φ, Ψ, Σ in 427a for seething/boiling/agitation (zein / seiesthai), though lacking its own separate rule.',
 		formRelation:
@@ -365,6 +368,7 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 	Δ: {
 		name: 'Delta',
 		value: 4,
+		element: 'water',
 		mimema: 'Binding, holding fast, rest/stasis',
 		formRelation:
 			'Stability / Limit (Peras) — arresting endless flux so a thing has definite character (Cratylus 439e–440a leans toward stable being).'
@@ -385,6 +389,7 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 	Γ: {
 		name: 'Gamma',
 		value: 3,
+		element: 'air',
 		mimema: 'Internal check stopping a glide',
 		formRelation: 'Boundary / Restraint — imposing a stop/limit on an unbounded glide.'
 	},
@@ -398,6 +403,7 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 	Α: {
 		name: 'Alpha',
 		value: 1,
+		element: 'fire',
 		mimema: 'Largeness / greatness',
 		formRelation:
 			'Magnitude / Bigness — participating in the Form of the Large (to mega, cf. Phaedo 100b–102d) without being Largeness itself.'
@@ -405,6 +411,7 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 	Η: {
 		name: 'Eta',
 		value: 8,
+		element: 'water',
 		mimema: 'Length / elongation',
 		formRelation: 'Extension / Length — linear/extended measure in sensible things.'
 	},
@@ -418,6 +425,7 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 	Β: {
 		name: 'Beta',
 		value: 2,
+		element: 'earth',
 		mimema:
 			'Unassigned in 426c–427d; bilabial stop/plosive used in words like bainein ("to step/go") in broader etymological play rather than given an elementary-sound rule.',
 		formRelation:
@@ -426,6 +434,7 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 	Ε: {
 		name: 'Epsilon (Delphic E)',
 		value: 5,
+		element: 'fire',
 		mimema:
 			'Omitted as an elementary sound in Cratylus 426c–427d, but famously paired in sacred temple tradition with the Delphic E (De E apud Delphos), read as ei ("thou art") in address to Apollo.',
 		formRelation:
@@ -434,6 +443,7 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 	Θ: {
 		name: 'Theta',
 		value: 9,
+		element: 'fire',
 		mimema:
 			'Unassigned in 426c–427d; aspirated dental sometimes linked in later/etymological riffs to theion ("divine") or thein ("run"), though not in Socrates\'s elementary list.',
 		formRelation:
@@ -496,6 +506,7 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 	Ϝ: {
 		name: 'Digamma',
 		value: 6,
+		element: 'earth',
 		glyphNote:
 			'Ϝ / ϝ — from Phoenician 𐤅 Waw (archaic /w/); lip-rounded voiced glide (Cratylus 426c–427d articulatory method; unattested by name in Cratylus).',
 		mimema: 'Structural linking / spanning across elements rather than magnitude itself.',

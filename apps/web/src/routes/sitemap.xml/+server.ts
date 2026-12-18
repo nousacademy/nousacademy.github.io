@@ -1,5 +1,5 @@
 import { getAllArticles } from '$lib/articles';
-import { SITE_URL } from '$lib/seo';
+import { SITE_UPDATED, SITE_URL } from '$lib/seo';
 import type { RequestHandler } from './$types';
 
 export const prerender = true;
@@ -12,7 +12,7 @@ type SitemapEntry = {
 };
 
 const staticPages: SitemapEntry[] = [
-	{ path: '/', changefreq: 'monthly', priority: '1.0' },
+	{ path: '/', lastmod: SITE_UPDATED, changefreq: 'monthly', priority: '1.0' },
 	{ path: '/front', changefreq: 'monthly', priority: '0.9' },
 	{ path: '/back', changefreq: 'monthly', priority: '0.8' },
 	{ path: '/magic-squares', changefreq: 'monthly', priority: '0.8' },

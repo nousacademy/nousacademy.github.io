@@ -5,6 +5,8 @@ export const DEFAULT_OG_IMAGE = `${SITE_URL}/img/school-of-athens-hall.jpg`;
 export const API_BASE_URL = 'https://bodymap-api.alex-elkan5-6b9.workers.dev';
 export const INSTAGRAM_URL = 'https://www.instagram.com/nousacademy/';
 export const AUTHOR_HANDLE = '@nousacademy';
+/** Date of the last meaningful site/content update (YYYY-MM-DD). */
+export const SITE_UPDATED = '2026-12-17';
 
 export const DEFAULT_DESCRIPTION =
 	'Explore symbolic anatomy — an interactive atlas mapping the human body as microcosm through classical, philosophical, and esoteric traditions.';

@@ -94,7 +94,11 @@
 		selectedInfo = {
 			title: `${glyph} · ${meaning.name}`,
 			description: `Greek numeral for ${meaning.value}.`,
-			tags: [`letter:${glyph}`, `value:${meaning.value}`],
+			tags: [
+				`letter:${glyph}`,
+				`value:${meaning.value}`,
+				...(meaning.element ? [`element:${meaning.element}`] : [])
+			],
 			sections: [
 				...(meaning.glyphNote
 					? [{ label: 'Glyph / articulatory note', text: meaning.glyphNote }]
