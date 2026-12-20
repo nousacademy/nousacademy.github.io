@@ -1,5 +1,6 @@
 import { getAllArticles } from '$lib/articles';
 import { SITE_UPDATED, SITE_URL } from '$lib/seo';
+import { fetchProducts } from '$lib/store/api';
 import type { RequestHandler } from './$types';
 
 export const prerender = true;
@@ -35,14 +36,34 @@ function escapeXml(value: string): string {
 		.replace(/'/g, '&apos;');
 }
 
-export const GET: RequestHandler = () => {
+async function storeEntries(): Promise<SitemapEntry[]> {
+	try {
+		const products = await fetchProducts();
+		return products.map((product) => {
+			const updated = product.updatedAt?.slice(0, 10) ?? '';
+			const lastmod = /^\d{4}-\d{2}-\d{2}$/.test(updated) ? updated : undefined;
+			return {
+				path: `/store/${product.slug}`,
+				...(lastmod ? { lastmod } : {}),
+				changefreq: 'weekly',
+				priority: '0.7'
+			};
+		});
+	} catch (err) {
+		console.warn('sitemap: could not load store products', err);
+		return [];
+	}
+}
+
+export const GET: RequestHandler = async () => {
 	const articleEntries: SitemapEntry[] = getAllArticles().map((article) => ({
 		path: `/articles/${article.slug}`,
 		lastmod: article.updated ?? article.date,
 		changefreq: 'monthly',
 		priority: '0.7'
 	}));
-	const urls = [...staticPages, ...articleEntries]
+	const productEntries = await storeEntries();
+	const urls = [...staticPages, ...articleEntries, ...productEntries]
 		.filter((entry) => !entry.path.startsWith('/admin'))
 		.map((entry) => {
 			const lines = [`    <loc>${escapeXml(`${SITE_URL}${entry.path}`)}</loc>`];

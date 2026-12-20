@@ -20,6 +20,7 @@ import {
   setDefaultImage
 } from '../store/products';
 import { listOrders } from '../store/orders';
+import { triggerWebDeploy } from '../store/webDeploy';
 import type { WorkerEnv } from '../utils/cors';
 
 function serviceUnavailable(message = 'Admin is not configured'): Response {
@@ -108,6 +109,7 @@ export async function handleAdmin(
             409
           );
         }
+        await triggerWebDeploy(env, 'product created');
         return json(created, 201);
       }
     }
@@ -129,11 +131,13 @@ export async function handleAdmin(
         }
         const updated = await updateProduct(db, slug, parsed.data);
         if (!updated) return notFoundEntity(slug, 'product');
+        await triggerWebDeploy(env, 'product updated');
         return json(updated);
       }
       if (request.method === 'DELETE') {
         const ok = await deleteProduct(db, slug);
         if (!ok) return notFoundEntity(slug, 'product');
+        await triggerWebDeploy(env, 'product deleted');
         return json({ ok: true });
       }
     }
@@ -148,6 +152,7 @@ export async function handleAdmin(
       }
       await setDefaultImage(db, slug, imageId);
       const updated = await getProduct(db, slug);
+      await triggerWebDeploy(env, 'product default image changed');
       return json(updated);
     }
 
@@ -170,6 +175,7 @@ export async function handleAdmin(
         dataBase64: parsed.data.dataBase64
       });
       if (!image) return notFoundEntity(slug, 'product');
+      await triggerWebDeploy(env, 'product image uploaded');
       return json(image, 201);
     }
   }
@@ -178,6 +184,7 @@ export async function handleAdmin(
     const id = decodeURIComponent(seg[4]);
     const ok = await deleteImage(db, id);
     if (!ok) return notFoundEntity(id, 'image');
+    await triggerWebDeploy(env, 'product image deleted');
     return json({ ok: true });
   }
 

@@ -177,6 +177,15 @@ token is HMAC-SHA256 signed (`ADMIN_SESSION_SECRET` or `ADMIN_PASSWORD`) and exp
 (`npx wrangler secret put ADMIN_EMAIL`, `npx wrangler secret put ADMIN_PASSWORD`, and
 with `--env dev`); local dev reads `apps/api/.dev.vars` (gitignored).
 
+Automatic web deploys: product mutations in the admin API call `triggerWebDeploy`
+(`src/store/webDeploy.ts`), which dispatches `.github/workflows/deploy-web.yml` via
+GitHub's workflow_dispatch API. Set `GITHUB_DISPATCH_TOKEN` as a Worker secret (a
+fine-grained PAT with Actions write access to the repo; set it on the production worker)
+and optionally `GITHUB_DISPATCH_REPO` (default `nousacademy/nousacademy.github.io`),
+`GITHUB_DISPATCH_WORKFLOW` (default `deploy-web.yml`), and `GITHUB_DISPATCH_REF`
+(default `master`). The call is best-effort: admin saves succeed even if the token is
+unset or GitHub fails.
+
 ### Shipping rates
 
 Direct carrier API integrations live in `apps/api/src/shipping/` (no aggregator):
@@ -396,11 +405,14 @@ importing other `.svelte`-shipping packages.
   cards using `components/store/ProductGallery.svelte` (multi-image thumbnails).
   Products are managed in the admin dashboard. Prices use `priceCents` + `formatPrice`
   from `lib/store/api.ts`. The header shows no Knowledge-set select here.
-- `/store/[slug]` (`src/routes/store/[slug]/`) — product detail page rendered
-  client-side (`+page.ts` sets `prerender = false`, `ssr = false`) so products created
-  in the dashboard work without a rebuild. Fetches the product from the API and shows
-  gallery, price, details and `story` sections; on GitHub Pages direct loads are served
-  by the static `404.html` SPA fallback (HTTP 404 status, app boots and routes).
+- `/store/[slug]` (`src/routes/store/[slug]/`) — product detail page prerendered at build
+  from the store API (`+page.server.ts` `entries()` + server `load`, `prerender = true`).
+  Each product gets static HTML with title, meta tags, Open Graph image, and Product
+  JSON-LD; products are also listed in the generated sitemap. Shows gallery, price,
+  details and `story` sections. Admin product mutations (create/update/delete, image
+  upload/default/delete) dispatch the deploy-web workflow automatically
+  (`src/store/webDeploy.ts`) so static pages and the sitemap refresh; unknown slugs
+  hit the 404 page until a deploy completes.
 - `/store/checkout` (`src/routes/store/checkout/+page.svelte`) — single-page prerendered
   checkout with three stacked sections (Contact/address → Shipping → Payment). Reads the
   cart after mount and prefills the form from `sessionStorage` draft
@@ -452,7 +464,7 @@ importing other `.svelte`-shipping packages.
   knowledge-set links below the map, `/magic-squares` has an About section, the footer
   carries crawlable nav links, and `static/robots.txt` points to `/sitemap.xml`
   (generated at build by `src/routes/sitemap.xml/+server.ts`, including published
-  articles); `static/llms.txt` summarizes the site, datasets, and public API for LLM
+  articles and store products); `static/llms.txt` summarizes the site, datasets, and public API for LLM
   crawlers. Checkout and order-confirmation carry `noindex` like admin.
 - **Articles (Git-as-CMS):** Markdown files live in `src/content/articles/*.md`
   (`_template.md` documents frontmatter; files starting `_` or `draft: true` are

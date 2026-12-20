@@ -1,17 +1,21 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
 	import ProductGallery from '$lib/components/store/ProductGallery.svelte';
 	import { escort } from '$lib/analytics';
-	import { fetchProduct, formatPrice, resolveImageUrl } from '$lib/store/api';
+	import { formatPrice, resolveImageUrl } from '$lib/store/api';
 	import { addToCart } from '$lib/store/cart';
 	import { cartOpen } from '$lib/stores/ui';
 	import Seo from '$lib/components/Seo.svelte';
-	import { SITE_URL, absoluteAssetUrl } from '$lib/seo';
+	import { DEFAULT_OG_IMAGE, SITE_URL, absoluteAssetUrl } from '$lib/seo';
 	import type { Product } from '$lib/store/types';
+	import type { PageData } from './$types';
 
-	let product: Product | null = null;
-	let loading = true;
-	let notFound = false;
+	export let data: PageData;
+
+	let product: Product | null = data.product;
+	let loading = false;
+	let notFound = data.product === null;
 	let lastTracked = '';
 	let added = false;
 	let addedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -43,7 +47,7 @@
 		return 100;
 	}
 
-	$: slug = $page.params.slug ?? '';
+	$: slug = $page.params.slug ?? product?.slug ?? '';
 	$: productPath = `/store/${slug}`;
 	$: productImage = product?.images[0]
 		? resolveImageUrl(product.images[0].url).startsWith('http')
@@ -56,6 +60,7 @@
 			: {
 					'@context': 'https://schema.org',
 					'@type': 'Product',
+					url: `${SITE_URL}${productPath}`,
 					name: product.name,
 					description: product.lead || `${product.name} from the Nous Academy Store.`,
 					sku: product.slug,
@@ -145,43 +150,39 @@
 		addedTimer = setTimeout(() => (added = false), 6000);
 	}
 
-	async function loadProduct(slugValue: string) {
-		loading = true;
-		notFound = false;
-		product = null;
-		try {
-			const found = await fetchProduct(slugValue);
-			if (!found) {
-				notFound = true;
-				return;
-			}
-			product = found;
-			// Require an explicit size choice so no wrong-size order is preselected.
-			selectedVariantId = null;
-			quantity = 1;
-			if (lastTracked !== slugValue) {
-				lastTracked = slugValue;
-				escort('product_view', {
-					path: `/store/${slugValue}`,
-					product_slug: slugValue,
-					price: (found.salePriceCents ?? found.priceCents) / 100
-				});
-			}
-		} catch {
-			notFound = true;
-		} finally {
-			loading = false;
-		}
+	function trackProductView(item: Product, slugValue: string) {
+		if (lastTracked === slugValue) return;
+		lastTracked = slugValue;
+		escort('product_view', {
+			path: `/store/${slugValue}`,
+			product_slug: slugValue,
+			price: (item.salePriceCents ?? item.priceCents) / 100
+		});
 	}
 
-	$: if (slug) loadProduct(slug);
+	function syncProduct(next: Product | null) {
+		product = next;
+		notFound = next === null;
+		loading = false;
+		selectedVariantId = null;
+		quantity = 1;
+		if (next) trackProductView(next, next.slug);
+	}
+
+	$: if ((data.product ?? null) !== product) {
+		syncProduct(data.product ?? null);
+	}
+
+	onMount(() => {
+		if (product) trackProductView(product, product.slug);
+	});
 </script>
 
 <Seo
 	title={product ? `${product.name} — Nous Academy Store` : 'Store — Nous Academy'}
 	description={product?.lead || 'Shop apparel and objects from the Nous Academy Store.'}
 	path={productPath}
-	image={productImage}
+	image={productImage ?? DEFAULT_OG_IMAGE}
 	imageAlt={product?.name || 'Nous Academy Store'}
 	type="product"
 	jsonLd={productLd}

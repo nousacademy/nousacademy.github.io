@@ -63,6 +63,11 @@ export type WorkerEnv = {
 	STRIPE_API_VERSION?: string;
 	// Public site origin used for Stripe return URLs (defaults by ENVIRONMENT).
 	WEB_BASE_URL?: string;
+	// GitHub Actions workflow dispatch used to rebuild static product pages.
+	GITHUB_DISPATCH_TOKEN?: string;
+	GITHUB_DISPATCH_REPO?: string;
+	GITHUB_DISPATCH_WORKFLOW?: string;
+	GITHUB_DISPATCH_REF?: string;
 };
 
 function allowedOrigins(environment?: string): Set<string> {
