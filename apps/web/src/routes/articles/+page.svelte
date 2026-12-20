@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Seo from '$lib/components/Seo.svelte';
+	import NewsletterSignup from '$lib/components/NewsletterSignup.svelte';
 	import { AUTHOR_HANDLE, INSTAGRAM_URL, SITE_URL } from '$lib/seo';
 	import { humanizeTag } from '$lib/tags';
 	import type { PageData } from './$types';
@@ -80,6 +81,10 @@
 		</p>
 	</header>
 
+	<div class="articles-newsletter">
+		<NewsletterSignup source="articles" heading="Get new essays by email" />
+	</div>
+
 	{#if articles.length}
 		<div class="search">
 			<div class="search-field">
@@ -123,7 +128,9 @@
 			{#if selectedTag}
 				<p class="search-meta" role="status">
 					{filteredArticles.length}
-					{filteredArticles.length === 1 ? 'article' : 'articles'} tagged “{humanizeTag(selectedTag)}”
+					{filteredArticles.length === 1 ? 'article' : 'articles'} tagged “{humanizeTag(
+						selectedTag
+					)}”
 				</p>
 			{:else if titleTerms.length}
 				<p class="search-meta" role="status">
@@ -146,7 +153,8 @@
 						<div class="card-body">
 							<p class="meta">
 								{formatDate(article.date)} · {article.readingMinutes} min read · By
-								<a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">{AUTHOR_HANDLE}</a>
+								<a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">{AUTHOR_HANDLE}</a
+								>
 							</p>
 							<h2><a href={`/articles/${article.slug}`}>{article.title}</a></h2>
 							<p class="desc">{article.description}</p>
@@ -197,6 +205,10 @@
 
 	.articles-head {
 		margin-bottom: 28px;
+	}
+
+	.articles-newsletter {
+		margin-bottom: 24px;
 	}
 
 	.eyebrow {

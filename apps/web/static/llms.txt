@@ -4,7 +4,7 @@
 
 Last updated: 2026-12-17
 
-Nous Academy is a free interactive atlas that overlays symbolic correspondences on front and back views of the human body. Each knowledge set is a structured dataset of body entities with descriptions, tags, and regional groupings. The site also includes a dynamic magic-squares generator with planetary correspondences and Greek and Phoenician numerals, plus a small store.
+Nous Academy is a free interactive atlas that overlays symbolic correspondences on front and back views of the human body. Each knowledge set is a structured dataset of body entities with descriptions, tags, and regional groupings. The site also includes a dynamic magic-squares generator with planetary correspondences and Greek and Proto-Canaanite numerals, plus a small store.
 
 ## Main pages
 
@@ -12,7 +12,7 @@ Nous Academy is a free interactive atlas that overlays symbolic correspondences 
 - [About](https://nousacademy.github.io/about): about Nous Academy, its author @nousacademy on Instagram, and the project.
 - [Front of the Body](https://nousacademy.github.io/front): interactive front-view symbolic anatomy map; select a knowledge set and click marked body nodes.
 - [Back of the Body](https://nousacademy.github.io/back): back-view symbolic anatomy map with back-region knowledge sets.
-- [Magic Squares](https://nousacademy.github.io/magic-squares): generate normal magic squares from 3×3 to 10×10 with planetary colors, Arabic / Greek Ionian / Phoenician numerals, Cratylus letter meanings, and magic-constant readings.
+- [Magic Squares](https://nousacademy.github.io/magic-squares): generate normal magic squares from 3×3 to 10×10 with planetary colors, Arabic / Greek Ionian / Proto-Canaanite numerals, Cratylus letter meanings, and magic-constant readings.
 - [Articles](https://nousacademy.github.io/articles): essays and notes explaining symbolic anatomy, the graphs, and the traditions behind them.
 - [Store](https://nousacademy.github.io/store): apparel and objects from Nous Academy.
 - [Contact](https://nousacademy.github.io/contact): contact form for the atlas, orders, and collaborations.

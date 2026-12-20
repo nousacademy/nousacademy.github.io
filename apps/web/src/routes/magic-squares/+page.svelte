@@ -19,11 +19,11 @@
 	import {
 		DEFAULT_LETTER_SYSTEM,
 		GREEK_LETTER_MEANINGS,
-		PHOENICIAN_LETTER_MEANINGS,
+		PROTO_CANAANITE_LETTER_MEANINGS,
 		numeralForNumber,
 		type GreekLetterMeaning,
 		type LetterSystemId,
-		type PhoenicianLetterMeaning
+		type ProtoCanaaniteLetterMeaning
 	} from '$lib/magic/letters';
 	import LetterSelect from '$lib/components/header/LetterSelect.svelte';
 	import {
@@ -39,7 +39,7 @@
 	import './magic-squares.css';
 
 	const description =
-		'Generate normal magic squares from 3×3 to 10×10 with planetary correspondences, Arabic, Greek Ionian and Phoenician numerals, Cratylus letter meanings, magic-constant readings, and insights from Plato and Aristotle.';
+		'Generate normal magic squares from 3×3 to 10×10 with planetary correspondences, Arabic, Greek Ionian and Proto-Canaanite numerals, Cratylus letter meanings, magic-constant readings, and insights from Plato and Aristotle.';
 	const jsonLd = {
 		'@context': 'https://schema.org',
 		'@type': 'WebApplication',
@@ -241,10 +241,10 @@
 		};
 	}
 
-	function openPhoenician(glyph: string, meaning: PhoenicianLetterMeaning) {
+	function openProtoCanaanite(glyph: string, meaning: ProtoCanaaniteLetterMeaning) {
 		selectedInfo = {
 			title: `${glyph} · ${meaning.name}`,
-			description: `Phoenician numeral for ${meaning.value}.`,
+			description: `Proto-Canaanite numeral for ${meaning.value}.`,
 			tags: [`letter:${glyph}`, `value:${meaning.value}`, `group:${meaning.group.toLowerCase()}`],
 			sections: [
 				{ label: 'Acrophonic sign', text: meaning.acrophonic },
@@ -264,7 +264,7 @@
 </script>
 
 <Seo
-	title="Magic Squares — Planetary, Greek & Phoenician Readings | Nous Academy"
+	title="Magic Squares — Planetary, Greek & Proto-Canaanite Readings | Nous Academy"
 	{description}
 	path="/magic-squares"
 	image="/img/school-of-athens-hall.jpg"
@@ -333,7 +333,7 @@
 			<strong>What is a magic square?</strong> A magic square is a grid in which the numbers 1 through
 			n² are placed so that every row, column, and main diagonal adds up to the same total — the magic
 			constant. This tool builds normal magic squares from 3×3 to 10×10; choose a grid size and numeral
-			system above, then in Greek or Phoenician click any letter, the order label, or the magic constant
+			system above, then in Greek or Proto-Canaanite click any letter, the order label, or the magic constant
 			to open its meaning and reading.
 		</p>
 	</section>
@@ -354,8 +354,8 @@
 						<span class="ms-glyph">
 							{#each Array.from(glyph) as char}
 								{@const greek = system === 'greek' ? GREEK_LETTER_MEANINGS[char] : undefined}
-								{@const phoenician =
-									system === 'phoenician' ? PHOENICIAN_LETTER_MEANINGS[char] : undefined}
+								{@const protoCanaanite =
+									system === 'proto-sianitic' ? PROTO_CANAANITE_LETTER_MEANINGS[char] : undefined}
 								{#if greek}
 									<button
 										type="button"
@@ -366,13 +366,13 @@
 									>
 										{char}
 									</button>
-								{:else if phoenician}
+								{:else if protoCanaanite}
 									<button
 										type="button"
 										class="ms-letter"
-										aria-label={`${char} (${phoenician.name}) — open meaning`}
-										title={`${char} · ${phoenician.name}`}
-										on:click={() => openPhoenician(char, phoenician)}
+										aria-label={`${char} (${protoCanaanite.name}) — open meaning`}
+										title={`${char} · ${protoCanaanite.name}`}
+										on:click={() => openProtoCanaanite(char, protoCanaanite)}
 									>
 										{char}
 									</button>
@@ -397,8 +397,8 @@
 			number, planet, and temperament.
 		</p>
 		<p>
-			Values can be read in Arabic numerals, Greek Ionian (Milesian) numerals, or Phoenician
-			letters. The Greek and Phoenician notes draw on Cratylus-style letter meanings, while the
+			Values can be read in Arabic numerals, Greek Ionian (Milesian) numerals, or Proto-Canaanite
+			letters. The Greek and Proto-Canaanite notes draw on Cratylus-style letter meanings, while the
 			order and magic-constant readings connect the arithmetic to Platonic and Aristotelian
 			discussions of proportion, number, and the good.
 		</p>

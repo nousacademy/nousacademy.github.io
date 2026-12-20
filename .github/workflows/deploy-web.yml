@@ -39,6 +39,8 @@ jobs:
         env:
           # Baked into the bundle at build time; must allow the Pages origin.
           PUBLIC_API_BASE: https://bodymap-api.alex-elkan5-6b9.workers.dev
+          # Buttondown account username used by newsletter embed forms.
+          PUBLIC_BUTTONDOWN_USERNAME: nousacademy
         run: npm run build
 
       - uses: actions/configure-pages@v5

@@ -1,17 +1,17 @@
-export type LetterSystemId = 'arabic' | 'phoenician' | 'greek';
+export type LetterSystemId = 'arabic' | 'proto-sianitic' | 'greek';
 
 export const LETTER_SYSTEMS: { id: LetterSystemId; label: string }[] = [
 	{ id: 'arabic', label: 'Arabic numerals' },
-	{ id: 'phoenician', label: 'Phoenician (Proto-Canaanite)' },
+	{ id: 'proto-sianitic', label: 'Proto-Canaanite' },
 	{ id: 'greek', label: 'Greek (Ionian)' }
 ];
 
 export const DEFAULT_LETTER_SYSTEM: LetterSystemId = 'arabic';
 
-// Unicode has no Proto-Canaanite block, so the letters are the Phoenician
-// characters (U+10900–U+10915) that descend from it, carrying the same
+// Unicode has no Proto-Canaanite block, so the letters use the codepoints
+// (U+10900–U+10915) conventionally used for the script, carrying the same
 // gematria values: 1–9, the tens 10–90 and the hundreds 100–400.
-const PHOENICIAN: Record<number, string> = {
+const PROTO_CANAANITE: Record<number, string> = {
 	1: '𐤀',
 	2: '𐤁',
 	3: '𐤂',
@@ -37,12 +37,12 @@ const PHOENICIAN: Record<number, string> = {
 };
 
 /**
- * Proto-Canaanite letter lore for the Phoenician glyphs. Each entry keeps the
+ * Proto-Canaanite letter lore for the glyphs. Each entry keeps the
  * acrophonic sign, the Mother/Double/Simple group and elemental correlate, and
  * splits the Cratylus-style correlate into `mimema` (sound/quality) and
  * `formRelation` (ontological pole).
  */
-export interface PhoenicianLetterMeaning {
+export interface ProtoCanaaniteLetterMeaning {
 	name: string;
 	value: number;
 	acrophonic: string;
@@ -52,7 +52,7 @@ export interface PhoenicianLetterMeaning {
 	formRelation: string;
 }
 
-export const PHOENICIAN_LETTER_MEANINGS: Record<string, PhoenicianLetterMeaning> = {
+export const PROTO_CANAANITE_LETTER_MEANINGS: Record<string, ProtoCanaaniteLetterMeaning> = {
 	'𐤀': {
 		name: 'Aleph',
 		value: 1,
@@ -508,7 +508,7 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 		value: 6,
 		element: 'earth',
 		glyphNote:
-			'Ϝ / ϝ — from Phoenician 𐤅 Waw (archaic /w/); lip-rounded voiced glide (Cratylus 426c–427d articulatory method; unattested by name in Cratylus).',
+			'Ϝ / ϝ — from Proto-Canaanite 𐤅 Waw (archaic /w/); lip-rounded voiced glide (Cratylus 426c–427d articulatory method; unattested by name in Cratylus).',
 		mimema: 'Structural linking / spanning across elements rather than magnitude itself.',
 		formRelation:
 			'Relational/connective instance participating in to mega (Phaedo 100b–102d) without being Largeness itself.'
@@ -516,7 +516,7 @@ export const GREEK_LETTER_MEANINGS: Record<string, GreekLetterMeaning> = {
 };
 
 const MAPS: Record<Exclude<LetterSystemId, 'arabic'>, Record<number, string>> = {
-	phoenician: PHOENICIAN,
+	'proto-sianitic': PROTO_CANAANITE,
 	greek: GREEK_IONIAN
 };
 
@@ -530,7 +530,7 @@ export function letterForNumber(n: number, system: LetterSystemId): string | nul
  * Numeral written as letters for any number, or as plain decimal digits for
  * 'arabic'. Single letters are used where the system has a value for it;
  * otherwise the number is composed from the largest available values (e.g.
- * 81 → 𐤐𐤀 in Phoenician, ΠΑ in Greek).
+ * 81 → 𐤐𐤀 in Proto-Canaanite, ΠΑ in Greek).
  */
 export function numeralForNumber(n: number, system: LetterSystemId): string | null {
 	if (!Number.isInteger(n) || n < 1) return null;

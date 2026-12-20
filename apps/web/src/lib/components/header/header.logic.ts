@@ -39,6 +39,7 @@ export async function setGridInUrl(page: Page, size: MagicSquareSize) {
 
 export function getSelectedLetterSystem(url: URL): LetterSystemId {
 	const raw = url.searchParams.get('letters');
+	if (raw === 'phoenician') return 'proto-sianitic';
 	return LETTER_SYSTEMS.some((s) => s.id === raw) ? (raw as LetterSystemId) : DEFAULT_LETTER_SYSTEM;
 }
 

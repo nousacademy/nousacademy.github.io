@@ -140,6 +140,7 @@
 
 	:global(.modal-title) {
 		margin: 0 40px 0 0;
+		font-family: 'Proto-Sianitic Display', 'Proto-Sianitic', 'Times New Roman', serif;
 		font-size: 22px;
 		line-height: 1.25;
 	}
@@ -152,6 +153,7 @@
 	}
 
 	:global(.modal-tag) {
+		font-family: 'Proto-Sianitic Display', 'Proto-Sianitic', 'Times New Roman', serif;
 		font-size: 12px;
 		padding: 4px 10px;
 		border-radius: 999px;

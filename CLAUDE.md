@@ -373,9 +373,9 @@ importing other `.svelte`-shipping packages.
   vertically flipped so 3×3 is the classic Lo Shu 4 9 2 / 3 5 7 / 8 1 6 — doubly even
   complement, Strachey for 6 and 10). The grid size is chosen with a **bits-ui Select**
   (3×3…10×10). Each cell shows its numeral in the selected system — Arabic numerals by
-  default, or the Phoenician/Greek letter value (Phoenician stands in for
-  Proto-Canaanite, which Unicode does not encode; its font is self-hosted in
-  `static/fonts/`).
+  default, or the Proto-Canaanite or Greek letter value (Unicode has no Proto-Canaanite
+  block, so it uses the conventional codepoints with the self-hosted Proto-Sianitic
+  WOFF2 in `static/fonts/`).
   The grid renders as one square (no cell borders) tinted by planetary
   correspondence: 3 Saturn black, 4 Jupiter violet, 5 Mars crimson, 6 Sun gold,
   7 Venus green, 8 Mercury a quicksilver silver/gold gradient, 9 Moon silver,
@@ -384,11 +384,11 @@ importing other `.svelte`-shipping packages.
   ΠΑ); Greek uses the capital Ionian/Milesian 27-letter set. The subtitle repeats the
   selected system for the grid order and magic constant. On this route the header
   swaps its Knowledge-set select for the **Numerals** select (`LetterSelect.svelte`,
-  `?letters=arabic|phoenician|greek`, default `arabic`). Greek letters with
-  Cratylus data (`GREEK_LETTER_MEANINGS`) and Phoenician letters with data
-  (`PHOENICIAN_LETTER_MEANINGS`) are buttons in the grid; clicking one opens
+  `?letters=arabic|proto-sianitic|greek`, default `arabic`). Greek letters with
+  Cratylus data (`GREEK_LETTER_MEANINGS`) and Proto-Canaanite letters with data
+  (`PROTO_CANAANITE_LETTER_MEANINGS`) are buttons in the grid; clicking one opens
   `InfoModal` with the `mimema` (sound/quality) and `formRelation` (ontological pole)
-  sections kept separate. Phoenician modals also carry the acrophonic sign,
+  sections kept separate. Proto-Canaanite modals also carry the acrophonic sign,
   Mother/Double/Simple group and elemental correlate. Both maps live in
   `lib/magic/letters.ts`. In the Greek system the magic constant in the subtitle is a button; clicking it
   opens `InfoModal` with the sequence reading from `lib/magic/sequences.ts`
@@ -466,11 +466,24 @@ importing other `.svelte`-shipping packages.
   (generated at build by `src/routes/sitemap.xml/+server.ts`, including published
   articles and store products); `static/llms.txt` summarizes the site, datasets, and public API for LLM
   crawlers. Checkout and order-confirmation carry `noindex` like admin.
+- **Newsletter:** `lib/components/NewsletterSignup.svelte` rendered on the homepage,
+  end of articles, and the articles index. It is a native HTML POST form to Buttondown
+  (`lib/newsletter.ts`; hidden `embed=1`, `tag=newsletter`/`signup-<source>`, and UTM
+  fields; no backend). Privacy policy documents email handling and Buttondown.
+- **Article SEO skill:** Whenever adding/editing an article, follow
+  `.claude/skills/article-seo/SKILL.md` and run
+  `node .claude/skills/article-seo/check-article-seo.mjs apps/web/src/content/articles/<file>.md`.
+  The audit enforces required frontmatter, 110–160 char complete meta descriptions,
+  no duplicate H1, absolute image paths, 1200×630 `og_image` social previews, internal
+  links, related products, and the build/verify steps.
 - **Articles (Git-as-CMS):** Markdown files live in `src/content/articles/*.md`
   (`_template.md` documents frontmatter; files starting `_` or `draft: true` are
   skipped). Required frontmatter: `title`, `description`, `date` (`YYYY-MM-DD`);
   optional `updated`, `slug` (defaults to filename minus `YYYY-MM-DD-` prefix),
-  `tags` (inline array or comma string), `cover` (static path), `draft`. `lib/articles.ts`
+  `tags` (inline array or comma string), `cover` (static path), `og_image` (1200×630
+  social preview path; defaults to cover or the site OG image), `related_product`
+  (product slug; renders a related product CTA card at the article end, fetched at build),
+  `draft`. `lib/articles.ts`
   parses frontmatter, renders Markdown with `marked` at build time and computes reading
   time. `/articles` lists summaries; `/articles/[slug]` prerenders each via
   `entries()` and shows `BlogPosting` JSON-LD + `.prose` styling. Pushing to `master`
@@ -585,6 +598,10 @@ keyframes. Reduced-motion safe; the close button receives initial focus.
 - `PUBLIC_API_BASE` is imported from `$env/static/public` in `lib/api/bodymap.ts` and
   `header/header.logic.ts`. It is **inlined at build time** and is required — the app
   fails to start/build without it.
+- `PUBLIC_BUTTONDOWN_USERNAME` is imported from `$env/static/public` in `lib/newsletter.ts`;
+  it sets the Buttondown username used by the embed subscribe form
+  (`https://buttondown.com/api/emails/embed-subscribe/<username>`). Set it in
+  `apps/web/.env` and `.github/workflows/deploy-web.yml` (currently `nousacademy`).
 - `apps/web/.env` (gitignored) currently holds `PUBLIC_API_BASE=http://localhost:8787`.
   In production it must be the worker URL
   (e.g. `https://bodymap-api.alex-elkan5-6b9.workers.dev`).
@@ -657,7 +674,7 @@ Terminal 2 — web:
 cd apps/web
 npm ci
 # .env is gitignored; create it if missing:
-echo 'PUBLIC_API_BASE=http://localhost:8787' > .env
+printf 'PUBLIC_API_BASE=http://localhost:8787\nPUBLIC_BUTTONDOWN_USERNAME=nousacademy\n' > .env
 npm run dev                     # http://localhost:5173
 ```
 

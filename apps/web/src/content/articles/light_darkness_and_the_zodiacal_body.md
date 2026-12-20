@@ -1,6 +1,6 @@
 ---
 title: "Light, Darkness, and the Zodiacal Body: From Qumran Physiognomy (4Q186) to a Twelve-Sign Anatomical Map"
-description: "How the Qumran scroll 4Q186 measures human constitution in nine parts of light and darkness, and how its Taurus anchor extends into a twelve-sign zodiacal body map."
+description: "How the Qumran scroll 4Q186 measures human constitution in light and darkness and maps it onto a twelve-sign zodiacal body."
 date: 2026-12-15
 slug: light-darkness-and-the-zodiacal-body
 tags: [symbolic-anatomy, qumran, zodiac, comparative-religion]

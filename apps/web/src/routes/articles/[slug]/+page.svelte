@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Seo from '$lib/components/Seo.svelte';
+	import NewsletterSignup from '$lib/components/NewsletterSignup.svelte';
+	import RelatedProduct from '$lib/components/RelatedProduct.svelte';
 	import { humanizeTag } from '$lib/tags';
 	import {
 		AUTHOR_HANDLE,
@@ -13,7 +15,11 @@
 	export let data: PageData;
 
 	$: article = data.article;
-	$: articleImage = article.cover ? absoluteAssetUrl(article.cover) : DEFAULT_OG_IMAGE;
+	$: articleImage = article.ogImage
+		? absoluteAssetUrl(article.ogImage)
+		: article.cover
+			? absoluteAssetUrl(article.cover)
+			: DEFAULT_OG_IMAGE;
 	$: jsonLd = {
 		'@context': 'https://schema.org',
 		'@type': 'BlogPosting',
@@ -93,6 +99,14 @@
 
 	<div class="prose">
 		{@html article.html}
+	</div>
+
+	{#if data.relatedProduct}
+		<RelatedProduct product={data.relatedProduct} ctaLabel="Shop the shirt" />
+	{/if}
+
+	<div class="article-newsletter">
+		<NewsletterSignup source="article" heading="Get the next essay by email" />
 	</div>
 
 	<footer class="article-foot">
@@ -315,6 +329,10 @@
 	.article[data-slug='light-darkness-and-the-zodiacal-body'] .prose :global(td:nth-child(4)) {
 		min-width: 110px;
 		white-space: nowrap;
+	}
+
+	.article-newsletter {
+		margin-top: 40px;
 	}
 
 	.article-foot {

@@ -20,7 +20,7 @@
 <LegalPage
 	title="Privacy Policy"
 	lead="What Nous Academy collects when you read the atlas, use the store, or send a message — and the choices you have."
-	updated="December 17, 2026"
+	updated="December 20, 2026"
 >
 	<section>
 		<h2>Overview</h2>
@@ -73,6 +73,23 @@
 	</section>
 
 	<section>
+		<h2>Email newsletter</h2>
+		<p>
+			If you subscribe to the Nous Academy newsletter, your email address is collected and stored by
+			Buttondown, our newsletter provider. We use it only to send occasional essays, updates to the
+			atlas, and news about new work. You can unsubscribe at any time using the link included in
+			every email or by contacting us. We do not sell or share your email address for advertising.
+		</p>
+		<p>
+			Buttondown may process limited technical data such as your IP address and email engagement
+			information to deliver and measure the newsletter; see
+			<a href="https://buttondown.com/legal/privacy" target="_blank" rel="noopener noreferrer"
+				>Buttondown&apos;s privacy policy</a
+			>.
+		</p>
+	</section>
+
+	<section>
 		<h2>Local storage and cookies</h2>
 		<p>We do not use advertising or third-party tracking cookies. Browser storage is used for:</p>
 		<ul>
@@ -86,9 +103,10 @@
 	<section>
 		<h2>Service providers</h2>
 		<p>
-			The site is hosted on GitHub Pages. Payments are processed by Stripe, email delivery by
-			Resend, and shipping quotes are provided by the selected carriers. These providers process
-			data on our behalf to deliver their services.
+			The site is hosted on GitHub Pages. Payments are processed by Stripe, transactional email
+			delivery by Resend, newsletter delivery and subscriber management by Buttondown, and shipping
+			quotes are provided by the selected carriers. These providers process data on our behalf to
+			deliver their services.
 		</p>
 	</section>
 

@@ -8,6 +8,8 @@ export type ArticleMeta = {
 	updated: string | null;
 	tags: string[];
 	cover: string | null;
+	ogImage: string | null;
+	relatedProduct: string | null;
 };
 
 export type ArticleSummary = ArticleMeta & {
@@ -112,6 +114,8 @@ function loadArticles(): Article[] {
 		const date = asString(data.date);
 		const updated = asString(data.updated) || null;
 		const cover = asString(data.cover) || null;
+		const ogImage = asString(data.og_image) || null;
+		const relatedProduct = asString(data.related_product) || null;
 		const explicitSlug = asString(data.slug);
 		const fileSlug = fileName.replace(/\.md$/i, '').replace(/^\d{4}-\d{2}-\d{2}-/, '');
 		const slug = explicitSlug || fileSlug;
@@ -144,6 +148,8 @@ function loadArticles(): Article[] {
 			updated,
 			tags: asTags(data.tags),
 			cover,
+			ogImage,
+			relatedProduct,
 			readingMinutes: Math.max(1, Math.ceil(words / 200)),
 			html,
 			markdown: body.trim()

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Seo from '$lib/components/Seo.svelte';
+	import NewsletterSignup from '$lib/components/NewsletterSignup.svelte';
 	import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_UPDATED, SITE_URL } from '$lib/seo';
 
 	const updatedLabel = new Date(`${SITE_UPDATED}T00:00:00Z`).toLocaleDateString('en-US', {
@@ -54,8 +55,12 @@
 			Last updated <time datetime={SITE_UPDATED}>{updatedLabel}</time>
 		</p>
 	</div>
+</section>
 
-	<div class="sr-only">
+<section class="home-about" aria-labelledby="home-about-title">
+	<div class="home-about-inner">
+		<h2 id="home-about-title">About Nous Academy</h2>
+
 		<p>
 			Nous Academy is an interactive atlas of symbolic anatomy — a study of the human body as
 			microcosm. It brings together classical, philosophical, religious, and esoteric traditions
@@ -68,12 +73,13 @@
 
 		<h2>Front and back views of the symbolic body</h2>
 		<p>
-			The atlas is organized around two interactive views. The front of the body gathers the regions
-			most often associated with awareness, speech, breath, digestion, and the organs of the chest
-			and abdomen. The back of the body gathers the spine, skull, shoulders, and soles — the
-			posterior axis that many traditions treat as the seat of ascent, orientation, and hidden
-			structure. In both views, every clickable node belongs to the selected knowledge set. Clicking
-			a node opens a detailed note with the tradition’s terms, symbolic correspondences, and
+			The atlas is organized around two interactive views. The <a href="/front">front of the body</a
+			>
+			gathers the regions most often associated with awareness, speech, breath, digestion, and the
+			organs of the chest and abdomen. The <a href="/back">back of the body</a> gathers the spine, skull,
+			shoulders, and soles — the posterior axis that many traditions treat as the seat of ascent, orientation,
+			and hidden structure. In both views, every clickable node belongs to the selected knowledge set.
+			Clicking a node opens a detailed note with the tradition’s terms, symbolic correspondences, and
 			sources, so that the same anatomical point can be compared across cultures and schools.
 		</p>
 
@@ -111,25 +117,26 @@
 
 		<h2>Magic squares and ancient numerals</h2>
 		<p>
-			Beyond the atlas, Nous Academy includes a magic-squares generator that builds normal magic
-			squares for every order from three by three up to ten by ten. Each square is tinted by its
-			planetary correspondence and can display its numbers as Arabic numerals, Greek Milesian
-			letters, or Phoenician letters. In the Greek mode, letters and magic constants open readings
-			that connect the square’s arithmetic structure to articulation, ontology, and cosmology. The
-			page invites visitors to compare the number patterns of the Delphic square, the variables of
-			larger squares, and the symbolic meanings attached to letters and numbers in ancient
-			traditions.
+			Beyond the atlas, Nous Academy includes a <a href="/magic-squares">magic-squares generator</a> that
+			builds normal magic squares for every order from three by three up to ten by ten. Each square is
+			tinted by its planetary correspondence and can display its numbers as Arabic numerals, Greek Milesian
+			letters, or Proto-Canaanite letters. In the Greek mode, letters and magic constants open readings
+			that connect the square’s arithmetic structure to articulation, ontology, and cosmology. The page
+			invites visitors to compare the number patterns of the Delphic square, the variables of larger squares,
+			and the symbolic meanings attached to letters and numbers in ancient traditions.
 		</p>
 
 		<h2>Articles, store, and contact</h2>
 		<p>
-			The Articles section collects essays and research notes that explain the graphs, knowledge
-			sets, and comparative themes behind the atlas. The Store offers a small selection of Nous
-			Academy apparel with live shipping rates and secure checkout. A refund and return policy is
-			published in the footer, and visitors with questions about the atlas, an order, or a
-			collaboration can reach out through the contact page. Whether you arrive through a specific
-			tradition or want to compare many at once, the atlas offers a direct way to read the body as a
-			symbolic map of consciousness, cosmos, and culture.
+			The <a href="/articles">Articles section</a> collects essays and research notes that explain
+			the graphs, knowledge sets, and comparative themes behind the atlas. The
+			<a href="/store">Store</a>
+			offers a small selection of Nous Academy apparel with live shipping rates and secure checkout.
+			A refund and return policy is published in the footer, and visitors with questions about the
+			atlas, an order, or a collaboration can reach out through the
+			<a href="/contact">contact page</a>. Whether you arrive through a specific tradition or want
+			to compare many at once, the atlas offers a direct way to read the body as a symbolic map of
+			consciousness, cosmos, and culture.
 		</p>
 
 		<h2>How to explore and compare traditions</h2>
@@ -153,6 +160,10 @@
 		</p>
 	</div>
 </section>
+
+<div class="home-newsletter">
+	<NewsletterSignup source="homepage" />
+</div>
 
 <style>
 	.content {
@@ -260,15 +271,62 @@
 		}
 	}
 
-	.sr-only {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-		border: 0;
+	.home-newsletter {
+		max-width: 760px;
+		margin: 0 auto;
+		padding: 28px 20px 56px;
+	}
+
+	.home-about {
+		padding: 48px 20px 8px;
+	}
+
+	.home-about-inner {
+		max-width: 760px;
+		margin: 0 auto;
+		font-family:
+			'Roboto',
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
+		color: #2a211b;
+	}
+
+	.home-about-inner h2 {
+		margin: 34px 0 10px;
+		font-family:
+			'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+		font-size: 1.35rem;
+		font-weight: 600;
+		line-height: 1.25;
+		color: #221420;
+	}
+
+	.home-about-inner > h2:first-child {
+		margin-top: 0;
+	}
+
+	.home-about-inner h3 {
+		margin: 24px 0 8px;
+		font-family:
+			'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+		font-size: 1.05rem;
+		font-weight: 600;
+		color: #221420;
+	}
+
+	.home-about-inner p {
+		margin: 12px 0 0;
+		font-size: 0.95rem;
+		line-height: 1.75;
+		color: #3d3832;
+	}
+
+	.home-about-inner a {
+		color: #7a5c28;
+		text-decoration: underline;
+		text-underline-offset: 2px;
 	}
 </style>

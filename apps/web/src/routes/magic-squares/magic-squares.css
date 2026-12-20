@@ -1,7 +1,16 @@
 @font-face {
-	font-family: 'Noto Sans Phoenician';
-	src: url('/fonts/noto-sans-phoenician.ttf') format('truetype');
+	font-family: 'Proto-Sianitic';
+	src: url('/fonts/proto-sianitic.woff2') format('woff2');
 	font-display: swap;
+	unicode-range: U+10900-1091F;
+}
+
+@font-face {
+	font-family: 'Proto-Sianitic Display';
+	src: url('/fonts/proto-sianitic.woff2') format('woff2');
+	font-display: swap;
+	unicode-range: U+10900-1091F;
+	size-adjust: 145%;
 }
 
 .ms-page {
@@ -236,7 +245,7 @@
 }
 
 .ms-glyph {
-	font-family: 'Times New Roman', 'Noto Serif', 'Noto Sans Phoenician', serif;
+	font-family: 'Proto-Sianitic', 'Times New Roman', 'Noto Serif', serif;
 	/* 50px on the 3×3, shrinking with the cells on larger orders. */
 	font-size: calc(150px / var(--n));
 	font-weight: 700;
