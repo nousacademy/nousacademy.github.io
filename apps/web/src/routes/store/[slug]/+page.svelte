@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { marked } from 'marked';
 	import { page } from '$app/stores';
 	import ProductGallery from '$lib/components/store/ProductGallery.svelte';
 	import { escort } from '$lib/analytics';
@@ -21,6 +22,10 @@
 	let addedTimer: ReturnType<typeof setTimeout> | undefined;
 	let selectedVariantId: string | null = null;
 	let quantity = 1;
+
+	function renderStoryMarkdown(text: string): string {
+		return marked.parse(text, { async: false }) as string;
+	}
 
 	const SIZE_ORDER: Record<string, number> = {
 		XXS: 0,
@@ -338,7 +343,7 @@
 					<section class="story-section">
 						<h2>{section.heading}</h2>
 						{#each section.paragraphs as paragraph}
-							<p>{paragraph}</p>
+							<div class="story-paragraph">{@html renderStoryMarkdown(paragraph)}</div>
 						{/each}
 					</section>
 				{/each}
@@ -740,15 +745,64 @@
 		color: var(--plum);
 	}
 
-	.story-section p {
+	.story-paragraph + .story-paragraph {
+		margin-top: 10px;
+	}
+
+	.story-section :global(p) {
 		margin: 0;
 		font-size: 0.95rem;
 		line-height: 1.7;
 		color: var(--ink);
 	}
 
-	.story-section p + p {
+	.story-section :global(p + p) {
 		margin-top: 8px;
+	}
+
+	.story-section :global(ul),
+	.story-section :global(ol) {
+		margin: 0;
+		padding-left: 22px;
+		font-size: 0.95rem;
+		line-height: 1.7;
+		color: var(--ink);
+	}
+
+	.story-section :global(p + ul),
+	.story-section :global(p + ol),
+	.story-section :global(ul + p),
+	.story-section :global(ol + p) {
+		margin-top: 8px;
+	}
+
+	.story-section :global(li) {
+		margin-top: 4px;
+	}
+
+	.story-section :global(li:first-child) {
+		margin-top: 0;
+	}
+
+	.story-section :global(a) {
+		color: #7a5c28;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+
+	.story-section :global(hr) {
+		margin: 20px 0;
+		border: none;
+		border-top: 1px solid var(--line);
+	}
+
+	.story-section :global(h3),
+	.story-section :global(h4) {
+		margin: 16px 0 6px;
+		font-family: var(--font-serif);
+		font-size: 1rem;
+		font-weight: 600;
+		color: var(--plum);
 	}
 
 	@media (max-width: 720px) {

@@ -1237,7 +1237,10 @@
 								<textarea rows="4" bind:value={fDetails}></textarea>
 							</label>
 							<label class="field field--full">
-								<span>Story — use &quot;## Heading&quot; and blank lines between paragraphs</span>
+								<span
+									>Story — use &quot;## Heading&quot; and blank lines between paragraphs; Markdown
+									(bold, lists, links) is supported</span
+								>
 								<textarea rows="10" bind:value={fStory}></textarea>
 							</label>
 						</div>
