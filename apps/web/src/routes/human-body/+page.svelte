@@ -3,7 +3,7 @@
 	import { SITE_URL } from '$lib/seo';
 
 	const description =
-		'Explore the Human Body symbolic anatomy atlas — front, back, head, and subtle views mapping the body as microcosm across classical, philosophical, and esoteric traditions.';
+		'Explore the Human Body symbolic anatomy atlas — front, back, head, and subtle views mapping the body as microcosm across classical and esoteric traditions.';
 	const jsonLd = {
 		'@context': 'https://schema.org',
 		'@type': 'CollectionPage',

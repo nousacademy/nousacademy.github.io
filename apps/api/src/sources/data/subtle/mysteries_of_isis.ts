@@ -8,28 +8,25 @@ export const subtleDataset: BodymapDataset = {
             type: 'region',
             id: 'head',
             tags: ['source:apuleius', 'tradition:mysteries-of-isis', 'motif:initiation-renewal'],
-            title: 'Head — Brow Radiance, Lustral Cleansing & Rebirth',
+            title: 'Head — Isis Revealed, Crown of Palms',
             description:
-                'Captures the initiatory imagery of Book XI of Apuleius’s Metamorphoses, from sea-cleansing and the moon-disc/serpent brow imagery of Isis to the palm-rayed crown of the newly initiated.',
-            contains: ['left_eyebrow', 'right_eyebrow']
+                'Book XI of Apuleius, Metamorphoses. Isis appears to Lucius in sleep, moon-disc and serpents on her brow, and names herself, one goddess under many names. After initiation he stands before the crowd in a linen robe, palm leaves raying from his head like the sun. Seeing replaces blindness.',
         },
         {
             type: 'region',
             id: 'diaphragm',
             tags: ['source:apuleius', 'tradition:mysteries-of-isis', 'motif:devotion-revelation'],
-            title: 'Thoracic / Vital Center — Secret Vow, Breath & Inner Awakening',
+            title: 'Thoracic — Vow, Awe & the Secret Rite',
             description:
-                'Represents the inward pledge, awe, and emotional shift from fear and confinement to quiet joy and devotion during temple initiation.',
-            contains: ['heart', 'lungs']
+                'The heart of the initiation. Lucius, restored by eating the roses from the priest\'s garland, vows himself to Isis for life. Of the rite itself he may say only that he approached the boundary of death, trod the threshold of Proserpine, and returned through all the elements, worshipping the gods face to face. Fear gives way to quiet joy.',
         },
         {
             type: 'region',
             id: 'torso',
             tags: ['source:apuleius', 'tradition:mysteries-of-isis', 'motif:posture-threshold'],
-            title: 'Torso, Hands & Feet — Upright Restoration & Ritual Threshold',
+            title: 'Lower Body — Ass to Man, Upright Restoration',
             description:
-                'Ties bodily form, hands, and feet to shedding animal/appetitive bondage, assuming upright human posture, and crossing the sacred threshold into initiation.',
-            contains: ['left_hand', 'right_hand', 'left_foot', 'right_foot']
+                'Lucius spent the novel as an ass, appetite and fortune ruling a beast body. Eating the roses restores upright human form, hands and feet his own again. Below the vow, the body is returned from animal bondage to human posture, then given to the goddess in service.',
         }
     ]
 };

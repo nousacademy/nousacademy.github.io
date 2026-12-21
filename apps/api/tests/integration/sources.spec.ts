@@ -151,7 +151,7 @@ describe('GET /api/v1/sources', () => {
     it('?region=subtle returns all sources with subtle-only region stats', async () => {
         const { res, json } = await get('/api/v1/sources?region=subtle');
         expect(res.status).toBe(200);
-        expect(json.sources.length).toBe(18);
+        expect(json.sources.length).toBe(19);
 
         for (const s of json.sources) {
             expect(s.regions).toEqual(['subtle']);

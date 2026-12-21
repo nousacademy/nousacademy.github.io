@@ -16,6 +16,7 @@ export const SOURCE_IDS = [
   'sefer_yetzirah',
   'hekhalot',
   'phaedrus',
+  'plato_republic',
   'homer_odyssey',
   'orphic',
   'dionysian',
@@ -56,6 +57,10 @@ export const SOURCE_META: Record<SourceId, SourceMeta> = {
   phaedrus: {
     label: 'Plato — Phaedrus & Timaeus',
     regions: ['front', 'back', 'head', 'subtle']
+  },
+  plato_republic: {
+    label: 'Plato — Republic, Ship & City',
+    regions: ['subtle']
   },
   hekhalot: {
     label: 'Hekhalot Literature',

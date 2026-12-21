@@ -201,9 +201,9 @@ for (const rawPath of targets) {
 		ok(`related_product: ${data.related_product} (verify it exists in the store API at build time)`);
 	}
 
-	const internalLinks = [...body.matchAll(/\]\(((?:https?:\/\/nousacademy\.github\.io)?\/(?:human-body(?:\/(?:front|back))?|magic-squares|articles|store)[^)]*)\)/g)];
+	const internalLinks = [...body.matchAll(/\]\(((?:https?:\/\/nousacademy\.github\.io)?\/(?:human-body(?:\/(?:front|back|head|subtle))?|magic-squares|articles|store)[^)]*)\)/g)];
 	if (!internalLinks.length) {
-		warn('no internal links to /human-body, /human-body/front, /human-body/back, /magic-squares, /articles, or /store');
+		warn('no internal links to /human-body, /human-body/front|back|head|subtle, /magic-squares, /articles, or /store');
 	}
 
 	if (date && siteUpdated && date > siteUpdated) {

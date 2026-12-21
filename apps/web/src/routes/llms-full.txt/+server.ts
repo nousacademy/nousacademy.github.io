@@ -22,10 +22,23 @@ export const GET: RequestHandler = () => {
 	const articles = getAllArticlesWithMarkdown();
 	const knowledgeSets = SOURCE_IDS.map((id) => {
 		const meta = SOURCE_META[id];
-		const headLink = meta.regions.includes('head')
-			? `; [head view](${SITE_URL}/human-body/head)`
-			: '';
-		return `- **${meta.label}** (\`${id}\`, ${regionLabel(meta.regions)}): [${SITE_URL}/human-body/front?source=${id}](${SITE_URL}/human-body/front?source=${id})${headLink}`;
+		const links = [
+			meta.regions.includes('front')
+				? `[front view](${SITE_URL}/human-body/front?source=${id})`
+				: '',
+			meta.regions.includes('back')
+				? `[back view](${SITE_URL}/human-body/back?source=${id})`
+				: '',
+			meta.regions.includes('head')
+				? `[head view](${SITE_URL}/human-body/head?source=${id})`
+				: '',
+			meta.regions.includes('subtle')
+				? `[subtle view](${SITE_URL}/human-body/subtle?source=${id})`
+				: ''
+		]
+			.filter(Boolean)
+			.join('; ');
+		return `- **${meta.label}** (\`${id}\`, ${regionLabel(meta.regions)}): ${links}`;
 	}).join('\n');
 
 	const articleText = articles
@@ -81,8 +94,8 @@ ${knowledgeSets}
 
 Base URL: ${API_BASE_URL}
 
-- Sources: GET ${API_BASE_URL}/api/v1/sources — list knowledge sets, labels, and per-view entity counts. Add \`?region=front\`, \`?region=back\`, or \`?region=head\`.
-- Bodymap collection: GET ${API_BASE_URL}/api/v1/bodymap?source=<id>&region=front|back|head — entities for one knowledge set.
+- Sources: GET ${API_BASE_URL}/api/v1/sources — list knowledge sets, labels, and per-view entity counts. Add \`?region=front\`, \`?region=back\`, \`?region=head\`, or \`?region=subtle\`.
+- Bodymap collection: GET ${API_BASE_URL}/api/v1/bodymap?source=<id>&region=front|back|head|subtle — entities for one knowledge set. \`front\` returns node entities, \`head\` returns head/face nodes, \`subtle\` returns the three region entities (\`head\`, \`diaphragm\`, \`torso\`), and \`back\` returns posterior entities.
 - Single entity: GET ${API_BASE_URL}/api/v1/bodymap/entities/<entity-id>?source=<id> — one entity by id.
 - Store products: GET ${API_BASE_URL}/api/v1/store/products — current catalog.
 - Store product: GET ${API_BASE_URL}/api/v1/store/products/<slug> — one product.

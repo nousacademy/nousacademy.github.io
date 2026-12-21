@@ -44,8 +44,8 @@
 		<section class="about-section">
 			<h2>What you&apos;ll find here</h2>
 			<p>
-				The atlas overlays eighteen knowledge sets onto shared front, back, head, and subtle views of
-				the human body. Each clickable point opens the tradition&apos;s own terms, symbolic correspondences,
+				The atlas brings together nineteen knowledge sets across front, back, head, and subtle views
+				of the human body. Each clickable point opens the tradition&apos;s own terms, symbolic correspondences,
 				and sources, so the same anatomical region can be compared across cultures and schools.
 				The site also includes a dynamic magic-squares generator with planetary and letter
 				correspondences, articles explaining the maps, and a small store.

@@ -184,6 +184,14 @@ export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = 
       import('./data/subtle/qumran')
     ]);
     return combine(front.qumranZodiac, undefined, head.headDataset, subtle.subtleDataset);
+  },
+  plato_republic: async () => {
+    const subtle = await import('./data/subtle/plato_republic');
+    return {
+      id: subtle.subtleDataset.id,
+      label: SOURCE_META.plato_republic.label,
+      entities: subtle.subtleDataset.entities.map((e) => ({ ...e, view: 'subtle' as const }))
+    };
   }
 };
 

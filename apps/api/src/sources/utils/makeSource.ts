@@ -26,7 +26,7 @@ export function makeSource(dataset: BodymapDataset): SourceModule {
   // 3) (Optional but recommended) Validate region.contains references
   for (const e of entities) {
     if (e.type === 'region') {
-      for (const childId of e.contains) {
+      for (const childId of e.contains ?? []) {
         if (!seen.has(childId)) {
           throw new Error(
             `[${dataset.id}] Region "${e.id}" contains unknown id "${childId}"`

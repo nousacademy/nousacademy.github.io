@@ -16,7 +16,6 @@ export const subtleDataset: BodymapDataset = {
             title: 'Head — Nous, Pneuma & Awakening from Oblivion',
             description:
                 'Covers the upper crown, brow, and sensory portals associated with the divine spark (pneuma/spinther), rational illumination (nous), and waking from the sleep or intoxication of material oblivion (lethe).',
-            contains: ['left_eyebrow', 'right_eyebrow']
         },
         {
             type: 'region',
@@ -30,7 +29,6 @@ export const subtleDataset: BodymapDataset = {
             title: 'Thoracic / Vital Center — Psychic Soul (Psyche) & Demiurgic Breath',
             description:
                 'Covers the chest and diaphragm as the intermediate psychic domain—formed by the Demiurge and archontic powers yet capable of turning upward toward pneumatic gnosis or downward toward hylic attachment.',
-            contains: ['heart', 'lungs']
         },
         {
             type: 'region',
@@ -44,17 +42,6 @@ export const subtleDataset: BodymapDataset = {
             title: 'Torso, Viscera & Limbs — Hylic Garment & Archontic Melothesia',
             description:
                 'Covers the abdominal viscera, hands, and feet as the material body (hyle / "garment of skin") fashioned by planetary archons—where each organ and limb corresponds to a cosmic ruler in Gnostic astrological melothesia.',
-            contains: [
-                'stomach',
-                'liver',
-                'spleen',
-                'left_kidney',
-                'right_kidney',
-                'left_hand',
-                'right_hand',
-                'left_foot',
-                'right_foot'
-            ]
         }
     ]
 };

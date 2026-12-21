@@ -22,7 +22,7 @@ export interface BodyNode extends BodyEntityBase {
 
 export interface BodyRegion extends BodyEntityBase {
 	type: 'region';
-	contains: string[];
+	contains?: string[];
 }
 
 export type BodyEntity = BodyNode | BodyRegion;

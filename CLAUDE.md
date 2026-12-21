@@ -261,11 +261,11 @@ endpoint verifies the token and prices shipping server-side.
   includes back when it exists. Entity ids must stay unique across the combined set; the
   moved regions' `contains` still reference their nodes across front/head, which
   validates against the combined dataset.
-  The eighteen ids: `sefer_yetzirah`, `hekhalot`, `phaedrus`, `homer_odyssey`, `orphic`,
+  The nineteen ids: `sefer_yetzirah`, `hekhalot`, `phaedrus`, `plato_republic`, `homer_odyssey`, `orphic`,
   `dionysian`, `eleusinian`, `egyptian_book_of_the_dead`, `tibetan_book_of_the_dead`,
   `qigong`, `plutarch_isis_osiris`, `neoplatonism`, `mysteries_of_isis`,
   `pythagoreanism_harmony`, `mithraism_mysteries`, `gnosticism_pleroma_kenoma`, `vedic`, `qumran_zodiac`.
-- The tag vocabulary (668 distinct `key:value` tags across 363 entities, free-form, rendered as UI pills) is
+- The tag vocabulary (683 distinct `key:value` tags across 366 entities, free-form, rendered as UI pills) is
   documented in **`src/sources/data/front/TAGS.md`** — update it when changing tags.
 - **`src/schema/bodymap.ts` is stale** (it still lists source id `'odyssey'`). Do not
   import it; use `src/schema/bodymap.zod.ts`.
@@ -370,7 +370,7 @@ importing other `.svelte`-shipping packages.
   `InfoModal`. It requests `region=subtle` and renders only the region entities
   (`head`, `diaphragm`, `torso`) over the golden silhouette. The SVG keeps the same
   832×1248 frame and transparent region hit rects at the same positions the front body
-  used (head 0–250, diaphragm 250–370, torso 370–870); those rects were removed from
+  used (head 0–250, diaphragm 250–370, torso 370–1248); those rects were removed from
   `human-body-front.svg`.
 - `/human-body/head` (`src/routes/human-body/head/+page.svelte`) — `<HeadView>` on
   `/svg/human-head-anatomy.svg` with the shared `SourceSelect` dropdown and

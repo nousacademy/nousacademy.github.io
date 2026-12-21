@@ -2,6 +2,7 @@
 title: "The Crowned Head of the God: Symbolic Anatomy, Ivy, and the Mask in the Dionysian Tradition"
 description: "How the Dionysian tradition treats the head — masks, crowns, and ivy wreaths — as a threshold where identity loosens and the god enters breath."
 date: 2026-12-14
+updated: 2026-12-21
 tags: [symbolic-anatomy, dionysian, head, comparative-religion]
 cover: /img/polychrome-dionysian-mask.jpg
 og_image: /img/og/dionysian-head.jpg
@@ -67,3 +68,5 @@ For cross-reference with the Dionysian `head` mapping—where Plato shifts from 
 | **Erotic (*Erōtikē*)** | **Aphrodite & Eros** | Visceral awe upon beholding earthly beauty | Re-extends the soul's wings through recollection (*anamnēsis*), drawing it back toward true Beauty. |
 
 Read through that lens, the Dionysian `head` and its rituals of loosening point to a specific kind of movement in consciousness. Rather than simply preserving a rigid civic self, the mind is loosened from bounded ego-control (*ekstasis*) and opened to divine possession or presence (*enthousiasmos*)—whether through the mask (*prosōpon*), the *aulos* and *tympanon*, the ivy crown, or the unguarded posture of the *Maenades*. In the cult's vision, surrendering that rigid boundary is not an erasure of meaning, but a rite of release and re-attunement—where letting go of the confined self allows awareness to step outside itself and become one with the god.
+
+Explore these correspondences in the interactive [Human Head atlas](/human-body/head?source=dionysian) and [front-of-body view](/human-body/front?source=dionysian), or browse more essays in the [Articles archive](/articles).

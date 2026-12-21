@@ -37,7 +37,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-668 distinct tags, 1198 instances, across 363 entities in 62 dataset files (18 front, 8 back, 18 head, 18 subtle; combined into 18 sources).
+683 distinct tags, 1201 instances, across 366 entities in 63 dataset files (18 front, 8 back, 18 head, 19 subtle; combined into 19 sources).
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|
@@ -69,12 +69,12 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `eros:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
 | `essence:` | Essence (jing) | qigong | 1 |
 | `faculty:` | Cognitive/sensory faculty | homer_odyssey, phaedrus | 8 |
-| `figure:` | Mythic figure | neoplatonism, plutarch_isis_osiris | 7 |
+| `figure:` | Mythic figure | neoplatonism, plutarch_isis_osiris | 4 |
 | `force:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
 | `function:` | Physiological function | qigong | 6 |
 | `gate:` | Gate / passage | homer_odyssey, qigong | 4 |
 | `glyph:` | Proto-Canaanite pictograph / letter meaning | sefer_yetzirah | 21 |
-| `grade:` | Mithraic grade | mithraic_mysteries | 8 |
+| `grade:` | Mithraic grade | mithraism_mysteries | 6 |
 | `greek:` | Archaic Greek anatomical/psychic term | dionysian, eleusinian, homer_odyssey, orphic | 21 |
 | `grief:` | Odyssey-only concept keywords | homer_odyssey | 1 |
 | `group:` | — | sefer_yetzirah | 2 |
@@ -83,7 +83,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `instruction:` | Instructional text | tibetan_book_of_the_dead | 1 |
 | `judgment:` | Weighing / judgment | egyptian_book_of_the_dead | 3 |
 | `karma:` | Karmic propulsion | tibetan_book_of_the_dead | 1 |
-| `layer:` | Microcosmic stratum | gnosticism_pleroma_kenoma, neoplatonism | 7 |
+| `layer:` | Microcosmic stratum | gnosticism_pleroma_kenoma, neoplatonism | 5 |
 | `letter:` | Hebrew letter (lowercase transliteration) | sefer_yetzirah | 3 |
 | `libation:` | Wine / pouring ritual | dionysian, eleusinian | 5 |
 | `liberation:` | Liberation | tibetan_book_of_the_dead | 1 |
@@ -96,9 +96,9 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `memory:` | Memory / recollection | egyptian_book_of_the_dead, orphic | 3 |
 | `mirror:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
 | `mother:` | Element of a mother letter | sefer_yetzirah | 3 |
-| `motif:` | Mythic motif keyword | gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 123 |
+| `motif:` | Mythic motif keyword | gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plato_republic, plutarch_isis_osiris, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 141 |
 | `motion:` | Movement / dance | dionysian, egyptian_book_of_the_dead, homer_odyssey | 4 |
-| `myth:` | Mythic motif | eleusinian, orphic, plutarch_isis_osiris | 4 |
+| `myth:` | Mythic motif | eleusinian, orphic | 3 |
 | `nature:` | Wild / elemental nature | dionysian, eleusinian, orphic | 4 |
 | `necessity:` | Odyssey-only concept keywords | homer_odyssey | 1 |
 | `oath:` | Odyssey-only concept keywords | homer_odyssey | 1 |
@@ -114,7 +114,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `psyche:` | Tripartite soul (Plato) | phaedrus | 3 |
 | `purification:` | Purification | egyptian_book_of_the_dead, eleusinian | 4 |
 | `purity:` | Ritual purity | orphic | 2 |
-| `ratio:` | Light/darkness ratio | qumran_zodiac | 8 |
+| `ratio:` | Light/darkness ratio | qumran_zodiac | 10 |
 | `rebirth:` | Rebirth / reconstitution | egyptian_book_of_the_dead, eleusinian, orphic | 4 |
 | `release:` | Release / loosening | dionysian | 3 |
 | `rhythm:` | Rhythm / percussion | dionysian | 2 |
@@ -128,9 +128,10 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `song:` | Song / hymn | dionysian, homer_odyssey, orphic | 4 |
 | `soul:` | Egyptian soul components | egyptian_book_of_the_dead | 1 |
 | `sound:` | Sound / music | dionysian, eleusinian, tibetan_book_of_the_dead | 4 |
-| `source:` | Classical text cited | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 47 |
+| `source:` | Classical text cited | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plato_republic, plutarch_isis_osiris, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 48 |
 | `speech:` | Speech / renown | dionysian, egyptian_book_of_the_dead, eleusinian, homer_odyssey, orphic, phaedrus, tibetan_book_of_the_dead | 11 |
 | `spell:` | Spell / incantation | egyptian_book_of_the_dead | 3 |
+| `status:` | Editorial/reconstruction status | qumran_zodiac | 1 |
 | `strength:` | Odyssey-only concept keywords | homer_odyssey | 1 |
 | `symbol:` | Cult symbol | egyptian_book_of_the_dead, eleusinian, mysteries_of_isis, plutarch_isis_osiris | 4 |
 | `systoichia:` | Pythagorean column pair | pythagoreanism_harmony | 6 |
@@ -139,13 +140,13 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `thumos:` | Spiritedness | homer_odyssey, phaedrus | 3 |
 | `tibetan:` | Transliterated Tibetan anatomical/doctrinal term | tibetan_book_of_the_dead | 14 |
 | `torment:` | Odyssey-only concept keywords | homer_odyssey | 1 |
-| `tradition:` | Philosophical tradition | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 13 |
+| `tradition:` | Philosophical tradition | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plato_republic, plutarch_isis_osiris, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 15 |
 | `trance:` | Trance / awakening | dionysian | 1 |
 | `transference:` | Transference (phowa) | tibetan_book_of_the_dead | 1 |
 | `twelve:` | Membership in the twelve elementals | sefer_yetzirah | 1 |
 | `underworld:` | Underworld topography | orphic | 4 |
 | `value:` | Gematria value of the letter | sefer_yetzirah | 22 |
-| `vayu:` | Vital wind (vāyu) | vedic | 9 |
+| `vayu:` | Vital wind (vāyu) | vedic | 8 |
 | `vehicle:` | Subtle vehicle | neoplatonism | 2 |
 | `vision:` | Vision / appearance | dionysian, egyptian_book_of_the_dead, eleusinian, orphic, qigong, tibetan_book_of_the_dead | 10 |
 | `vitality:` | Odyssey-only concept keywords | homer_odyssey | 4 |
@@ -184,14 +185,14 @@ Values per namespace:
 - `eros:` awakening
 - `essence:` jing
 - `faculty:` concealment, counsel, craft, defense, deliberation, omen, vigilance, vision
-- `figure:` harpocrates, harpocrates-set, horus-set, isis, osiris, osiris-isis, psyche
+- `figure:` harpocrates, isis, osiris, psyche
 - `force:` motion
 - `function:` convey-waste, course-qi, decision, separate-pure-impure, store-discharge-fluid,
   transport-qi
 - `gate:` jia-ji, perception, wei-lu, yu-zhen
 - `glyph:` blade, door, enclosure, eye, fish, hand / point, head, hook, house, leg, mark, monkey,
   mouth, ox, ox-goad, palm of hand, support, tooth, water, wheel with mark, window
-- `grade:` corax, heliodromus, heliodromus-pater, leo, leo-perses, miles, pater, perses
+- `grade:` corax, heliodromus, leo, miles, pater, perses
 - `greek:` cheir, choreia, enthousiasmos, epopteia, gaster, gounata, hepar, kardia, kephale,
   kradie, nesteia, ophthalmos, ouas, phrenes, pneuma, pous, prosopon, psyche, rhines, soma,
   stoma
@@ -203,8 +204,7 @@ Values per namespace:
 - `instruction:` thodol
 - `judgment:` hearing, maat, scale
 - `karma:` wandering
-- `layer:` corporeal, corporeal-logoi, hylic-archontic, intellective-luminous, pneumatic-nous,
-  psychic-anima, psychic-pneumatic
+- `layer:` corporeal, corporeal-logoi, hylic-archontic, pneumatic-nous, psychic-anima
 - `letter:` aleph, mem, shin
 - `libation:` krater, kykeon, offering, oinos, symposium
 - `liberation:` hearing
@@ -217,29 +217,31 @@ Values per namespace:
 - `memory:` lethe, mnemosyne, truth
 - `mirror:` illusion
 - `mother:` air, fire, water
-- `motif:` adjuration, archontic-melothesia, ascent-past-archons, autumn-equinox, base-of-axis,
-  base-pole, bowed-head-praxis, breath, breath-revival, bridal-chamber-seal, brow-disc-serpent,
-  cautes-ascent, cautopates-descent, central-axis, central-channel, central-pole, charioteer-nous,
-  charioteer-reins, corporeal-boundary, counting, cranial-junction, crown, crown-ascent,
-  cult-banquet, descent, descent-into-hyle, devotion-revelation, dexiosis-dagger, dexiosis-pact,
-  dissolution-stages, divine-body, divine-names, earth-dissolution, embodied-contact,
-  epinoia-illumination, epistrophe-one, eye-of-horus, fear, formative-heat, gatekeepers,
-  guarded-secret, han-xiong-ba-bei, harvest-transition, head-between-knees, heptad-dyad,
-  high-solar-arc, hylic-appetite, hymns, hyperuranian-ascent, immortality-path, inbreathed-pneuma,
-  initiation-renewal, inner-spark, katharsis-regimen, kenoma-action, ladder, left-limb-pole,
-  left-pole, left-wing-growth, light-return, limit-unlimited, lower-animation, lower-axial-conduit,
-  lower-axis, lower-midline, luna-nocturnal, merkavah-posture, metatron, microcosmic-orbit,
-  mid-axis, noetic-clarity, nous-soul-hinge, nutritive-process, palm-slippers, parasangs, pardes,
-  phowa-crown, phowa-exit, pneuma-breath, posture, posture-threshold, prayer-invocation,
-  pre-solstice, qedushah, right-limb-pole, right-pole, right-wing-growth, ritual-emblem,
-  root-of-axis, rooting-song, seals, seventh-palace, shade-descent, shiur-qomah, sleep-oblivion,
-  solar-apex, solar-crown-initiate, song, sovereignty-memory, spherical-nous, standing,
-  summer-solstice, tauroctony-dadophoroi, tauroctony-grip, trembling, unbroken-series,
-  upper-axial-gate, upper-axis, upper-gate, upper-path, upright-posture, vernal-approach,
+- `motif:` adjuration, allegory-disorder, allegory-logos, allegory-receptacle, apana,
+  archontic-melothesia, aristocracy, ascent-past-archons, autumn-equinox, base-of-axis, base-pole,
+  bowed-head-praxis, breath, breath-revival, bridal-chamber-seal, brow-disc-serpent, cautes-ascent,
+  cautopates-descent, central-axis, central-channel, central-pole, charioteer-nous,
+  charioteer-reins, contemplation, corporeal-boundary, counting, cranial-junction, crown,
+  crown-ascent, cult-banquet, democracy, descent, descent-into-hyle, devotion-revelation,
+  dexiosis-dagger, dexiosis-pact, dissolution-stages, divine-body, divine-names, earth-dissolution,
+  embodied-contact, epinoia-illumination, epistrophe-one, eye-of-horus, fear, formative-heat,
+  gatekeepers, grades, guarded-secret, han-xiong-ba-bei, harvest-transition, head-between-knees,
+  heptad-dyad, high-solar-arc, hylic-appetite, hymns, hyperuranian-ascent, immortality-path,
+  inbreathed-pneuma, initiation-renewal, inner-spark, katharsis, katharsis-regimen, kenoma-action,
+  ladder, left-limb-pole, left-pole, left-wing-growth, light-return, limit-unlimited,
+  lower-animation, lower-axial-conduit, lower-axis, lower-midline, luna-nocturnal, mediation,
+  merkavah-posture, metatron, microcosmic-orbit, mid-axis, noetic-clarity, nous-soul-hinge,
+  nutritive-process, oligarchy, palm-slippers, parasangs, pardes, phowa-crown, phowa-exit,
+  pneuma-breath, posture, posture-threshold, prana, prayer-invocation, pre-solstice, qedushah,
+  right-limb-pole, right-pole, right-wing-growth, ritual-emblem, root-of-axis, rooting-song, seals,
+  seventh-palace, shade-descent, shiur-qomah, sleep-oblivion, solar-apex, solar-crown-initiate,
+  song, sovereignty-memory, spherical-nous, standing, summer-solstice, tauroctony, tauroctony-grip,
+  tetraktys, timocracy, transmigration, trembling, tyranny, udana, unbroken-series,
+  upper-axial-gate, upper-axis, upper-gate, upper-path, upright-posture, vehicle, vernal-approach,
   vernal-threshold, vertical-procession, vision, vision-ascent, vital-center, weak-lower-limbs,
   wind-dissolution, wind-recession, wing-sprouting, wings, winter-nadir
 - `motion:` advance, choreia, oreibasia, stride
-- `myth:` isis-osiris, kore, mirror, zagreus
+- `myth:` kore, mirror, zagreus
 - `nature:` harvest, spring, titanic, wild
 - `necessity:` wandering
 - `oath:` identity
@@ -256,7 +258,7 @@ Values per namespace:
 - `psyche:` epithumia, intellect, thumos
 - `purification:` libation, natron, sea, water
 - `purity:` abstinence, diet
-- `ratio:` 1:8, 2:7, 3:6, 4:5, 5:4, 6:3, 7:2, 8:1
+- `ratio:` 1:8, 2:7, 3:6, 4:5, 5:4, 6:3, 7:2, 8:1, 25:38, 28:8
 - `rebirth:` continuity, hope, maa-kheru, seed
 - `release:` ekstasis, inhibition, lysios
 - `rhythm:` step, tympanon
@@ -275,14 +277,15 @@ Values per namespace:
   aristotle-metaphysics-1-5, aristoxenus, bardo-thodol, book-of-the-dead, chandogya-upanishad,
   gospel-of-philip, gospel-of-thomas, gospel-of-truth, hagigah-14b, hekhalot-rabbati,
   hekhalot-rabbati-16, hekhalot-rabbati-16-17, hekhalot-rabbati-17, hekhalot-zutarti,
-  hippolytus-refutatio, huangdi-neijing, huangting-jing, iamblichus-vp, jerome-ep-107,
-  kshurika-upanishad, maaseh-merkavah, merkavah-rabbah, nicomachus, ostia-felicissimus, philolaus,
-  pistis-sophia, plato-phaedrus, plato-timaeus, plotinus-enneads, plutarch, porphyry-de-antro,
-  prasna-upanishad, proclus-elements, santa-prisca, sefer-yetzirah, shiur-qomah, suwen, tertullian,
-  tripartite-tractate, upanishads
+  hippolytus-refutatio, huangdi-neijing, huangting-jing, iamblichus-vp, kshurika-upanishad,
+  maaseh-merkavah, merkavah-rabbah, ostia-felicissimus, philolaus, pistis-sophia, plato,
+  plato-phaedrus, plato-timaeus, plotinus, plotinus-enneads, plutarch, porphyry-de-antro,
+  prasna-upanishad, proclus, proclus-elements, santa-prisca, sefer-yetzirah, shiur-qomah, suwen,
+  tertullian, tripartite-tractate, upanishads
 - `speech:` catharsis, euoi, heka, hieros-logos, iacchus, kleos, legomena, mantra, restraint,
   rhythm, synthema
 - `spell:` 155-djed, 42, 42-backbone
+- `status:` reconstruction
 - `strength:` bow
 - `symbol:` lunar, renewal, wedjat, wheat-ear
 - `systoichia:` left-crooked-even, limit-unity, motion, rest, right-straight-odd,
@@ -293,15 +296,14 @@ Values per namespace:
 - `tibetan:` byung-ba, dung-khang, kha, mchin-pa, mig, pho-ba, phyag, rlung, rna-ba, smin-ma,
   sna, snying-ga, thig-le, zhabs
 - `torment:` hubris
-- `tradition:` egyptian, gnosticism, hekhalot, kabbalah, mithraism, mysteries-of-isis,
-  neoplatonism, platonism, pythagoreanism, qigong, qumran, tibetan-buddhism, vedic
+- `tradition:` egyptian, gnosticism, hekhalot, kabbalah, mithraism, mysteries-of-isis, neoplatonism,
+  plato, platonism, plutarch-isis-osiris, pythagoreanism, qigong, qumran, tibetan-buddhism, vedic
 - `trance:` awakening
 - `transference:` phowa
 - `twelve:` elementals
 - `underworld:` guide, password, path, spring
 - `value:` 1, 10, 100, 2, 20, 200, 3, 30, 300, 4, 40, 400, 5, 50, 6, 60, 7, 70, 8, 80, 9, 90
-- `vayu:` apana, prana, samana, samana-apana, samana-apana-vyana, samana-vyana, udana, vyana,
-  vyana-apana
+- `vayu:` apana, prana, samana, samana-apana, samana-vyana, udana, vyana, vyana-apana
 - `vehicle:` augoeides, pneumatikon
 - `vision:` darkness, deiknymena, epiphany, illusion, inner-sight, light, mirage, mirror,
   reflection, revelation
@@ -404,6 +406,16 @@ imagery (charioteer, horses, recollection, rhetoric) carries `source:plato-phaed
 | `lungs` | node | `breath:motion`, `speech:rhythm`, `source:plato-timaeus`, `source:plato-phaedrus` | Breath — Vehicle of Logos |
 | `liver` | node | `desire:image`, `mirror:illusion`, `source:plato-timaeus` | Imagination — The Mirror of Appetite |
 | `stomach` | node | `appetite:weight`, `pleasure:gravity`, `source:plato-timaeus`, `source:plato-phaedrus` | Appetite — The Pull of the Earth |
+
+## Plato — Republic, Ship & City (`subtle/plato_republic.ts`)
+
+3 region entities, 11 tag instances, 7 distinct tags. Subtle-only knowledge set.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `source:plato`, `tradition:plato`, `motif:aristocracy` | Head — Aristocracy, The True Navigator |
+| `diaphragm` | region | `source:plato`, `tradition:plato`, `motif:timocracy` | Thoracic — Timocracy, Rule of Honor |
+| `torso` | region | `source:plato`, `tradition:plato`, `motif:oligarchy`, `motif:democracy`, `motif:tyranny` | Lower Body — Oligarchy, Democracy, Tyranny |
 
 ## Homer — The Odyssey (`homer_odyssey.ts`)
 

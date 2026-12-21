@@ -14,10 +14,14 @@ User-agent: CCBot
 Allow: /
 Disallow: /admin
 Disallow: /admin/
+Disallow: /store/checkout
+Disallow: /store/order-confirmation
 
 User-agent: *
 Disallow: /admin
 Disallow: /admin/
+Disallow: /store/checkout
+Disallow: /store/order-confirmation
 Allow: /
 
 Sitemap: https://nousacademy.github.io/sitemap.xml

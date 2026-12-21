@@ -9,13 +9,47 @@ export const ARD_MANIFEST = {
 			type: 'text/html',
 			url: `${SITE_URL}/human-body/front`,
 			description:
-				'Interactive front-view symbolic anatomy atlas mapping traditions such as Sefer Yetzirah, Plato, Homer, Qigong, Neoplatonism, and Vedic sources onto the human body.',
+				'Interactive symbolic anatomy atlas with front, back, head, and subtle views mapping traditions such as Sefer Yetzirah, Plato, Homer, Qigong, Neoplatonism, and Vedic sources onto the human body.',
 			tags: ['symbolic-anatomy', 'body-map', 'comparative-religion', 'esotericism'],
 			capabilities: ['browse symbolic body maps', 'compare body symbolism across traditions'],
 			representativeQueries: [
 				'Explore the symbolic anatomy of the human body',
 				'Compare how different traditions map the head and heart',
 				'What does the Dionysian tradition say about the head?'
+			],
+			version: '1.0',
+			updatedAt: SITE_UPDATED
+		},
+		{
+			identifier: 'urn:air:nousacademy.github.io:web:head-atlas',
+			displayName: 'Nous Academy Human Head Atlas',
+			type: 'text/html',
+			url: `${SITE_URL}/human-body/head`,
+			description:
+				'Interactive head and face symbolic anatomy view: ears, eyes, brows, nostrils, mouth, brain regions, and throat across all eighteen knowledge sets, including the seven doubles of Sefer Yetzirah.',
+			tags: ['symbolic-anatomy', 'head', 'face', 'body-map'],
+			capabilities: ['browse head and face correspondences across traditions'],
+			representativeQueries: [
+				'How do different traditions map the eyes, ears, and mouth?',
+				'What does Sefer Yetzirah assign to the seven gates of the head?',
+				'Explore symbolic meanings of the head and face'
+			],
+			version: '1.0',
+			updatedAt: SITE_UPDATED
+		},
+		{
+			identifier: 'urn:air:nousacademy.github.io:web:subtle-atlas',
+			displayName: 'Nous Academy Subtle Body Atlas',
+			type: 'text/html',
+			url: `${SITE_URL}/human-body/subtle`,
+			description:
+				'Interactive subtle-body view mapping the threefold regions of head, chest/diaphragm, and lower body across traditions, from nefesh, ruach, and neshamah to the dantian, koshas, and Platonic souls.',
+			tags: ['symbolic-anatomy', 'subtle-body', 'body-map', 'esotericism'],
+			capabilities: ['browse subtle-body region correspondences across traditions'],
+			representativeQueries: [
+				'How do traditions describe the subtle body and its regions?',
+				'Compare the subtle body across qigong, Kabbalah, and Plato',
+				'What are the head, chest, and lower regions in the subtle body atlas?'
 			],
 			version: '1.0',
 			updatedAt: SITE_UPDATED

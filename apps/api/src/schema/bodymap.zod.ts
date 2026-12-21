@@ -28,10 +28,8 @@ export const BodyNodeSchema = BaseEntitySchema.extend({
 
 export const BodyRegionSchema = BaseEntitySchema.extend({
     type: z.literal('region'),
-    /** 
-        Only regions have contains
-    */
-    contains: z.array(z.string()).default([])
+    /** Optional; subtle-body regions do not define child references. */
+    contains: z.array(z.string()).optional()
 });
 
 export const BodyEntitySchema = z.discriminatedUnion('type', [

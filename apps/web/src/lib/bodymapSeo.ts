@@ -2,10 +2,10 @@ import { SOURCE_IDS, SOURCE_META, type SourceId } from '$lib/constants/sources';
 import { SITE_URL } from '$lib/seo';
 
 export const FRONT_DESCRIPTION =
-	'Explore symbolic anatomy — front of the body. Click marked regions to read how Sefer Yetzirah, Plato, Homer, the Orphic and Dionysian traditions, the Egyptian and Tibetan Books of the Dead, Qigong, Neoplatonism, Pythagorean harmony, Mithraism, Gnosticism, and Vedic traditions map the body as microcosm.';
+	'Explore symbolic anatomy on the front of the body — compare how eighteen traditions map organs, senses, and limbs as a living microcosm.';
 
 export const BACK_DESCRIPTION =
-	'Explore symbolic anatomy — back of the body. Read correspondences from Sefer Yetzirah, Plato’s Phaedrus, Hekhalot literature, the Egyptian and Tibetan Books of the Dead, Classical Chinese Qigong, Neoplatonism, and the Vedic central axis.';
+	'Explore symbolic anatomy on the back of the body — spine, skull, shoulders, and soles mapped across traditions as an axis of ascent and hidden structure.';
 
 export function sourcesForRegion(region: 'front' | 'back'): SourceId[] {
 	return SOURCE_IDS.filter((id) => SOURCE_META[id].regions.includes(region));

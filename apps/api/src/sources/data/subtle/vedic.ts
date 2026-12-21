@@ -2,43 +2,31 @@ import type { BodymapDataset } from '../types';
 
 export const subtleDataset: BodymapDataset = {
     id: 'vedic',
-    label: 'Vedic & Upanishadic — Pranic Winds (Vayus) & Heart Seat (Hridaya) — Subtle',
+    label: 'Vedic & Upanishadic — Subtle',
     entities: [
         {
             type: 'region',
             id: 'head',
-            tags: ['tradition:vedic', 'source:prasna-upanishad', 'vayu:udana'],
-            title: 'Head & Upper Senses — Udana Ascent & Speech',
+            tags: ['tradition:vedic', 'motif:udana'],
+            title: 'Head — Udana, Upward Breath & Crown Exit',
             description:
-                'Covers the head and upper sense seats associated in Upanishadic breath taxonomy with udana, the upward-moving vital wind linked to speech, conscious exertion, and upward passage.',
-            contains: ['left_brain', 'right_brain', 'mouth']
+                'Udana, the upward breath, governs speech and rises at death through the crown, sushumna exit. Above the five vayus, the koshas sheath inward, annamaya food, pranamaya breath, manomaya mind, vijnanamaya discernment, anandamaya bliss, atman within. Sushumna and the central axis are later tantric systematisation layered onto Upanishadic breath teaching.'
         },
         {
             type: 'region',
             id: 'diaphragm',
-            tags: ['tradition:vedic', 'source:chandogya-upanishad', 'seat:hridaya'],
-            title: 'Thorax & Heart Seat — Prana & Hridaya Hub',
+            tags: ['tradition:vedic', 'motif:prana'],
+            title: 'Thoracic — Prana & Samana, Heart & Navel',
             description:
-                'Covers the upper-chest/diaphragmatic zone where prana acts as primary breath and where the heart seat (hridaya) anchors radiating vital channels (nadis) in Upanishadic accounts.',
-            contains: ['heart', 'left_lung', 'right_lung']
+                'Prana in chest and heart, breath taken in. Samana at the navel, equalizing breath, digestion and assimilation, belongs middle, not lower. Pranamaya kosha, the breath sheath, is this whole gradient figure, dense below, refined above.'
         },
         {
             type: 'region',
             id: 'torso',
-            tags: ['tradition:vedic', 'source:prasna-upanishad', 'vayu:samana-apana-vyana'],
-            title: 'Torso & Limbs — Samana, Apana & Vyana Distribution',
+            tags: ['tradition:vedic', 'motif:apana'],
+            title: 'Lower Body — Apana, Downward Breath; Vyana Pervading',
             description:
-                'Covers the torso and extremities across samana (mid-trunk balance/assimilation), apana (lower/downward movement), and vyana (pervasive circulation through limbs and hands/feet).',
-            contains: [
-                'stomach',
-                'liver',
-                'small_intestine',
-                'large_intestine',
-                'left_hand',
-                'right_hand',
-                'left_foot',
-                'right_foot'
-            ]
+                'Apana in the pelvis, downward breath, elimination and reproduction. Vyana pervades the whole body, circulation and movement, not lower alone, named here as the densest reach. Source for the five vayus, Praśna Upanishad.'
         }
     ]
 };

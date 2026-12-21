@@ -2,34 +2,31 @@ import type { BodymapDataset } from '../types';
 
 export const subtleDataset: BodymapDataset = {
     id: 'neoplatonism',
-    label: 'Neoplatonism — Microcosm — Subtle',
+    label: 'Neoplatonism — Subtle',
     entities: [
         {
             type: 'region',
             id: 'head',
-            tags: ['tradition:neoplatonism', 'tradition:platonism', 'layer:intellective-luminous'],
-            title: 'Head — Intellect (Nous), Vision & Luminous Vehicle',
+            tags: ['source:plotinus', 'tradition:neoplatonism', 'motif:contemplation'],
+            title: 'Head — Nous, Intellect Turned to the One',
             description:
-                'Represents the upper microcosmic sphere associated with rational contemplation, sight, and the luminous vehicle (augoeides okhema) oriented toward intelligible forms and the Good.',
-            contains: ['left_eyebrow', 'right_eyebrow']
+                'Nous, intellect, contemplates the One and holds all forms at once, without discursive step by step reasoning. Plotinus does not locate nous in the head, and the undescended part of soul never leaves it. Placed here by altitude, as this atlas\'s mapping, knowing above.',
         },
         {
             type: 'region',
             id: 'diaphragm',
-            tags: ['tradition:neoplatonism', 'layer:psychic-pneumatic'],
-            title: 'Thoracic / Vital Center — Soul (Psyche) & Pneumatic Vehicle',
+            tags: ['source:plotinus', 'tradition:neoplatonism', 'motif:mediation'],
+            title: 'Thoracic — Psyche, Soul as Mediator',
             description:
-                'Mediates between upper intellect and lower bodily process through vital breath (pneuma), animating motion, and soul-activity across the living microcosm.',
-            contains: ['heart', 'lungs']
+                'Psyche receives from nous and gives life and form to body, reasoning discursively, in time, one thing after another. Plotinus reverses the container: soul is not in body, body is in soul, as a net is in the sea. Proodos, procession downward, epistrophe, return upward, meet in the chest, breath and heart.',
         },
         {
             type: 'region',
             id: 'torso',
-            tags: ['tradition:neoplatonism', 'layer:corporeal-logoi'],
-            title: 'Torso & Limbs — Corporeal Order, Logoi & Appetitive Matter',
+            tags: ['source:proclus', 'tradition:neoplatonism', 'motif:vehicle'],
+            title: 'Lower Body — Ochema, the Soul Vehicle',
             description:
-                'Reflects the lower, formative, and material domain where seminal principles (logoi spermatikoi) shape bodily organs and limbs subject to motion, appetite, and external contact.',
-            contains: ['stomach', 'liver', 'left_foot', 'right_foot']
+                'The ochema, soul vehicle, is a later Neoplatonist term, Iamblichus and Proclus, not Plotinus. A subtle luminous body, pneuma-like, that carries soul through incarnation and after death, pervading the whole figure rather than sitting below. Placed low as the densest subtle layer, closest to flesh.',
         }
     ]
 };
