@@ -15,7 +15,7 @@ Open with a short introduction. Regular Markdown works here:
 - headings (`##`, `###`)
 - lists, links, blockquotes, tables, and code fences
 - images like `![Alt text](/img/articles/example.jpg)`
-- links into the atlas, e.g. [Sefer Yetzirah](/human-body/front?source=sefer_yetzirah) or [Magic Squares](/magic-squares)
+- links into the atlas, e.g. [Sefer Yetzirah](/human-body/front?source=sefer_yetzirah) or [Magic Squares](/magic/squares)
 
 ## A section heading
 

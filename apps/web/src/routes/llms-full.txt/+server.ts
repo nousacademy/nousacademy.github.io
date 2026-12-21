@@ -76,7 +76,8 @@ License / reuse: See ${SITE_URL}/terms
 - Back of the Body atlas: ${SITE_URL}/human-body/back
 - Human Head — Symbolic Anatomy Atlas: ${SITE_URL}/human-body/head
 - Subtle Body — Symbolic Anatomy Atlas: ${SITE_URL}/human-body/subtle
-- Magic Squares: ${SITE_URL}/magic-squares
+- Magic: ${SITE_URL}/magic
+- Magic Squares: ${SITE_URL}/magic/squares
 - Articles: ${SITE_URL}/articles
 - Store: ${SITE_URL}/store
 - About: ${SITE_URL}/about

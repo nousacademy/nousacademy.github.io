@@ -31,7 +31,7 @@
 			<button class="recovery-primary" type="button" on:click={retry}>Try again</button>
 			<a href="/">Back to home</a>
 			<a href="/human-body">Explore the body atlas</a>
-			<a href="/magic-squares">Magic Squares</a>
+			<a href="/magic/squares">Magic Squares</a>
 			<a href="/articles">Articles</a>
 			<a href="/store">Store</a>
 			<a href="/about">About</a>

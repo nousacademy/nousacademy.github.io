@@ -26,7 +26,8 @@
 	$: isHead = pathname === '/human-body/head';
 	$: isSubtle = pathname === '/human-body/subtle';
 	$: isHumanBody = pathname === '/human-body' || pathname.startsWith('/human-body/');
-	$: isMagicSquares = pathname === '/magic-squares';
+	$: isMagic = pathname === '/magic' || pathname.startsWith('/magic/');
+	$: isMagicSquares = pathname === '/magic/squares';
 	$: isArticles = pathname === '/articles' || pathname.startsWith('/articles/');
 	$: isStore = pathname === '/store' || pathname.startsWith('/store/');
 	$: isAbout = pathname === '/about';
@@ -55,9 +56,15 @@
 					<a href="/human-body/subtle" aria-current={isSubtle ? 'page' : undefined}>Subtle</a>
 				</div>
 			</div>
-			<a class="nav-link" href="/magic-squares" aria-current={isMagicSquares ? 'page' : undefined}>
-				Magic Squares
-			</a>
+			<div class="nav-item nav-item--has-sub">
+				<a class="nav-link" href="/magic" aria-current={isMagic ? 'true' : undefined}>
+					Magic
+					<span class="nav-caret" aria-hidden="true">▾</span>
+				</a>
+				<div class="nav-subnav" role="group" aria-label="Magic pages">
+					<a href="/magic/squares" aria-current={isMagicSquares ? 'page' : undefined}>Squares</a>
+				</div>
+			</div>
 			<a class="nav-link" href="/articles" aria-current={isArticles ? 'page' : undefined}>
 				Articles
 			</a>

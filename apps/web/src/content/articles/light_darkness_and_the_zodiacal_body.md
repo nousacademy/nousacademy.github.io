@@ -16,7 +16,7 @@ Even more remarkably, *4Q186* anchors its surviving physical portrait to a speci
 
 Unlike deterministic fatalism, the Qumran worldview understood human beings as battlegrounds, and mixtures, of two cosmic principles: the **House of Light** and the **Pit of Darkness**. In *4Q186*, that dualism is quantified into a **nine-part modulus** (`Light + Darkness = 9`).
 
-Because `9` is an odd composite square ([3 × 3](/magic-squares)), it cannot be divided into two equal whole numbers (`4.5 : 4.5` is impossible). As a diagnostic measure, a nine-part scale guarantees that **Light and Darkness never sit in a static tie**; one principle always holds the active majority. Moreover, "Light" in this framework works on two simultaneous registers:
+Because `9` is an odd composite square ([3 × 3](/magic/squares)), it cannot be divided into two equal whole numbers (`4.5 : 4.5` is impossible). As a diagnostic measure, a nine-part scale guarantees that **Light and Darkness never sit in a static tie**; one principle always holds the active majority. Moreover, "Light" in this framework works on two simultaneous registers:
 * **Outer / Cosmic Light:** The celestial and seasonal illumination governing the birth-degree and solar cycle.
 * **Inner / Constitutional Light:** The individual’s internal clarity, steadiness, and spiritual orientation versus inner heaviness, reactivity, or constriction.
 

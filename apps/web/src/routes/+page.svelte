@@ -122,7 +122,7 @@
 
 		<h2>Magic squares and ancient numerals</h2>
 		<p>
-			Beyond the atlas, Nous Academy includes a <a href="/magic-squares">magic-squares generator</a> that
+			Beyond the atlas, Nous Academy includes a <a href="/magic/squares">magic-squares generator</a> that
 			builds normal magic squares for every order from three by three up to ten by ten. Each square is
 			tinted by its planetary correspondence and can display its numbers as Arabic numerals, Greek Milesian
 			letters, or Proto-Canaanite letters. In the Greek mode, letters and magic constants open readings

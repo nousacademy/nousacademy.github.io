@@ -15,7 +15,8 @@ Nous Academy is a free interactive atlas that overlays symbolic correspondences 
 - [Back of the Body](https://nousacademy.github.io/human-body/back): back-view symbolic anatomy map with back-region knowledge sets.
 - [Human Head](https://nousacademy.github.io/human-body/head): head and face symbolic anatomy across all knowledge sets — ears, eyes, brows, nostrils, mouth, brain regions, and throat, including Sefer Yetzirah's seven doubles.
 - [Subtle](https://nousacademy.github.io/human-body/subtle): the subtle body as one substance at different altitudes — head, chest/diaphragm, and lower-body regions mapped across all knowledge sets over a luminous silhouette.
-- [Magic Squares](https://nousacademy.github.io/magic-squares): generate normal magic squares from 3×3 to 10×10 with planetary colors, Arabic / Greek Ionian / Proto-Canaanite numerals, Cratylus letter meanings, and magic-constant readings.
+- [Magic](https://nousacademy.github.io/magic): overview of the magic tools.
+- [Magic Squares](https://nousacademy.github.io/magic/squares): generate normal magic squares from 3×3 to 10×10 with planetary colors, Arabic / Greek Ionian / Proto-Canaanite numerals, Cratylus letter meanings, and magic-constant readings.
 - [Articles](https://nousacademy.github.io/articles): essays and notes explaining symbolic anatomy, the graphs, and the traditions behind them.
 - [Store](https://nousacademy.github.io/store): apparel and objects from Nous Academy.
 - [Contact](https://nousacademy.github.io/contact): contact form for the atlas, orders, and collaborations.

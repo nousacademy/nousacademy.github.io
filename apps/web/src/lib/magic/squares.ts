@@ -1,6 +1,16 @@
+/** Canonical Mars 5×5 arrangement (odd numbers form the central cross). */
+const MARS_5X5 = [
+	[18, 22, 1, 10, 14],
+	[24, 3, 7, 11, 20],
+	[5, 9, 13, 17, 21],
+	[6, 15, 19, 23, 2],
+	[12, 16, 25, 4, 8]
+];
+
 /** Standard normal magic square (numbers 1..n²) for any 3 ≤ n ≤ 9. */
 export function magicSquare(n: number): number[][] {
 	if (!Number.isInteger(n) || n < 3) throw new Error('Order must be an integer ≥ 3');
+	if (n === 5) return MARS_5X5.map((row) => [...row]);
 	if (n % 2 === 1) return oddSquare(n);
 	if (n % 4 === 0) return doublyEvenSquare(n);
 	return singlyEvenSquare(n);
