@@ -64,7 +64,7 @@ The difference between the two sums is exactly the centre: 25 − 20 = 5 = Geb (
 The ratio of the two sums is 20 : 25 = **4 : 5** — and 4:5 is a ratio with a pedigree. In the Qumran physiognomy and zodiac-man tradition, as catalogued in the Nous Academy symbolic anatomy atlas, Pisces carries the ratio 4:5:
 
 > **Pisces (4:5 Water) — Feet, Ankles & Soles.** Tradition: Qumran. Element: Water. Motif: Vernal Approach. Late winter threshold to spring (4 Light : 5 Darkness). Governs the feet, ankles, toes, and soles; pliant, fluid posture and gentle voice, balanced against porous boundaries and foot/arch fatigue.
-> — [Nous Academy, Symbolic Anatomy — Front of the Body](https://nousacademy.github.io/front?source=qumran_zodiac)
+> — [Nous Academy, Symbolic Anatomy — Front of the Body](https://nousacademy.github.io/human-body/front?source=qumran_zodiac)
 
 The Essene scheme reads the year — and the body — as a shifting proportion of light to darkness. At Pisces, the last sign, governing the feet, the ratio stands at four parts light to five parts darkness: late winter, darkness still in the majority, but the vernal turn approaching.
 
@@ -103,4 +103,4 @@ Spring, in this figure, would be the square read in reverse — 9 → 5 → 1, s
 
 - Aaron Cheak, ["The Call of Fire — The Hermetic Quest of René Schwaller de Lubicz"](https://www.aaroncheak.com/call-of-fire); ["The Alchemy of Desire"](https://www.aaroncheak.com/alchemy-of-desire); ["Schwaller de Lubicz on Desire"](https://www.aaroncheak.com/news/2014/7/4/schwaller-de-lubicz-on-desire) (translation of *L'Appel du feu*, 1926).
 - Plato, *Timaeus* 53c–56c, on the elemental solids: fire tetrahedron, air octahedron, water icosahedron (20 faces), earth cube.
-- Nous Academy, [Symbolic Anatomy — Front of the Body, Qumran Physiognomy & Zodiac Man](https://nousacademy.github.io/front?source=qumran_zodiac), Pisces entry (4:5 Water).
+- Nous Academy, [Symbolic Anatomy — Front of the Body, Qumran Physiognomy & Zodiac Man](https://nousacademy.github.io/human-body/front?source=qumran_zodiac), Pisces entry (4:5 Water).

@@ -123,11 +123,49 @@ describe('GET /api/v1/sources', () => {
         }
     });
 
+    it('?region=head returns head-capable sources with head-only stats', async () => {
+        const { res, json } = await get('/api/v1/sources?region=head');
+        expect(res.status).toBe(200);
+
+        const ids = json.sources.map((s: any) => s.id);
+        expect(ids).toContain('sefer_yetzirah');
+        expect(ids).toContain('phaedrus');
+        expect(ids).toContain('qigong');
+        expect(ids.length).toBe(18);
+
+        for (const s of json.sources) {
+            expect(s.regions).toEqual(['head']);
+            expect(Object.keys(s.regionStats)).toEqual(['head']);
+        }
+
+        const sefer = json.sources.find((s: any) => s.id === 'sefer_yetzirah');
+        expect(sefer.regionStats).toEqual({
+            head: { nodeCount: 7, regionCount: 0 }
+        });
+        const phaedrus = json.sources.find((s: any) => s.id === 'phaedrus');
+        expect(phaedrus.regionStats).toEqual({
+            head: { nodeCount: 2, regionCount: 0 }
+        });
+    });
+
+    it('?region=subtle returns all sources with subtle-only region stats', async () => {
+        const { res, json } = await get('/api/v1/sources?region=subtle');
+        expect(res.status).toBe(200);
+        expect(json.sources.length).toBe(18);
+
+        for (const s of json.sources) {
+            expect(s.regions).toEqual(['subtle']);
+            expect(Object.keys(s.regionStats)).toEqual(['subtle']);
+            expect(s.regionStats.subtle.nodeCount).toBe(0);
+            expect(s.regionStats.subtle.regionCount).toBe(3);
+        }
+    });
+
     it('?region=<invalid> returns 400 invalid_param', async () => {
         const { res, json } = await get('/api/v1/sources?region=side');
         expect(res.status).toBe(400);
         expect(json.error.code).toBe('invalid_param');
         expect(json.error.param).toBe('region');
-        expect(json.error.allowed).toEqual(['front', 'back']);
+        expect(json.error.allowed).toEqual(['front', 'back', 'head', 'subtle']);
     });
 });

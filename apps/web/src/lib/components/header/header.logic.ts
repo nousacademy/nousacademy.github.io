@@ -54,9 +54,12 @@ export async function setLettersInUrl(page: Page, system: LetterSystemId) {
 	});
 }
 
-/** The bodymap view a route belongs to. /back is back; everything else is front. */
-export function getRegion(pathname: string): 'front' | 'back' {
-	return pathname === '/back' ? 'back' : 'front';
+/** The bodymap view a route belongs to. */
+export function getRegion(pathname: string): 'front' | 'back' | 'head' | 'subtle' {
+	if (pathname === '/human-body/back') return 'back';
+	if (pathname === '/human-body/head') return 'head';
+	if (pathname === '/human-body/subtle') return 'subtle';
+	return 'front';
 }
 
 export async function setSourceInUrl(page: Page, source: string) {

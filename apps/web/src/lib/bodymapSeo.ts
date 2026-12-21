@@ -19,7 +19,7 @@ export function regionJsonLd(region: 'front' | 'back') {
 		'@type': 'CollectionPage',
 		name: `${label} — Symbolic Anatomy Atlas | Nous Academy`,
 		description: region === 'front' ? FRONT_DESCRIPTION : BACK_DESCRIPTION,
-		url: `${SITE_URL}/${region}`,
+		url: `${SITE_URL}/human-body/${region}`,
 		isPartOf: { '@type': 'WebSite', name: 'Nous Academy', url: SITE_URL },
 		about: [
 			'Symbolic anatomy',
@@ -34,7 +34,7 @@ export function regionJsonLd(region: 'front' | 'back') {
 				'@type': 'ListItem',
 				position: index + 1,
 				name: SOURCE_META[id].label,
-				url: `${SITE_URL}/${region}?source=${id}`
+				url: `${SITE_URL}/human-body/${region}?source=${id}`
 			}))
 		}
 	};

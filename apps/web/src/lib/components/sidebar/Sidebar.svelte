@@ -8,8 +8,11 @@
 
 	$: pathname = $page.url.pathname;
 	$: isHome = pathname === '/';
-	$: isFront = pathname === '/front';
-	$: isBack = pathname === '/back';
+	$: isFront = pathname === '/human-body/front';
+	$: isBack = pathname === '/human-body/back';
+	$: isHead = pathname === '/human-body/head';
+	$: isSubtle = pathname === '/human-body/subtle';
+	$: isHumanBody = pathname === '/human-body' || pathname.startsWith('/human-body/');
 	$: isMagicSquares = pathname === '/magic-squares';
 	$: isArticles = pathname === '/articles' || pathname.startsWith('/articles/');
 	$: isStore = pathname === '/store' || pathname.startsWith('/store/');
@@ -42,8 +45,27 @@
 			</div>
 			<nav class="drawer-nav" aria-label="Primary">
 				<a href="/" aria-current={isHome ? 'page' : undefined} on:click={close}> Home </a>
-				<a href="/front" aria-current={isFront ? 'page' : undefined} on:click={close}> Front </a>
-				<a href="/back" aria-current={isBack ? 'page' : undefined} on:click={close}> Back </a>
+				<a href="/human-body" aria-current={isHumanBody ? 'true' : undefined} on:click={close}>
+					Human Body
+				</a>
+				<div class="drawer-subnav" role="group" aria-label="Human Body views">
+					<a href="/human-body/front" aria-current={isFront ? 'page' : undefined} on:click={close}>
+						Front
+					</a>
+					<a href="/human-body/back" aria-current={isBack ? 'page' : undefined} on:click={close}>
+						Back
+					</a>
+					<a href="/human-body/head" aria-current={isHead ? 'page' : undefined} on:click={close}>
+						Head
+					</a>
+					<a
+						href="/human-body/subtle"
+						aria-current={isSubtle ? 'page' : undefined}
+						on:click={close}
+					>
+						Subtle
+					</a>
+				</div>
 				<a
 					href="/magic-squares"
 					aria-current={isMagicSquares ? 'page' : undefined}

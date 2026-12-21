@@ -10,58 +10,6 @@ export const pythagoreanHarmony: BodymapDataset = {
     label: 'Pythagoreanism — Harmonia & Ratio',
     entities: [
         {
-            type: 'region',
-            id: 'head',
-            tags: ['tradition:pythagoreanism', 'source:aristotle-metaphysics-1-5', 'source:nicomachus'],
-            title: 'Head — Numerical Ratio & Discernible Measure',
-            description:
-                'Treats the upper zone through the Pythagorean claim that things are known through number and ratio, contrasting bounded proportion against raw, unmeasured sensory plurality.',
-            contains: ['left_eyebrow', 'right_eyebrow']
-        },
-        {
-            type: 'region',
-            id: 'diaphragm',
-            tags: ['tradition:pythagoreanism', 'source:philolaus', 'source:iamblichus-vp'],
-            title: 'Thoracic / Vital Center — Harmonic Fitting (Harmonia)',
-            description:
-                'Models Philolaus’s harmonia—fitting limiters and unlimiteds together via numerical proportion—across the chest where continuous breath and pulse meet rhythmic interval.',
-            contains: ['heart', 'lungs']
-        },
-        {
-            type: 'region',
-            id: 'torso',
-            tags: [
-                'tradition:pythagoreanism',
-                'source:aristotle-metaphysics-1-5',
-                'source:philolaus',
-                'source:iamblichus-vp'
-            ],
-            title: 'Torso & Limbs — Limiters, Unlimiteds & Systoichia Pairs',
-            description:
-                'Maps the interplay of bounded structure and continuous bodily flux alongside the ten-column Pythagorean systoichia (limit/unlimited, odd/even, right/left, rest/motion, straight/crooked).',
-            contains: ['stomach', 'liver', 'left_hand', 'right_hand', 'left_foot', 'right_foot']
-        },
-        {
-            type: 'node',
-            id: 'left_eyebrow',
-            tags: [
-                'tradition:pythagoreanism',
-                'source:aristotle-metaphysics-1-5',
-                'systoichia:unlimited-plurality'
-            ],
-            title: 'Left Brow — Unbounded / Plural Pole (Systoichia)',
-            description:
-                'Aligns with the left column of the Pythagorean systoichia (unlimited/plurality), representing open, unmeasured variation that requires ratio to become intelligible.'
-        },
-        {
-            type: 'node',
-            id: 'right_eyebrow',
-            tags: ['tradition:pythagoreanism', 'source:aristotle-metaphysics-1-5', 'systoichia:limit-unity'],
-            title: 'Right Brow — Limiting / Unity Pole (Systoichia)',
-            description:
-                'Aligns with the right column of the Pythagorean systoichia (limit/unity), representing definite boundary and measure acting on perception.'
-        },
-        {
             type: 'node',
             id: 'heart',
             tags: ['tradition:pythagoreanism', 'source:philolaus', 'concept:harmonia-ratio'],

@@ -51,6 +51,10 @@ apps/
 │   │   │                    egyptian_book_of_the_dead.ts, tibetan_book_of_the_dead.ts,
 │   │   │                    vedic.ts, hekhalot.ts, sefer_yetzirah.ts
 │   │   │                    (back-view entities combined with their front dataset)
+│   │   │                    head/   all 18 head datasets (head-region nodes moved out
+│   │   │                    of front; combined with front/back as the head view)
+│   │   │                    subtle/ all 18 subtle datasets (the head/diaphragm/torso
+│   │   │                    region entities moved out of front; regions only)
 │   │   └── utils/           http.ts, errors.ts, cors.ts, path.ts, lookups.ts
 │   ├── migrations/          0001_create_events.sql, 0002_add_visitor_session.sql (analytics);
 │   │                        0003_create_store.sql, 0004_seed_store.sql, 0005_add_sale_price.sql,
@@ -78,7 +82,8 @@ apps/
     │       ├── store/       api.ts (storefront fetch/format), cart.ts (localStorage cart), types.ts
     │       ├── styles/      bodymap.css
     │       └── types/       bodymap.ts, sources.ts
-    ├── static/svg/          human-body-front.svg (class names are the API contract)
+    ├── static/svg/          human-body-front.svg (class names are the API contract),
+    │                        subtle-body.svg (Subtle view), human-head-anatomy.svg
     ├── static/img/          i-exist.jpg, school-of-athens-hall.jpg,
     │                        hermes-themis-zeus-athena.jpeg, hermes-with-package.jpeg
     └── vite.config.ts       dev proxy /api → :8787; fs.allow for apps/shared;
@@ -97,8 +102,8 @@ No web framework — `src/index.ts` dispatches manually.
 | Method | Path | Behaviour |
 |---|---|---|
 | GET | `/api/health` | `{ "ok": true }` |
-| GET | `/api/v1/sources[?region=front\|back]` | `{ sources: [{ id, label, regions, regionStats }] }`. Without `region`, lists every source and stats for all its regions. With `region`, lists only sources available in that view, scopes each item's `regions` to the requested view and returns stats for that region only. Invalid region → `400 invalid_param` (`allowed: ["front","back"]`). Sends `ETag`, answers `304` when `If-None-Match` matches; `Cache-Control: public, max-age=0, s-maxage=3600` |
-| GET | `/api/v1/bodymap?source=<id>[&region=front\|back]` | `BodymapCollection`. `source` required. For combined front/back sources the entities carry a `view` and `region` returns only that view; without `region` all entities are returned. Single-view datasets are unaffected. |
+| GET | `/api/v1/sources[?region=front\|back\|head\|subtle]` | `{ sources: [{ id, label, regions, regionStats }] }`. Without `region`, lists every source and stats for all its regions. With `region`, lists only sources available in that view, scopes each item's `regions` to the requested view and returns stats for that region only. Invalid region → `400 invalid_param` (`allowed: ["front","back","head","subtle"]`). Sends `ETag`, answers `304` when `If-None-Match` matches; `Cache-Control: public, max-age=0, s-maxage=3600` |
+| GET | `/api/v1/bodymap?source=<id>[&region=front\|back\|head\|subtle]` | `BodymapCollection`. `source` required. Every source combines `front/`, optional `back/`, `head/`, and `subtle/` datasets; entities carry a `view` (`front`, `back`, `head`, or `subtle`) and `region` returns only that view; without `region` all entities are returned. Head-region nodes live in `data/head/<file>.ts`; all region entities (`head`, `diaphragm`, `torso`) live in `data/subtle/<file>.ts`, so front returns nodes only and subtle returns regions only. |
 | GET | `/api/v1/bodymap/entities/:id?source=<id>` | Single entity; `404` `not_found` if the id is unknown; `source` required |
 | POST | `/api/v1/contact` | Public contact form. Body `{ name, email, subject, message }` validated by `ContactSchema`. Forwards the message via Resend (`RESEND_API_KEY`) to `CONTACT_TO_EMAIL` (default `shuffling-skimpily30@bravealias.com`) from `CONTACT_FROM_EMAIL` (default `Nous Academy <onboarding@resend.dev>`), with `reply_to` set to the sender. Returns `202 { ok: true, id }`; `502 service_unavailable` if Resend fails, `503` if `RESEND_API_KEY` is unset. |
 | POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, button?, viewport_width?, referrer_host?, visitor_id?, session_id? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
@@ -242,20 +247,25 @@ endpoint verifies the token and prices shipping server-side.
 - `makeSource(dataset)` (in `utils/makeSource.ts`) Zod-validates entities, rejects
   duplicate ids, rejects `region.contains` references to unknown ids, and builds the
   `byId` map. Validation runs once, on first load of that source. Combined sources tag
-  each entity with `view` (`front`/`back`) in the registry; `getCollection(region)`
-  filters on it, so bodymap responses and `/sources` regionStats are per-view.
-- Datasets live in `src/sources/data/front/*.ts` and/or `src/sources/data/back/*.ts` and
-  export a `BodymapDataset` (`{ id, label, font?, entities }`). A source can cover both
-  views: `regions` in `SOURCE_META` lists `'front'` and/or `'back'`, and the registry
-  loader combines the front and back files when both exist (currently phaedrus,
-  neoplatonism, egyptian_book_of_the_dead, tibetan_book_of_the_dead, qigong, vedic,
-  hekhalot, sefer_yetzirah). Entity ids
-  must be unique across the combined set.
+  each entity with `view` (`front`/`back`/`head`/`subtle`) in the registry;
+  `getCollection(region)` filters on it, so bodymap responses and `/sources` regionStats
+  are per-view.
+- Datasets live in `src/sources/data/front/*.ts`, `data/back/*.ts`, `data/head/*.ts`,
+  and `data/subtle/*.ts` and export a `BodymapDataset` (`{ id, label, font?, entities }`).
+  Every source has a head dataset (`head/<same-file>.ts`, exporting `headDataset`) with
+  the nodes that belonged to the front `head` region's `contains`, and a subtle dataset
+  (`subtle/<same-file>.ts`, exporting `subtleDataset`) with all region entities
+  (`head`, `diaphragm`, `torso`). Front datasets now contain nodes only. Every source's
+  `SOURCE_META.regions` includes `'front'`, `'head'`, `'subtle'`, and (for eight
+  sources) `'back'`. The registry loader always combines front + head + subtle and
+  includes back when it exists. Entity ids must stay unique across the combined set; the
+  moved regions' `contains` still reference their nodes across front/head, which
+  validates against the combined dataset.
   The eighteen ids: `sefer_yetzirah`, `hekhalot`, `phaedrus`, `homer_odyssey`, `orphic`,
   `dionysian`, `eleusinian`, `egyptian_book_of_the_dead`, `tibetan_book_of_the_dead`,
   `qigong`, `plutarch_isis_osiris`, `neoplatonism`, `mysteries_of_isis`,
   `pythagoreanism_harmony`, `mithraism_mysteries`, `gnosticism_pleroma_kenoma`, `vedic`, `qumran_zodiac`.
-- The tag vocabulary (628 distinct `key:value` tags across 350 entities, free-form, rendered as UI pills) is
+- The tag vocabulary (668 distinct `key:value` tags across 363 entities, free-form, rendered as UI pills) is
   documented in **`src/sources/data/front/TAGS.md`** — update it when changing tags.
 - **`src/schema/bodymap.ts` is stale** (it still lists source id `'odyssey'`). Do not
   import it; use `src/schema/bodymap.zod.ts`.
@@ -352,13 +362,28 @@ importing other `.svelte`-shipping packages.
 
 - `/` (`src/routes/+page.svelte`) — the landing page: a full-bleed
   `/img/school-of-athens-hall.jpg` background (optimized JPEG, ~426 KB) filling the
-  area between the white header and footer. No bodymap runs here; `/front` hosts it.
-- `/front` (`src/routes/front/+page.svelte`) — the front bodymap via `<BodymapView>` +
+  area between the white header and footer. No bodymap runs here; `/human-body` hosts the atlas.
+- `/human-body` (`src/routes/human-body/+page.svelte`) — overview hub listing the Front,
+  Back, Head, and Subtle views.
+- `/human-body/subtle` (`src/routes/human-body/subtle/+page.svelte`) — `<SubtleView>` on
+  `/svg/subtle-body.svg`, with `SourceSelect`, `?source=`-driven reload, list view, and
+  `InfoModal`. It requests `region=subtle` and renders only the region entities
+  (`head`, `diaphragm`, `torso`) over the golden silhouette. The SVG keeps the same
+  832×1248 frame and transparent region hit rects at the same positions the front body
+  used (head 0–250, diaphragm 250–370, torso 370–870); those rects were removed from
+  `human-body-front.svg`.
+- `/human-body/head` (`src/routes/human-body/head/+page.svelte`) — `<HeadView>` on
+  `/svg/human-head-anatomy.svg` with the shared `SourceSelect` dropdown and
+  `?source=`-driven reload. Head datasets supply the head/face nodes for every source
+  (ears, eyes, brows, nostrils, mouth, brain regions, throat); the SVG includes hotspots
+  for all 14 head entity ids (`left/right_eye`, `left/right_ear`, `left/right_eyebrow`,
+  `left/right_nostril`, `mouth`, `eyes`, `brain`, `left_brain`, `right_brain`, `throat`).
+- `/human-body/front` (`src/routes/human-body/front/+page.svelte`) — the front bodymap via `<BodymapView>` +
   `bindBodymapSvg`. There is no `+page.ts`; the old (unused) load was removed so the
   route can be prerendered. The front SVG has a `viewBox` and a transparent canvas
   fill, so it scales on narrow screens (the body figure no longer has a white page
   background).
-- `/back` (`src/routes/back/+page.svelte`) — `<BodymapView svgPath="/svg/human-body-back.svg"
+- `/human-body/back` (`src/routes/human-body/back/+page.svelte`) — `<BodymapView svgPath="/svg/human-body-back.svg"
   region="back" />`, same store-driven reload and dropdown. Caveat:
   `static/svg/human-body-back.svg` is currently a single raster `<image>` with **no
   vector paths or class names**, so it renders but has zero hotspots until it is
@@ -460,7 +485,7 @@ importing other `.svelte`-shipping packages.
 - **SEO / crawler discovery:** `lib/components/Seo.svelte` + `lib/seo.ts` emit per-page
   title/description/canonical/Open Graph/Twitter tags and JSON-LD (Organization site-wide
   in the layout; WebSite, WebApplication, OnlineStore, Product, CollectionPage, WebPage
-  per route via `lib/bodymapSeo.ts`). `/front` and `/back` render visible atlas copy +
+  per route via `lib/bodymapSeo.ts`). `/human-body/front` and `/human-body/back` render visible atlas copy +
   knowledge-set links below the map, `/magic-squares` has an About section, the footer
   carries crawlable nav links, and `static/robots.txt` points to `/sitemap.xml`
   (generated at build by `src/routes/sitemap.xml/+server.ts`, including published
@@ -613,7 +638,7 @@ keyframes. Reduced-motion safe; the close button receives initial focus.
 Global CSS: `lib/styles/bodymap.css` (legacy `.bodymap-panel*` classes), plus
 component-adjacent CSS files (`header.styles.css`, `bodymapView.styles.css`).
 `BodymapView` scales the injected SVG to its container (width 100%, max 832px, auto
-height) inside a 12px-padded, centered wrapper, so `/front` and `/back` fit phones
+height) inside a 12px-padded, centered wrapper, so `/human-body/front` and `/human-body/back` fit phones
 without horizontal scrolling. `bindBodymapSvg` adds a viewBox at runtime when a (cached)
 SVG lacks one, so scaling still works with stale assets. Note the
 SVG pointer-events pattern: `svg * { pointer-events: none }` with hit targets
@@ -638,7 +663,7 @@ Formatting: tabs, single quotes, no trailing commas, print width 100
 
 - Adapter: `@sveltejs/adapter-static` (v3, for Kit 2), output in `apps/web/build/`,
   `fallback: '404.html'`. `+layout.ts` sets `prerender = true`, and
-  `svelte.config.js` sets `prerender.entries = ['*']` because `/front` and `/back` are
+  `svelte.config.js` sets `prerender.entries = ['*']` because `/human-body/front` and `/human-body/back` are
   not linked from prerendered HTML.
 - Workflow: `.github/workflows/deploy-web.yml` builds and deploys to GitHub Pages on
   pushes to **master** (or manual `workflow_dispatch`). The repo's Pages site is set to
@@ -653,7 +678,7 @@ Formatting: tabs, single quotes, no trailing commas, print width 100
   client-side shell, so URL-dependent state (the selected source) is read only when
   `browser` is true (see `header/SourceSelect.svelte`); the layout's `$effect` also runs
   client-side only.
-- Pages routing: `/front` and `/back` resolve to `front.html` / `back.html`; unknown
+- Pages routing: `/human-body/front` and `/human-body/back` resolve to their static HTML files; legacy `/front` and `/back` are noindex redirect pages to the new routes; unknown
   paths get `404.html`.
 
 ---
@@ -706,17 +731,19 @@ working.
 ## Change recipes
 
 **Add a dataset source**
-1. Create `apps/api/src/sources/data/front/<id>.ts` (or `data/back/<id>.ts`) exporting
+1. Create `apps/api/src/sources/data/front/<id>.ts` (or `data/back/<id>.ts` / `data/head/<id>.ts`) exporting
    a `BodymapDataset`; import shared types from `../types`.
-2. Add the id to `SOURCE_IDS` and its label/regions (`['front']` or `['back']`) to
-   `SOURCE_META` in **`apps/shared/sources.ts`** (the single source of truth — the
+2. Add the id to `SOURCE_IDS` and its label/regions (`'front'`, `'back'`, `'head'`, or a
+   combination) to `SOURCE_META` in **`apps/shared/sources.ts`** (the single source of truth — the
    API's `SourceId` and `SourceIdSchema` and the web's dropdown/type all derive from
    it; the dropdown only lists sources whose regions include the current view).
 3. Add its lazy loader to `DATASET_LOADERS` in `sources/registry.ts`. Typing is
    `Record<SourceId, …>`, so TS fails until every id has a loader.
 4. No app-specific web change is needed: the dropdown is seeded from the shared
    `SOURCE_META` and refreshed from `/api/v1/sources`. Just ensure the SVG contains
-   elements whose class names match entity ids, or no hotspots appear.
+   elements whose class names match entity ids, or no hotspots appear. If a source
+   currently has front-dataset nodes inside its `head` region, those nodes belong in
+   `data/head/<file>.ts` (head-only), while the `head` region entity stays in front.
 
 **Add an API route**
 1. Dispatch it in `src/index.ts` (GET only, unless you extend the method check).

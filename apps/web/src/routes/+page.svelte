@@ -50,7 +50,7 @@
 		<p class="purpose">
 			Mapping the human body as microcosm through classical, philosophical, and esoteric traditions.
 		</p>
-		<a class="cta" href="/front">Explore the Front of the Body</a>
+		<a class="cta" href="/human-body/front">Explore the Front of the Body</a>
 		<p class="updated">
 			Last updated <time datetime={SITE_UPDATED}>{updatedLabel}</time>
 		</p>
@@ -65,22 +65,27 @@
 			Nous Academy is an interactive atlas of symbolic anatomy — a study of the human body as
 			microcosm. It brings together classical, philosophical, religious, and esoteric traditions
 			that mapped the soul, the cosmos, and the body onto one another. Each knowledge set presents
-			its own symbolic anatomy through a shared diagram of the front and back of the body, with
-			nodes marking the organs, senses, limbs, and centers each tradition treats as meaningful.
+			its own symbolic anatomy through shared diagrams of the front, back, head, and subtle body,
+			with nodes marking the organs, senses, limbs, and centers each tradition treats as meaningful.
 			Select a knowledge set, then explore the body as a living map of perception, breath, speech,
 			vital force, initiation, and transformation.
 		</p>
 
-		<h2>Front and back views of the symbolic body</h2>
+		<h2>Front, back, head, and subtle views of the symbolic body</h2>
 		<p>
-			The atlas is organized around two interactive views. The <a href="/front">front of the body</a
+			The atlas is organized around complementary views of the body. The <a href="/human-body/front"
+				>front of the body</a
 			>
-			gathers the regions most often associated with awareness, speech, breath, digestion, and the
-			organs of the chest and abdomen. The <a href="/back">back of the body</a> gathers the spine, skull,
-			shoulders, and soles — the posterior axis that many traditions treat as the seat of ascent, orientation,
-			and hidden structure. In both views, every clickable node belongs to the selected knowledge set.
-			Clicking a node opens a detailed note with the tradition’s terms, symbolic correspondences, and
-			sources, so that the same anatomical point can be compared across cultures and schools.
+			gathers the regions most often associated with awareness, speech, breath, digestion, and the organs
+			of the chest and abdomen. The <a href="/human-body/back">back of the body</a> gathers the spine,
+			skull, shoulders, and soles — the posterior axis that many traditions treat as the seat of ascent,
+			orientation, and hidden structure. The <a href="/human-body/head">head</a> gathers the gates of
+			perception, speech, and breath — ears, eyes, brows, nostrils, mouth, brain regions, and throat.
+			The <a href="/human-body/subtle">subtle body</a> presents the luminous field of breath, channels,
+			and centers through which life and consciousness circulate. In the interactive views, each
+			clickable node belongs to the selected knowledge set. Clicking a node opens a detailed note with
+			the tradition’s terms, symbolic correspondences, and sources, so that the same anatomical point
+			can be compared across cultures and schools.
 		</p>
 
 		<h2>Knowledge sets across traditions</h2>
@@ -131,9 +136,9 @@
 			The <a href="/articles">Articles section</a> collects essays and research notes that explain
 			the graphs, knowledge sets, and comparative themes behind the atlas. The
 			<a href="/store">Store</a>
-			offers a small selection of Nous Academy apparel with live shipping rates and secure checkout.
-			A refund and return policy is published in the footer, and visitors with questions about the
-			atlas, an order, or a collaboration can reach out through the
+			offers a small selection of Nous Academy apparel with live shipping rates and secure checkout. A
+			refund and return policy is published in the footer, and visitors with questions about the atlas,
+			an order, or a collaboration can reach out through the
 			<a href="/contact">contact page</a>. Whether you arrive through a specific tradition or want
 			to compare many at once, the atlas offers a direct way to read the body as a symbolic map of
 			consciousness, cosmos, and culture.

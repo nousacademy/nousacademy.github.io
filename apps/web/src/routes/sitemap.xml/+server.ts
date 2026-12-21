@@ -14,8 +14,11 @@ type SitemapEntry = {
 
 const staticPages: SitemapEntry[] = [
 	{ path: '/', lastmod: SITE_UPDATED, changefreq: 'monthly', priority: '1.0' },
-	{ path: '/front', changefreq: 'monthly', priority: '0.9' },
-	{ path: '/back', changefreq: 'monthly', priority: '0.8' },
+	{ path: '/human-body', changefreq: 'monthly', priority: '0.9' },
+	{ path: '/human-body/front', changefreq: 'monthly', priority: '0.9' },
+	{ path: '/human-body/back', changefreq: 'monthly', priority: '0.8' },
+	{ path: '/human-body/head', changefreq: 'monthly', priority: '0.7' },
+	{ path: '/human-body/subtle', changefreq: 'monthly', priority: '0.7' },
 	{ path: '/magic-squares', changefreq: 'monthly', priority: '0.8' },
 	{ path: '/articles', changefreq: 'weekly', priority: '0.8' },
 	{ path: '/store', changefreq: 'weekly', priority: '0.7' },

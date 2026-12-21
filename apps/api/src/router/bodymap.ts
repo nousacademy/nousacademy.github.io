@@ -1,13 +1,15 @@
 import { segments } from '../utils/path';
 import { json, invalidParam, routeNotFound, notFoundEntity } from '../utils/http';
 import { requireSource } from '../sources/registry';
+import { normalizeRegionKey, REGION_KEYS } from '../sources/constants';
 import type { RegionId } from '../schema/bodymap.zod';
 
 function parseRegion(url: URL): RegionId | undefined | Response {
   const r = url.searchParams.get('region');
   if (!r) return undefined;
-  if (r === 'front' || r === 'back') return r;
-  return invalidParam('region', r, ['front', 'back']);
+  const region = normalizeRegionKey(r);
+  if (region) return region;
+  return invalidParam('region', r, [...REGION_KEYS]);
 }
 
 export async function handleBodymap(request: Request, url: URL): Promise<Response> {

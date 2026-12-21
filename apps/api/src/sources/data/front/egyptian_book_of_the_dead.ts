@@ -5,61 +5,6 @@ export const egyptianBookOfTheDead: BodymapDataset = {
     label: 'Egyptian Book of the Dead',
     font: 'Noto Sans Egyptian Hieroglyphs',
     entities: [
-        // 3 primary regions
-        {
-            type: 'region',
-            id: 'head',
-            tags: ['egyptian:tp', 'hieroglyph:d1', 'deity:atum', 'afterlife:akhet'],
-            title: 'Tp — Crown of Light, Sight & True Speech',
-            description:
-                'In Book of the Dead Spell 42 and funerary tradition, the head and its senses are consecrated to deities of light, wisdom, and opening—enabling the deceased to behold the horizon (akhet), hear invocations, and speak words of power.',
-            contains: [
-                'left_eye',
-                'right_eye',
-                'left_eyebrow',
-                'right_eyebrow',
-                'left_ear',
-                'right_ear',
-                'left_nostril',
-                'right_nostril',
-                'mouth'
-            ]
-        },
-        {
-            type: 'region',
-            id: 'diaphragm',
-            tags: ['egyptian:ib', 'hieroglyph:f34', 'judgment:maat', 'soul:ba'],
-            title: 'Ib & Haty — Seat of Heart, Memory & Judgment',
-            description:
-                'The inner chest holds the heart (ib / haty), seat of memory, will, and moral conscience—weighed against the feather of Ma’at in Spell 125 and joined with the mobile ba and vital ka.',
-            contains: [
-                'heart',
-                'lungs'
-            ]
-        },
-        {
-            type: 'region',
-            id: 'torso',
-            tags: ['egyptian:khet', 'hieroglyph:f32', 'deity:osiris', 'rebirth:maa-kheru'],
-            title: 'Khet & Iawt — Glorified Body & Stride in the Duat',
-            description:
-                'Encompasses the torso, internal organs, hands, and feet—preserved and divinized so the justified spirit (maa-kheru) can receive offerings, avoid decay, and walk freely through the underworld.',
-            contains: [
-                'stomach',
-                'liver',
-                'gall_bladder',
-                'spleen',
-                'small_intestine',
-                'large_intestine',
-                'bladder',
-                'left_kidney',
-                'right_kidney',
-                'left_hand',
-                'right_hand',
-                'left_foot',
-                'right_foot'
-            ]
-        },
 
         // Diaphragm / chest nodes
         {
@@ -73,94 +18,21 @@ export const egyptianBookOfTheDead: BodymapDataset = {
         {
             type: 'node',
             id: 'lungs',
-            tags: ['egyptian:taw', 'hieroglyph:p5', 'breath:life', 'soul:ka'],
-            title: 'Taw — Breath of Life & Vital Ka',
+            tags: ['egyptian:taw', 'hieroglyph:p5', 'deity:hapy', 'canopic:guardian', 'breath:life'],
+            title: 'Taw — Lungs Under Hapy’s Guard & Breath of Life',
             description:
-                'Sustains the sweet north wind and animating life-force (ka) that keeps the deceased’s spirit vital and responsive.'
+                'Guarded in canopic tradition by Hapy, one of the four sons of Horus, preserving the lungs that sustain the sweet north wind and animating life-force (ka).'
         },
 
-        // Head sensory nodes
-        {
-            type: 'node',
-            id: 'left_eye',
-            tags: ['egyptian:irt', 'hieroglyph:d10', 'deity:horus', 'symbol:wedjat'],
-            title: 'Left Irt — Eye of Horus & Wholeness',
-            description:
-                'Linked to the lunar/healing Wedjat motif—restoring what was wounded or divided into wholeness and protection.'
-        },
-        {
-            type: 'node',
-            id: 'right_eye',
-            tags: ['egyptian:irt', 'hieroglyph:d4', 'deity:ra', 'vision:light'],
-            title: 'Right Irt — Solar Gaze of Ra',
-            description:
-                'Associated with solar illumination and clear vision across the day-sky and horizon.'
-        },
-        {
-            type: 'node',
-            id: 'left_ear',
-            tags: ['egyptian:msdr', 'hieroglyph:f21', 'deity:isis', 'ritual:invocation'],
-            title: 'Left Msdr — Ear of Lament & Protection',
-            description:
-                'Hears protective spells, familial devotion, and calls for aid in the trials of the Duat.'
-        },
-        {
-            type: 'node',
-            id: 'right_ear',
-            tags: ['egyptian:msdr', 'hieroglyph:f21', 'deity:thoth', 'judgment:hearing'],
-            title: 'Right Msdr — Ear Attuned to Wisdom & Ma’at',
-            description:
-                'Aligned with measured counsel, divine speech, and the accurate recording of truth.'
-        },
-        {
-            type: 'node',
-            id: 'left_nostril',
-            tags: ['egyptian:fnd', 'hieroglyph:d19', 'breath:north-wind', 'afterlife:sustenance'],
-            title: 'Left Fnd — Portal of the Sweet North Wind',
-            description:
-                'Draws in the cool north breeze of renewal that revives the deceased in the tomb and afterlife.'
-        },
-        {
-            type: 'node',
-            id: 'right_nostril',
-            tags: ['egyptian:fnd', 'hieroglyph:d19', 'ritual:incense', 'purification:natron'],
-            title: 'Right Fnd — Scent of Incense & Sacred Resin',
-            description:
-                'Receives the purifying fragrance of temple incense and funerary offerings.'
-        },
-        {
-            type: 'node',
-            id: 'mouth',
-            tags: ['egyptian:r', 'hieroglyph:d21', 'ritual:opening-mouth', 'speech:heka'],
-            title: 'R — Mouth of Heka & Offering',
-            description:
-                'Activated through the Opening of the Mouth rite so the deceased can speak spells (heka), breathe, and partake of funerary sustenance.'
-        },
-        {
-            type: 'node',
-            id: 'left_eyebrow',
-            tags: ['egyptian:inh', 'hieroglyph:d4', 'vision:light', 'protection:spell-42'],
-            title: 'Left Inh — Brow Over the Eye of Horus',
-            description:
-                'Frames the eye in funerary spells and spell-lists, guarding sight and wholeness in the afterlife.'
-        },
-        {
-            type: 'node',
-            id: 'right_eyebrow',
-            tags: ['egyptian:inh', 'hieroglyph:d4', 'deity:ra', 'afterlife:akhet'],
-            title: 'Right Inh — Brow & Solar Gaze Toward the Horizon',
-            description:
-                'Paired with the right eye in looking toward the horizon (akhet) and solar light.'
-        },
 
         // Torso visceral & limb nodes
         {
             type: 'node',
             id: 'stomach',
-            tags: ['egyptian:khet', 'hieroglyph:f32', 'deity:imsety', 'afterlife:nourishment'],
+            tags: ['egyptian:khet', 'hieroglyph:f32', 'deity:duamutef', 'canopic:guardian'],
             title: 'Khet — Vessel of Sustenance & Canopic Care',
             description:
-                'Protected so hunger and thirst do not overtake the spirit, supported by eternal bread-and-beer offerings.'
+                'Guarded in canopic tradition by Duamutef, one of the four sons of Horus, so hunger and thirst do not overtake the spirit; sustained by eternal bread-and-beer offerings.'
         },
         {
             type: 'node',
@@ -168,39 +40,23 @@ export const egyptianBookOfTheDead: BodymapDataset = {
             tags: ['egyptian:mist', 'hieroglyph:f44', 'deity:imsety', 'canopic:guardian'],
             title: 'Mist — Liver Under Imsety’s Guard',
             description:
-                'Guarded in canopic tradition by Imsety (one of the four sons of Horus), preserving vital substance and bodily integrity.'
-        },
-        {
-            type: 'node',
-            id: 'gall_bladder',
-            tags: ['egyptian:khet', 'hieroglyph:f32', 'protection:spell-42', 'afterlife:wholeness'],
-            title: 'Inner Viscera — Gallbladder & Bodily Integrity',
-            description:
-                'Included within the preserved inner viscera of the torso so no part of the deceased’s physical form is lacking in the Duat.'
-        },
-        {
-            type: 'node',
-            id: 'spleen',
-            tags: ['egyptian:khet', 'hieroglyph:f32', 'protection:spell-42', 'rebirth:maa-kheru'],
-            title: 'Inner Viscera — Spleen & Continuity of Form',
-            description:
-                'Kept whole alongside the internal organs in funerary preservation so the glorified body remains complete for rebirth.'
+                'Guarded in canopic tradition by Imsety, one of the four sons of Horus, preserving vital substance and bodily integrity.'
         },
         {
             type: 'node',
             id: 'small_intestine',
             tags: ['egyptian:mht', 'hieroglyph:f51', 'deity:qebehsenuef', 'canopic:guardian'],
-            title: 'Mht — Small Intestine & Upper Canal Care',
+            title: 'Mht — Small Intestine Under Qebehsenuef’s Guard',
             description:
-                'Guarded under the protective spheres of the four sons of Horus and Spell 42 so inner channels remain intact in the afterlife.'
+                'Guarded in canopic tradition by Qebehsenuef, one of the four sons of Horus, so the intestines and inner channels remain intact in the afterlife.'
         },
         {
             type: 'node',
             id: 'large_intestine',
-            tags: ['egyptian:mht', 'hieroglyph:f51', 'deity:qebehsenuef', 'afterlife:sustenance'],
-            title: 'Mht — Large Intestine & Lower Canal Care',
+            tags: ['egyptian:mht', 'hieroglyph:f51', 'deity:qebehsenuef', 'canopic:guardian'],
+            title: 'Mht — Large Intestine Under Qebehsenuef’s Guard',
             description:
-                'Protected in funerary spell-lists and canopic guardianship to preserve bodily completeness across the underworld.'
+                'Guarded in canopic tradition by Qebehsenuef, one of the four sons of Horus, preserving the lower intestines and bodily completeness across the underworld.'
         },
         {
             type: 'node',

@@ -1,6 +1,6 @@
-import { DATASET_LOADERS, loadSourceById, requireSource, SOURCE_META } from '../sources/registry';
+import { DATASET_LOADERS, loadSourceById, SOURCE_META } from '../sources/registry';
+import { normalizeRegionKey, REGION_KEYS, type RegionKey } from '../sources/constants';
 import { invalidParam } from '../utils/http';
-import type { SourceModule } from '../sources/types';
 
 
 export type SourcesResponseItem = {
@@ -55,10 +55,10 @@ async function computeEtag(obj: unknown) {
 export async function handleSources(request: Request): Promise<Response> {
 	const url = new URL(request.url);
 	const requested = url.searchParams.get('region');
-	if (requested && requested !== 'front' && requested !== 'back') {
-		return invalidParam('region', requested, ['front', 'back']);
+	const region = requested ? normalizeRegionKey(requested) : undefined;
+	if (requested && !region) {
+		return invalidParam('region', requested, [...REGION_KEYS]);
 	}
-	const region = (requested ?? undefined) as 'front' | 'back' | undefined;
 
 	const ids = Object.keys(DATASET_LOADERS).sort();
 
@@ -67,25 +67,25 @@ export async function handleSources(request: Request): Promise<Response> {
 	for (const id of ids) {
 		try {
 			// ✅ fix meta not found
-			const meta = (SOURCE_META as Record<string, { label: string; regions: string[] }>)[id];
+			const meta = (SOURCE_META as Record<string, { label: string; regions: RegionKey[] }>)[id];
 			if (!meta) continue;
 
-			// ?region=front|back restricts the list to sources available there
+			// ?region=front|back|head restricts the list to sources available there
 			if (region && !meta.regions.includes(region)) continue;
 
 			// loads + zod validates + caches
 			const mod = await loadSourceById(id);
-			const regions = [ ...meta.regions ].sort();
-			const statsRegions = region ? [region] : regions;
+			const regions = REGION_KEYS.filter((key) => meta.regions.includes(key));
+			const statsRegions: RegionKey[] = region ? [region] : regions;
 			const regionStats: Record<string, RegionStats> = {};
 
-			for (const region of statsRegions) {
-				const col = mod.getCollection(region as any);
+			for (const statsRegion of statsRegions) {
+				const col = mod.getCollection(statsRegion);
 				const entities = col.entities ?? [];
 
-				regionStats[region] = {
-					nodeCount: entities.filter((e: any) => e.type === 'node').length,
-					regionCount: entities.filter((e: any) => e.type === 'region').length
+				regionStats[statsRegion] = {
+					nodeCount: entities.filter((e) => e.type === 'node').length,
+					regionCount: entities.filter((e) => e.type === 'region').length
 				};
 			}
 

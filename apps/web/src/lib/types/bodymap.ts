@@ -1,6 +1,6 @@
-import type { SourceId } from '$lib/constants/sources';
+import type { RegionKey, SourceId } from '$lib/constants/sources';
 
-export type RegionId = 'front' | 'back';
+export type RegionId = RegionKey;
 
 // Source ids are defined once in apps/shared/sources.ts and re-exported here.
 export type { SourceId };
@@ -13,6 +13,7 @@ export interface BodyEntityBase {
 	tags: string[];
 	title: string;
 	description: string;
+	view?: RegionId;
 }
 
 export interface BodyNode extends BodyEntityBase {

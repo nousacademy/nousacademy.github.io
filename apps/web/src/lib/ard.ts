@@ -7,7 +7,7 @@ export const ARD_MANIFEST = {
 			identifier: 'urn:air:nousacademy.github.io:web:front-atlas',
 			displayName: 'Nous Academy Symbolic Anatomy Atlas',
 			type: 'text/html',
-			url: `${SITE_URL}/front`,
+			url: `${SITE_URL}/human-body/front`,
 			description:
 				'Interactive front-view symbolic anatomy atlas mapping traditions such as Sefer Yetzirah, Plato, Homer, Qigong, Neoplatonism, and Vedic sources onto the human body.',
 			tags: ['symbolic-anatomy', 'body-map', 'comparative-religion', 'esotericism'],

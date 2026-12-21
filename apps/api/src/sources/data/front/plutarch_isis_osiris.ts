@@ -11,49 +11,6 @@ export const plutarchIsisOsiris: BodymapDataset = {
     label: 'Plutarch — Isis & Osiris',
     entities: [
         {
-            type: 'region',
-            id: 'head',
-            tags: ['source:plutarch', 'myth:isis-osiris', 'figure:horus-set'],
-            title: 'Head — Perception, Sight & Lunar Waning/Waxing',
-            description:
-                'Centers on the conflict over the Eye of Horus, which Plutarch interprets allegorically through the waxing, waning, and eclipse of the moon as well as the clash between order and destructive excess.',
-            contains: ['left_eyebrow', 'right_eyebrow']
-        },
-        {
-            type: 'region',
-            id: 'diaphragm',
-            tags: ['source:plutarch', 'myth:isis-osiris', 'figure:osiris-isis'],
-            title: 'Thoracic / Vital Center — Breath, Devotion & Renewal',
-            description:
-                'Covers the upper chest and vital core where grief, loyalty, and restorative breath converge as Isis searches for Osiris and reassembles his scattered remains.',
-            contains: ['heart', 'lungs']
-        },
-        {
-            type: 'region',
-            id: 'torso',
-            tags: ['source:plutarch', 'myth:isis-osiris', 'figure:harpocrates-set'],
-            title: 'Torso & Lower Limbs — Premature Birth & Bodily Vulnerability',
-            description:
-                'Captures motifs of bodily frailty, dismemberment, and partial or incomplete form in Plutarch’s account—most notably Harpocrates born weak in his lower limbs—mapped onto existing core and limb nodes.',
-            contains: ['left_foot', 'right_foot']
-        },
-        {
-            type: 'node',
-            id: 'left_eyebrow',
-            tags: ['source:plutarch', 'motif:eye-of-horus', 'symbol:lunar'],
-            title: 'Left Brow / Upper Eye Arch — Lunar & Sight Motif',
-            description:
-                'Anchored to the upper brow/eye zone on the front view to represent the Eye of Horus struck or taken in the struggle with Typhon (Set) and subsequently restored.'
-        },
-        {
-            type: 'node',
-            id: 'right_eyebrow',
-            tags: ['source:plutarch', 'motif:eye-of-horus', 'symbol:lunar'],
-            title: 'Right Brow / Upper Eye Arch — Restoration & Vigilance',
-            description:
-                'Paired with the opposite brow/eye zone on the front view to balance the lunar/vision allegory in Plutarch’s reading of the Horus–Set contest.'
-        },
-        {
             type: 'node',
             id: 'heart',
             tags: ['source:plutarch', 'figure:osiris', 'motif:sovereignty-memory'],

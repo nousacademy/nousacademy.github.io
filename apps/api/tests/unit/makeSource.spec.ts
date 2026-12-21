@@ -55,6 +55,56 @@ describe('makeSource (unit)', () => {
     expect(missing).toBeNull();
   });
 
+  it('filters collections by view across front, back, head, and subtle', () => {
+    const entities: BodyEntity[] = [
+      {
+        id: 'front_only',
+        type: 'node',
+        tags: [],
+        title: 'Front only',
+        description: '...',
+        view: 'front'
+      },
+      {
+        id: 'head_only',
+        type: 'node',
+        tags: [],
+        title: 'Head only',
+        description: '...',
+        view: 'head'
+      },
+      {
+        id: 'back_only',
+        type: 'node',
+        tags: [],
+        title: 'Back only',
+        description: '...',
+        view: 'back'
+      },
+      {
+        id: 'subtle_only',
+        type: 'node',
+        tags: [],
+        title: 'Subtle only',
+        description: '...',
+        view: 'subtle'
+      }
+    ];
+
+    const mod = makeSource(dataset({ entities }));
+
+    expect(mod.getCollection('front').entities.map((e) => e.id)).toEqual(['front_only']);
+    expect(mod.getCollection('head').entities.map((e) => e.id)).toEqual(['head_only']);
+    expect(mod.getCollection('back').entities.map((e) => e.id)).toEqual(['back_only']);
+    expect(mod.getCollection('subtle').entities.map((e) => e.id)).toEqual(['subtle_only']);
+    expect(mod.getCollection().entities.map((e) => e.id)).toEqual([
+      'front_only',
+      'head_only',
+      'back_only',
+      'subtle_only'
+    ]);
+  });
+
   it('throws on duplicate entity ids', () => {
     const entities: any[] = [
       { id: 'liver', type: 'node', tags: [], title: 'A', description: '' },

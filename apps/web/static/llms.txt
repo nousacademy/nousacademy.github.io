@@ -4,14 +4,17 @@
 
 Last updated: 2026-12-17
 
-Nous Academy is a free interactive atlas that overlays symbolic correspondences on front and back views of the human body. Each knowledge set is a structured dataset of body entities with descriptions, tags, and regional groupings. The site also includes a dynamic magic-squares generator with planetary correspondences and Greek and Proto-Canaanite numerals, plus a small store.
+Nous Academy is a free interactive atlas that overlays symbolic correspondences on front, back, head, and subtle views of the human body. Each knowledge set is a structured dataset of body entities with descriptions, tags, and regional groupings. The site also includes a dynamic magic-squares generator with planetary correspondences and Greek and Proto-Canaanite numerals, plus a small store.
 
 ## Main pages
 
 - [Home](https://nousacademy.github.io/): overview of the atlas.
 - [About](https://nousacademy.github.io/about): about Nous Academy, its author @nousacademy on Instagram, and the project.
-- [Front of the Body](https://nousacademy.github.io/front): interactive front-view symbolic anatomy map; select a knowledge set and click marked body nodes.
-- [Back of the Body](https://nousacademy.github.io/back): back-view symbolic anatomy map with back-region knowledge sets.
+- [Human Body](https://nousacademy.github.io/human-body): overview of the front, back, head, and subtle atlas views.
+- [Front of the Body](https://nousacademy.github.io/human-body/front): interactive front-view symbolic anatomy map; select a knowledge set and click marked body nodes.
+- [Back of the Body](https://nousacademy.github.io/human-body/back): back-view symbolic anatomy map with back-region knowledge sets.
+- [Human Head](https://nousacademy.github.io/human-body/head): head and face symbolic anatomy across all knowledge sets — ears, eyes, brows, nostrils, mouth, brain regions, and throat, including Sefer Yetzirah's seven doubles.
+- [Subtle](https://nousacademy.github.io/human-body/subtle): the subtle body — luminous body of breath, channels, and centers.
 - [Magic Squares](https://nousacademy.github.io/magic-squares): generate normal magic squares from 3×3 to 10×10 with planetary colors, Arabic / Greek Ionian / Proto-Canaanite numerals, Cratylus letter meanings, and magic-constant readings.
 - [Articles](https://nousacademy.github.io/articles): essays and notes explaining symbolic anatomy, the graphs, and the traditions behind them.
 - [Store](https://nousacademy.github.io/store): apparel and objects from Nous Academy.
@@ -23,31 +26,31 @@ Nous Academy is a free interactive atlas that overlays symbolic correspondences 
 
 ## Knowledge sets (bodymap datasets)
 
-- [Sefer Yetzirah](https://nousacademy.github.io/front?source=sefer_yetzirah): front and back views.
-- [Plato — Phaedrus](https://nousacademy.github.io/front?source=phaedrus): front and back views.
-- [Hekhalot Literature](https://nousacademy.github.io/front?source=hekhalot): front and back views.
-- [Homer — The Odyssey](https://nousacademy.github.io/front?source=homer_odyssey): front view.
-- [Orphic Tradition](https://nousacademy.github.io/front?source=orphic): front view.
-- [Dionysian Tradition](https://nousacademy.github.io/front?source=dionysian): front view.
-- [Eleusinian Mysteries](https://nousacademy.github.io/front?source=eleusinian): front view.
-- [Egyptian Book of the Dead](https://nousacademy.github.io/front?source=egyptian_book_of_the_dead): front and back views.
-- [Tibetan Book of the Dead (Bardo Thödol)](https://nousacademy.github.io/front?source=tibetan_book_of_the_dead): front and back views.
-- [Classical Chinese Qigong & Yangsheng](https://nousacademy.github.io/front?source=qigong): front and back views.
-- [Plutarch — Isis & Osiris](https://nousacademy.github.io/front?source=plutarch_isis_osiris): front view.
-- [Neoplatonism — Microcosm](https://nousacademy.github.io/front?source=neoplatonism): front and back views.
-- [Mysteries of Isis](https://nousacademy.github.io/front?source=mysteries_of_isis): front view.
-- [Pythagoreanism — Harmonia & Ratio](https://nousacademy.github.io/front?source=pythagoreanism_harmony): front view.
-- [Mithraism — Seven Grades & Tauroctony](https://nousacademy.github.io/front?source=mithraism_mysteries): front view.
-- [Gnosticism — Pneuma, Psyche & Hyle](https://nousacademy.github.io/front?source=gnosticism_pleroma_kenoma): front view.
-- [Vedic & Upanishadic — Pranic Winds & Central Axis](https://nousacademy.github.io/front?source=vedic): front and back views.
-- [Qumran Physiognomy & Zodiac Man](https://nousacademy.github.io/front?source=qumran_zodiac): front view.
+- [Sefer Yetzirah](https://nousacademy.github.io/human-body/front?source=sefer_yetzirah): front, back, and head views.
+- [Plato — Phaedrus & Timaeus](https://nousacademy.github.io/human-body/front?source=phaedrus): front, back, and head views.
+- [Hekhalot Literature](https://nousacademy.github.io/human-body/front?source=hekhalot): front, back, and head views.
+- [Homer — The Odyssey](https://nousacademy.github.io/human-body/front?source=homer_odyssey): front and head views.
+- [Orphic Tradition](https://nousacademy.github.io/human-body/front?source=orphic): front and head views.
+- [Dionysian Tradition](https://nousacademy.github.io/human-body/front?source=dionysian): front and head views.
+- [Eleusinian Mysteries](https://nousacademy.github.io/human-body/front?source=eleusinian): front and head views.
+- [Egyptian Book of the Dead](https://nousacademy.github.io/human-body/front?source=egyptian_book_of_the_dead): front, back, and head views.
+- [Tibetan Book of the Dead (Bardo Thödol)](https://nousacademy.github.io/human-body/front?source=tibetan_book_of_the_dead): front, back, and head views.
+- [Classical Chinese Qigong & Yangsheng](https://nousacademy.github.io/human-body/front?source=qigong): front, back, and head views.
+- [Plutarch — Isis & Osiris](https://nousacademy.github.io/human-body/front?source=plutarch_isis_osiris): front and head views.
+- [Neoplatonism — Microcosm](https://nousacademy.github.io/human-body/front?source=neoplatonism): front, back, and head views.
+- [Mysteries of Isis](https://nousacademy.github.io/human-body/front?source=mysteries_of_isis): front and head views.
+- [Pythagoreanism — Harmonia & Ratio](https://nousacademy.github.io/human-body/front?source=pythagoreanism_harmony): front and head views.
+- [Mithraism — Seven Grades & Tauroctony](https://nousacademy.github.io/human-body/front?source=mithraism_mysteries): front and head views.
+- [Gnosticism — Pneuma, Psyche & Hyle](https://nousacademy.github.io/human-body/front?source=gnosticism_pleroma_kenoma): front and head views.
+- [Vedic & Upanishadic — Pranic Winds & Central Axis](https://nousacademy.github.io/human-body/front?source=vedic): front, back, and head views.
+- [Qumran Physiognomy & Zodiac Man](https://nousacademy.github.io/human-body/front?source=qumran_zodiac): front and head views.
 
 ## Public API
 
 The atlas data is served as JSON and can be read without authentication:
 
 - [Sources](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/sources): available knowledge sets, labels, and per-view entity counts.
-- [Bodymap collection](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/bodymap?source=sefer_yetzirah): full entity list for a source (`?source=<id>&region=front|back` scopes to one view).
+- [Bodymap collection](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/bodymap?source=sefer_yetzirah): full entity list for a source (`?source=<id>&region=front|back|head` scopes to one view).
 - [Single entity](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/bodymap/entities/:id?source=sefer_yetzirah): one entity by id.
 - [Store products](https://bodymap-api.alex-elkan5-6b9.workers.dev/api/v1/store/products): current catalog.
 

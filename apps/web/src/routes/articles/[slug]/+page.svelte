@@ -111,7 +111,7 @@
 
 	<footer class="article-foot">
 		<a class="button" href="/articles">More articles</a>
-		<a class="button button--ghost" href="/front">Open the atlas</a>
+		<a class="button button--ghost" href="/human-body/front">Open the atlas</a>
 	</footer>
 </article>
 

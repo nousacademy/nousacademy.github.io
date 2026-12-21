@@ -9,66 +9,6 @@ export const vedic: BodymapDataset = {
     label: 'Vedic & Upanishadic — Pranic Winds (Vayus) & Heart Seat (Hridaya)',
     entities: [
         {
-            type: 'region',
-            id: 'head',
-            tags: ['tradition:vedic', 'source:prasna-upanishad', 'vayu:udana'],
-            title: 'Head & Upper Senses — Udana Ascent & Speech',
-            description:
-                'Covers the head and upper sense seats associated in Upanishadic breath taxonomy with udana, the upward-moving vital wind linked to speech, conscious exertion, and upward passage.',
-            contains: ['left_brain', 'right_brain', 'mouth']
-        },
-        {
-            type: 'region',
-            id: 'diaphragm',
-            tags: ['tradition:vedic', 'source:chandogya-upanishad', 'seat:hridaya'],
-            title: 'Thorax & Heart Seat — Prana & Hridaya Hub',
-            description:
-                'Covers the upper-chest/diaphragmatic zone where prana acts as primary breath and where the heart seat (hridaya) anchors radiating vital channels (nadis) in Upanishadic accounts.',
-            contains: ['heart', 'left_lung', 'right_lung']
-        },
-        {
-            type: 'region',
-            id: 'torso',
-            tags: ['tradition:vedic', 'source:prasna-upanishad', 'vayu:samana-apana-vyana'],
-            title: 'Torso & Limbs — Samana, Apana & Vyana Distribution',
-            description:
-                'Covers the torso and extremities across samana (mid-trunk balance/assimilation), apana (lower/downward movement), and vyana (pervasive circulation through limbs and hands/feet).',
-            contains: [
-                'stomach',
-                'liver',
-                'small_intestine',
-                'large_intestine',
-                'left_hand',
-                'right_hand',
-                'left_foot',
-                'right_foot'
-            ]
-        },
-        {
-            type: 'node',
-            id: 'left_brain',
-            tags: ['tradition:vedic', 'source:chandogya-upanishad', 'motif:upper-path'],
-            title: 'Left Upper Cranium — Upward Path Axis',
-            description:
-                'Marks the left upper cranial point along the upward path described in Chandogya Upanishad 8.6.6.'
-        },
-        {
-            type: 'node',
-            id: 'right_brain',
-            tags: ['tradition:vedic', 'source:chandogya-upanishad', 'motif:upper-path'],
-            title: 'Right Upper Cranium — Upward Path Axis',
-            description:
-                'Marks the right upper cranial point along the upward path described in Chandogya Upanishad 8.6.6.'
-        },
-        {
-            type: 'node',
-            id: 'mouth',
-            tags: ['tradition:vedic', 'source:prasna-upanishad', 'vayu:udana'],
-            title: 'Mouth & Vocal Gate — Udana Expression',
-            description:
-                'Marks the mouth along the upward airway/speech path governed by udana.'
-        },
-        {
             type: 'node',
             id: 'heart',
             tags: ['tradition:vedic', 'source:chandogya-upanishad', 'seat:hridaya'],

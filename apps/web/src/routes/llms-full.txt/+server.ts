@@ -13,14 +13,19 @@ import type { RequestHandler } from './$types';
 export const prerender = true;
 
 function regionLabel(regions: string[]): string {
-	return regions.join(' and ');
+	if (regions.length <= 1) return regions[0] ?? '';
+	if (regions.length === 2) return regions.join(' and ');
+	return `${regions.slice(0, -1).join(', ')}, and ${regions[regions.length - 1]}`;
 }
 
 export const GET: RequestHandler = () => {
 	const articles = getAllArticlesWithMarkdown();
 	const knowledgeSets = SOURCE_IDS.map((id) => {
 		const meta = SOURCE_META[id];
-		return `- **${meta.label}** (\`${id}\`, ${regionLabel(meta.regions)}): [${SITE_URL}/front?source=${id}](${SITE_URL}/front?source=${id})`;
+		const headLink = meta.regions.includes('head')
+			? `; [head view](${SITE_URL}/human-body/head)`
+			: '';
+		return `- **${meta.label}** (\`${id}\`, ${regionLabel(meta.regions)}): [${SITE_URL}/human-body/front?source=${id}](${SITE_URL}/human-body/front?source=${id})${headLink}`;
 	}).join('\n');
 
 	const articleText = articles
@@ -53,8 +58,11 @@ License / reuse: See ${SITE_URL}/terms
 ## Main pages
 
 - Home: ${SITE_URL}/
-- Front of the Body atlas: ${SITE_URL}/front
-- Back of the Body atlas: ${SITE_URL}/back
+- Human Body atlas: ${SITE_URL}/human-body
+- Front of the Body atlas: ${SITE_URL}/human-body/front
+- Back of the Body atlas: ${SITE_URL}/human-body/back
+- Human Head — Symbolic Anatomy Atlas: ${SITE_URL}/human-body/head
+- Subtle Body — Symbolic Anatomy Atlas: ${SITE_URL}/human-body/subtle
 - Magic Squares: ${SITE_URL}/magic-squares
 - Articles: ${SITE_URL}/articles
 - Store: ${SITE_URL}/store
@@ -73,8 +81,8 @@ ${knowledgeSets}
 
 Base URL: ${API_BASE_URL}
 
-- Sources: GET ${API_BASE_URL}/api/v1/sources — list knowledge sets, labels, and per-view entity counts. Add \`?region=front\` or \`?region=back\`.
-- Bodymap collection: GET ${API_BASE_URL}/api/v1/bodymap?source=<id>&region=front|back — entities for one knowledge set.
+- Sources: GET ${API_BASE_URL}/api/v1/sources — list knowledge sets, labels, and per-view entity counts. Add \`?region=front\`, \`?region=back\`, or \`?region=head\`.
+- Bodymap collection: GET ${API_BASE_URL}/api/v1/bodymap?source=<id>&region=front|back|head — entities for one knowledge set.
 - Single entity: GET ${API_BASE_URL}/api/v1/bodymap/entities/<entity-id>?source=<id> — one entity by id.
 - Store products: GET ${API_BASE_URL}/api/v1/store/products — current catalog.
 - Store product: GET ${API_BASE_URL}/api/v1/store/products/<slug> — one product.

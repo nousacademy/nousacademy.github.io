@@ -257,10 +257,6 @@
 <g><path style="opacity:1" fill="#db9470" d="M 439.5,1233.5 C 440.659,1234.46 441.826,1235.46 443,1236.5C 444.73,1235.35 446.396,1235.35 448,1236.5C 448.483,1235.55 448.649,1234.55 448.5,1233.5C 449.622,1235.29 449.789,1237.29 449,1239.5C 442.837,1242.89 439.671,1240.89 439.5,1233.5 Z"/></g>
 <g><path style="opacity:1" fill="#f7ece5" d="M 424.5,1247.5 C 418.167,1247.5 411.833,1247.5 405.5,1247.5C 408.391,1246.12 410.891,1244.12 413,1241.5C 413.759,1237.03 414.759,1232.7 416,1228.5C 415.404,1236.56 418.237,1242.9 424.5,1247.5 Z"/></g>
 <g>
-    <!-- 3 main regions -->
-    <rect class="head" x="0" y="0" width="100%" height="250" />
-    <rect class="diaphragm" x="0" y="250" width="100%" height="120" />
-    <rect class="torso" x="0" y="370" width="100%" height="500" />
     <!-- head -->
     <circle class="left_eyebrow" cx="440" cy="72" r="3" />
     <circle class="right_eyebrow" cx="392" cy="72" r="3" />
@@ -289,7 +285,7 @@
     <circle class="left_hand" cx="715" cy="600" r="18" />
     <circle class="right_hand" cx="115" cy="600" r="18" /> 
     <circle class="left_foot" cx="445" cy="1200" r="18" />
-    <circle class="right_foot" cx="385" cy="1200" r="18" />
+    <circle class="right_foot" cx="385" cy="1200" r="18" /> <circle class="hands" cx="715" cy="600" r="10" fill="transparent" /> <circle class="hands" cx="115" cy="600" r="10" fill="transparent" /> <circle class="feet" cx="445" cy="1200" r="10" fill="transparent" /> <circle class="feet" cx="385" cy="1200" r="10" fill="transparent" /> <circle class="shiur_qomah" cx="432" cy="520" r="10" fill="transparent" />
     <circle class="throat" cx="415" cy="195" r="10" />
     <circle class="thighs" cx="355" cy="775" r="10" />
     <circle class="thighs" cx="475" cy="775" r="10" />

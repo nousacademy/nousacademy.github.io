@@ -1,17 +1,35 @@
 <script lang="ts">
-	import { BodymapView } from '$lib/components/bodymap';
-	import Seo from '$lib/components/Seo.svelte';
-	import { FRONT_DESCRIPTION, regionJsonLd } from '$lib/bodymapSeo';
+	import { onMount } from 'svelte';
 
-	const jsonLd = regionJsonLd('front');
+	onMount(() => {
+		window.location.replace(`/human-body/front${window.location.search}${window.location.hash}`);
+	});
 </script>
 
-<Seo
-	title="Symbolic Anatomy — Front of the Body | Nous Academy"
-	description={FRONT_DESCRIPTION}
-	path="/front"
-	image="/img/school-of-athens-hall.jpg"
-	{jsonLd}
-/>
+<svelte:head>
+	<title>Redirecting to Front of the Body — Nous Academy</title>
+	<meta name="robots" content="noindex, nofollow" />
+	<link rel="canonical" href="https://nousacademy.github.io/human-body/front" />
+</svelte:head>
 
-<BodymapView svgPath="/svg/human-body-front.svg" region="front" />
+<section class="redirect">
+	<p>Redirecting to <a href="/human-body/front">Front of the Body</a>…</p>
+</section>
+
+<style>
+	.redirect {
+		max-width: 760px;
+		margin: 40px auto;
+		padding: 0 20px;
+		font-family:
+			'Roboto',
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
+	}
+	.redirect a {
+		color: #7a5c28;
+	}
+</style>

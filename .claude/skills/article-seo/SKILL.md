@@ -49,8 +49,8 @@ related_product: product-slug       # optional; adds the store CTA card
 
 - Do **not** add a `# H1` in the Markdown body; the page renders the title as the only H1.
 - Use `##` / `###` for sections and keep a logical heading hierarchy.
-- Include at least one relevant internal link (`/front`, `/back`, `/magic-squares`,
-  `/articles`, `/store`) and cite sources where appropriate.
+- Include at least one relevant internal link (`/human-body/front`,
+  `/human-body/back`, `/human-body`, `/magic-squares`, `/articles`, `/store`) and cite sources where appropriate.
 - Ensure images have descriptive alt text and exist under `apps/web/static/`.
 - If a new article changes the site meaningfully, update the freshness date in
   `apps/web/src/lib/seo.ts` (`SITE_UPDATED`) and the matching date in

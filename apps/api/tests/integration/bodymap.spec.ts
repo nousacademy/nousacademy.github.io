@@ -42,7 +42,7 @@ describe('Bodymap API (integration)', () => {
         expectErrorShape(json);
         expect(json.error.code).toBe('invalid_param');
         expect(json.error.param).toBe('region');
-        expect(json.error.allowed).toEqual(['front', 'back']);
+        expect(json.error.allowed).toEqual(['front', 'back', 'head', 'subtle']);
     });
 
     it('Wrong route under /bodymap without source => 400 missing_param (source required)', async () => {
@@ -63,6 +63,41 @@ describe('Bodymap API (integration)', () => {
         expect(json.source).toBe('sefer_yetzirah');
         expect(json.region).toBe('front');
         expect(Array.isArray(json.entities)).toBe(true);
+        const ids = json.entities.map((e: any) => e.id);
+        expect(ids).not.toContain('head');
+        expect(ids).toContain('liver');
+        expect(ids).not.toContain('right_ear');
+        expect(ids).not.toContain('mouth');
+        expect(json.entities.every((e: any) => e.type === 'node')).toBe(true);
+    });
+
+    it('GET /api/v1/bodymap (sefer_yetzirah) subtle region returns the three region entities', async () => {
+        const { res, json } = await get('/api/v1/bodymap?source=sefer_yetzirah&region=subtle');
+
+        expect(res.status).toBe(200);
+        expect(json.source).toBe('sefer_yetzirah');
+        expect(json.region).toBe('subtle');
+        expect(json.entities.map((e: any) => e.id)).toEqual(['head', 'diaphragm', 'torso']);
+        expect(json.entities.every((e: any) => e.type === 'region' && e.view === 'subtle')).toBe(
+            true
+        );
+    });
+
+    it('GET /api/v1/bodymap (sefer_yetzirah) head region returns the seven doubles', async () => {
+        const { res, json } = await get('/api/v1/bodymap?source=sefer_yetzirah&region=head');
+
+        expect(res.status).toBe(200);
+        expect(json.source).toBe('sefer_yetzirah');
+        expect(json.region).toBe('head');
+        expect(json.entities.map((e: any) => e.id)).toEqual([
+            'right_ear',
+            'right_eye',
+            'right_nostril',
+            'mouth',
+            'left_ear',
+            'left_eye',
+            'left_nostril'
+        ]);
     });
 
     it('GET /api/v1/bodymap (phaedrus) returns collection', async () => {
@@ -72,6 +107,22 @@ describe('Bodymap API (integration)', () => {
         expect(json).toBeTruthy();
         expect(json.source).toBe('phaedrus');
         expect(Array.isArray(json.entities)).toBe(true);
+    });
+
+    it('moves head-region nodes from front to head for every source', async () => {
+        const front = await get('/api/v1/bodymap?source=phaedrus&region=front');
+        expect(front.res.status).toBe(200);
+        const frontIds = front.json.entities.map((e: any) => e.id);
+        expect(frontIds).not.toContain('head');
+        expect(frontIds).toContain('heart');
+        expect(frontIds).not.toContain('eyes');
+        expect(frontIds).not.toContain('brain');
+
+        const head = await get('/api/v1/bodymap?source=phaedrus&region=head');
+        expect(head.res.status).toBe(200);
+        expect(head.json.region).toBe('head');
+        expect(head.json.entities.map((e: any) => e.id)).toEqual(['eyes', 'brain']);
+        expect(head.json.entities.every((e: any) => e.view === 'head')).toBe(true);
     });
 
     it('GET /api/v1/bodymap (hekhalot) returns collection', async () => {

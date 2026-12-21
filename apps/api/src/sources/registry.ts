@@ -7,17 +7,24 @@ import { makeSource } from './utils/makeSource';
 export { SOURCE_META };
 
 /**
- * A source can cover both views: combine its front and back entities into one
- * dataset. Wiring only matches the ids present in the current view's SVG, so
- * each view activates its own nodes. Entity ids must stay unique across the
- * combined set (makeSource enforces this).
+ * A source can cover multiple views: combine its front, optional back, head,
+ * and subtle entities into one dataset. Wiring only matches the ids present in
+ * the current view's SVG, so each view activates its own nodes/regions. Entity
+ * ids must stay unique across the combined set (makeSource enforces this).
  */
-function combine(front: BodymapDataset, back: BodymapDataset): BodymapDataset {
+function combine(
+  front: BodymapDataset,
+  back: BodymapDataset | undefined,
+  head: BodymapDataset,
+  subtle: BodymapDataset
+): BodymapDataset {
   return {
     ...front,
     entities: [
       ...front.entities.map((e) => ({ ...e, view: 'front' as const })),
-      ...back.entities.map((e) => ({ ...e, view: 'back' as const }))
+      ...(back?.entities.map((e) => ({ ...e, view: 'back' as const })) ?? []),
+      ...head.entities.map((e) => ({ ...e, view: 'head' as const })),
+      ...subtle.entities.map((e) => ({ ...e, view: 'subtle' as const }))
     ]
   };
 }
@@ -27,75 +34,157 @@ function combine(front: BodymapDataset, back: BodymapDataset): BodymapDataset {
 // without a loader.
 export const DATASET_LOADERS: Record<SourceId, () => Promise<BodymapDataset>> = {
   sefer_yetzirah: async () => {
-    const [front, back] = await Promise.all([
+    const [front, back, head, subtle] = await Promise.all([
       import('./data/front/sefer_yetzirah'),
-      import('./data/back/sefer_yetzirah')
+      import('./data/back/sefer_yetzirah'),
+      import('./data/head/sefer_yetzirah'),
+      import('./data/subtle/sefer_yetzirah')
     ]);
-    return combine(front.seferYetzirah, back.seferYetzirahBackDataset);
+    return combine(front.seferYetzirah, back.seferYetzirahBackDataset, head.headDataset, subtle.subtleDataset);
   },
   hekhalot: async () => {
-    const [front, back] = await Promise.all([
+    const [front, back, head, subtle] = await Promise.all([
       import('./data/front/hekhalot'),
-      import('./data/back/hekhalot')
+      import('./data/back/hekhalot'),
+      import('./data/head/hekhalot'),
+      import('./data/subtle/hekhalot')
     ]);
-    return combine(front.hekhalot, back.hekhalotBackDataset);
+    return combine(front.hekhalot, back.hekhalotBackDataset, head.headDataset, subtle.subtleDataset);
   },
   phaedrus: async () => {
-    const [front, back] = await Promise.all([
+    const [front, back, head, subtle] = await Promise.all([
       import('./data/front/phaedrus'),
-      import('./data/back/phaedrus')
+      import('./data/back/phaedrus'),
+      import('./data/head/phaedrus'),
+      import('./data/subtle/phaedrus')
     ]);
-    return combine(front.phaedrus, back.phaedrusBackDataset);
+    return combine(front.phaedrus, back.phaedrusBackDataset, head.headDataset, subtle.subtleDataset);
   },
-  homer_odyssey: async () => (await import('./data/front/homer_odyssey')).homerOdyssey,
-  orphic: async () => (await import('./data/front/orphic')).orphic,
-  dionysian: async () => (await import('./data/front/dionysian')).dionysian,
-  eleusinian: async () => (await import('./data/front/eleusinian')).eleusinian,
-  egyptian_book_of_the_dead: async () => {
-    const [front, back] = await Promise.all([
-      import('./data/front/egyptian_book_of_the_dead'),
-      import('./data/back/egyptian_book_of_the_dead')
+  homer_odyssey: async () => {
+    const [front, head, subtle] = await Promise.all([
+      import('./data/front/homer_odyssey'),
+      import('./data/head/homer_odyssey'),
+      import('./data/subtle/homer_odyssey')
     ]);
-    return combine(front.egyptianBookOfTheDead, back.egyptianBookOfTheDead);
+    return combine(front.homerOdyssey, undefined, head.headDataset, subtle.subtleDataset);
+  },
+  orphic: async () => {
+    const [front, head, subtle] = await Promise.all([
+      import('./data/front/orphic'),
+      import('./data/head/orphic'),
+      import('./data/subtle/orphic')
+    ]);
+    return combine(front.orphic, undefined, head.headDataset, subtle.subtleDataset);
+  },
+  dionysian: async () => {
+    const [front, head, subtle] = await Promise.all([
+      import('./data/front/dionysian'),
+      import('./data/head/dionysian'),
+      import('./data/subtle/dionysian')
+    ]);
+    return combine(front.dionysian, undefined, head.headDataset, subtle.subtleDataset);
+  },
+  eleusinian: async () => {
+    const [front, head, subtle] = await Promise.all([
+      import('./data/front/eleusinian'),
+      import('./data/head/eleusinian'),
+      import('./data/subtle/eleusinian')
+    ]);
+    return combine(front.eleusinian, undefined, head.headDataset, subtle.subtleDataset);
+  },
+  egyptian_book_of_the_dead: async () => {
+    const [front, back, head, subtle] = await Promise.all([
+      import('./data/front/egyptian_book_of_the_dead'),
+      import('./data/back/egyptian_book_of_the_dead'),
+      import('./data/head/egyptian_book_of_the_dead'),
+      import('./data/subtle/egyptian_book_of_the_dead')
+    ]);
+    return combine(front.egyptianBookOfTheDead, back.egyptianBookOfTheDead, head.headDataset, subtle.subtleDataset);
   },
   tibetan_book_of_the_dead: async () => {
-    const [front, back] = await Promise.all([
+    const [front, back, head, subtle] = await Promise.all([
       import('./data/front/tibetan_book_of_the_dead'),
-      import('./data/back/tibetan_book_of_the_dead')
+      import('./data/back/tibetan_book_of_the_dead'),
+      import('./data/head/tibetan_book_of_the_dead'),
+      import('./data/subtle/tibetan_book_of_the_dead')
     ]);
-    return combine(front.tibetanBookOfTheDead, back.tibetanBookOfTheDead);
+    return combine(front.tibetanBookOfTheDead, back.tibetanBookOfTheDead, head.headDataset, subtle.subtleDataset);
   },
   qigong: async () => {
-    const [front, back] = await Promise.all([
+    const [front, back, head, subtle] = await Promise.all([
       import('./data/front/qigong'),
-      import('./data/back/qigong')
+      import('./data/back/qigong'),
+      import('./data/head/qigong'),
+      import('./data/subtle/qigong')
     ]);
-    return combine(front.qigong, back.qigongBackDataset);
+    return combine(front.qigong, back.qigongBackDataset, head.headDataset, subtle.subtleDataset);
   },
-  plutarch_isis_osiris: async () =>
-    (await import('./data/front/plutarch_isis_osiris')).plutarchIsisOsiris,
+  plutarch_isis_osiris: async () => {
+    const [front, head, subtle] = await Promise.all([
+      import('./data/front/plutarch_isis_osiris'),
+      import('./data/head/plutarch_isis_osiris'),
+      import('./data/subtle/plutarch_isis_osiris')
+    ]);
+    return combine(front.plutarchIsisOsiris, undefined, head.headDataset, subtle.subtleDataset);
+  },
   neoplatonism: async () => {
-    const [front, back] = await Promise.all([
+    const [front, back, head, subtle] = await Promise.all([
       import('./data/front/neoplatonism'),
-      import('./data/back/neoplatonism')
+      import('./data/back/neoplatonism'),
+      import('./data/head/neoplatonism'),
+      import('./data/subtle/neoplatonism')
     ]);
-    return combine(front.neoplatonism, back.neoplatonismBackDataset);
+    return combine(front.neoplatonism, back.neoplatonismBackDataset, head.headDataset, subtle.subtleDataset);
   },
-  mysteries_of_isis: async () => (await import('./data/front/mysteries_of_isis')).mysteriesOfIsis,
-  pythagoreanism_harmony: async () =>
-    (await import('./data/front/pythagoreanism_harmony')).pythagoreanHarmony,
-  mithraism_mysteries: async () =>
-    (await import('./data/front/mithraic_mysteries')).mithraismMysteriesDataset,
-  gnosticism_pleroma_kenoma: async () =>
-    (await import('./data/front/gnosticism_pleroma_kenoma')).gnosticismPleromaKenoma,
+  mysteries_of_isis: async () => {
+    const [front, head, subtle] = await Promise.all([
+      import('./data/front/mysteries_of_isis'),
+      import('./data/head/mysteries_of_isis'),
+      import('./data/subtle/mysteries_of_isis')
+    ]);
+    return combine(front.mysteriesOfIsis, undefined, head.headDataset, subtle.subtleDataset);
+  },
+  pythagoreanism_harmony: async () => {
+    const [front, head, subtle] = await Promise.all([
+      import('./data/front/pythagoreanism_harmony'),
+      import('./data/head/pythagoreanism_harmony'),
+      import('./data/subtle/pythagoreanism_harmony')
+    ]);
+    return combine(front.pythagoreanHarmony, undefined, head.headDataset, subtle.subtleDataset);
+  },
+  mithraism_mysteries: async () => {
+    const [front, head, subtle] = await Promise.all([
+      import('./data/front/mithraic_mysteries'),
+      import('./data/head/mithraic_mysteries'),
+      import('./data/subtle/mithraic_mysteries')
+    ]);
+    return combine(front.mithraismMysteriesDataset, undefined, head.headDataset, subtle.subtleDataset);
+  },
+  gnosticism_pleroma_kenoma: async () => {
+    const [front, head, subtle] = await Promise.all([
+      import('./data/front/gnosticism_pleroma_kenoma'),
+      import('./data/head/gnosticism_pleroma_kenoma'),
+      import('./data/subtle/gnosticism_pleroma_kenoma')
+    ]);
+    return combine(front.gnosticismPleromaKenoma, undefined, head.headDataset, subtle.subtleDataset);
+  },
   vedic: async () => {
-    const [front, back] = await Promise.all([
+    const [front, back, head, subtle] = await Promise.all([
       import('./data/front/vedic'),
-      import('./data/back/vedic')
+      import('./data/back/vedic'),
+      import('./data/head/vedic'),
+      import('./data/subtle/vedic')
     ]);
-    return combine(front.vedic, back.vedic);
+    return combine(front.vedic, back.vedic, head.headDataset, subtle.subtleDataset);
   },
-  qumran_zodiac: async () => (await import('./data/front/qumran')).qumranZodiac
+  qumran_zodiac: async () => {
+    const [front, head, subtle] = await Promise.all([
+      import('./data/front/qumran'),
+      import('./data/head/qumran'),
+      import('./data/subtle/qumran')
+    ]);
+    return combine(front.qumranZodiac, undefined, head.headDataset, subtle.subtleDataset);
+  }
 };
 
 // Cache built SourceModules per isolate

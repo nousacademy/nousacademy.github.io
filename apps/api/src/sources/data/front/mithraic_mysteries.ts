@@ -10,49 +10,6 @@ export const mithraismMysteriesDataset: BodymapDataset = {
     label: 'Mithraism — Seven Grades & Tauroctony',
     entities: [
         {
-            type: 'region',
-            id: 'head',
-            tags: ['tradition:mithraism', 'source:tertullian', 'source:ostia-felicissimus', 'grade:heliodromus-pater'],
-            title: 'Head — Brow Branding, Crown Refusal & Solar/Saturnian Apex',
-            description:
-                'Covers the forehead, brow, and crown where Mithraic initiation marks allegiance and rank—specifically the forehead mark noted by Tertullian, the Miles casting aside a sword-offered crown ("Mithras is my crown"), and the radiate solar crown of the Heliodromus and Phrygian cap of the Pater.',
-            contains: ['left_eyebrow', 'right_eyebrow']
-        },
-        {
-            type: 'region',
-            id: 'diaphragm',
-            tags: ['tradition:mithraism', 'source:santa-prisca', 'source:porphyry-de-antro', 'grade:leo-perses'],
-            title: 'Thoracic / Vital Center — Fire Purification, Honey & Oath',
-            description:
-                'Covers the chest and breath center associated with the middle-to-upper grades (Leo under Jupiter and Perses under the Moon), ritual acclamations, honey purification (used in place of water for Leo initiates per Porphyry), and binding cultic oaths.',
-            contains: ['heart', 'lungs']
-        },
-        {
-            type: 'region',
-            id: 'torso',
-            tags: ['tradition:mithraism', 'source:jerome-ep-107', 'source:ostia-felicissimus', 'motif:tauroctony-dadophoroi'],
-            title: 'Torso, Hands & Feet — Seven-Rung Ladder & Ascending/Descending Poles',
-            description:
-                'Covers the trunk and extremities across the seven-grade planetary ascent (Corax/Mercury, Nymphus/Venus, Miles/Mars, Leo/Jupiter, Perses/Moon, Heliodromus/Sun, Pater/Saturn), the dagger-and-nostril grip of the Tauroctony, and the torchbearer polarity of Cautes (raised torch) and Cautopates (lowered torch).',
-            contains: ['stomach', 'left_hand', 'right_hand', 'left_foot', 'right_foot']
-        },
-        {
-            type: 'node',
-            id: 'left_eyebrow',
-            tags: ['tradition:mithraism', 'grade:perses', 'planet:moon', 'motif:luna-nocturnal'],
-            title: 'Left Brow — Perses (Moon) & Nocturnal Sight',
-            description:
-                'Tied to the fifth grade, Perses (governed by the Moon, symbolized by the crescent and curved blade at Ostia), and the lunar pole watching the Tauroctony from the upper right of the cave relief.'
-        },
-        {
-            type: 'node',
-            id: 'right_eyebrow',
-            tags: ['tradition:mithraism', 'grade:heliodromus', 'planet:sun', 'source:tertullian'],
-            title: 'Right Brow — Heliodromus (Sun) & Forehead Seal',
-            description:
-                'Tied to the sixth grade, Heliodromus ("Sun-Runner", symbolized by the radiate solar crown and whip), alongside Tertullian’s testimony that Mithras marks initiates upon the forehead.'
-        },
-        {
             type: 'node',
             id: 'heart',
             tags: ['tradition:mithraism', 'grade:leo', 'planet:jupiter', 'motif:dexiosis-pact'],

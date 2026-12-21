@@ -35,7 +35,13 @@ export const SOURCE_IDS = [
 
 export type SourceId = (typeof SOURCE_IDS)[number];
 
-export type RegionKey = 'front' | 'back' | 'brain';
+export const REGION_KEYS = ['front', 'back', 'head', 'subtle'] as const;
+
+export type RegionKey = (typeof REGION_KEYS)[number];
+
+export function normalizeRegionKey(value: string): RegionKey | null {
+  return (REGION_KEYS as readonly string[]).includes(value) ? (value as RegionKey) : null;
+}
 
 export type SourceMeta = {
   label: string;
@@ -45,74 +51,74 @@ export type SourceMeta = {
 export const SOURCE_META: Record<SourceId, SourceMeta> = {
   sefer_yetzirah: {
     label: 'Sefer Yetzirah',
-    regions: ['front', 'back']
+    regions: ['front', 'back', 'head', 'subtle']
   },
   phaedrus: {
-    label: 'Plato — Phaedrus',
-    regions: ['front', 'back']
+    label: 'Plato — Phaedrus & Timaeus',
+    regions: ['front', 'back', 'head', 'subtle']
   },
   hekhalot: {
     label: 'Hekhalot Literature',
-    regions: ['front', 'back']
+    regions: ['front', 'back', 'head', 'subtle']
   },
   homer_odyssey: {
     label: 'Homer — The Odyssey',
-    regions: ['front']
+    regions: ['front', 'head', 'subtle']
   },
   orphic: {
     label: 'Orphic Tradition',
-    regions: ['front']
+    regions: ['front', 'head', 'subtle']
   },
   dionysian: {
     label: 'Dionysian Tradition',
-    regions: ['front']
+    regions: ['front', 'head', 'subtle']
   },
   eleusinian: {
     label: 'Eleusinian Mysteries',
-    regions: ['front']
+    regions: ['front', 'head', 'subtle']
   },
   egyptian_book_of_the_dead: {
     label: 'Egyptian Book of the Dead',
-    regions: ['front', 'back']
+    regions: ['front', 'back', 'head', 'subtle']
   },
   tibetan_book_of_the_dead: {
     label: 'Tibetan Book of the Dead (Bardo Thödol)',
-    regions: ['front', 'back']
+    regions: ['front', 'back', 'head', 'subtle']
   },
   qigong: {
     label: 'Classical Chinese Qigong & Yangsheng',
-    regions: ['front', 'back']
+    regions: ['front', 'back', 'head', 'subtle']
   },
   plutarch_isis_osiris: {
     label: 'Plutarch — Isis & Osiris',
-    regions: ['front']
+    regions: ['front', 'head', 'subtle']
   },
   neoplatonism: {
     label: 'Neoplatonism — Microcosm',
-    regions: ['front', 'back']
+    regions: ['front', 'back', 'head', 'subtle']
   },
   mysteries_of_isis: {
     label: 'Mysteries of Isis',
-    regions: ['front']
+    regions: ['front', 'head', 'subtle']
   },
   pythagoreanism_harmony: {
     label: 'Pythagoreanism — Harmonia & Ratio',
-    regions: ['front']
+    regions: ['front', 'head', 'subtle']
   },
   mithraism_mysteries: {
     label: 'Mithraism — Seven Grades & Tauroctony',
-    regions: ['front']
+    regions: ['front', 'head', 'subtle']
   },
   gnosticism_pleroma_kenoma: {
     label: 'Gnosticism — Pneuma, Psyche & Hyle',
-    regions: ['front']
+    regions: ['front', 'head', 'subtle']
   },
   vedic: {
     label: 'Vedic & Upanishadic — Pranic Winds & Central Axis',
-    regions: ['front', 'back']
+    regions: ['front', 'back', 'head', 'subtle']
   },
   qumran_zodiac: {
     label: 'Qumran Physiognomy & Zodiac Man',
-    regions: ['front']
+    regions: ['front', 'head', 'subtle']
   }
 };

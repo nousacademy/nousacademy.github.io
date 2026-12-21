@@ -1,7 +1,9 @@
 # Dataset tag vocabulary
 
-Datasets live in `data/front/` (front view) and `data/back/` (back view, e.g.
-`qigong_back`). Every entity in a dataset carries a `tags: string[]` array. This file documents every
+Datasets live in `data/front/` (front nodes), `data/back/` (back view, e.g.
+`qigong_back`), `data/head/` (head-only nodes from each source's front `head` region),
+and `data/subtle/` (region entities moved out of front: `head`, `diaphragm`, `torso`).
+Every entity in a dataset carries a `tags: string[]` array. This file documents every
 tag currently used, what each namespace means, and the conventions to follow when
 adding more.
 
@@ -23,8 +25,8 @@ entity modal. This means a typo will never fail validation, so consistency is on
   - Sefer Yetzirah mothers: `letter, value, glyph, mother`
   - Sefer Yetzirah doubles: `value, glyph, planet, seven`
   - Sefer Yetzirah elementals: `value, glyph, zodiac, twelve`
-  - Hekhalot: `value, glyph, letter, planet|zodiac, merkabah`
-  - Phaedrus: two concept tags per entity
+  - Hekhalot: `hebrew, motif, source` (front/head) or `tradition, motif, source` (back)
+  - Phaedrus & Timaeus: two concept tags per entity, plus `source:` citation tags
   - Homer — The Odyssey: `greek, concept, concept`
   - Orphic Tradition: `greek, concept, concept`
   - Dionysian Tradition: `greek, concept, concept`
@@ -35,11 +37,11 @@ entity modal. This means a typo will never fail validation, so consistency is on
 
 ## Inventory at a glance
 
-628 distinct tags, 1124 instances, across 350 entities in 26 dataset files (combined into 18 sources).
+668 distinct tags, 1198 instances, across 363 entities in 62 dataset files (18 front, 8 back, 18 head, 18 subtle; combined into 18 sources).
 
 | Namespace | Meaning | Datasets | # values |
 |---|---|---|---|
-| `afterlife:` | Afterlife topography / sustenance | egyptian_book_of_the_dead | 6 |
+| `afterlife:` | Afterlife topography / sustenance | egyptian_book_of_the_dead | 5 |
 | `alignment:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
 | `appetite:` | Appetitive drive | homer_odyssey, phaedrus | 3 |
 | `ascent:` | Upward movement / purification | eleusinian, orphic, phaedrus, tibetan_book_of_the_dead | 5 |
@@ -53,7 +55,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `cosmos:` | Cosmic order | orphic | 4 |
 | `cycle:` | Cycle of generation | eleusinian, orphic | 3 |
 | `deities:` | Deity class | tibetan_book_of_the_dead | 2 |
-| `deity:` | Named Egyptian deity | egyptian_book_of_the_dead | 9 |
+| `deity:` | Named Egyptian deity | egyptian_book_of_the_dead | 11 |
 | `descent:` | Downward movement / threshold | eleusinian, orphic, phaedrus, tibetan_book_of_the_dead | 4 |
 | `desire:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
 | `dismemberment:` | Titanic dismemberment | orphic | 1 |
@@ -71,17 +73,18 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `force:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
 | `function:` | Physiological function | qigong | 6 |
 | `gate:` | Gate / passage | homer_odyssey, qigong | 4 |
-| `glyph:` | Proto-Canaanite pictograph / letter meaning | hekhalot, sefer_yetzirah | 21 |
+| `glyph:` | Proto-Canaanite pictograph / letter meaning | sefer_yetzirah | 21 |
 | `grade:` | Mithraic grade | mithraic_mysteries | 8 |
 | `greek:` | Archaic Greek anatomical/psychic term | dionysian, eleusinian, homer_odyssey, orphic | 21 |
 | `grief:` | Odyssey-only concept keywords | homer_odyssey | 1 |
 | `group:` | — | sefer_yetzirah | 2 |
-| `hieroglyph:` | Lowercase Gardiner sign code (`d1`, `f34`, `d10`, …) | egyptian_book_of_the_dead | 14 |
+| `hebrew:` | Transliterated Hebrew anatomical/doctrinal term | hekhalot | 12 |
+| `hieroglyph:` | Lowercase Gardiner sign code (`d1`, `f34`, `d10`, …) | egyptian_book_of_the_dead | 15 |
 | `instruction:` | Instructional text | tibetan_book_of_the_dead | 1 |
 | `judgment:` | Weighing / judgment | egyptian_book_of_the_dead | 3 |
 | `karma:` | Karmic propulsion | tibetan_book_of_the_dead | 1 |
 | `layer:` | Microcosmic stratum | gnosticism_pleroma_kenoma, neoplatonism | 7 |
-| `letter:` | Hebrew letter (lowercase transliteration) | hekhalot, sefer_yetzirah | 7 |
+| `letter:` | Hebrew letter (lowercase transliteration) | sefer_yetzirah | 3 |
 | `libation:` | Wine / pouring ritual | dionysian, eleusinian | 5 |
 | `liberation:` | Liberation | tibetan_book_of_the_dead | 1 |
 | `limbs:` | Limbs | qigong | 1 |
@@ -90,11 +93,10 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `madness:` | Divine madness | dionysian | 1 |
 | `mask:` | Mask / persona | dionysian | 1 |
 | `measure:` | Measure / temperance | dionysian | 1 |
-| `memory:` | Memory / recollection | egyptian_book_of_the_dead, orphic, phaedrus | 4 |
-| `merkabah:` | One of the four living creatures | hekhalot | 4 |
+| `memory:` | Memory / recollection | egyptian_book_of_the_dead, orphic | 3 |
 | `mirror:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
 | `mother:` | Element of a mother letter | sefer_yetzirah | 3 |
-| `motif:` | Mythic motif keyword | gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 99 |
+| `motif:` | Mythic motif keyword | gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 123 |
 | `motion:` | Movement / dance | dionysian, egyptian_book_of_the_dead, homer_odyssey | 4 |
 | `myth:` | Mythic motif | eleusinian, orphic, plutarch_isis_osiris | 4 |
 | `nature:` | Wild / elemental nature | dionysian, eleusinian, orphic | 4 |
@@ -103,7 +105,7 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `orifice:` | Sensory orifice (qi qiao) | qigong | 1 |
 | `passion:` | Passion / desire | dionysian, homer_odyssey, orphic | 5 |
 | `pinyin:` | Hanyu Pinyin term (organ, dantian, orifice) | qigong | 20 |
-| `planet:` | Classical planet | hekhalot, mithraic_mysteries, sefer_yetzirah | 7 |
+| `planet:` | Classical planet | mithraic_mysteries, sefer_yetzirah | 7 |
 | `pleasure:` | Phaedrus-only concept keywords (one value each) | phaedrus | 1 |
 | `point:` | Acupuncture point | qigong | 3 |
 | `practice:` | Qigong practice | qigong | 2 |
@@ -124,9 +126,9 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `sight:` | Odyssey-only concept keywords | homer_odyssey | 1 |
 | `silence:` | Secrecy / silence | eleusinian | 2 |
 | `song:` | Song / hymn | dionysian, homer_odyssey, orphic | 4 |
-| `soul:` | Egyptian soul components | egyptian_book_of_the_dead | 2 |
+| `soul:` | Egyptian soul components | egyptian_book_of_the_dead | 1 |
 | `sound:` | Sound / music | dionysian, eleusinian, tibetan_book_of_the_dead | 4 |
-| `source:` | Classical text cited | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 35 |
+| `source:` | Classical text cited | egyptian_book_of_the_dead, gnosticism_pleroma_kenoma, hekhalot, mithraism_mysteries, mysteries_of_isis, neoplatonism, phaedrus, plutarch_isis_osiris, pythagoreanism_harmony, qigong, qumran_zodiac, sefer_yetzirah, tibetan_book_of_the_dead, vedic | 47 |
 | `speech:` | Speech / renown | dionysian, egyptian_book_of_the_dead, eleusinian, homer_odyssey, orphic, phaedrus, tibetan_book_of_the_dead | 11 |
 | `spell:` | Spell / incantation | egyptian_book_of_the_dead | 3 |
 | `strength:` | Odyssey-only concept keywords | homer_odyssey | 1 |
@@ -142,18 +144,18 @@ entity modal. This means a typo will never fail validation, so consistency is on
 | `transference:` | Transference (phowa) | tibetan_book_of_the_dead | 1 |
 | `twelve:` | Membership in the twelve elementals | sefer_yetzirah | 1 |
 | `underworld:` | Underworld topography | orphic | 4 |
-| `value:` | Gematria value of the letter | hekhalot, sefer_yetzirah | 22 |
+| `value:` | Gematria value of the letter | sefer_yetzirah | 22 |
 | `vayu:` | Vital wind (vāyu) | vedic | 9 |
 | `vehicle:` | Subtle vehicle | neoplatonism | 2 |
 | `vision:` | Vision / appearance | dionysian, egyptian_book_of_the_dead, eleusinian, orphic, qigong, tibetan_book_of_the_dead | 10 |
 | `vitality:` | Odyssey-only concept keywords | homer_odyssey | 4 |
 | `wisdom:` | Wisdom aspect | tibetan_book_of_the_dead | 2 |
 | `zang:` | Zang / Fu organ pairing | qigong | 5 |
-| `zodiac:` | Zodiac sign | hekhalot, qumran_zodiac, sefer_yetzirah | 12 |
+| `zodiac:` | Zodiac sign | qumran_zodiac, sefer_yetzirah | 12 |
 
 Values per namespace:
 
-- `afterlife:` akhet, gates, nourishment, reed-fields, sustenance, wholeness
+- `afterlife:` akhet, gates, reed-fields, sustenance, wholeness
 - `alignment:` obedience
 - `appetite:` hunger, necessity, weight
 - `ascent:` divine, pure-land, purification, release, telesterion
@@ -168,7 +170,7 @@ Values per namespace:
 - `cosmos:` earth, heaven, phanes, sun
 - `cycle:` generation, liberation, seed
 - `deities:` peaceful, wrathful
-- `deity:` atum, horus, imsety, isis, osiris, ptah, qebehsenuef, ra, thoth
+- `deity:` atum, duamutef, hapy, horus, imsety, isis, osiris, ptah, qebehsenuef, ra, thoth
 - `descent:` gravity, samsara, threshold, underworld
 - `desire:` image
 - `dismemberment:` sevenfold
@@ -195,13 +197,15 @@ Values per namespace:
   stoma
 - `grief:` tears
 - `group:` paired-correspondences, three-mothers
-- `hieroglyph:` d1, d10, d19, d21, d4, d46, d52, d58, f21, f32, f34, f44, f51, p5
+- `hebrew:` birkaim, einayim, guf, keter, lev, oznayim, peh, raglayim, rosh, ruach, shiur-qomah,
+  yadayim
+- `hieroglyph:` d1, d10, d13, d19, d21, d4, d46, d52, d58, f21, f32, f34, f44, f51, p5
 - `instruction:` thodol
 - `judgment:` hearing, maat, scale
 - `karma:` wandering
 - `layer:` corporeal, corporeal-logoi, hylic-archontic, intellective-luminous, pneumatic-nous,
   psychic-anima, psychic-pneumatic
-- `letter:` aleph, bet, dalet, he, mem, peh, shin
+- `letter:` aleph, mem, shin
 - `libation:` krater, kykeon, offering, oinos, symposium
 - `liberation:` hearing
 - `limbs:` si-zhi
@@ -210,29 +214,30 @@ Values per namespace:
 - `madness:` mania
 - `mask:` persona
 - `measure:` temperance
-- `memory:` anamnesis, lethe, mnemosyne, truth
-- `merkabah:` eagle, human, lion, ox
+- `memory:` lethe, mnemosyne, truth
 - `mirror:` illusion
 - `mother:` air, fire, water
-- `motif:` archontic-melothesia, ascent-past-archons, autumn-equinox, base-of-axis, base-pole,
-  bowed-head-praxis, breath-revival, bridal-chamber-seal, brow-disc-serpent, cautes-ascent,
-  cautopates-descent, central-axis, central-channel, central-pole, charioteer-nous, charioteer-
-  reins, corporeal-boundary, cranial-junction, crown-ascent, cult-banquet, descent-into-hyle,
-  devotion-revelation, dexiosis-dagger, dexiosis-pact, dissolution-stages, earth-dissolution,
-  embodied-contact, epinoia-illumination, epistrophe-one, eye-of-horus, formative-heat, guarded-
-  secret, han-xiong-ba-bei, harvest-transition, heptad-dyad, high-solar-arc, hylic-appetite,
-  hyperuranian-ascent, immortality-path, inbreathed-pneuma, initiation-renewal, inner-spark,
-  katharsis-regimen, kenoma-action, left-limb-pole, left-pole, left-wing-growth, light-return,
-  limit-unlimited, lower-animation, lower-axial-conduit, lower-axis, lower-midline, luna-
-  nocturnal, merkavah-posture, microcosmic-orbit, mid-axis, noetic-clarity, nous-soul-hinge,
-  nutritive-process, palm-slippers, phowa-crown, phowa-exit, pneuma-breath, posture-threshold,
-  prayer-invocation, pre-solstice, right-limb-pole, right-pole, right-wing-growth, ritual-
-  emblem, root-of-axis, rooting-song, shade-descent, sleep-oblivion, solar-apex, solar-crown-
-  initiate, sovereignty-memory, spherical-nous, summer-solstice, tauroctony-dadophoroi,
-  tauroctony-grip, throne-orientation, unbroken-series, upper-axial-gate, upper-axis, upper-
-  gate, upper-path, upright-posture, vernal-approach, vernal-threshold, vertical-procession,
-  vision-ascent, vital-center, weak-lower-limbs, wind-dissolution, wind-recession, wing-
-  sprouting, winter-nadir
+- `motif:` adjuration, archontic-melothesia, ascent-past-archons, autumn-equinox, base-of-axis,
+  base-pole, bowed-head-praxis, breath, breath-revival, bridal-chamber-seal, brow-disc-serpent,
+  cautes-ascent, cautopates-descent, central-axis, central-channel, central-pole, charioteer-nous,
+  charioteer-reins, corporeal-boundary, counting, cranial-junction, crown, crown-ascent,
+  cult-banquet, descent, descent-into-hyle, devotion-revelation, dexiosis-dagger, dexiosis-pact,
+  dissolution-stages, divine-body, divine-names, earth-dissolution, embodied-contact,
+  epinoia-illumination, epistrophe-one, eye-of-horus, fear, formative-heat, gatekeepers,
+  guarded-secret, han-xiong-ba-bei, harvest-transition, head-between-knees, heptad-dyad,
+  high-solar-arc, hylic-appetite, hymns, hyperuranian-ascent, immortality-path, inbreathed-pneuma,
+  initiation-renewal, inner-spark, katharsis-regimen, kenoma-action, ladder, left-limb-pole,
+  left-pole, left-wing-growth, light-return, limit-unlimited, lower-animation, lower-axial-conduit,
+  lower-axis, lower-midline, luna-nocturnal, merkavah-posture, metatron, microcosmic-orbit,
+  mid-axis, noetic-clarity, nous-soul-hinge, nutritive-process, palm-slippers, parasangs, pardes,
+  phowa-crown, phowa-exit, pneuma-breath, posture, posture-threshold, prayer-invocation,
+  pre-solstice, qedushah, right-limb-pole, right-pole, right-wing-growth, ritual-emblem,
+  root-of-axis, rooting-song, seals, seventh-palace, shade-descent, shiur-qomah, sleep-oblivion,
+  solar-apex, solar-crown-initiate, song, sovereignty-memory, spherical-nous, standing,
+  summer-solstice, tauroctony-dadophoroi, tauroctony-grip, trembling, unbroken-series,
+  upper-axial-gate, upper-axis, upper-gate, upper-path, upright-posture, vernal-approach,
+  vernal-threshold, vertical-procession, vision, vision-ascent, vital-center, weak-lower-limbs,
+  wind-dissolution, wind-recession, wing-sprouting, wings, winter-nadir
 - `motion:` advance, choreia, oreibasia, stride
 - `myth:` isis-osiris, kore, mirror, zagreus
 - `nature:` harvest, spring, titanic, wild
@@ -264,14 +269,16 @@ Values per namespace:
 - `sight:` recognition
 - `silence:` arrheton, key
 - `song:` chorus, dithyramb, enchantment, hymn
-- `soul:` ba, ka
+- `soul:` ba
 - `sound:` aulos, bromios, gong, thunder
-- `source:` 4q186, apocryphon-of-john, apuleius, aristotle-metaphysics-1-5, aristoxenus, bardo-
-  thodol, book-of-the-dead, chandogya-upanishad, gospel-of-philip, gospel-of-thomas, gospel-of-
-  truth, hekhalot-rabbati, hekhalot-zutarti, hippolytus-refutatio, huangdi-neijing, huangting-
-  jing, iamblichus-vp, jerome-ep-107, kshurika-upanishad, nicomachus, ostia-felicissimus,
-  philolaus, pistis-sophia, plato-phaedrus, plotinus-enneads, plutarch, porphyry-de-antro,
-  prasna-upanishad, proclus-elements, santa-prisca, sefer-yetzirah, suwen, tertullian,
+- `source:` 3-enoch-1, 3-enoch-12, 3-enoch-35-40, 3-enoch-48c, 4q186, apocryphon-of-john, apuleius,
+  aristotle-metaphysics-1-5, aristoxenus, bardo-thodol, book-of-the-dead, chandogya-upanishad,
+  gospel-of-philip, gospel-of-thomas, gospel-of-truth, hagigah-14b, hekhalot-rabbati,
+  hekhalot-rabbati-16, hekhalot-rabbati-16-17, hekhalot-rabbati-17, hekhalot-zutarti,
+  hippolytus-refutatio, huangdi-neijing, huangting-jing, iamblichus-vp, jerome-ep-107,
+  kshurika-upanishad, maaseh-merkavah, merkavah-rabbah, nicomachus, ostia-felicissimus, philolaus,
+  pistis-sophia, plato-phaedrus, plato-timaeus, plotinus-enneads, plutarch, porphyry-de-antro,
+  prasna-upanishad, proclus-elements, santa-prisca, sefer-yetzirah, shiur-qomah, suwen, tertullian,
   tripartite-tractate, upanishads
 - `speech:` catharsis, euoi, heka, hieros-logos, iacchus, kleos, legomena, mantra, restraint,
   rhythm, synthema
@@ -306,8 +313,11 @@ Values per namespace:
 
 ## Sefer Yetzirah (`sefer_yetzirah.ts`)
 
-22 entities (3 regions + 19 nodes), 88 tag instances. Tags encode the Sefer Yetzirah
-letter system: 3 mothers, 7 doubles, 12 elementals.
+The Sefer Yetzirah source spans `front/sefer_yetzirah.ts` (3 mothers + 12 elementals),
+`back/sefer_yetzirah.ts` (back-view structural regions), and `head/sefer_yetzirah.ts`
+(the 7 doubles, head view only). Together: 34 entities (6 regions + 28 nodes), 124 tag
+instances. Tags encode the Sefer Yetzirah letter system: 3 mothers, 7 doubles, 12
+elementals.
 
 ### 3 mothers — regions
 
@@ -317,9 +327,9 @@ letter system: 3 mothers, 7 doubles, 12 elementals.
 | `diaphragm` | aleph | 1 | ox | air |
 | `torso` | mem | 40 | water | water |
 
-### 7 doubles — nodes (all carry `seven:doubles`)
+### 7 doubles — nodes in `head/sefer_yetzirah.ts` (all carry `seven:doubles`)
 
-The letter is **not** tagged here; it appears only in the human-readable title
+Head view only. The letter is **not** tagged here; it appears only in the human-readable title
 (e.g. "Kaph — Right Ear"). Add a `letter:` tag if you need it machine-readable.
 
 | Entity | Letter (from title) | `value:` | `glyph:` | `planet:` |
@@ -354,38 +364,46 @@ The letter is again only in the title.
 Note `glyph:hook` is shared by `right_kidney` and `left_kidney`/`large_intestine`;
 glyph values are letter meanings, not unique ids.
 
-## Hekhalot (`hekhalot.ts`)
+## Hekhalot (`front/hekhalot.ts`, `head/hekhalot.ts`)
 
-4 node entities, 20 tag instances. Reuses the Sefer Yetzirah letter vocabulary
-(no mothers/doubles/elementals grouping) and adds the `merkabah:` namespace.
-
-| Entity | `letter:` | `value:` | `glyph:` | planet / zodiac | `merkabah:` |
-|---|---|---|---|---|---|
-| `left_ear` | peh | 80 | mouth | `planet:venus` | lion |
-| `left_eye` | dalet | 4 | door | `planet:mars` | eagle |
-| `mouth` | bet | 2 | house | `planet:mercury` | human |
-| `right_foot` | he | 5 | window | `zodiac:aries` | ox |
-
-Inconsistency worth knowing: three nodes use `planet:`, but `right_foot` uses
-`zodiac:aries` and has no planet tag.
-
-## Phaedrus (`phaedrus.ts`)
-
-9 entities (3 regions + 6 nodes), 18 tag instances. Every tag is a unique
-concept keyword pair — these function as prose keywords rather than a faceted
-classification.
+13 entities across front + head (3 regions + 10 nodes), 65 tag instances, 49 distinct tags.
+Front/head entities use `hebrew:` transliterations plus `motif:` and `source:` tags. The
+front `head` region's nodes (`crown`, `eyes`, `ears`, `mouth`) live in `head/hekhalot.ts`.
 
 | Entity | Type | Tags | Title |
 |---|---|---|---|
-| `head` | region | `psyche:intellect`, `ascent:divine` | Nous — The Charioteer |
-| `diaphragm` | region | `psyche:thumos`, `force:motion` | Thumos — The Noble Horse |
-| `torso` | region | `psyche:epithumia`, `descent:gravity` | Epithumia — The Wayward Horse |
-| `eyes` | node | `faculty:vision`, `eros:awakening` | Vision — The Gate of Recollection |
-| `brain` | node | `logos:judgment`, `memory:anamnesis` | Anamnesis — Recollection |
-| `heart` | node | `thumos:courage`, `alignment:obedience` | Courage — The Ally of Reason |
-| `lungs` | node | `breath:motion`, `speech:rhythm` | Breath — Vehicle of Logos |
-| `liver` | node | `desire:image`, `mirror:illusion` | Imagination — The Mirror of Appetite |
-| `stomach` | node | `appetite:weight`, `pleasure:gravity` | Appetite — The Pull of the Earth |
+| `head` | region | `hebrew:rosh`, `motif:seventh-palace`, `motif:crown`, `source:hekhalot-rabbati-17` | Rosh — Head Before the Seventh Palace |
+| `diaphragm` | region | `hebrew:lev`, `hebrew:ruach`, `motif:trembling`, `motif:hymns`, `source:hekhalot-rabbati`, `source:maaseh-merkavah` | Lev & Ruach — Heart and Breath in Trembling and Song |
+| `torso` | region | `hebrew:guf`, `motif:descent`, `motif:gatekeepers`, `motif:shiur-qomah`, `source:hekhalot-rabbati-16-17` | Guf — The Body That Descends to the Chariot |
+| `heart` | node | `hebrew:lev`, `motif:trembling`, `motif:fear`, `source:hekhalot-rabbati`, `source:3-enoch-1` | Lev — Heart That Trembles, Falls, and Is Held Up |
+| `lungs` | node | `hebrew:ruach`, `motif:song`, `motif:breath`, `source:3-enoch-1`, `source:maaseh-merkavah` | Ruach — Breath That Returns as Song |
+| `hands` | node | `hebrew:yadayim`, `motif:seals`, `motif:counting`, `source:hekhalot-rabbati-16`, `source:3-enoch-1` | Yadayim — Hands That Count, Present Seals, and Are Taken |
+| `knees` | node | `hebrew:birkaim`, `motif:posture`, `motif:head-between-knees`, `source:hekhalot-zutarti`, `source:hagigah-14b` | Birkaim — Knees of the Bowed Posture |
+| `feet` | node | `hebrew:raglayim`, `motif:standing`, `motif:ladder`, `source:hekhalot-rabbati-16`, `source:3-enoch-1` | Raglayim — Feet Set Standing Before the Throne |
+| `shiur_qomah` | node | `hebrew:shiur-qomah`, `motif:divine-body`, `motif:parasangs`, `source:shiur-qomah`, `source:merkavah-rabbah` | Shiur Qomah — The Measure of the Divine Stature (Not the Human Body) |
+| `crown` | node | `hebrew:keter`, `motif:crown`, `motif:metatron`, `source:3-enoch-12`, `source:3-enoch-48c` | Keter — The Crown (Literal, Not a Sefirah) |
+| `eyes` | node | `hebrew:einayim`, `motif:pardes`, `motif:vision`, `source:hagigah-14b`, `source:hekhalot-rabbati` | Einayim — Eyes That Must Not Misname What They See |
+| `ears` | node | `hebrew:oznayim`, `motif:hymns`, `motif:qedushah`, `source:hekhalot-rabbati-16`, `source:3-enoch-35-40` | Oznayim — Ears That Hear the Warning and the Song |
+| `mouth` | node | `hebrew:peh`, `motif:divine-names`, `motif:seals`, `motif:adjuration`, `source:hekhalot-rabbati-16-17` | Peh — Mouth of Names, Seals, and Adjuration |
+
+## Phaedrus & Timaeus (`front/phaedrus.ts`, `head/phaedrus.ts`)
+
+9 entities (3 regions + 6 nodes), 33 tag instances, 19 distinct tags. Front entities
+carry two concept keyword pairs plus `source:` tags; the anatomical localization of
+head/chest/belly/liver is credited to Plato's Timaeus (69c–72d), while Phaedrus
+imagery (charioteer, horses, recollection, rhetoric) carries `source:plato-phaedrus`.
+
+| Entity | Type | Tags | Title |
+|---|---|---|---|
+| `head` | region | `psyche:intellect`, `ascent:divine`, `source:plato-timaeus`, `source:plato-phaedrus` | Nous — The Charioteer |
+| `diaphragm` | region | `psyche:thumos`, `force:motion`, `source:plato-timaeus`, `source:plato-phaedrus` | Thumos — The Noble Horse |
+| `torso` | region | `psyche:epithumia`, `descent:gravity`, `source:plato-timaeus`, `source:plato-phaedrus` | Epithumia — The Wayward Horse |
+| `eyes` | node | `faculty:vision`, `eros:awakening`, `source:plato-phaedrus` | Vision — The Gate of Recollection |
+| `brain` | node | `logos:judgment`, `psyche:intellect`, `source:plato-timaeus`, `source:plato-phaedrus` | Logistikon — Rational Part of the Soul |
+| `heart` | node | `thumos:courage`, `alignment:obedience`, `source:plato-timaeus` | Courage — The Ally of Reason |
+| `lungs` | node | `breath:motion`, `speech:rhythm`, `source:plato-timaeus`, `source:plato-phaedrus` | Breath — Vehicle of Logos |
+| `liver` | node | `desire:image`, `mirror:illusion`, `source:plato-timaeus` | Imagination — The Mirror of Appetite |
+| `stomach` | node | `appetite:weight`, `pleasure:gravity`, `source:plato-timaeus`, `source:plato-phaedrus` | Appetite — The Pull of the Earth |
 
 ## Homer — The Odyssey (`homer_odyssey.ts`)
 
@@ -526,9 +544,9 @@ Breakdown: `greek:` 13; reused concept namespaces 23 values (`vision:` 3, `speec
 | `right_foot` | node | `greek:pous`, `procession:hiera-hodos`, `ascent:telesterion` | Right Pous — Step Along the Sacred Way |
 | `left_foot` | node | `greek:pous`, `ritual:gephyrismos`, `descent:threshold` | Left Pous — Crossing the Bridge of Gephyrismos |
 
-## Egyptian Book of the Dead (`egyptian_book_of_the_dead.ts`)
+## Egyptian Book of the Dead (`front/egyptian_book_of_the_dead.ts`, `head/egyptian_book_of_the_dead.ts`)
 
-27 entities (3 regions + 24 nodes), 108 tag instances, 66 distinct tags. Labels: `Egyptian Book of the Dead`, font `Noto Sans Egyptian Hieroglyphs`.
+25 entities (3 regions + 22 nodes), 101 tag instances, 67 distinct tags. Labels: `Egyptian Book of the Dead`, font `Noto Sans Egyptian Hieroglyphs`. Canopic guardianship is limited to the four canopic organs: Imsety guards the liver, Hapy the lungs, Duamutef the stomach, and Qebehsenuef the intestines.
 
 | Entity | Type | Tags | Title |
 |---|---|---|---|
@@ -536,7 +554,7 @@ Breakdown: `greek:` 13; reused concept namespaces 23 values (`vision:` 3, `speec
 | `diaphragm` | region | `egyptian:ib`, `hieroglyph:f34`, `judgment:maat`, `soul:ba` | Ib & Haty — Seat of Heart, Memory & Judgment |
 | `torso` | region | `egyptian:khet`, `hieroglyph:f32`, `deity:osiris`, `rebirth:maa-kheru` | Khet & Iawt — Glorified Body & Stride in the Duat |
 | `heart` | node | `egyptian:ib`, `hieroglyph:f34`, `judgment:scale`, `memory:truth` | Ib — Heart Weighed Against Ma’at |
-| `lungs` | node | `egyptian:taw`, `hieroglyph:p5`, `breath:life`, `soul:ka` | Taw — Breath of Life & Vital Ka |
+| `lungs` | node | `egyptian:taw`, `hieroglyph:p5`, `deity:hapy`, `canopic:guardian`, `breath:life` | Taw — Lungs Under Hapy’s Guard & Breath of Life |
 | `left_eye` | node | `egyptian:irt`, `hieroglyph:d10`, `deity:horus`, `symbol:wedjat` | Left Irt — Eye of Horus & Wholeness |
 | `right_eye` | node | `egyptian:irt`, `hieroglyph:d4`, `deity:ra`, `vision:light` | Right Irt — Solar Gaze of Ra |
 | `left_ear` | node | `egyptian:msdr`, `hieroglyph:f21`, `deity:isis`, `ritual:invocation` | Left Msdr — Ear of Lament & Protection |
@@ -544,14 +562,12 @@ Breakdown: `greek:` 13; reused concept namespaces 23 values (`vision:` 3, `speec
 | `left_nostril` | node | `egyptian:fnd`, `hieroglyph:d19`, `breath:north-wind`, `afterlife:sustenance` | Left Fnd — Portal of the Sweet North Wind |
 | `right_nostril` | node | `egyptian:fnd`, `hieroglyph:d19`, `ritual:incense`, `purification:natron` | Right Fnd — Scent of Incense & Sacred Resin |
 | `mouth` | node | `egyptian:r`, `hieroglyph:d21`, `ritual:opening-mouth`, `speech:heka` | R — Mouth of Heka & Offering |
-| `left_eyebrow` | node | `egyptian:inh`, `hieroglyph:d4`, `vision:light`, `protection:spell-42` | Left Inh — Brow Over the Eye of Horus |
-| `right_eyebrow` | node | `egyptian:inh`, `hieroglyph:d4`, `deity:ra`, `afterlife:akhet` | Right Inh — Brow & Solar Gaze Toward the Horizon |
-| `stomach` | node | `egyptian:khet`, `hieroglyph:f32`, `deity:imsety`, `afterlife:nourishment` | Khet — Vessel of Sustenance & Canopic Care |
+| `left_eyebrow` | node | `egyptian:inh`, `hieroglyph:d13`, `vision:light`, `protection:spell-42` | Left Inh — Brow Over the Eye of Horus |
+| `right_eyebrow` | node | `egyptian:inh`, `hieroglyph:d13`, `deity:ra`, `afterlife:akhet` | Right Inh — Brow & Solar Gaze Toward the Horizon |
+| `stomach` | node | `egyptian:khet`, `hieroglyph:f32`, `deity:duamutef`, `canopic:guardian` | Khet — Vessel of Sustenance & Canopic Care |
 | `liver` | node | `egyptian:mist`, `hieroglyph:f44`, `deity:imsety`, `canopic:guardian` | Mist — Liver Under Imsety’s Guard |
-| `gall_bladder` | node | `egyptian:khet`, `hieroglyph:f32`, `protection:spell-42`, `afterlife:wholeness` | Inner Viscera — Gallbladder & Bodily Integrity |
-| `spleen` | node | `egyptian:khet`, `hieroglyph:f32`, `protection:spell-42`, `rebirth:maa-kheru` | Inner Viscera — Spleen & Continuity of Form |
-| `small_intestine` | node | `egyptian:mht`, `hieroglyph:f51`, `deity:qebehsenuef`, `canopic:guardian` | Mht — Small Intestine & Upper Canal Care |
-| `large_intestine` | node | `egyptian:mht`, `hieroglyph:f51`, `deity:qebehsenuef`, `afterlife:sustenance` | Mht — Large Intestine & Lower Canal Care |
+| `small_intestine` | node | `egyptian:mht`, `hieroglyph:f51`, `deity:qebehsenuef`, `canopic:guardian` | Mht — Small Intestine Under Qebehsenuef’s Guard |
+| `large_intestine` | node | `egyptian:mht`, `hieroglyph:f51`, `deity:qebehsenuef`, `canopic:guardian` | Mht — Large Intestine Under Qebehsenuef’s Guard |
 | `bladder` | node | `egyptian:khet`, `hieroglyph:d52`, `purification:libation`, `protection:spell-42` | Inner Viscera — Bladder & Fluid Purification |
 | `left_kidney` | node | `egyptian:ggt`, `hieroglyph:f51`, `protection:spell-42`, `afterlife:wholeness` | Left Ggt — Left Kidney & Vital Preservation |
 | `right_kidney` | node | `egyptian:ggt`, `hieroglyph:f51`, `protection:spell-42`, `rebirth:maa-kheru` | Right Ggt — Right Kidney & Bodily Completeness |
@@ -939,15 +955,20 @@ Back-view entities for the `vedic` source; ids match the posterior hit layer in 
 
 ## Hekhalot — back view (`back/hekhalot.ts`)
 
-Back-view entities for the `hekhalot` source, combined with the front dataset under one id.
-
-3 entities, 9 tag instances, 6 distinct tags.
+9 entities (3 regions + 6 nodes), 30 tag instances, 15 distinct tags. Back-view
+entities use `tradition:hekhalot` plus `motif:` and `source:` tags.
 
 | Entity | Type | Tags | Title |
 |---|---|---|---|
-| `posterior_head` | region | `tradition:hekhalot`, `source:hekhalot-rabbati`, `motif:merkavah-posture` | Posterior Skull & Crown — Cranial Vault & Throneward Orientation |
-| `crown_vertex` | node | `tradition:hekhalot`, `source:hekhalot-rabbati`, `motif:throne-orientation` | Crown Vertex — Summit Oriented Toward the Merkavah |
-| `occiput` | node | `tradition:hekhalot`, `source:hekhalot-zutarti`, `motif:bowed-head-praxis` | Occipital Base — Bowed Cranial Posture of Adjuration |
+| `posterior_head` | region | `tradition:hekhalot`, `motif:merkavah-posture`, `source:hekhalot-zutarti` | Posterior Skull & Crown — Head Bowed Between the Knees |
+| `back_torso` | region | `tradition:hekhalot`, `motif:ladder`, `motif:wings`, `source:hekhalot-rabbati-16` | Back & Spine — The Ladder and the Wings [reconstruction] |
+| `posterior_legs` | region | `tradition:hekhalot`, `motif:standing`, `motif:trembling`, `source:hekhalot-rabbati` | Calves & Heels — Trembling That Ends in Standing |
+| `crown_vertex` | node | `tradition:hekhalot`, `motif:crown`, `source:3-enoch-12` | Crown Vertex — Where a Crown Is Placed on Another |
+| `occiput` | node | `tradition:hekhalot`, `motif:bowed-head-praxis`, `source:hekhalot-zutarti` | Occipital Base — Bowed Cranial Posture of Adjuration |
+| `spine` | node | `tradition:hekhalot`, `motif:ladder`, `source:hekhalot-rabbati-16` | Spine — The Heavenly Ladder [reconstruction] |
+| `shoulder_blades` | node | `tradition:hekhalot`, `motif:wings`, `source:3-enoch-1` | Shoulder Blades — Wings of the Rescuers [reconstruction] |
+| `calves` | node | `tradition:hekhalot`, `motif:trembling`, `source:hekhalot-rabbati` | Calves — Trembling Before the Hayyot |
+| `heels` | node | `tradition:hekhalot`, `motif:shiur-qomah`, `motif:standing`, `source:shiur-qomah` | Heels & Soles — Standing, and the Measure That Is Not Yours |
 
 ## Sefer Yetzirah — back view (`back/sefer_yetzirah.ts`)
 
@@ -1000,8 +1021,8 @@ Front-view entities for the `qumran_zodiac` source, combining 4Q186 physiognomic
   diaphragm and a namespace key on the heart. `motion` appears under both `force:` and
   `breath:`; `gravity` under both `descent:` and `pleasure:`. Don't assume a tag means
   the same thing across sources.
-- **Letters are incomplete by design.** Only Sefer's 3 mothers and Hekhalot's nodes
-  carry `letter:`; the 7 doubles and 12 elementals encode the letter in the title only.
+- **Letters are incomplete by design.** Only Sefer's 3 mothers carry `letter:`; the 7
+  doubles and 12 elementals encode the letter in the title only.
 - **Format is unvalidated.** Misspellings and inconsistent casing will pass Zod and
   reach the UI. `makeSource` validates only unique ids and `region.contains` references.
 - **No tag-based filtering exists.** The API ignores tags when filtering (it doesn't
