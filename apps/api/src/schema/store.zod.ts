@@ -36,7 +36,8 @@ const ProductFieldsSchema = z.object({
   lead: z.string().trim().max(1500).default(''),
   details: z.array(ProductDetailSchema).max(30).default([]),
   story: z.array(StorySectionSchema).max(30).default([]),
-  variants: z.array(ProductVariantInputSchema).max(30).default([])
+  variants: z.array(ProductVariantInputSchema).max(30).default([]),
+  status: z.enum(['active', 'draft', 'archived']).default('active')
 });
 
 function refineProduct(
@@ -136,6 +137,10 @@ export const ShippingRateRequestSchema = z.object({
   items: z.array(OrderItemInputSchema).min(1).max(50)
 });
 
+export const FulfillOrderSchema = z.object({
+  trackingNumber: z.string().trim().max(120).default('')
+});
+
 export const CheckoutCompleteSchema = z.object({
   sessionId: z
     .string()
@@ -145,6 +150,7 @@ export const CheckoutCompleteSchema = z.object({
     .regex(/^cs_[A-Za-z0-9_]+$/)
 });
 
+export type ProductStatus = z.infer<typeof ProductFieldsSchema>['status'];
 export type ProductCreateInput = z.infer<typeof ProductCreateSchema>;
 export type ProductUpdateInput = z.infer<typeof ProductUpdateSchema>;
 export type ImageUploadInput = z.infer<typeof ImageUploadSchema>;

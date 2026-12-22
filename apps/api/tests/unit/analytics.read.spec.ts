@@ -106,6 +106,24 @@ describe('router/analytics.ts handleEvents', () => {
     expect(select.values.slice(0, 3)).toEqual(['node_view', 'sefer_yetzirah', 'left_eye']);
   });
 
+  it('supports search, path, referrer, device, sort and exclude_admin filters', async () => {
+    const { db, queries } = mockReadDb({ first: () => ({ count: 0 }), all: () => [] });
+    const res = await handleEvents(
+      new URL(
+        'http://local.test/api/v1/psychopompos/events?q=node&path=/human-body/front&referrer=direct&device=mobile&exclude_admin=1&sort=asc&from=2026-12-01'
+      ),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(200);
+    const select = queries.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
+    expect(select.sql).toContain('ORDER BY id ASC');
+    expect(select.sql).toContain('path = ?');
+    expect(select.sql).toContain('referrer_host IS NULL');
+    expect(select.sql).toContain('viewport_width IS NOT NULL AND viewport_width < 768');
+    expect(select.sql).toContain("NOT LIKE '/admin%'");
+    expect(select.sql).toContain('event LIKE ? ESCAPE');
+  });
+
   it('applies event, product_slug, since, limit and offset filters', async () => {
     const { db, queries } = mockReadDb({
       first: () => ({ count: 3 }),
@@ -159,10 +177,17 @@ describe('router/analytics.ts handleSummary', () => {
   it('returns total and grouped counts', async () => {
     const { db, queries } = mockReadDb({
       first: (sql) => {
+        if (sql.includes('FROM orders')) return { count: 2, revenue_cents: 12345 };
+        if (sql.includes('HAVING COUNT(DISTINCT session_id) > 1')) return { count: 1 };
         if (sql.includes('COUNT(DISTINCT visitor_id)')) return { count: 4 };
         if (sql.includes('COUNT(DISTINCT session_id)')) return { count: 6 };
         if (sql.includes('AVG(duration_ms)'))
-          return { avg_duration_ms: 12345, avg_pages_per_session: 2.5 };
+          return {
+            avg_duration_ms: 12345,
+            avg_pages_per_session: 2.5,
+            bounce_sessions: 3,
+            session_count: 6
+          };
         if (sql.includes('COUNT(*)')) return { count: 7 };
         return null;
       },
@@ -170,6 +195,7 @@ describe('router/analytics.ts handleSummary', () => {
         if (sql.includes('GROUP BY event')) return [{ event: 'pageview', count: 5 }];
         if (sql.includes('GROUP BY product_slug'))
           return [{ product_slug: 'a', count: 1 }];
+        if (sql.includes('ROW_NUMBER() OVER')) return [{ path: '/articles', count: 2 }];
         if (sql.includes('GROUP BY path')) return [{ path: '/store', count: 3 }];
         if (sql.includes('GROUP BY country')) return [{ country: 'US', count: 7 }];
         if (sql.includes('GROUP BY referrer_host'))
@@ -198,7 +224,16 @@ describe('router/analytics.ts handleSummary', () => {
           ];
         if (sql.includes('GROUP BY landing_page'))
           return [{ landing_page: '/articles', count: 3 }];
-        if (sql.includes('GROUP BY day')) return [{ day: '2026-12-14', count: 7 }];
+        if (sql.includes('GROUP BY day'))
+          return [
+            {
+              day: '2026-12-14',
+              count: 7,
+              pageviews: 5,
+              visitors: 4,
+              sessions: 6
+            }
+          ];
         return [];
       }
     });
@@ -209,11 +244,24 @@ describe('router/analytics.ts handleSummary', () => {
     expect(await readJson(res)).toEqual({
       total: 7,
       days: null,
+      from: null,
+      to: null,
+      pageviews: 5,
       uniqueVisitors: 4,
       sessions: 6,
+      orders: 2,
+      revenue: 123.45,
       avgSessionDurationMs: 12345,
       avgPagesPerSession: 2.5,
-      newVsReturning: { new: 4, returning: 0 },
+      bounceRate: 50,
+      newVsReturning: { new: 3, returning: 1 },
+      funnel: {
+        pageviews: 5,
+        productViews: 0,
+        addToCarts: 0,
+        checkouts: 0,
+        orders: 2
+      },
       byEvent: [{ event: 'pageview', count: 5 }],
       byProduct: [{ product_slug: 'a', count: 1 }],
       byPath: [{ path: '/store', count: 3 }],
@@ -238,9 +286,18 @@ describe('router/analytics.ts handleSummary', () => {
         }
       ],
       byLanding: [{ landing_page: '/articles', count: 3 }],
+      byExit: [{ path: '/articles', count: 2 }],
       byDevice: [{ device: 'mobile', count: 4 }],
       byViewport: [{ width: 390, count: 4 }],
-      byDay: [{ day: '2026-12-14', count: 7 }]
+      byDay: [
+        {
+          day: '2026-12-14',
+          count: 7,
+          pageviews: 5,
+          visitors: 4,
+          sessions: 6
+        }
+      ]
     });
     // no since filter: queries bind no timestamp
     expect(queries.every((q) => !q.sql.includes('ts >= ?'))).toBe(true);
@@ -266,6 +323,32 @@ describe('router/analytics.ts handleSummary', () => {
       { ANALYTICS_DB: db }
     );
     expect(bad.status).toBe(400);
+  });
+
+  it('applies custom from/to and segment filters to summary queries', async () => {
+    const { db, queries } = mockReadDb({ first: () => ({ count: 0 }), all: () => [] });
+    const res = await handleSummary(
+      new URL(
+        'http://local.test/api/v1/psychopompos/summary?from=2026-12-01T00:00:00.000Z&to=2026-12-08T00:00:00.000Z&path=/store&referrer=direct&device=mobile&exclude_admin=1'
+      ),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(200);
+    const body = await readJson(res);
+    expect(body.from).toBe('2026-12-01T00:00:00.000Z');
+    expect(body.to).toBe('2026-12-08T00:00:00.000Z');
+    const query = queries.find((q) => q.sql.includes('COUNT(*)'))!;
+    expect(query.sql).toContain('ts >= ?');
+    expect(query.sql).toContain('ts < ?');
+    expect(query.sql).toContain('path = ?');
+    expect(query.sql).toContain('referrer_host IS NULL');
+    expect(query.sql).toContain('viewport_width IS NOT NULL AND viewport_width < 768');
+    expect(query.sql).toContain("NOT LIKE '/admin%'");
+    expect(query.values.slice(0, 3)).toEqual([
+      '2026-12-01T00:00:00.000Z',
+      '2026-12-08T00:00:00.000Z',
+      '/store'
+    ]);
   });
 
   it('computes new vs returning visitors for a window', async () => {

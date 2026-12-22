@@ -7,6 +7,7 @@ import {
   ProductCreateSchema,
   ProductUpdateSchema,
   ImageUploadSchema,
+  FulfillOrderSchema,
   MAX_IMAGE_BYTES
 } from '../schema/store.zod';
 import {
@@ -17,9 +18,13 @@ import {
   deleteProduct,
   addProductImage,
   deleteImage,
-  setDefaultImage
+  setDefaultImage,
+  duplicateProduct,
+  listProductStats,
+  type ProductJson
 } from '../store/products';
-import { listOrders } from '../store/orders';
+import { stripeConfigured } from '../store/stripe';
+import { listOrders, fulfillOrder } from '../store/orders';
 import { triggerWebDeploy } from '../store/webDeploy';
 import type { WorkerEnv } from '../utils/cors';
 
@@ -33,6 +38,16 @@ async function parseJsonBody(request: Request): Promise<unknown | Response> {
   } catch {
     return invalidParam('body', null, ['valid JSON']);
   }
+}
+
+function withAdminMeta(product: ProductJson, env: WorkerEnv) {
+  const stripeSyncStatus =
+    product.status !== 'active'
+      ? 'inactive'
+      : stripeConfigured(env)
+        ? 'dynamic'
+        : 'not_configured';
+  return { ...product, stripeSyncStatus };
 }
 
 function base64ByteLength(b64: string): number {
@@ -83,13 +98,36 @@ export async function handleAdmin(
   if (!db) return serviceUnavailable('Store storage is not configured');
 
   if (seg[3] === 'orders' && seg.length === 4 && request.method === 'GET') {
-    return json({ orders: await listOrders(db) });
+    return json({ orders: await listOrders(db, 500) });
+  }
+  if (seg[3] === 'orders' && seg.length === 6 && seg[5] === 'fulfill' && request.method === 'POST') {
+    const orderId = decodeURIComponent(seg[4]);
+    const body = await parseJsonBody(request);
+    if (body instanceof Response) return body;
+    const parsed = FulfillOrderSchema.safeParse(body);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      return invalidParam(issue?.path.join('.') || 'body', issue?.message ?? 'invalid payload');
+    }
+    const result = await fulfillOrder(db, orderId, parsed.data.trackingNumber);
+    if (!result.ok) {
+      return json(apiError(result.status === 404 ? 'not_found' : 'conflict', result.message), result.status);
+    }
+    return json(result.order);
+  }
+
+  if (seg[3] === 'product-stats' && seg.length === 4 && request.method === 'GET') {
+    return json({ stats: await listProductStats(db) });
   }
 
   if (seg[3] === 'products') {
     if (seg.length === 4) {
       if (request.method === 'GET') {
-        return json({ products: await listProducts(db) });
+        const products = await listProducts(db, { includeInactive: true });
+        return json({
+          products: products.map((product) => withAdminMeta(product, env)),
+          stripeConfigured: stripeConfigured(env)
+        });
       }
       if (request.method === 'POST') {
         const body = await parseJsonBody(request);
@@ -110,7 +148,7 @@ export async function handleAdmin(
           );
         }
         await triggerWebDeploy(env, 'product created');
-        return json(created, 201);
+        return json(withAdminMeta(created, env), 201);
       }
     }
 
@@ -119,7 +157,7 @@ export async function handleAdmin(
       if (request.method === 'GET') {
         const product = await getProduct(db, slug);
         if (!product) return notFoundEntity(slug, 'product');
-        return json(product);
+        return json(withAdminMeta(product, env));
       }
       if (request.method === 'PUT') {
         const body = await parseJsonBody(request);
@@ -132,7 +170,7 @@ export async function handleAdmin(
         const updated = await updateProduct(db, slug, parsed.data);
         if (!updated) return notFoundEntity(slug, 'product');
         await triggerWebDeploy(env, 'product updated');
-        return json(updated);
+        return json(withAdminMeta(updated, env));
       }
       if (request.method === 'DELETE') {
         const ok = await deleteProduct(db, slug);
@@ -140,6 +178,13 @@ export async function handleAdmin(
         await triggerWebDeploy(env, 'product deleted');
         return json({ ok: true });
       }
+    }
+
+    if (seg.length === 6 && seg[5] === 'duplicate' && request.method === 'POST') {
+      const slug = decodeURIComponent(seg[4]);
+      const copy = await duplicateProduct(db, slug);
+      if (!copy) return notFoundEntity(slug, 'product');
+      return json(withAdminMeta(copy, env), 201);
     }
 
     if (seg.length === 8 && seg[5] === 'images' && seg[7] === 'default' && request.method === 'POST') {
@@ -153,7 +198,7 @@ export async function handleAdmin(
       await setDefaultImage(db, slug, imageId);
       const updated = await getProduct(db, slug);
       await triggerWebDeploy(env, 'product default image changed');
-      return json(updated);
+      return json(updated ? withAdminMeta(updated, env) : updated);
     }
 
     if (seg.length === 6 && seg[5] === 'images' && request.method === 'POST') {

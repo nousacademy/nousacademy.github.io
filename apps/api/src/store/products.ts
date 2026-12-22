@@ -9,6 +9,7 @@ type ProductRow = {
   lead: string;
   details_json: string;
   story_json: string;
+  status: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -43,6 +44,7 @@ export type ProductJson = {
   story: { heading: string; paragraphs: string[] }[];
   images: ProductImageJson[];
   variants: ProductVariantJson[];
+  status: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -82,15 +84,21 @@ function toProduct(
       label: variant.label,
       stock: variant.stock
     })),
+    status: row.status ?? 'active',
     createdAt: row.created_at,
     updatedAt: row.updated_at
   };
 }
 
-export async function listProducts(db: D1Database): Promise<ProductJson[]> {
+export async function listProducts(
+  db: D1Database,
+  options: { includeInactive?: boolean } = {}
+): Promise<ProductJson[]> {
+  const where = options.includeInactive ? '' : " WHERE COALESCE(status, 'active') = 'active'";
   const rows =
-    (await db.prepare('SELECT * FROM products ORDER BY created_at ASC, slug ASC').all<ProductRow>())
-      .results ?? [];
+    (await db
+      .prepare(`SELECT * FROM products${where} ORDER BY created_at ASC, slug ASC`)
+      .all<ProductRow>()).results ?? [];
   const images =
     (
       await db
@@ -214,7 +222,7 @@ export async function createProduct(
   const now = new Date().toISOString();
   await db
     .prepare(
-      'INSERT INTO products (slug, name, price_cents, sale_price_cents, lead, details_json, story_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      'INSERT INTO products (slug, name, price_cents, sale_price_cents, lead, details_json, story_json, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     )
     .bind(
       input.slug,
@@ -224,6 +232,7 @@ export async function createProduct(
       input.lead,
       JSON.stringify(input.details),
       JSON.stringify(input.story),
+      input.status,
       now,
       now
     )
@@ -241,7 +250,7 @@ export async function updateProduct(
   const now = new Date().toISOString();
   await db
     .prepare(
-      'UPDATE products SET name = ?, price_cents = ?, sale_price_cents = ?, lead = ?, details_json = ?, story_json = ?, updated_at = ? WHERE slug = ?'
+      'UPDATE products SET name = ?, price_cents = ?, sale_price_cents = ?, lead = ?, details_json = ?, story_json = ?, status = ?, updated_at = ? WHERE slug = ?'
     )
     .bind(
       input.name,
@@ -250,12 +259,125 @@ export async function updateProduct(
       input.lead,
       JSON.stringify(input.details),
       JSON.stringify(input.story),
+      input.status,
       now,
       slug
     )
     .run();
   await syncVariants(db, slug, input.variants);
   return getProduct(db, slug);
+}
+
+export async function duplicateProduct(db: D1Database, slug: string): Promise<ProductJson | null> {
+  const original = await getProduct(db, slug);
+  if (!original) return null;
+  let candidate = `${slug}-copy`;
+  let suffix = 2;
+  while (await productExists(db, candidate)) {
+    candidate = `${slug}-copy-${suffix++}`;
+  }
+  const now = new Date().toISOString();
+  await db
+    .prepare(
+      'INSERT INTO products (slug, name, price_cents, sale_price_cents, lead, details_json, story_json, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    )
+    .bind(
+      candidate,
+      `${original.name} (Copy)`.slice(0, 140),
+      original.priceCents,
+      original.salePriceCents,
+      original.lead,
+      JSON.stringify(original.details),
+      JSON.stringify(original.story),
+      'draft',
+      now,
+      now
+    )
+    .run();
+  for (let index = 0; index < original.variants.length; index++) {
+    const variant = original.variants[index];
+    await db
+      .prepare(
+        'INSERT INTO product_variants (id, product_slug, label, stock, position, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .bind(crypto.randomUUID(), candidate, variant.label, variant.stock, index, now)
+      .run();
+  }
+  const images =
+    (
+      await db
+        .prepare(
+          'SELECT id, product_slug, position, alt, static_path, content_type, data_base64 FROM store_images WHERE product_slug = ? ORDER BY position ASC, created_at ASC'
+        )
+        .bind(slug)
+        .all<{
+          id: string;
+          position: number;
+          alt: string;
+          static_path: string | null;
+          content_type: string | null;
+          data_base64: string | null;
+        }>()
+    ).results ?? [];
+  for (const image of images) {
+    await db
+      .prepare(
+        'INSERT INTO store_images (id, product_slug, position, alt, static_path, content_type, data_base64, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+      )
+      .bind(
+        crypto.randomUUID(),
+        candidate,
+        image.position,
+        image.alt,
+        image.static_path,
+        image.content_type,
+        image.data_base64,
+        now
+      )
+      .run();
+  }
+  return getProduct(db, candidate);
+}
+
+export type ProductStats = {
+  views: number;
+  addToCarts: number;
+  orders: number;
+};
+
+export async function listProductStats(
+  db: D1Database
+): Promise<Record<string, ProductStats>> {
+  const eventRows =
+    (
+      await db
+        .prepare(
+          "SELECT product_slug, SUM(CASE WHEN event = 'product_view' THEN 1 ELSE 0 END) AS views, SUM(CASE WHEN event = 'add_to_cart' THEN 1 ELSE 0 END) AS add_to_carts FROM events WHERE product_slug IS NOT NULL GROUP BY product_slug"
+        )
+        .all<{ product_slug: string; views: number | null; add_to_carts: number | null }>()
+    ).results ?? [];
+  const orderRows =
+    (
+      await db
+        .prepare(
+          "SELECT oi.product_slug AS product_slug, COUNT(DISTINCT oi.order_id) AS orders FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE o.status = 'paid' GROUP BY oi.product_slug"
+        )
+        .all<{ product_slug: string; orders: number | null }>()
+    ).results ?? [];
+  const stats: Record<string, ProductStats> = {};
+  const ensure = (slug: string) => {
+    if (!stats[slug]) stats[slug] = { views: 0, addToCarts: 0, orders: 0 };
+    return stats[slug];
+  };
+  for (const row of eventRows) {
+    const entry = ensure(row.product_slug);
+    entry.views = Number(row.views ?? 0);
+    entry.addToCarts = Number(row.add_to_carts ?? 0);
+  }
+  for (const row of orderRows) {
+    ensure(row.product_slug).orders = Number(row.orders ?? 0);
+  }
+  return stats;
 }
 
 export async function deleteProduct(db: D1Database, slug: string): Promise<boolean> {

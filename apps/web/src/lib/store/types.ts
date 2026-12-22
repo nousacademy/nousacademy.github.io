@@ -1,3 +1,5 @@
+export type ProductStatus = 'active' | 'draft' | 'archived';
+
 export type ProductImage = { id: string; url: string; alt: string };
 
 export type ProductDetail = { label: string; value: string };
@@ -16,6 +18,8 @@ export type Product = {
 	story: StorySection[];
 	images: ProductImage[];
 	variants: ProductVariant[];
+	status: ProductStatus;
+	stripeSyncStatus?: 'dynamic' | 'inactive' | 'not_configured';
 	createdAt?: string;
 	updatedAt?: string;
 };
@@ -57,6 +61,10 @@ export type Order = {
 	shippingService: string;
 	totalCents: number;
 	paidAt: string | null;
+	stripeSessionId?: string | null;
+	stripePaymentIntentId?: string | null;
+	trackingNumber?: string | null;
+	fulfilledAt?: string | null;
 	items: OrderItem[];
 };
 

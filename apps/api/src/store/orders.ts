@@ -26,6 +26,8 @@ type OrderRow = {
   stripe_session_id: string | null;
   stripe_payment_intent_id: string | null;
   paid_at: string | null;
+  tracking_number?: string | null;
+  fulfilled_at?: string | null;
 };
 
 type OrderItemRow = {
@@ -65,6 +67,10 @@ export type OrderJson = {
   shippingService: string;
   totalCents: number;
   paidAt: string | null;
+  stripeSessionId?: string | null;
+  stripePaymentIntentId?: string | null;
+  trackingNumber?: string | null;
+  fulfilledAt?: string | null;
   items: OrderItemJson[];
 };
 
@@ -113,6 +119,10 @@ function orderToJson(row: OrderRow, items: OrderItemRow[]): OrderJson {
     shippingService: row.shipping_service ?? '',
     totalCents: row.total_cents,
     paidAt: row.paid_at ?? null,
+    stripeSessionId: row.stripe_session_id ?? null,
+    stripePaymentIntentId: row.stripe_payment_intent_id ?? null,
+    trackingNumber: row.tracking_number ?? null,
+    fulfilledAt: row.fulfilled_at ?? null,
     items: items.map(itemToJson)
   };
 }
@@ -192,7 +202,7 @@ export async function createOrder(
       products.set(item.slug, await getProduct(db, item.slug));
     }
     const product = products.get(item.slug);
-    if (!product) {
+    if (!product || product.status !== 'active') {
       return {
         ok: false,
         status: 409,
@@ -449,6 +459,39 @@ export async function markOrderPaid(
     .run()) as RunResult | undefined;
   const order = await getOrderById(db, orderId);
   return { order, newlyPaid: (result?.meta?.changes ?? 0) > 0 };
+}
+
+export type FulfillOrderResult =
+  | { ok: true; order: OrderJson }
+  | { ok: false; status: number; message: string };
+
+export async function fulfillOrder(
+  db: D1Database,
+  orderId: string,
+  trackingNumber: string
+): Promise<FulfillOrderResult> {
+  const row = await db
+    .prepare('SELECT id, status FROM orders WHERE id = ?')
+    .bind(orderId)
+    .first<{ id: string; status: string }>();
+  if (!row) return { ok: false, status: 404, message: 'Order not found' };
+  if (row.status !== 'paid' && row.status !== 'fulfilled') {
+    return {
+      ok: false,
+      status: 409,
+      message: `Only paid orders can be marked fulfilled (current status: ${row.status}).`
+    };
+  }
+  const now = new Date().toISOString();
+  await db
+    .prepare(
+      'UPDATE orders SET status = ?, tracking_number = ?, fulfilled_at = COALESCE(fulfilled_at, ?) WHERE id = ?'
+    )
+    .bind('fulfilled', trackingNumber.trim() || null, now, orderId)
+    .run();
+  const order = await getOrderById(db, orderId);
+  if (!order) return { ok: false, status: 404, message: 'Order not found' };
+  return { ok: true, order };
 }
 
 /**

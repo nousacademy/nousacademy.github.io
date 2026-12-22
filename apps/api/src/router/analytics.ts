@@ -159,12 +159,42 @@ export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<
   return json({ ok: true, stored: statements.length }, 202);
 }
 
+function parseTimeParam(
+  url: URL,
+  names: string[]
+): string | undefined | Response {
+  for (const name of names) {
+    const raw = url.searchParams.get(name);
+    if (raw === null || raw === '') continue;
+    const ms = Date.parse(raw);
+    if (Number.isNaN(ms)) return invalidParam(name, raw, ['ISO 8601 timestamp']);
+    return new Date(ms).toISOString();
+  }
+  return undefined;
+}
+
+function parseDeviceParam(url: URL): 'mobile' | 'desktop' | 'unknown' | undefined | Response {
+  const raw = url.searchParams.get('device');
+  if (!raw) return undefined;
+  if (raw === 'mobile' || raw === 'desktop' || raw === 'unknown') return raw;
+  return invalidParam('device', raw, ['mobile', 'desktop', 'unknown']);
+}
+
+function parseExcludeAdmin(url: URL): boolean {
+  const raw = url.searchParams.get('exclude_admin');
+  return raw === '1' || raw === 'true';
+}
+
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
 /**
  * GET /api/v1/psychopompos/events
  *
- * Optional filters: event, product_slug, source_id, entity_id, since (ISO 8601).
- * Pagination: limit (1..500, default 100), offset (>= 0, default 0).
- * Newest first.
+ * Optional filters: event, product_slug, source_id, entity_id, from/since,
+ * to/until, path, referrer (hostname or "direct"), device, exclude_admin,
+ * q (search), event. Pagination via limit/offset; sort=asc|desc.
  */
 export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Response> {
   const limitOrErr = parseIntegerParam(url, 'limit', { min: 1, max: 500, fallback: 100 });
@@ -189,8 +219,24 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
   if (sourceOrErr instanceof Response) return sourceOrErr;
   const entityOrErr = parseOptionalText(url, 'entity_id', 128, ID_RE);
   if (entityOrErr instanceof Response) return entityOrErr;
-  const sinceOrErr = parseSince(url);
-  if (sinceOrErr instanceof Response) return sinceOrErr;
+  const pathOrErr = parseOptionalText(url, 'path', 512);
+  if (pathOrErr instanceof Response) return pathOrErr;
+  const referrerOrErr = parseOptionalText(url, 'referrer', 255);
+  if (referrerOrErr instanceof Response) return referrerOrErr;
+  const deviceOrErr = parseDeviceParam(url);
+  if (deviceOrErr instanceof Response) return deviceOrErr;
+  const searchOrErr = parseOptionalText(url, 'q', 256);
+  if (searchOrErr instanceof Response) return searchOrErr;
+  const fromOrErr = parseTimeParam(url, ['from', 'since']);
+  if (fromOrErr instanceof Response) return fromOrErr;
+  const toOrErr = parseTimeParam(url, ['to', 'until']);
+  if (toOrErr instanceof Response) return toOrErr;
+  const sortRaw = (url.searchParams.get('sort') ?? '').toLowerCase();
+  if (sortRaw && sortRaw !== 'asc' && sortRaw !== 'desc') {
+    return invalidParam('sort', sortRaw, ['asc', 'desc']);
+  }
+  const sort = sortRaw === 'asc' ? 'ASC' : 'DESC';
+  const excludeAdmin = parseExcludeAdmin(url);
 
   const db = env.ANALYTICS_DB;
   if (!db) return unavailable();
@@ -225,9 +271,42 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
     conditions.push('entity_id = ?');
     params.push(entityOrErr);
   }
-  if (sinceOrErr) {
+  if (fromOrErr) {
     conditions.push('ts >= ?');
-    params.push(sinceOrErr);
+    params.push(fromOrErr);
+  }
+  if (toOrErr) {
+    conditions.push('ts < ?');
+    params.push(toOrErr);
+  }
+  if (pathOrErr) {
+    conditions.push('path = ?');
+    params.push(pathOrErr);
+  }
+  if (referrerOrErr) {
+    if (referrerOrErr === 'direct') {
+      conditions.push('referrer_host IS NULL');
+    } else {
+      conditions.push('referrer_host = ?');
+      params.push(referrerOrErr);
+    }
+  }
+  if (deviceOrErr === 'unknown') {
+    conditions.push('viewport_width IS NULL');
+  } else if (deviceOrErr === 'mobile') {
+    conditions.push('viewport_width IS NOT NULL AND viewport_width < 768');
+  } else if (deviceOrErr === 'desktop') {
+    conditions.push('viewport_width IS NOT NULL AND viewport_width >= 768');
+  }
+  if (excludeAdmin) {
+    conditions.push("COALESCE(path, '') NOT LIKE '/admin%'");
+  }
+  if (searchOrErr) {
+    const like = `%${escapeLike(searchOrErr)}%`;
+    conditions.push(
+      "(event LIKE ? ESCAPE '\\' OR path LIKE ? ESCAPE '\\' OR product_slug LIKE ? ESCAPE '\\' OR button LIKE ? ESCAPE '\\' OR source_id LIKE ? ESCAPE '\\' OR entity_id LIKE ? ESCAPE '\\' OR entity_title LIKE ? ESCAPE '\\' OR visitor_id LIKE ? ESCAPE '\\' OR session_id LIKE ? ESCAPE '\\')"
+    );
+    params.push(like, like, like, like, like, like, like, like, like);
   }
   const { where, params: filterParams } = buildFilter(conditions, params);
 
@@ -239,7 +318,7 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
 
   const rows = await db
     .prepare(
-      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth FROM events${where} ORDER BY id DESC LIMIT ? OFFSET ?`
+      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth FROM events${where} ORDER BY id ${sort} LIMIT ? OFFSET ?`
     )
     .bind(...filterParams, limitOrErr, offsetOrErr)
     .all<EventRow>();
@@ -255,8 +334,9 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
 /**
  * GET /api/v1/psychopompos/summary
  *
- * Optional `days` (1..365) limits the window to the last N days.
- * Returns counts overall and grouped by event, product, path, country and day.
+ * Supports `days` or custom `from`/`to` (ISO timestamps, `to` exclusive),
+ * plus segment filters: path, referrer (hostname or "direct"), device,
+ * exclude_admin=1. Returns KPIs, engagement, funnel, and breakdowns.
  */
 export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Response> {
   let days: number | undefined;
@@ -267,78 +347,120 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     days = parsed;
   }
 
+  const fromOrErr = parseTimeParam(url, ['from']);
+  if (fromOrErr instanceof Response) return fromOrErr;
+  const toOrErr = parseTimeParam(url, ['to']);
+  if (toOrErr instanceof Response) return toOrErr;
+  let from = fromOrErr;
+  if (!from && days) from = new Date(Date.now() - days * 86_400_000).toISOString();
+  const to = toOrErr;
+
+  const pathOrErr = parseOptionalText(url, 'path', 512);
+  if (pathOrErr instanceof Response) return pathOrErr;
+  const referrerOrErr = parseOptionalText(url, 'referrer', 255);
+  if (referrerOrErr instanceof Response) return referrerOrErr;
+  const deviceOrErr = parseDeviceParam(url);
+  if (deviceOrErr instanceof Response) return deviceOrErr;
+  const excludeAdmin = parseExcludeAdmin(url);
+
   const db = env.ANALYTICS_DB;
   if (!db) return unavailable();
 
-  const since = days ? new Date(Date.now() - days * 86_400_000).toISOString() : undefined;
-  const baseParams = since ? [since] : [];
-  const baseWhere = since ? ' WHERE ts >= ?' : '';
+  const baseConditions: string[] = [];
+  const baseParams: unknown[] = [];
+  if (from) {
+    baseConditions.push('ts >= ?');
+    baseParams.push(from);
+  }
+  if (to) {
+    baseConditions.push('ts < ?');
+    baseParams.push(to);
+  }
+  if (pathOrErr) {
+    baseConditions.push('path = ?');
+    baseParams.push(pathOrErr);
+  }
+  if (referrerOrErr) {
+    if (referrerOrErr === 'direct') {
+      baseConditions.push('referrer_host IS NULL');
+    } else {
+      baseConditions.push('referrer_host = ?');
+      baseParams.push(referrerOrErr);
+    }
+  }
+  if (deviceOrErr === 'unknown') {
+    baseConditions.push('viewport_width IS NULL');
+  } else if (deviceOrErr === 'mobile') {
+    baseConditions.push('viewport_width IS NOT NULL AND viewport_width < 768');
+  } else if (deviceOrErr === 'desktop') {
+    baseConditions.push('viewport_width IS NOT NULL AND viewport_width >= 768');
+  }
+  if (excludeAdmin) {
+    baseConditions.push("COALESCE(path, '') NOT LIKE '/admin%'");
+  }
+  const whereFor = (extra: string[] = []) =>
+    buildFilter([...baseConditions, ...extra], [...baseParams]);
 
+  const totalFilter = whereFor();
   const totalRow = await db
-    .prepare(`SELECT COUNT(*) AS count FROM events${baseWhere}`)
-    .bind(...baseParams)
+    .prepare(`SELECT COUNT(*) AS count FROM events${totalFilter.where}`)
+    .bind(...totalFilter.params)
     .first<{ count: number }>();
 
+  const byEventFilter = whereFor();
   const byEvent = await db
     .prepare(
-      `SELECT event, COUNT(*) AS count FROM events${baseWhere} GROUP BY event ORDER BY count DESC, event ASC`
+      `SELECT event, COUNT(*) AS count FROM events${byEventFilter.where} GROUP BY event ORDER BY count DESC, event ASC`
     )
-    .bind(...baseParams)
+    .bind(...byEventFilter.params)
     .all<{ event: string; count: number }>();
 
-  const productWhere = since
-    ? ' WHERE ts >= ? AND product_slug IS NOT NULL'
-    : ' WHERE product_slug IS NOT NULL';
+  const productFilter = whereFor(['product_slug IS NOT NULL']);
   const byProduct = await db
     .prepare(
-      `SELECT product_slug, COUNT(*) AS count FROM events${productWhere} GROUP BY product_slug ORDER BY count DESC, product_slug ASC`
+      `SELECT product_slug, COUNT(*) AS count FROM events${productFilter.where} GROUP BY product_slug ORDER BY count DESC, product_slug ASC`
     )
-    .bind(...baseParams)
+    .bind(...productFilter.params)
     .all<{ product_slug: string; count: number }>();
 
-  const pathWhere = since ? ' WHERE ts >= ? AND path IS NOT NULL' : ' WHERE path IS NOT NULL';
+  const pathFilter = whereFor(['path IS NOT NULL']);
   const byPath = await db
     .prepare(
-      `SELECT path, COUNT(*) AS count FROM events${pathWhere} GROUP BY path ORDER BY count DESC, path ASC LIMIT 50`
+      `SELECT path, COUNT(*) AS count FROM events${pathFilter.where} GROUP BY path ORDER BY count DESC, path ASC LIMIT 50`
     )
-    .bind(...baseParams)
+    .bind(...pathFilter.params)
     .all<{ path: string; count: number }>();
 
+  const countryFilter = whereFor();
   const byCountry = await db
     .prepare(
-      `SELECT country, COUNT(*) AS count FROM events${baseWhere} GROUP BY country ORDER BY count DESC`
+      `SELECT country, COUNT(*) AS count FROM events${countryFilter.where} GROUP BY country ORDER BY count DESC`
     )
-    .bind(...baseParams)
+    .bind(...countryFilter.params)
     .all<{ country: string | null; count: number }>();
 
-  const referrerWhere = since
-    ? ' WHERE ts >= ? AND referrer_host IS NOT NULL'
-    : ' WHERE referrer_host IS NOT NULL';
+  const referrerFilter = whereFor();
   const byReferrer = await db
     .prepare(
-      `SELECT referrer_host, COUNT(*) AS count FROM events${referrerWhere} GROUP BY referrer_host ORDER BY count DESC, referrer_host ASC LIMIT 50`
+      `SELECT referrer_host, COUNT(*) AS count FROM events${referrerFilter.where} GROUP BY referrer_host ORDER BY count DESC, referrer_host ASC LIMIT 50`
     )
-    .bind(...baseParams)
-    .all<{ referrer_host: string; count: number }>();
+    .bind(...referrerFilter.params)
+    .all<{ referrer_host: string | null; count: number }>();
 
-  const buttonWhere = since
-    ? " WHERE ts >= ? AND event = 'button_click' AND button IS NOT NULL"
-    : " WHERE event = 'button_click' AND button IS NOT NULL";
+  const buttonFilter = whereFor(["event = 'button_click'", 'button IS NOT NULL']);
   const byButton = await db
     .prepare(
-      `SELECT button, COUNT(*) AS count FROM events${buttonWhere} GROUP BY button ORDER BY count DESC, button ASC LIMIT 50`
+      `SELECT button, COUNT(*) AS count FROM events${buttonFilter.where} GROUP BY button ORDER BY count DESC, button ASC LIMIT 50`
     )
-    .bind(...baseParams)
+    .bind(...buttonFilter.params)
     .all<{ button: string; count: number }>();
 
-  const entityWhere = since
-    ? " WHERE ts >= ? AND event = 'node_view' AND entity_id IS NOT NULL"
-    : " WHERE event = 'node_view' AND entity_id IS NOT NULL";
+  const entityFilter = whereFor(["event = 'node_view'", 'entity_id IS NOT NULL']);
   const byEntity = await db
     .prepare(
-      `SELECT source_id, entity_id, entity_type, MAX(entity_title) AS entity_title, COUNT(*) AS count FROM events${entityWhere} GROUP BY source_id, entity_id, entity_type ORDER BY count DESC, entity_id ASC LIMIT 50`
+      `SELECT source_id, entity_id, entity_type, MAX(entity_title) AS entity_title, COUNT(*) AS count FROM events${entityFilter.where} GROUP BY source_id, entity_id, entity_type ORDER BY count DESC, entity_id ASC LIMIT 50`
     )
-    .bind(...baseParams)
+    .bind(...entityFilter.params)
     .all<{
       source_id: string | null;
       entity_id: string;
@@ -347,14 +469,15 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
       count: number;
     }>();
 
-  const utmWhere = since
-    ? " WHERE ts >= ? AND event = 'pageview' AND (utm_source IS NOT NULL OR utm_medium IS NOT NULL OR utm_campaign IS NOT NULL)"
-    : " WHERE event = 'pageview' AND (utm_source IS NOT NULL OR utm_medium IS NOT NULL OR utm_campaign IS NOT NULL)";
+  const utmFilter = whereFor([
+    "event = 'pageview'",
+    '(utm_source IS NOT NULL OR utm_medium IS NOT NULL OR utm_campaign IS NOT NULL)'
+  ]);
   const byUtm = await db
     .prepare(
-      `SELECT utm_source, utm_medium, utm_campaign, COUNT(*) AS count FROM events${utmWhere} GROUP BY utm_source, utm_medium, utm_campaign ORDER BY count DESC LIMIT 50`
+      `SELECT utm_source, utm_medium, utm_campaign, COUNT(*) AS count FROM events${utmFilter.where} GROUP BY utm_source, utm_medium, utm_campaign ORDER BY count DESC LIMIT 50`
     )
-    .bind(...baseParams)
+    .bind(...utmFilter.params)
     .all<{
       utm_source: string | null;
       utm_medium: string | null;
@@ -362,93 +485,167 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
       count: number;
     }>();
 
-  const landingWhere = since
-    ? " WHERE ts >= ? AND event = 'pageview' AND landing_page IS NOT NULL"
-    : " WHERE event = 'pageview' AND landing_page IS NOT NULL";
+  const landingFilter = whereFor(["event = 'pageview'", 'landing_page IS NOT NULL']);
   const byLanding = await db
     .prepare(
-      `SELECT landing_page, COUNT(*) AS count FROM events${landingWhere} GROUP BY landing_page ORDER BY count DESC, landing_page ASC LIMIT 50`
+      `SELECT landing_page, COUNT(*) AS count FROM events${landingFilter.where} GROUP BY landing_page ORDER BY count DESC, landing_page ASC LIMIT 50`
     )
-    .bind(...baseParams)
+    .bind(...landingFilter.params)
     .all<{ landing_page: string; count: number }>();
 
+  const exitFilter = whereFor([
+    "event = 'pageview'",
+    'session_id IS NOT NULL',
+    'path IS NOT NULL'
+  ]);
+  const byExit = await db
+    .prepare(
+      `SELECT path, COUNT(*) AS count FROM (SELECT path, ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY id DESC) AS rn FROM events${exitFilter.where}) WHERE rn = 1 GROUP BY path ORDER BY count DESC, path ASC LIMIT 50`
+    )
+    .bind(...exitFilter.params)
+    .all<{ path: string; count: number }>();
+
+  const deviceFilter = whereFor();
   const byDevice = await db
     .prepare(
-      `SELECT CASE WHEN viewport_width IS NULL THEN 'unknown' WHEN viewport_width < 768 THEN 'mobile' ELSE 'desktop' END AS device, COUNT(*) AS count FROM events${baseWhere} GROUP BY device ORDER BY count DESC, device ASC`
+      `SELECT CASE WHEN viewport_width IS NULL THEN 'unknown' WHEN viewport_width < 768 THEN 'mobile' ELSE 'desktop' END AS device, COUNT(*) AS count FROM events${deviceFilter.where} GROUP BY device ORDER BY count DESC, device ASC`
     )
-    .bind(...baseParams)
+    .bind(...deviceFilter.params)
     .all<{ device: string; count: number }>();
 
-  const viewportWhere = since
-    ? ' WHERE ts >= ? AND viewport_width IS NOT NULL'
-    : ' WHERE viewport_width IS NOT NULL';
+  const viewportFilter = whereFor(['viewport_width IS NOT NULL']);
   const byViewport = await db
     .prepare(
-      `SELECT viewport_width AS width, COUNT(*) AS count FROM events${viewportWhere} GROUP BY viewport_width ORDER BY count DESC, viewport_width ASC LIMIT 50`
+      `SELECT viewport_width AS width, COUNT(*) AS count FROM events${viewportFilter.where} GROUP BY viewport_width ORDER BY count DESC, viewport_width ASC LIMIT 50`
     )
-    .bind(...baseParams)
+    .bind(...viewportFilter.params)
     .all<{ width: number; count: number }>();
 
+  const dayFilter = whereFor();
   const byDay = await db
     .prepare(
-      `SELECT substr(ts, 1, 10) AS day, COUNT(*) AS count FROM events${baseWhere} GROUP BY day ORDER BY day ASC`
+      `SELECT substr(ts, 1, 10) AS day, COUNT(*) AS count, SUM(CASE WHEN event = 'pageview' THEN 1 ELSE 0 END) AS pageviews, COUNT(DISTINCT visitor_id) AS visitors, COUNT(DISTINCT session_id) AS sessions FROM events${dayFilter.where} GROUP BY day ORDER BY day ASC`
     )
-    .bind(...baseParams)
-    .all<{ day: string; count: number }>();
+    .bind(...dayFilter.params)
+    .all<{
+      day: string;
+      count: number;
+      pageviews: number;
+      visitors: number;
+      sessions: number;
+    }>();
 
-  const visitorWhere = since
-    ? ' WHERE ts >= ? AND visitor_id IS NOT NULL'
-    : ' WHERE visitor_id IS NOT NULL';
+  const visitorFilter = whereFor(['visitor_id IS NOT NULL']);
   const uniqueVisitorRow = await db
-    .prepare(`SELECT COUNT(DISTINCT visitor_id) AS count FROM events${visitorWhere}`)
-    .bind(...baseParams)
+    .prepare(`SELECT COUNT(DISTINCT visitor_id) AS count FROM events${visitorFilter.where}`)
+    .bind(...visitorFilter.params)
     .first<{ count: number }>();
 
-  const sessionWhere = since
-    ? ' WHERE ts >= ? AND session_id IS NOT NULL'
-    : ' WHERE session_id IS NOT NULL';
+  const sessionFilter = whereFor(['session_id IS NOT NULL']);
   const sessionRow = await db
-    .prepare(`SELECT COUNT(DISTINCT session_id) AS count FROM events${sessionWhere}`)
-    .bind(...baseParams)
+    .prepare(`SELECT COUNT(DISTINCT session_id) AS count FROM events${sessionFilter.where}`)
+    .bind(...sessionFilter.params)
     .first<{ count: number }>();
 
-  const sessionStatsWhere = since
-    ? ' WHERE ts >= ? AND session_id IS NOT NULL'
-    : ' WHERE session_id IS NOT NULL';
+  const sessionStatsFilter = whereFor(['session_id IS NOT NULL']);
   const sessionStatsRow = await db
     .prepare(
-      `SELECT AVG(duration_ms) AS avg_duration_ms, AVG(pageviews) AS avg_pages_per_session FROM (SELECT session_id, (julianday(MAX(ts)) - julianday(MIN(ts))) * 86400000 AS duration_ms, SUM(CASE WHEN event = 'pageview' THEN 1 ELSE 0 END) AS pageviews FROM events${sessionStatsWhere} GROUP BY session_id)`
+      `SELECT AVG(duration_ms) AS avg_duration_ms, AVG(pageviews) AS avg_pages_per_session, SUM(CASE WHEN pageviews <= 1 THEN 1 ELSE 0 END) AS bounce_sessions, COUNT(*) AS session_count FROM (SELECT session_id, (julianday(MAX(ts)) - julianday(MIN(ts))) * 86400000 AS duration_ms, SUM(CASE WHEN event = 'pageview' THEN 1 ELSE 0 END) AS pageviews FROM events${sessionStatsFilter.where} GROUP BY session_id)`
     )
-    .bind(...baseParams)
-    .first<{ avg_duration_ms: number | null; avg_pages_per_session: number | null }>();
+    .bind(...sessionStatsFilter.params)
+    .first<{
+      avg_duration_ms: number | null;
+      avg_pages_per_session: number | null;
+      bounce_sessions: number | null;
+      session_count: number | null;
+    }>();
 
-  let newVisitors = Number(uniqueVisitorRow?.count ?? 0);
+  const uniqueVisitors = Number(uniqueVisitorRow?.count ?? 0);
+  const sessionCount = Number(sessionRow?.count ?? 0);
+  const bounceSessions = Number(sessionStatsRow?.bounce_sessions ?? 0);
+  const bounceRate = Number(sessionStatsRow?.session_count ?? 0)
+    ? (bounceSessions / Number(sessionStatsRow?.session_count ?? 1)) * 100
+    : 0;
+
+  let newVisitors = uniqueVisitors;
   let returningVisitors = 0;
-  if (since) {
+  if (from) {
+    const newSql = to
+      ? 'SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE visitor_id IS NOT NULL GROUP BY visitor_id HAVING MIN(ts) >= ? AND MIN(ts) < ?)'
+      : 'SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE visitor_id IS NOT NULL GROUP BY visitor_id HAVING MIN(ts) >= ?)';
+    const newParams = to ? [from, to] : [from];
     const newRow = await db
-      .prepare(
-        'SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE visitor_id IS NOT NULL GROUP BY visitor_id HAVING MIN(ts) >= ?)'
-      )
-      .bind(since)
+      .prepare(newSql)
+      .bind(...newParams)
       .first<{ count: number }>();
+    const returningSql = to
+      ? "SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE visitor_id IS NOT NULL GROUP BY visitor_id HAVING MIN(ts) < ? AND SUM(CASE WHEN ts >= ? AND ts < ? THEN 1 ELSE 0 END) > 0)"
+      : 'SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE visitor_id IS NOT NULL GROUP BY visitor_id HAVING MIN(ts) < ? AND MAX(ts) >= ?)';
+    const returningParams = to ? [from, from, to] : [from, from];
     const returningRow = await db
-      .prepare(
-        'SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE visitor_id IS NOT NULL GROUP BY visitor_id HAVING MIN(ts) < ? AND MAX(ts) >= ?)'
-      )
-      .bind(since, since)
+      .prepare(returningSql)
+      .bind(...returningParams)
       .first<{ count: number }>();
     newVisitors = Number(newRow?.count ?? 0);
     returningVisitors = Number(returningRow?.count ?? 0);
+  } else {
+    const returningRow = await db
+      .prepare(
+        'SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE visitor_id IS NOT NULL GROUP BY visitor_id HAVING COUNT(DISTINCT session_id) > 1)'
+      )
+      .first<{ count: number }>();
+    returningVisitors = Number(returningRow?.count ?? 0);
+    newVisitors = Math.max(0, uniqueVisitors - returningVisitors);
   }
+
+  const eventCount = (name: string) =>
+    Number(byEvent.results?.find((row) => row.event === name)?.count ?? 0);
+  const pageviews = eventCount('pageview');
+  const productViews = eventCount('product_view');
+  const addToCarts = eventCount('add_to_cart');
+  const checkouts = eventCount('checkout_view');
+
+  const orderConditions = ["status = 'paid'"];
+  const orderParams: unknown[] = [];
+  if (from) {
+    orderConditions.push('COALESCE(paid_at, created_at) >= ?');
+    orderParams.push(from);
+  }
+  if (to) {
+    orderConditions.push('COALESCE(paid_at, created_at) < ?');
+    orderParams.push(to);
+  }
+  const orderFilter = buildFilter(orderConditions, orderParams);
+  const orderStats = await db
+    .prepare(
+      `SELECT COUNT(*) AS count, COALESCE(SUM(total_cents), 0) AS revenue_cents FROM orders${orderFilter.where}`
+    )
+    .bind(...orderFilter.params)
+    .first<{ count: number; revenue_cents: number }>();
+  const orders = Number(orderStats?.count ?? 0);
+  const revenueCents = Number(orderStats?.revenue_cents ?? 0);
 
   return json({
     total: Number(totalRow?.count ?? 0),
     days: days ?? null,
-    uniqueVisitors: Number(uniqueVisitorRow?.count ?? 0),
-    sessions: Number(sessionRow?.count ?? 0),
+    from: from ?? null,
+    to: to ?? null,
+    pageviews,
+    uniqueVisitors,
+    sessions: sessionCount,
+    orders,
+    revenue: revenueCents / 100,
     avgSessionDurationMs: Number(sessionStatsRow?.avg_duration_ms ?? 0),
     avgPagesPerSession: Number(sessionStatsRow?.avg_pages_per_session ?? 0),
+    bounceRate,
     newVsReturning: { new: newVisitors, returning: returningVisitors },
+    funnel: {
+      pageviews,
+      productViews,
+      addToCarts,
+      checkouts,
+      orders
+    },
     byEvent: byEvent.results ?? [],
     byProduct: byProduct.results ?? [],
     byPath: byPath.results ?? [],
@@ -458,6 +655,7 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     byEntity: byEntity.results ?? [],
     byUtm: byUtm.results ?? [],
     byLanding: byLanding.results ?? [],
+    byExit: byExit.results ?? [],
     byDevice: byDevice.results ?? [],
     byViewport: byViewport.results ?? [],
     byDay: byDay.results ?? []

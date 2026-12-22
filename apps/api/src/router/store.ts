@@ -89,7 +89,7 @@ export async function handleStore(
   if (seg[3] === 'products' && seg.length === 5) {
     const slug = decodeURIComponent(seg[4]);
     const product = await getProduct(db, slug);
-    if (!product) return notFoundEntity(slug, 'store');
+    if (!product || product.status !== 'active') return notFoundEntity(slug, 'store');
     return json(product);
   }
 

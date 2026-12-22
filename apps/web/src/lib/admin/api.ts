@@ -1,5 +1,5 @@
 import { PUBLIC_API_BASE } from '$env/static/public';
-import type { Order, Product } from '$lib/store/types';
+import type { Order, Product, ProductStatus } from '$lib/store/types';
 import { clearAdminToken, getAdminToken } from './auth';
 
 const ADMIN_BASE = `${PUBLIC_API_BASE}/api/v1/admin`;
@@ -53,7 +53,27 @@ export type ProductPayload = {
 	details: { label: string; value: string }[];
 	story: { heading: string; paragraphs: string[] }[];
 	variants: ProductVariantPayload[];
+	status: ProductStatus;
 };
+
+export type ProductStats = { views: number; addToCarts: number; orders: number };
+
+export async function adminProductStats(): Promise<Record<string, ProductStats>> {
+	const res = await adminFetch('/product-stats');
+	if (!res.ok)
+		throw new AdminApiError(res.status, await parseError(res, 'Failed to load product stats'));
+	const data = (await res.json()) as { stats: Record<string, ProductStats> };
+	return data.stats ?? {};
+}
+
+export async function adminDuplicateProduct(slug: string): Promise<Product> {
+	const res = await adminFetch(`/products/${encodeURIComponent(slug)}/duplicate`, {
+		method: 'POST'
+	});
+	if (!res.ok)
+		throw new AdminApiError(res.status, await parseError(res, 'Failed to duplicate product'));
+	return (await res.json()) as Product;
+}
 
 export async function adminCreateProduct(payload: ProductPayload): Promise<Product> {
 	const res = await adminFetch('/products', { method: 'POST', body: JSON.stringify(payload) });
@@ -115,19 +135,45 @@ export async function adminListOrders(): Promise<Order[]> {
 	return data.orders ?? [];
 }
 
+export async function adminFulfillOrder(
+	id: string,
+	trackingNumber: string
+): Promise<Order> {
+	const res = await adminFetch(`/orders/${encodeURIComponent(id)}/fulfill`, {
+		method: 'POST',
+		body: JSON.stringify({ trackingNumber })
+	});
+	if (!res.ok)
+		throw new AdminApiError(res.status, await parseError(res, 'Failed to update fulfillment'));
+	return (await res.json()) as Order;
+}
+
 export type AnalyticsSummary = {
 	total: number;
 	days: number | null;
+	from: string | null;
+	to: string | null;
+	pageviews: number;
 	uniqueVisitors: number;
 	sessions: number;
+	orders: number;
+	revenue: number;
 	avgSessionDurationMs: number;
 	avgPagesPerSession: number;
+	bounceRate: number;
 	newVsReturning: { new: number; returning: number };
+	funnel: {
+		pageviews: number;
+		productViews: number;
+		addToCarts: number;
+		checkouts: number;
+		orders: number;
+	};
 	byEvent: { event: string; count: number }[];
 	byProduct: { product_slug: string; count: number }[];
 	byPath: { path: string; count: number }[];
 	byCountry: { country: string | null; count: number }[];
-	byReferrer: { referrer_host: string; count: number }[];
+	byReferrer: { referrer_host: string | null; count: number }[];
 	byButton: { button: string; count: number }[];
 	byEntity: {
 		source_id: string | null;
@@ -143,14 +189,48 @@ export type AnalyticsSummary = {
 		count: number;
 	}[];
 	byLanding: { landing_page: string; count: number }[];
+	byExit: { path: string; count: number }[];
 	byDevice: { device: string; count: number }[];
 	byViewport: { width: number; count: number }[];
-	byDay: { day: string; count: number }[];
+	byDay: {
+		day: string;
+		count: number;
+		pageviews: number;
+		visitors: number;
+		sessions: number;
+	}[];
 };
 
-export async function fetchSummary(days: number | null): Promise<AnalyticsSummary> {
-	const qs = days ? `?days=${days}` : '';
-	const res = await fetch(`${API_BASE}/psychopompos/summary${qs}`);
+export type AnalyticsFilters = {
+	from?: string | null;
+	to?: string | null;
+	path?: string | null;
+	referrer?: string | null;
+	device?: string | null;
+	excludeAdmin?: boolean;
+};
+
+export type SummaryQuery = AnalyticsFilters & { days?: number | null };
+
+function applyAnalyticsFilters(params: URLSearchParams, filters: AnalyticsFilters) {
+	if (filters.from) params.set('from', filters.from);
+	if (filters.to) params.set('to', filters.to);
+	if (filters.path) params.set('path', filters.path);
+	if (filters.referrer) params.set('referrer', filters.referrer);
+	if (filters.device) params.set('device', filters.device);
+	if (filters.excludeAdmin) params.set('exclude_admin', '1');
+}
+
+export async function fetchSummary(
+	query: SummaryQuery | number | null = {}
+): Promise<AnalyticsSummary> {
+	const normalized: SummaryQuery =
+		typeof query === 'number' || query === null ? { days: query } : query;
+	const params = new URLSearchParams();
+	if (normalized.days) params.set('days', String(normalized.days));
+	applyAnalyticsFilters(params, normalized);
+	const qs = params.toString();
+	const res = await fetch(`${API_BASE}/psychopompos/summary${qs ? `?${qs}` : ''}`);
 	if (!res.ok) throw new Error(await parseError(res, 'Failed to load analytics'));
 	return (await res.json()) as AnalyticsSummary;
 }
@@ -182,11 +262,42 @@ export type AnalyticsEventRow = {
 	session_id: string | null;
 };
 
-export async function fetchRecentEvents(limit = 25): Promise<AnalyticsEventRow[]> {
-	const res = await fetch(`${API_BASE}/psychopompos/events?limit=${limit}`);
+export type EventsQuery = AnalyticsFilters & {
+	event?: string;
+	q?: string;
+	sort?: 'asc' | 'desc';
+	limit?: number;
+	offset?: number;
+};
+
+export async function fetchEvents(
+	query: EventsQuery = {}
+): Promise<{ events: AnalyticsEventRow[]; total: number; limit: number; offset: number }> {
+	const params = new URLSearchParams();
+	if (query.event) params.set('event', query.event);
+	if (query.q) params.set('q', query.q);
+	if (query.sort) params.set('sort', query.sort);
+	params.set('limit', String(query.limit ?? 25));
+	params.set('offset', String(query.offset ?? 0));
+	applyAnalyticsFilters(params, query);
+	const res = await fetch(`${API_BASE}/psychopompos/events?${params}`);
 	if (!res.ok) throw new Error(await parseError(res, 'Failed to load events'));
-	const data = (await res.json()) as { events: AnalyticsEventRow[] };
-	return data.events ?? [];
+	const data = (await res.json()) as {
+		events: AnalyticsEventRow[];
+		total: number;
+		limit: number;
+		offset: number;
+	};
+	return {
+		events: data.events ?? [],
+		total: data.total ?? 0,
+		limit: data.limit ?? query.limit ?? 25,
+		offset: data.offset ?? query.offset ?? 0
+	};
+}
+
+export async function fetchRecentEvents(limit = 25): Promise<AnalyticsEventRow[]> {
+	return (await fetchEvents({ limit, offset: 0 })).events;
 }
 
 export async function fetchVisitorEvents(

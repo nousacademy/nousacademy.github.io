@@ -63,7 +63,9 @@ apps/
 │   │                        0010_remove_static_seeded_images.sql,
 │   │                        0011_add_interaction_fields.sql,
 │   │                        0012_add_entity_fields.sql,
-│   │                        0013_add_attribution_and_interaction_fields.sql
+│   │                        0013_add_attribution_and_interaction_fields.sql,
+│   │                        0014_add_product_status.sql,
+│   │                        0015_add_order_fulfillment.sql
 │   │                        (catalog/orders/analytics)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
@@ -114,14 +116,17 @@ No web framework — `src/index.ts` dispatches manually.
 | GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `visitor_id`, `visitor_prefix`, `session_id`, `source_id`, `entity_id`, `since` (ISO 8601), `limit` (1–500, default 100), `offset` (default 0). Rows include `visitor_id`, `session_id`, `button`, `viewport_width`, `source_id`, `entity_id`, `entity_type`, `entity_title`, `utm_source`, `utm_medium`, `utm_campaign`, `landing_page`, `referrer_url`, `square_size`, `cube_order`, and `scroll_depth`. Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
 | GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, uniqueVisitors, sessions, avgSessionDurationMs, avgPagesPerSession, newVsReturning: { new, returning }, byEvent, byProduct, byPath, byCountry, byReferrer, byButton, byEntity, byUtm, byLanding, byDevice, byViewport, byDay }`; optional `days` (1–365) limits the window (new = first event in window; returning = first event before it). `byPath`, `byReferrer`, `byButton`, `byEntity` (top nodes from `node_view` events, grouped by source/entity with title and type), `byUtm`, `byLanding`, and `byViewport` cap at top 50; `byDevice` groups `viewport_width` into mobile (<768px), desktop, and unknown; `byDay` ascending. `503 service_unavailable` without a binding. |
 | POST | `/api/v1/admin/login` | `{ email, password }` → `{ token, expiresAt }` (HMAC token, 12h). Email is matched case-insensitively against `ADMIN_EMAIL`; `401 unauthorized` on bad credentials; `503 service_unavailable` if `ADMIN_EMAIL` or `ADMIN_PASSWORD` secret is unset. |
-| GET/POST | `/api/v1/admin/products` | Bearer-protected. List all products / create one (`ProductCreateSchema`; `409 conflict` on duplicate slug). |
+| GET/POST | `/api/v1/admin/products` | Bearer-protected. List all products across active/draft/archived statuses (each decorated with `stripeSyncStatus`: `dynamic`, `inactive`, or `not_configured`) / create one (`ProductCreateSchema` includes `status`; `409 conflict` on duplicate slug). |
 | GET/PUT/DELETE | `/api/v1/admin/products/:slug` | Bearer-protected. Read, update (`ProductUpdateSchema`, slug immutable) or delete a product (also deletes its images). |
+| GET | `/api/v1/admin/product-stats` | Bearer-protected. Per-product lifetime `{ views, addToCarts, orders }` from analytics events and paid orders. |
+| POST | `/api/v1/admin/products/:slug/duplicate` | Bearer-protected. Duplicates a product as a draft with a unique `-copy` slug, copying variants and images. |
 | POST | `/api/v1/admin/products/:slug/images` | Bearer-protected. Upload `{ dataBase64, contentType, alt? }` (jpeg/png/webp, ≤ 1.2 MB decoded); returns `{ id, url, alt }` (`201`). |
 | POST | `/api/v1/admin/products/:slug/images/:id/default` | Bearer-protected. Promotes the image to position 0 (default/cover), renumbering the rest; returns the updated product. |
 | DELETE | `/api/v1/admin/images/:id` | Bearer-protected. Delete a product image. |
-| GET | `/api/v1/admin/orders` | Bearer-protected. List recent orders (newest first) with customer/shipping details and line items. |
-| GET | `/api/v1/store/products` | Public catalog list `{ products }` (D1 `products` + `store_images`; product images are stored in D1 and served via `/api/v1/store/images/:id`). |
-| GET | `/api/v1/store/products/:slug` | Public single product (404 `not_found` if missing). |
+| GET | `/api/v1/admin/orders` | Bearer-protected. List recent orders (newest first, up to 500) with customer/shipping details, line items, Stripe IDs, status, and tracking/fulfillment fields. |
+| POST | `/api/v1/admin/orders/:id/fulfill` | Bearer-protected. Marks a `paid` or `fulfilled` order shipped: body `{ trackingNumber? }` (`FulfillOrderSchema`), sets status `fulfilled`, `tracking_number` and `fulfilled_at`. Returns the updated order; `404 not_found` if missing, `409 conflict` if not paid/fulfilled. |
+| GET | `/api/v1/store/products` | Public catalog list `{ products }` (active products only) (D1 `products` + `store_images`; product images are stored in D1 and served via `/api/v1/store/images/:id`). |
+| GET | `/api/v1/store/products/:slug` | Public single product (404 `not_found` if missing or not active). |
 | POST | `/api/v1/store/shipping/rates` | Public live rate shop. Body `{ address: { name?, addressLine1, addressLine2?, city, region?, postalCode, country }, items: [{ slug, quantity }] }` validated by `ShippingRateRequestSchema`. Quotes USPS, UPS and FedEx in parallel, returns `{ rates: [{ id, carrier, carrierName, serviceCode, serviceName, amountCents, currency, transitDays, estimatedDelivery, quoteToken }], unavailable: [{ carrier, carrierName, message }], package, destination, origin }` sorted cheapest first. Each rate carries an HMAC-signed `quoteToken` (30 min) used to price orders. Invalid country/weight → `400 invalid_param`; per-carrier failures/unconfigured carriers appear in `unavailable` and do not fail the request. |
 | POST | `/api/v1/store/orders` | Direct order placement (no payment): `{ customer, notes?, items: [{ slug, variantId?, quantity }], shippingQuote? }` validated by `OrderCreateSchema`. Re-prices from the catalog, verifies sizes/stock, validates the optional signed shipping quote (must match destination postal/country and package weight), reserves variant stock, inserts `orders` + `order_items`, returns `201` with the order (`orderNumber`, subtotal, shipping, total, items). Total = subtotal + shipping. Stale stock/missing size/product → `409 conflict` with a user-facing message; invalid payload/quote → `400 invalid_param`. |
 | POST | `/api/v1/store/checkout/session` | Public embedded-payment checkout: same body as `/orders`. Validates/re-prices/reserves stock + creates a pending order, then creates a Stripe Checkout Session (`ui_mode=embedded_page`, `redirect_on_completion=if_required`, card only, line items = order items + shipping line, `return_url=<web origin>/store/order-confirmation?session_id={CHECKOUT_SESSION_ID}`) and returns `201 { clientSecret, sessionId, publishableKey, orderId, orderNumber }`. Requires mode-specific Stripe keys (`STRIPE_TEST_SECRET_KEY` + `STRIPE_TEST_PUBLISHABLE_KEY` in dev, `STRIPE_PROD_SECRET_KEY` + `STRIPE_PROD_PUBLISHABLE_KEY` otherwise); rolls back the pending order/stock if Stripe fails. |
@@ -157,7 +162,9 @@ remain single-option items with no stock cap. Orders live in `orders` + `order_i
 status default `pending`, line items with name/size/unit price snapshot). Migration
 0008 adds `shipping_cents`, `shipping_carrier`, `shipping_service_code` and
 `shipping_service` to `orders`; 0009 adds `stripe_session_id`,
-`stripe_payment_intent_id` and `paid_at`. Placing an order recomputes prices from
+`stripe_payment_intent_id` and `paid_at`; 0014 adds product `status` (`active` default,
+`draft`, `archived`); 0015 adds `tracking_number` and `fulfilled_at` to `orders`.
+Placing an order recomputes prices from
 `products`/`product_variants`, checks stock, decrements variant stock conditionally
 (compensating rollback on failure) and stores the order. Payments use **Stripe Embedded
 Checkout** (`apps/api/src/store/stripe.ts`): a pending order + stock reservation is
@@ -488,9 +495,16 @@ importing other `.svelte`-shipping packages.
   form, story/details textareas, sizes & stock rows (label + stock, add/remove; blank
   rows ignored on save), image upload with client-side canvas compression to ≤1200px
   JPEG, remove, and make default — the first image in position order is the storefront
-  cover/gallery default) and Orders (read-only list of recent orders with customer,
-  shipping address, notes, line items, shipping cost/service and status — `pending` or
-  `paid`; Refresh button). Orders are polled every 15s; unseen orders show a red count
+  cover/gallery default) and Orders (KPI cards for revenue, order count, average order
+  value, refunds, and orders/sessions conversion; search by customer/order; status and
+  date-range filters; sort by date/total; pagination; CSV export; order table; detail
+  drawer with items, customer, shipping address, Stripe links and IDs; fulfillment action
+  to mark shipped and save tracking number; empty state with storefront checkout link).
+  Products supports search/status/sort filters, pagination,
+  summary cards (active/draft/archived, total inventory, low stock), per-product
+  views/add-to-cart/conversion stats, inline price/sale/status/stock editing, bulk
+  status/archive/duplicate actions, product duplication, status badges, and Stripe
+  dynamic-checkout status. Orders are polled every 15s; unseen orders show a red count
   badge on the Orders tab (seen order IDs in localStorage) that clears when Orders is opened.
   401 responses clear the token and return to `/admin`.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
