@@ -120,11 +120,39 @@ describe('router/analytics.ts handleTrack', () => {
     );
     expect(res.status).toBe(202);
     expect(statements).toHaveLength(1);
-    expect(statements[0].values.slice(11)).toEqual([
+    expect(statements[0].values.slice(11, 15)).toEqual([
       'sefer_yetzirah',
       'left_eye',
       'node',
       'Left Eye'
+    ]);
+  });
+
+  it('stores attribution and interaction fields when provided', async () => {
+    const { db, statements } = mockDb();
+    const res = await handleTrack(
+      makeRequest({
+        event: 'magic_square_order',
+        path: '/magic/squares',
+        square_size: 4,
+        utm_source: 'newsletter',
+        utm_medium: 'email',
+        utm_campaign: 'launch',
+        landing_page: '/?utm_source=newsletter',
+        referrer_url: 'https://example.com/post'
+      }),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(202);
+    expect(statements[0].values.slice(15)).toEqual([
+      'newsletter',
+      'email',
+      'launch',
+      '/?utm_source=newsletter',
+      'https://example.com/post',
+      4,
+      null,
+      null
     ]);
   });
 

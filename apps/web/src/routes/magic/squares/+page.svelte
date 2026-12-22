@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { Select } from 'bits-ui';
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
+	import { escort } from '$lib/analytics';
 
 	import { magicConstant, magicSquare } from '$lib/magic/squares';
 	import {
@@ -77,10 +79,20 @@
 		sizeValue = String(getSelectedOrder($page.url));
 	}
 
+	onMount(() => {
+		if (browser) {
+			escort('magic_square_view', {
+				path: '/magic/squares',
+				square_size: Number(sizeValue)
+			});
+		}
+	});
+
 	function onGridChange(value: string) {
 		const next = Number(value) as MagicSquareSize;
 		if (!MAGIC_SQUARE_SIZES.includes(next)) return;
 		sizeValue = String(next);
+		escort('magic_square_order', { path: '/magic/squares', square_size: next });
 		setOrderInUrl($page, next);
 	}
 

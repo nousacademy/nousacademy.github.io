@@ -4,9 +4,13 @@
 	import { afterNavigate } from '$app/navigation';
 	import {
 		applyAnalyticsUrlParam,
+		captureAttribution,
 		escort,
 		externalReferrerHost,
-		initButtonClickTracking
+		externalReferrerUrl,
+		initButtonClickTracking,
+		markInternalVisitor,
+		type AnalyticsProps
 	} from '$lib/analytics';
 
 	import '$lib/styles/bodymap.css';
@@ -46,11 +50,20 @@
 
 	afterNavigate(({ from, to }) => {
 		if (!to) return;
+		if (to.url.pathname === '/admin' || to.url.pathname.startsWith('/admin/')) {
+			markInternalVisitor();
+			return;
+		}
 		applyAnalyticsUrlParam(to.url.searchParams.get('analytics'));
-		const props: { path: string; referrer_host?: string } = { path: to.url.pathname };
+		captureAttribution();
+		const props: AnalyticsProps = { path: to.url.pathname };
+		const source = to.url.searchParams.get('source');
+		if (source && sourceIds.has(source)) props.source_id = source;
 		if (!from) {
 			const referrerHost = externalReferrerHost();
 			if (referrerHost) props.referrer_host = referrerHost;
+			const referrerUrl = externalReferrerUrl();
+			if (referrerUrl) props.referrer_url = referrerUrl;
 		}
 		escort('pageview', props);
 	});

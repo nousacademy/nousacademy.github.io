@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { escort } from '$lib/analytics';
 	import {
 		createCheckoutSession,
 		fetchShippingRates,
@@ -22,6 +23,7 @@
 	let selectedRateId = '';
 
 	let paymentStarted = false;
+	let paymentTracked = false;
 	let paymentLoading = false;
 	let paymentError = '';
 	let pendingSession: CheckoutSessionResponse | null = null;
@@ -63,6 +65,12 @@
 			notes = draft.notes;
 		}
 		ready = true;
+		if ($cart.length > 0) {
+			escort('checkout_view', {
+				path: window.location.pathname,
+				price: Math.round($cartSubtotal) / 100
+			});
+		}
 	});
 
 	onDestroy(() => {
@@ -159,6 +167,10 @@
 			if (!result.rates.some((rate) => rate.id === selectedRateId)) {
 				selectedRateId = result.rates[0]?.id ?? '';
 			}
+			escort('checkout_shipping_rates', {
+				path: window.location.pathname,
+				price: Math.round($cartSubtotal) / 100
+			});
 		} catch (err) {
 			ratesResponse = null;
 			selectedRateId = '';
@@ -223,6 +235,14 @@
 					notes: draft.notes,
 					items: cartItems(),
 					shippingQuote: selectedRate.quoteToken
+				});
+			}
+			if (!paymentTracked) {
+				paymentTracked = true;
+				escort('checkout_payment_start', {
+					path: window.location.pathname,
+					price: Math.round(totalCents) / 100,
+					product_slug: $cart[0]?.slug
 				});
 			}
 			await tick();

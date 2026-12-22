@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { onDestroy, onMount } from 'svelte';
+	import { browser } from '$app/environment';
+	import { escort } from '$lib/analytics';
 	import Seo from '$lib/components/Seo.svelte';
 	import NewsletterSignup from '$lib/components/NewsletterSignup.svelte';
 	import RelatedProduct from '$lib/components/RelatedProduct.svelte';
@@ -44,6 +47,45 @@
 			logo: { '@type': 'ImageObject', url: absoluteAssetUrl('/img/i-exist.jpg') }
 		}
 	};
+
+	const SCROLL_DEPTHS = [25, 50, 75, 100] as const;
+	let sentDepths = new Set<number>();
+	let scrollSlug = '';
+
+	function checkScrollDepth() {
+		if (!browser) return;
+		const doc = document.documentElement;
+		const maxScroll = doc.scrollHeight - window.innerHeight;
+		const pct =
+			maxScroll <= 0 ? 100 : Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
+		for (const depth of SCROLL_DEPTHS) {
+			if (pct >= depth && !sentDepths.has(depth)) {
+				sentDepths.add(depth);
+				escort('article_scroll', {
+					path: window.location.pathname,
+					scroll_depth: depth
+				});
+			}
+		}
+	}
+
+	$: if (browser && article.slug !== scrollSlug) {
+		scrollSlug = article.slug;
+		sentDepths = new Set<number>();
+		requestAnimationFrame(checkScrollDepth);
+	}
+
+	onMount(() => {
+		window.addEventListener('scroll', checkScrollDepth, { passive: true });
+		window.addEventListener('resize', checkScrollDepth);
+		checkScrollDepth();
+	});
+
+	onDestroy(() => {
+		if (!browser) return;
+		window.removeEventListener('scroll', checkScrollDepth);
+		window.removeEventListener('resize', checkScrollDepth);
+	});
 
 	function formatDate(date: string): string {
 		const parsed = new Date(`${date}T00:00:00Z`);

@@ -1,9 +1,17 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { page } from '$app/stores';
+	import { escort } from '$lib/analytics';
 	import Seo from '$lib/components/Seo.svelte';
 
 	$: status = $page.status;
 	$: notFound = status === 404;
+
+	onMount(() => {
+		if (notFound) {
+			escort('not_found', { path: window.location.pathname });
+		}
+	});
 
 	function retry() {
 		window.location.reload();

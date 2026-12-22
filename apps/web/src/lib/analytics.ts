@@ -14,6 +14,14 @@ export type AnalyticsProps = {
 	entity_id?: string;
 	entity_type?: 'node' | 'region';
 	entity_title?: string;
+	utm_source?: string;
+	utm_medium?: string;
+	utm_campaign?: string;
+	landing_page?: string;
+	referrer_url?: string;
+	square_size?: number;
+	cube_order?: number;
+	scroll_depth?: number;
 };
 
 export type AnalyticsEvent = { event: string } & AnalyticsProps;
@@ -24,9 +32,64 @@ const ENDPOINT = `${PUBLIC_API_BASE}/api/v1/psychopompos`;
 // 90 days; session_id lives in sessionStorage for the tab's lifetime.
 const VISITOR_KEY = 'nous_visitor_id';
 const VISITOR_ISSUED_KEY = 'nous_visitor_issued';
+const VISITOR_COOKIE = 'nous_visitor_id';
+const INTERNAL_COOKIE = 'nous_internal';
 const SESSION_KEY = 'nous_session_id';
 const OPT_OUT_KEY = 'nous_analytics_opt_out';
+const UTM_KEY = 'nous_utm_v1';
+const LANDING_KEY = 'nous_landing_v1';
+const ADMIN_TOKEN_KEY = 'nous_admin_token';
 const ROTATE_MS = 90 * 24 * 60 * 60 * 1000;
+
+function readCookie(name: string): string | undefined {
+	if (!browser) return undefined;
+	try {
+		const prefix = `${name}=`;
+		const entry = document.cookie.split('; ').find((row) => row.startsWith(prefix));
+		return entry ? decodeURIComponent(entry.slice(prefix.length)) : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+function writeCookie(name: string, value: string, maxAgeSeconds: number) {
+	if (!browser) return;
+	try {
+		const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+		document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${Math.floor(
+			maxAgeSeconds
+		)}; SameSite=Lax${secure}`;
+	} catch {
+		// ignore cookie errors
+	}
+}
+
+function deleteCookie(name: string) {
+	if (!browser) return;
+	try {
+		document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax`;
+	} catch {
+		// ignore cookie errors
+	}
+}
+
+/** Mark this browser as an internal/admin visitor so its activity is not tracked. */
+export function markInternalVisitor() {
+	writeCookie(INTERNAL_COOKIE, '1', 365 * 24 * 60 * 60);
+}
+
+function isInternalTraffic(): boolean {
+	if (!browser) return true;
+	const path = window.location.pathname;
+	if (path === '/admin' || path.startsWith('/admin/')) return true;
+	try {
+		if (sessionStorage.getItem(ADMIN_TOKEN_KEY) || localStorage.getItem(ADMIN_TOKEN_KEY))
+			return true;
+	} catch {
+		// storage unavailable
+	}
+	return readCookie(INTERNAL_COOKIE) === '1';
+}
 
 /** True when this browser has opted out, the URL says analytics=off, or GPC/DNT is on. */
 export function isOptedOut(): boolean {
@@ -57,6 +120,7 @@ export function isOptedOut(): boolean {
 /** Persist the opt-out choice; opting out also drops any stored visitor/session IDs. */
 export function setAnalyticsOptOut(optOut: boolean) {
 	if (!browser) return;
+	deleteCookie(VISITOR_COOKIE);
 	try {
 		if (optOut) {
 			localStorage.setItem(OPT_OUT_KEY, '1');
@@ -64,6 +128,8 @@ export function setAnalyticsOptOut(optOut: boolean) {
 			localStorage.removeItem(VISITOR_ISSUED_KEY);
 			sessionStorage.setItem(OPT_OUT_KEY, '1');
 			sessionStorage.removeItem(SESSION_KEY);
+			sessionStorage.removeItem(UTM_KEY);
+			sessionStorage.removeItem(LANDING_KEY);
 		} else {
 			localStorage.removeItem(OPT_OUT_KEY);
 			sessionStorage.removeItem(OPT_OUT_KEY);
@@ -79,6 +145,19 @@ export function applyAnalyticsUrlParam(value: string | null | undefined) {
 	else if (value === 'on') setAnalyticsOptOut(false);
 }
 
+/** Full URL of the external page that sent the visitor here, if any. */
+export function externalReferrerUrl(): string | undefined {
+	if (!browser) return undefined;
+	try {
+		if (!document.referrer) return undefined;
+		const referrer = new URL(document.referrer);
+		if (referrer.hostname === window.location.hostname) return undefined;
+		return document.referrer.trim().slice(0, 1024);
+	} catch {
+		return undefined;
+	}
+}
+
 /** Hostname of the external page that sent the visitor here, if any. */
 export function externalReferrerHost(): string | undefined {
 	if (!browser) return undefined;
@@ -90,6 +169,67 @@ export function externalReferrerHost(): string | undefined {
 	} catch {
 		return undefined;
 	}
+}
+
+/** Capture UTM attribution and first-touch landing page/referrer for the session. */
+export function captureAttribution() {
+	if (!browser) return;
+	try {
+		const url = new URL(window.location.href);
+		const current = {
+			utm_source: url.searchParams.get('utm_source')?.trim().slice(0, 128) || undefined,
+			utm_medium: url.searchParams.get('utm_medium')?.trim().slice(0, 128) || undefined,
+			utm_campaign: url.searchParams.get('utm_campaign')?.trim().slice(0, 128) || undefined
+		};
+		if (current.utm_source || current.utm_medium || current.utm_campaign) {
+			let existing: Record<string, string | undefined> = {};
+			try {
+				existing = JSON.parse(sessionStorage.getItem(UTM_KEY) ?? '{}') ?? {};
+			} catch {
+				existing = {};
+			}
+			sessionStorage.setItem(UTM_KEY, JSON.stringify({ ...existing, ...current }));
+		}
+
+		let landing: { landing_page?: string; referrer_url?: string } | null = null;
+		try {
+			landing = JSON.parse(sessionStorage.getItem(LANDING_KEY) ?? 'null');
+		} catch {
+			landing = null;
+		}
+		if (!landing?.landing_page) {
+			const referrer = externalReferrerUrl();
+			landing = {
+				landing_page: `${window.location.pathname}${window.location.search}`.slice(0, 512),
+				...(referrer ? { referrer_url: referrer } : {})
+			};
+			sessionStorage.setItem(LANDING_KEY, JSON.stringify(landing));
+		}
+	} catch {
+		// storage unavailable
+	}
+}
+
+function getAttribution(): AnalyticsProps {
+	if (!browser) return {};
+	captureAttribution();
+	const out: AnalyticsProps = {};
+	try {
+		const utm = JSON.parse(sessionStorage.getItem(UTM_KEY) ?? '{}');
+		if (utm && typeof utm === 'object') {
+			if (typeof utm.utm_source === 'string') out.utm_source = utm.utm_source;
+			if (typeof utm.utm_medium === 'string') out.utm_medium = utm.utm_medium;
+			if (typeof utm.utm_campaign === 'string') out.utm_campaign = utm.utm_campaign;
+		}
+		const landing = JSON.parse(sessionStorage.getItem(LANDING_KEY) ?? 'null');
+		if (landing && typeof landing === 'object') {
+			if (typeof landing.landing_page === 'string') out.landing_page = landing.landing_page;
+			if (typeof landing.referrer_url === 'string') out.referrer_url = landing.referrer_url;
+		}
+	} catch {
+		// ignore malformed storage
+	}
+	return out;
 }
 
 function randomId(): string {
@@ -108,18 +248,51 @@ function randomId(): string {
 }
 
 function getVisitorId(): string | undefined {
+	const now = Date.now();
+	let existing: string | null = null;
+	let issued = NaN;
 	try {
-		const now = Date.now();
-		const existing = localStorage.getItem(VISITOR_KEY);
-		const issued = Number(localStorage.getItem(VISITOR_ISSUED_KEY));
-		if (existing && Number.isFinite(issued) && now - issued < ROTATE_MS) return existing;
-		const next = randomId();
+		existing = localStorage.getItem(VISITOR_KEY);
+		issued = Number(localStorage.getItem(VISITOR_ISSUED_KEY));
+	} catch {
+		// storage unavailable
+	}
+	if (existing && Number.isFinite(issued) && now - issued >= 0 && now - issued < ROTATE_MS) {
+		if (!readCookie(VISITOR_COOKIE)) {
+			writeCookie(VISITOR_COOKIE, `${existing}|${issued}`, ROTATE_MS / 1000);
+		}
+		return existing;
+	}
+
+	const raw = readCookie(VISITOR_COOKIE);
+	if (raw) {
+		const [cookieId, cookieIssuedRaw] = raw.split('|');
+		const cookieIssued = Number(cookieIssuedRaw);
+		if (
+			cookieId &&
+			Number.isFinite(cookieIssued) &&
+			now - cookieIssued >= 0 &&
+			now - cookieIssued < ROTATE_MS
+		) {
+			try {
+				localStorage.setItem(VISITOR_KEY, cookieId);
+				localStorage.setItem(VISITOR_ISSUED_KEY, String(cookieIssued));
+			} catch {
+				// storage unavailable
+			}
+			return cookieId;
+		}
+	}
+
+	const next = randomId();
+	try {
 		localStorage.setItem(VISITOR_KEY, next);
 		localStorage.setItem(VISITOR_ISSUED_KEY, String(now));
-		return next;
 	} catch {
-		return undefined;
+		// storage unavailable
 	}
+	writeCookie(VISITOR_COOKIE, `${next}|${now}`, ROTATE_MS / 1000);
+	return next;
 }
 
 function getSessionId(): string | undefined {
@@ -140,10 +313,12 @@ function getViewportWidth(): number | undefined {
 }
 
 function withIds(event: AnalyticsEvent): AnalyticsEvent {
+	const attribution = getAttribution();
 	return {
+		...attribution,
 		...event,
-		visitor_id: getVisitorId(),
-		session_id: getSessionId(),
+		visitor_id: event.visitor_id ?? getVisitorId(),
+		session_id: event.session_id ?? getSessionId(),
 		viewport_width: event.viewport_width ?? getViewportWidth()
 	};
 }
@@ -164,13 +339,13 @@ function send(body: unknown) {
 
 /** Escort a single event to the Worker (best-effort, fire-and-forget). */
 export function escort(event: string, props: AnalyticsProps = {}) {
-	if (!browser || isOptedOut()) return;
+	if (!browser || isOptedOut() || isInternalTraffic()) return;
 	send(withIds({ event, ...props }));
 }
 
 /** Escort several events in one request (max 20). */
 export function escortBatch(events: AnalyticsEvent[]) {
-	if (!browser || isOptedOut() || events.length === 0) return;
+	if (!browser || isOptedOut() || isInternalTraffic() || events.length === 0) return;
 	send({ events: events.map(withIds) });
 }
 
@@ -235,7 +410,7 @@ export function initButtonClickTracking() {
 			if (!button) return;
 
 			const path = window.location.pathname;
-			if (path === '/admin' || path.startsWith('/admin/')) return;
+			if (isInternalTraffic()) return;
 
 			const label = buttonLabel(button);
 			if (!label) return;
@@ -252,7 +427,7 @@ export function initButtonClickTracking() {
  * preflight, falling back to a keepalive fetch.
  */
 export function escortOnExit(event: string, props: AnalyticsProps = {}) {
-	if (!browser || isOptedOut()) return;
+	if (!browser || isOptedOut() || isInternalTraffic()) return;
 	const payload = JSON.stringify(withIds({ event, ...props }));
 	try {
 		if (typeof navigator.sendBeacon === 'function') {

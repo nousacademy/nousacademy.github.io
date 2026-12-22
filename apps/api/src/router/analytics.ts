@@ -24,10 +24,18 @@ type EventRow = {
   entity_id: string | null;
   entity_type: string | null;
   entity_title: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  landing_page: string | null;
+  referrer_url: string | null;
+  square_size: number | null;
+  cube_order: number | null;
+  scroll_depth: number | null;
 };
 
 const INSERT_SQL =
-  'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+  'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
 const EVENT_NAME_RE = /^[a-z0-9_.-]+$/;
 const ID_RE = /^[A-Za-z0-9_-]+$/;
@@ -130,7 +138,15 @@ export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<
       event.source_id ?? null,
       event.entity_id ?? null,
       event.entity_type ?? null,
-      event.entity_title ?? null
+      event.entity_title ?? null,
+      event.utm_source ?? null,
+      event.utm_medium ?? null,
+      event.utm_campaign ?? null,
+      event.landing_page ?? null,
+      event.referrer_url ?? null,
+      event.square_size ?? null,
+      event.cube_order ?? null,
+      event.scroll_depth ?? null
     )
   );
 
@@ -223,7 +239,7 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
 
   const rows = await db
     .prepare(
-      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title FROM events${where} ORDER BY id DESC LIMIT ? OFFSET ?`
+      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth FROM events${where} ORDER BY id DESC LIMIT ? OFFSET ?`
     )
     .bind(...filterParams, limitOrErr, offsetOrErr)
     .all<EventRow>();
@@ -331,6 +347,31 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
       count: number;
     }>();
 
+  const utmWhere = since
+    ? " WHERE ts >= ? AND event = 'pageview' AND (utm_source IS NOT NULL OR utm_medium IS NOT NULL OR utm_campaign IS NOT NULL)"
+    : " WHERE event = 'pageview' AND (utm_source IS NOT NULL OR utm_medium IS NOT NULL OR utm_campaign IS NOT NULL)";
+  const byUtm = await db
+    .prepare(
+      `SELECT utm_source, utm_medium, utm_campaign, COUNT(*) AS count FROM events${utmWhere} GROUP BY utm_source, utm_medium, utm_campaign ORDER BY count DESC LIMIT 50`
+    )
+    .bind(...baseParams)
+    .all<{
+      utm_source: string | null;
+      utm_medium: string | null;
+      utm_campaign: string | null;
+      count: number;
+    }>();
+
+  const landingWhere = since
+    ? " WHERE ts >= ? AND event = 'pageview' AND landing_page IS NOT NULL"
+    : " WHERE event = 'pageview' AND landing_page IS NOT NULL";
+  const byLanding = await db
+    .prepare(
+      `SELECT landing_page, COUNT(*) AS count FROM events${landingWhere} GROUP BY landing_page ORDER BY count DESC, landing_page ASC LIMIT 50`
+    )
+    .bind(...baseParams)
+    .all<{ landing_page: string; count: number }>();
+
   const byDevice = await db
     .prepare(
       `SELECT CASE WHEN viewport_width IS NULL THEN 'unknown' WHEN viewport_width < 768 THEN 'mobile' ELSE 'desktop' END AS device, COUNT(*) AS count FROM events${baseWhere} GROUP BY device ORDER BY count DESC, device ASC`
@@ -371,6 +412,16 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     .bind(...baseParams)
     .first<{ count: number }>();
 
+  const sessionStatsWhere = since
+    ? ' WHERE ts >= ? AND session_id IS NOT NULL'
+    : ' WHERE session_id IS NOT NULL';
+  const sessionStatsRow = await db
+    .prepare(
+      `SELECT AVG(duration_ms) AS avg_duration_ms, AVG(pageviews) AS avg_pages_per_session FROM (SELECT session_id, (julianday(MAX(ts)) - julianday(MIN(ts))) * 86400000 AS duration_ms, SUM(CASE WHEN event = 'pageview' THEN 1 ELSE 0 END) AS pageviews FROM events${sessionStatsWhere} GROUP BY session_id)`
+    )
+    .bind(...baseParams)
+    .first<{ avg_duration_ms: number | null; avg_pages_per_session: number | null }>();
+
   let newVisitors = Number(uniqueVisitorRow?.count ?? 0);
   let returningVisitors = 0;
   if (since) {
@@ -395,6 +446,8 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     days: days ?? null,
     uniqueVisitors: Number(uniqueVisitorRow?.count ?? 0),
     sessions: Number(sessionRow?.count ?? 0),
+    avgSessionDurationMs: Number(sessionStatsRow?.avg_duration_ms ?? 0),
+    avgPagesPerSession: Number(sessionStatsRow?.avg_pages_per_session ?? 0),
     newVsReturning: { new: newVisitors, returning: returningVisitors },
     byEvent: byEvent.results ?? [],
     byProduct: byProduct.results ?? [],
@@ -403,6 +456,8 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     byReferrer: byReferrer.results ?? [],
     byButton: byButton.results ?? [],
     byEntity: byEntity.results ?? [],
+    byUtm: byUtm.results ?? [],
+    byLanding: byLanding.results ?? [],
     byDevice: byDevice.results ?? [],
     byViewport: byViewport.results ?? [],
     byDay: byDay.results ?? []

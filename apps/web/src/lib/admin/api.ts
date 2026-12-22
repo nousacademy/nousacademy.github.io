@@ -120,6 +120,8 @@ export type AnalyticsSummary = {
 	days: number | null;
 	uniqueVisitors: number;
 	sessions: number;
+	avgSessionDurationMs: number;
+	avgPagesPerSession: number;
 	newVsReturning: { new: number; returning: number };
 	byEvent: { event: string; count: number }[];
 	byProduct: { product_slug: string; count: number }[];
@@ -134,6 +136,13 @@ export type AnalyticsSummary = {
 		entity_title: string | null;
 		count: number;
 	}[];
+	byUtm: {
+		utm_source: string | null;
+		utm_medium: string | null;
+		utm_campaign: string | null;
+		count: number;
+	}[];
+	byLanding: { landing_page: string; count: number }[];
 	byDevice: { device: string; count: number }[];
 	byViewport: { width: number; count: number }[];
 	byDay: { day: string; count: number }[];
@@ -159,6 +168,14 @@ export type AnalyticsEventRow = {
 	entity_id: string | null;
 	entity_type: string | null;
 	entity_title: string | null;
+	utm_source: string | null;
+	utm_medium: string | null;
+	utm_campaign: string | null;
+	landing_page: string | null;
+	referrer_url: string | null;
+	square_size: number | null;
+	cube_order: number | null;
+	scroll_depth: number | null;
 	referrer_host: string | null;
 	country: string | null;
 	visitor_id: string | null;

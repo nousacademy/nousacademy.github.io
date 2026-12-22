@@ -37,7 +37,15 @@ export const TrackEventSchema = z.object({
     .regex(/^[A-Za-z0-9_-]+$/)
     .optional(),
   entity_type: z.enum(['node', 'region']).optional(),
-  entity_title: z.string().trim().min(1).max(200).optional()
+  entity_title: z.string().trim().min(1).max(200).optional(),
+  utm_source: z.string().trim().max(128).optional(),
+  utm_medium: z.string().trim().max(128).optional(),
+  utm_campaign: z.string().trim().max(128).optional(),
+  landing_page: z.string().trim().max(512).optional(),
+  referrer_url: z.string().trim().max(1024).optional(),
+  square_size: z.number().int().min(1).max(20).optional(),
+  cube_order: z.number().int().min(1).max(20).optional(),
+  scroll_depth: z.number().int().min(0).max(100).optional()
 });
 
 export const TrackPayloadSchema = z.union([

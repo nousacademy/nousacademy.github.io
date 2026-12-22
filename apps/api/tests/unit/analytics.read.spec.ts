@@ -60,6 +60,9 @@ describe('router/analytics.ts handleEvents', () => {
     expect(select.sql).toContain('visitor_id, session_id');
     expect(select.sql).toContain('button, viewport_width');
     expect(select.sql).toContain('source_id, entity_id, entity_type, entity_title');
+    expect(select.sql).toContain('utm_source, utm_medium, utm_campaign');
+    expect(select.sql).toContain('landing_page, referrer_url');
+    expect(select.sql).toContain('square_size, cube_order, scroll_depth');
     expect(select.values).toEqual([100, 0]);
   });
 
@@ -158,6 +161,8 @@ describe('router/analytics.ts handleSummary', () => {
       first: (sql) => {
         if (sql.includes('COUNT(DISTINCT visitor_id)')) return { count: 4 };
         if (sql.includes('COUNT(DISTINCT session_id)')) return { count: 6 };
+        if (sql.includes('AVG(duration_ms)'))
+          return { avg_duration_ms: 12345, avg_pages_per_session: 2.5 };
         if (sql.includes('COUNT(*)')) return { count: 7 };
         return null;
       },
@@ -182,6 +187,17 @@ describe('router/analytics.ts handleSummary', () => {
           ];
         if (sql.includes('GROUP BY device')) return [{ device: 'mobile', count: 4 }];
         if (sql.includes('GROUP BY viewport_width')) return [{ width: 390, count: 4 }];
+        if (sql.includes('GROUP BY utm_source, utm_medium, utm_campaign'))
+          return [
+            {
+              utm_source: 'newsletter',
+              utm_medium: 'email',
+              utm_campaign: 'launch',
+              count: 2
+            }
+          ];
+        if (sql.includes('GROUP BY landing_page'))
+          return [{ landing_page: '/articles', count: 3 }];
         if (sql.includes('GROUP BY day')) return [{ day: '2026-12-14', count: 7 }];
         return [];
       }
@@ -195,6 +211,8 @@ describe('router/analytics.ts handleSummary', () => {
       days: null,
       uniqueVisitors: 4,
       sessions: 6,
+      avgSessionDurationMs: 12345,
+      avgPagesPerSession: 2.5,
       newVsReturning: { new: 4, returning: 0 },
       byEvent: [{ event: 'pageview', count: 5 }],
       byProduct: [{ product_slug: 'a', count: 1 }],
@@ -211,6 +229,15 @@ describe('router/analytics.ts handleSummary', () => {
           count: 3
         }
       ],
+      byUtm: [
+        {
+          utm_source: 'newsletter',
+          utm_medium: 'email',
+          utm_campaign: 'launch',
+          count: 2
+        }
+      ],
+      byLanding: [{ landing_page: '/articles', count: 3 }],
       byDevice: [{ device: 'mobile', count: 4 }],
       byViewport: [{ width: 390, count: 4 }],
       byDay: [{ day: '2026-12-14', count: 7 }]

@@ -110,6 +110,8 @@
 	$: maxReferrer = Math.max(1, ...(summary?.byReferrer?.map((item) => item.count) ?? [1]));
 	$: maxButton = Math.max(1, ...(summary?.byButton?.map((item) => item.count) ?? [1]));
 	$: maxEntity = Math.max(1, ...(summary?.byEntity?.map((item) => item.count) ?? [1]));
+	$: maxUtm = Math.max(1, ...(summary?.byUtm?.map((item) => item.count) ?? [1]));
+	$: maxLanding = Math.max(1, ...(summary?.byLanding?.map((item) => item.count) ?? [1]));
 	$: maxDevice = Math.max(1, ...(summary?.byDevice?.map((item) => item.count) ?? [1]));
 	$: maxViewport = Math.max(1, ...(summary?.byViewport?.map((item) => item.count) ?? [1]));
 	$: maxDay = Math.max(1, ...(summary?.byDay.map((item) => item.count) ?? [1]));
@@ -699,6 +701,22 @@
 		}
 	}
 
+	function eventDetail(event: AnalyticsEventRow): string {
+		const parts: string[] = [];
+		if (event.square_size !== null) parts.push(`square ${event.square_size}×${event.square_size}`);
+		if (event.cube_order !== null) {
+			parts.push(`cube ${event.cube_order}×${event.cube_order}×${event.cube_order}`);
+		}
+		if (event.scroll_depth !== null) parts.push(`scroll ${event.scroll_depth}%`);
+		if (event.utm_source || event.utm_medium || event.utm_campaign) {
+			parts.push(
+				[event.utm_source ?? '—', event.utm_medium ?? '—', event.utm_campaign ?? '—'].join(' / ')
+			);
+		}
+		if (event.landing_page) parts.push(`landing ${event.landing_page}`);
+		return parts.join(' · ') || '—';
+	}
+
 	function formatTs(ts: string): string {
 		const date = new Date(ts);
 		return Number.isNaN(date.getTime()) ? ts : date.toLocaleString();
@@ -838,6 +856,14 @@
 						<div class="metric">
 							<span class="metric-label">Node views</span>
 							<span class="metric-value">{nodeViews}</span>
+						</div>
+						<div class="metric">
+							<span class="metric-label">Avg session</span>
+							<span class="metric-value">{formatDuration(summary.avgSessionDurationMs ?? 0)}</span>
+						</div>
+						<div class="metric">
+							<span class="metric-label">Pages / session</span>
+							<span class="metric-value">{(summary.avgPagesPerSession ?? 0).toFixed(1)}</span>
 						</div>
 					</div>
 					<p class="muted small">
@@ -1030,6 +1056,54 @@
 						{/if}
 					</div>
 
+					<div class="grid-two">
+						<div class="card chart-card">
+							<h3>Campaigns (UTM)</h3>
+							{#if summary.byUtm?.length}
+								{#each summary.byUtm as item (`${item.utm_source ?? ''}:${item.utm_medium ?? ''}:${item.utm_campaign ?? ''}`)}
+									<div class="row">
+										<span
+											class="row-label"
+											title={`${item.utm_source ?? '—'} / ${item.utm_medium ?? '—'} / ${item.utm_campaign ?? '—'}`}
+										>
+											{item.utm_source ?? '—'}
+											<span class="muted small">
+												· {item.utm_medium ?? '—'} · {item.utm_campaign ?? '—'}
+											</span>
+										</span>
+										<div class="row-bar">
+											<div
+												style={`width:${Math.max(2, Math.round((item.count / maxUtm) * 100))}%`}
+											></div>
+										</div>
+										<span class="row-count">{item.count}</span>
+									</div>
+								{/each}
+							{:else}
+								<p class="muted">No UTM traffic yet.</p>
+							{/if}
+						</div>
+
+						<div class="card chart-card">
+							<h3>Landing pages</h3>
+							{#if summary.byLanding?.length}
+								{#each summary.byLanding as item (item.landing_page)}
+									<div class="row">
+										<span class="row-label" title={item.landing_page}>{item.landing_page}</span>
+										<div class="row-bar">
+											<div
+												style={`width:${Math.max(2, Math.round((item.count / maxLanding) * 100))}%`}
+											></div>
+										</div>
+										<span class="row-count">{item.count}</span>
+									</div>
+								{/each}
+							{:else}
+								<p class="muted">No landing page data yet.</p>
+							{/if}
+						</div>
+					</div>
+
 					<div class="card chart-card">
 						<h3>Referrers</h3>
 						{#if summary.byReferrer?.length}
@@ -1174,6 +1248,7 @@
 										<tr>
 											<th>Time</th>
 											<th>Event</th>
+											<th>Detail</th>
 											<th>Button</th>
 											<th>Node</th>
 											<th>Path</th>
@@ -1189,6 +1264,7 @@
 											<tr>
 												<td>{formatTs(event.ts)}</td>
 												<td>{event.event}</td>
+												<td title={eventDetail(event)}>{eventDetail(event)}</td>
 												<td>{event.button ?? '—'}</td>
 												<td
 													title={event.entity_id
@@ -1200,7 +1276,8 @@
 												<td>{event.path ?? '—'}</td>
 												<td>{event.product_slug ?? '—'}</td>
 												<td>{event.viewport_width ? `${event.viewport_width}px` : '—'}</td>
-												<td>{event.referrer_host ?? '—'}</td>
+												<td title={event.referrer_url ?? undefined}>{event.referrer_host ?? '—'}</td
+												>
 												<td>{event.country ?? '—'}</td>
 												<td>
 													{#if event.visitor_id}

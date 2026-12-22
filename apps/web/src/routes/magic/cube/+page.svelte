@@ -1,7 +1,9 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { Select } from 'bits-ui';
 	import { browser } from '$app/environment';
 	import { page } from '$app/stores';
+	import { escort } from '$lib/analytics';
 	import {
 		MAGIC_CUBE_ORDERS,
 		magicCube,
@@ -57,10 +59,17 @@
 	$: constant = magicCubeConstant(order);
 	$: cellCount = order ** 3;
 
+	onMount(() => {
+		if (browser) {
+			escort('magic_cube_view', { path: '/magic/cube', cube_order: Number(orderValue) });
+		}
+	});
+
 	function onOrderChange(value: string) {
 		const next = Number(value);
 		if (!MAGIC_CUBE_ORDERS.includes(next as MagicCubeOrder)) return;
 		orderValue = String(next);
+		escort('magic_cube_order', { path: '/magic/cube', cube_order: next });
 		if (browser) {
 			const url = new URL(window.location.href);
 			url.searchParams.set('order', String(next));

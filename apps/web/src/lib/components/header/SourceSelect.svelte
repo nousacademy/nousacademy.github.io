@@ -8,6 +8,7 @@
 	import { SOURCE_META } from '$lib/constants/sources';
 	import { DEFAULT_SOURCE } from '$lib/stores/bodymap';
 	import { fetchSources, getRegion, getSelectedSource, setSourceInUrl } from './header.logic';
+	import { escort } from '$lib/analytics';
 
 	// Seed from the shared registry, refresh from the API.
 	const sharedSources: SourceItem[] = Object.entries(SOURCE_META).map(([id, meta]) => ({
@@ -27,8 +28,7 @@
 	$: if (browser) {
 		const raw = getSelectedSource($page.url);
 		const matching = visibleSources.find((s) => s.id === raw);
-		const fallback =
-			visibleSources.find((s) => s.id === DEFAULT_SOURCE) ?? visibleSources[0];
+		const fallback = visibleSources.find((s) => s.id === DEFAULT_SOURCE) ?? visibleSources[0];
 		selected = matching?.id ?? fallback?.id ?? '';
 	}
 
@@ -43,6 +43,7 @@
 
 	function onChange(e: Event) {
 		const source = (e.target as HTMLSelectElement).value;
+		escort('tradition_select', { path: window.location.pathname, source_id: source });
 		setSourceInUrl(get(page), source);
 	}
 </script>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { BUTTONDOWN_ACTION } from '$lib/newsletter';
+	import { escortOnExit } from '$lib/analytics';
 
 	export let source = 'site';
 	export let heading = 'New essays from Nous Academy';
@@ -14,6 +15,13 @@
 	$: headingId = `newsletter-title-${sourceSlug}`;
 	$: sourceTag = `signup-${sourceSlug}`;
 	$: campaign = `newsletter-${sourceSlug}`;
+
+	function onSubmit() {
+		escortOnExit('newsletter_signup', {
+			path: window.location.pathname,
+			button: sourceSlug
+		});
+	}
 </script>
 
 <section class="newsletter" aria-labelledby={headingId}>
@@ -21,7 +29,7 @@
 	<h2 id={headingId}>{heading}</h2>
 	<p class="description">{description}</p>
 
-	<form action={BUTTONDOWN_ACTION} method="post" class="newsletter-form">
+	<form action={BUTTONDOWN_ACTION} method="post" class="newsletter-form" on:submit={onSubmit}>
 		<input type="hidden" name="embed" value="1" />
 		<input type="hidden" name="tag" value="newsletter" />
 		<input type="hidden" name="tag" value={sourceTag} />

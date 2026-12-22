@@ -20,7 +20,7 @@
 <LegalPage
 	title="Privacy Policy"
 	lead="What Nous Academy collects when you read the atlas, use the store, or send a message — and the choices you have."
-	updated="December 20, 2026"
+	updated="December 22, 2026"
 >
 	<section>
 		<h2>Overview</h2>
@@ -96,7 +96,8 @@
 		<ul>
 			<li>Your shopping cart in localStorage.</li>
 			<li>A checkout draft in sessionStorage while you complete an order.</li>
-			<li>Pseudonymous analytics visitor and session IDs.</li>
+			<li>Pseudonymous analytics visitor ID cookie and localStorage entry, session ID.</li>
+			<li>First-touch landing page, referrer, and UTM attribution for the session.</li>
 			<li>An admin session token in sessionStorage after an administrator signs in.</li>
 		</ul>
 	</section>

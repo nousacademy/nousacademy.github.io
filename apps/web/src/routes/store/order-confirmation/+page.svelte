@@ -1,12 +1,14 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
+	import { escort } from '$lib/analytics';
 	import { completeCheckout, formatPrice } from '$lib/store/api';
 	import { clearCart, initCart } from '$lib/store/cart';
 	import { clearCheckoutDraft } from '$lib/store/checkoutDraft';
 	import type { Order } from '$lib/store/types';
 
 	let loading = true;
+	let orderTracked = false;
 	let error = '';
 	let order: Order | null = null;
 	let sessionId = '';
@@ -50,6 +52,14 @@
 			scheduleBubbleHide();
 			clearCart();
 			clearCheckoutDraft();
+			if (!orderTracked) {
+				orderTracked = true;
+				escort('order_confirmed', {
+					path: window.location.pathname,
+					price: confirmed.totalCents / 100,
+					product_slug: confirmed.items[0]?.productSlug
+				});
+			}
 		} catch (err) {
 			error =
 				err instanceof Error ? err.message : 'We could not confirm your payment. Please try again.';
