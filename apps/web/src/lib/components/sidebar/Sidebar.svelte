@@ -15,6 +15,7 @@
 	$: isHumanBody = pathname === '/human-body' || pathname.startsWith('/human-body/');
 	$: isMagic = pathname === '/magic' || pathname.startsWith('/magic/');
 	$: isMagicSquares = pathname === '/magic/squares';
+	$: isMagicCube = pathname === '/magic/cube';
 	$: isArticles = pathname === '/articles' || pathname.startsWith('/articles/');
 	$: isStore = pathname === '/store' || pathname.startsWith('/store/');
 	$: isAbout = pathname === '/about';
@@ -67,9 +68,7 @@
 						Subtle
 					</a>
 				</div>
-				<a href="/magic" aria-current={isMagic ? 'true' : undefined} on:click={close}>
-					Magic
-				</a>
+				<a href="/magic" aria-current={isMagic ? 'true' : undefined} on:click={close}> Magic </a>
 				<div class="drawer-subnav" role="group" aria-label="Magic pages">
 					<a
 						href="/magic/squares"
@@ -77,6 +76,9 @@
 						on:click={close}
 					>
 						Squares
+					</a>
+					<a href="/magic/cube" aria-current={isMagicCube ? 'page' : undefined} on:click={close}>
+						Cubes
 					</a>
 				</div>
 				<a href="/articles" aria-current={isArticles ? 'page' : undefined} on:click={close}>

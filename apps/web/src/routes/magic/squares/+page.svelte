@@ -28,9 +28,9 @@
 	import LetterSelect from '$lib/components/header/LetterSelect.svelte';
 	import {
 		MAGIC_SQUARE_SIZES,
-		getSelectedGridSize,
+		getSelectedOrder,
 		getSelectedLetterSystem,
-		setGridInUrl,
+		setOrderInUrl,
 		type MagicSquareSize
 	} from '$lib/components/header/header.logic';
 	import InfoModal from '$lib/components/InfoModal.svelte';
@@ -74,14 +74,14 @@
 	// searchParams is unavailable during prerendering; read them on the client.
 	$: if (browser) {
 		system = getSelectedLetterSystem($page.url);
-		sizeValue = String(getSelectedGridSize($page.url));
+		sizeValue = String(getSelectedOrder($page.url));
 	}
 
 	function onGridChange(value: string) {
 		const next = Number(value) as MagicSquareSize;
 		if (!MAGIC_SQUARE_SIZES.includes(next)) return;
 		sizeValue = String(next);
-		setGridInUrl($page, next);
+		setOrderInUrl($page, next);
 	}
 
 	// Changing the numeral system closes any open letter modal.
@@ -306,7 +306,7 @@
 
 		<div class="ms-controls">
 			<div class="ms-control">
-				<span class="ms-label" id="ms-size-label">Grid</span>
+				<span class="ms-label" id="ms-size-label">Order</span>
 				<Select.Root type="single" value={sizeValue} onValueChange={onGridChange} {items}>
 					<Select.Trigger class="ms-trigger" aria-labelledby="ms-size-label">
 						{size}×{size} <span class="ms-caret" aria-hidden="true">▾</span>
@@ -330,10 +330,10 @@
 
 	<section class="ms-intro" aria-label="What this tool shows">
 		<p>
-			<strong>What is a magic square?</strong> A magic square is a grid in which the numbers 1 through
-			n² are placed so that every row, column, and main diagonal adds up to the same total — the magic
-			constant. This tool builds normal magic squares from 3×3 to 10×10; choose a grid size and numeral
-			system above, then in Greek or Proto-Canaanite click any letter, the order label, or the magic constant
+			<strong>What is a magic square?</strong> A magic square arranges the numbers 1 through n² in an
+			n×n square so that every row, column, and main diagonal adds up to the same total — the magic constant.
+			This tool builds normal magic squares from order 3 to order 10; choose an order and numeral system
+			above, then in Greek or Proto-Canaanite click any letter, the order label, or the magic constant
 			to open its meaning and reading.
 		</p>
 	</section>

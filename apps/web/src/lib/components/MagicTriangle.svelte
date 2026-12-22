@@ -1,5 +1,6 @@
 <script lang="ts">
 	import MagicCube from '$lib/components/MagicCube.svelte';
+	import MagicCubeCaption from '$lib/components/MagicCubeCaption.svelte';
 	import { magicSquare } from '$lib/magic/squares';
 
 	export let size = 130;
@@ -26,7 +27,7 @@
 			></a>
 			<a
 				class="tri-square"
-				href="/magic/squares?grid=3x3"
+				href="/magic/squares?order=3"
 				aria-label="Open the 3 by 3 magic square"
 				title="Open 3×3 Magic Square"
 			>
@@ -36,7 +37,7 @@
 			</a>
 			<a
 				class="tri-square tri-square--base"
-				href="/magic/squares?grid=4x4"
+				href="/magic/squares?order=4"
 				aria-label="Open the 4 by 4 magic square"
 				title="Open 4×4 Magic Square"
 			>
@@ -46,7 +47,7 @@
 			</a>
 			<a
 				class="tri-square tri-square--hyp"
-				href="/magic/squares?grid=5x5"
+				href="/magic/squares?order=5"
 				aria-label="Open the 5 by 5 magic square"
 				title="Open 5×5 Magic Square"
 			>
@@ -59,20 +60,15 @@
 	<figcaption class="tri-caption">
 		<p class="tri-caption-title">The 3-4-5 Triangle, according to Plutarch</p>
 		<p>3<sup>2</sup> The upright, Osiris. First perfect odd number, male, origin, logos.</p>
-		<p>4<sup>2</sup> The base, Isis. Square of the even 2, female, receptacle, matter that receives form.</p>
+		<p>
+			4<sup>2</sup> The base, Isis. Square of the even 2, female, receptacle, matter that receives form.
+		</p>
 		<p>
 			5<sup>2</sup> The hypotenuse, Horus. Offspring of both, made of 3 and 2, resembling father and mother,
 			the perceptible cosmos.
 		</p>
 		<MagicCube />
-		<p class="tri-caption-title">The 3-4-5-6 Cube</p>
-		<p>3<sup>3</sup> Osiris cubed. Logos given volume, origin made solid.</p>
-		<p>4<sup>3</sup> Isis cubed. Receptacle given volume, matter made solid.</p>
-		<p>5<sup>3</sup> Horus cubed. Offspring given volume, perceptible cosmos made solid.</p>
-		<p>
-			6<sup>3</sup> Father, mother, and child, dissolved to unit and reseated together, fill the Throne of Horus
-			exactly, nothing left over, nothing missing.
-		</p>
+		<MagicCubeCaption />
 	</figcaption>
 </figure>
 

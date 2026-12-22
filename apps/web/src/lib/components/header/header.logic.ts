@@ -12,9 +12,17 @@ export function getSelectedSource(url: URL): string {
 	return url.searchParams.get('source') ?? '';
 }
 
-export function getSelectedGridSize(url: URL): MagicSquareSize {
-	const raw = url.searchParams.get('grid')?.trim();
+export function getSelectedOrder(url: URL): MagicSquareSize {
+	const raw = (url.searchParams.get('order') ?? url.searchParams.get('grid'))?.trim();
 	if (!raw) return DEFAULT_MAGIC_SQUARE_SIZE;
+
+	const single = raw.match(/^(\d+)$/);
+	if (single) {
+		const order = Number(single[1]);
+		return MAGIC_SQUARE_SIZES.includes(order as MagicSquareSize)
+			? (order as MagicSquareSize)
+			: DEFAULT_MAGIC_SQUARE_SIZE;
+	}
 
 	const match = raw.match(/^(\d+)\s*[x×]\s*(\d+)$/i);
 	if (!match) return DEFAULT_MAGIC_SQUARE_SIZE;
@@ -26,9 +34,10 @@ export function getSelectedGridSize(url: URL): MagicSquareSize {
 		: DEFAULT_MAGIC_SQUARE_SIZE;
 }
 
-export async function setGridInUrl(page: Page, size: MagicSquareSize) {
+export async function setOrderInUrl(page: Page, size: MagicSquareSize) {
 	const url = new URL(page.url);
-	url.searchParams.set('grid', `${size}x${size}`);
+	url.searchParams.delete('grid');
+	url.searchParams.set('order', String(size));
 
 	await goto(url, {
 		replaceState: true,

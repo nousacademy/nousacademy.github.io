@@ -17,6 +17,11 @@
 				'@type': 'WebPage',
 				name: 'Magic Squares — Nous Academy',
 				url: `${SITE_URL}/magic/squares`
+			},
+			{
+				'@type': 'WebPage',
+				name: 'Magic Cubes — Nous Academy',
+				url: `${SITE_URL}/magic/cube`
 			}
 		]
 	};

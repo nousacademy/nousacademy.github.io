@@ -2,7 +2,7 @@
 
 > An atlas of symbolic anatomy — mapping the human body as microcosm through classical, philosophical, and esoteric traditions.
 
-Last updated: 2026-12-21
+Last updated: 2026-12-22
 
 Nous Academy is a free interactive atlas that overlays symbolic correspondences on front, back, head, and subtle views of the human body. Each knowledge set is a structured dataset of body entities with descriptions, tags, and regional groupings. The site also includes a dynamic magic-squares generator with planetary correspondences and Greek and Proto-Canaanite numerals, plus a small store.
 
@@ -17,6 +17,7 @@ Nous Academy is a free interactive atlas that overlays symbolic correspondences 
 - [Subtle](https://nousacademy.github.io/human-body/subtle): the subtle body as one substance at different altitudes — head, chest/diaphragm, and lower-body regions mapped across all knowledge sets over a luminous silhouette.
 - [Magic](https://nousacademy.github.io/magic): overview of the magic tools.
 - [Magic Squares](https://nousacademy.github.io/magic/squares): generate normal magic squares from 3×3 to 10×10 with planetary colors, Arabic / Greek Ionian / Proto-Canaanite numerals, Cratylus letter meanings, and magic-constant readings.
+- [Magic Cubes](https://nousacademy.github.io/magic/cube): generate normal 3D magic cubes from order 1 to 6, shown as an unfolded six-face cube net.
 - [Articles](https://nousacademy.github.io/articles): essays and notes explaining symbolic anatomy, the graphs, and the traditions behind them.
 - [Store](https://nousacademy.github.io/store): apparel and objects from Nous Academy.
 - [Contact](https://nousacademy.github.io/contact): contact form for the atlas, orders, and collaborations.

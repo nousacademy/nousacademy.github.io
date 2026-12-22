@@ -26,12 +26,8 @@ export const GET: RequestHandler = () => {
 			meta.regions.includes('front')
 				? `[front view](${SITE_URL}/human-body/front?source=${id})`
 				: '',
-			meta.regions.includes('back')
-				? `[back view](${SITE_URL}/human-body/back?source=${id})`
-				: '',
-			meta.regions.includes('head')
-				? `[head view](${SITE_URL}/human-body/head?source=${id})`
-				: '',
+			meta.regions.includes('back') ? `[back view](${SITE_URL}/human-body/back?source=${id})` : '',
+			meta.regions.includes('head') ? `[head view](${SITE_URL}/human-body/head?source=${id})` : '',
 			meta.regions.includes('subtle')
 				? `[subtle view](${SITE_URL}/human-body/subtle?source=${id})`
 				: ''
@@ -78,6 +74,7 @@ License / reuse: See ${SITE_URL}/terms
 - Subtle Body — Symbolic Anatomy Atlas: ${SITE_URL}/human-body/subtle
 - Magic: ${SITE_URL}/magic
 - Magic Squares: ${SITE_URL}/magic/squares
+- Magic Cubes: ${SITE_URL}/magic/cube
 - Articles: ${SITE_URL}/articles
 - Store: ${SITE_URL}/store
 - About: ${SITE_URL}/about

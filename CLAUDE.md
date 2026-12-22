@@ -70,7 +70,7 @@ apps/
 └── web/                     SvelteKit app
     ├── src/
     │   ├── routes/          +layout.(svelte|ts), +page.svelte, front/, back/,
-    │   │                    magic/squares/, magic-squares/ (redirect), store/, store/[slug]/, store/checkout/,
+    │   │                    magic/squares/, magic/cube/, magic-squares/ (redirect), store/, store/[slug]/, store/checkout/,
     │   │                    admin/, admin/dashboard/
     │   └── lib/
     │       ├── api/         bodymap.ts (PUBLIC_API_BASE client)
@@ -427,6 +427,12 @@ importing other `.svelte`-shipping packages.
   one section per numeral (skipping the magic-constant entry) with articulatory,
   structural, ontological, planetary and god/validation lines, followed by an
   "Insights from Plato and Aristotle's Mathematical Riddles" section.
+- `/magic/cube` (`src/routes/magic/cube/+page.svelte`) — Magic Cubes tool: select order
+  1–6 (`?order=`), generate a normal 3D magic cube via `lib/magic/cubes.ts`, and display
+  its six outer faces as an unfolded cube net with odd/even cell shading. Order 2 shows
+  a note explaining that no normal magic cube exists. The 3-4-5-6 animated cube
+  (`MagicCube.svelte` + `MagicCubeCaption.svelte`) remains embedded under the triangle on
+  `/magic`.
 - `/store` (`src/routes/store/+page.svelte`) — catalog-only shop driven by the API:
   `onMount` fetches `GET /api/v1/store/products` (loading/error states) and renders
   cards using `components/store/ProductGallery.svelte` (multi-image thumbnails).
@@ -525,13 +531,13 @@ importing other `.svelte`-shipping packages.
   bottom border, solid `#221420` when scrolled) overlaying the page; main content has
   56px top padding except the full-bleed homepage hero. Left: the `/img/i-exist.jpg` icon image linking
   to home (no visible wordmark). Desktop right: inline nav links (Front, Back,
-  Magic → Squares, Articles, Store, About) with gold active pill, then header cart button
+  Magic → Squares/Cube, Articles, Store, About) with gold active pill, then header cart button
   (`Cart, N items`). Mobile (<768px): icon + cart + labeled Menu button that toggles
   `mobileSidebarOpen`. The knowledge-set select is rendered by `BodymapView.svelte` above
   the figure (`header/SourceSelect.svelte`, seeded from `SOURCE_META`, refreshed from
   `/api/v1/sources`, filtered by region); `LetterSelect` sits in `/magic/squares` controls.
 - `sidebar/Sidebar.svelte` — bits-ui `Dialog` drawer in matching dark plum with a close
-  (×) button and Home, Human Body → Front/Back/Head/Subtle, Magic → Squares, Articles, Store, About, Contact links;
+  (×) button and Home, Human Body → Front/Back/Head/Subtle, Magic → Squares/Cube, Articles, Store, About, Contact links;
   active link uses the gold pill. Closes on link click, overlay, close, or Escape;
   closing restores focus to `#menu-toggle`. Styling is `sidebar/sidebar.styles.css`
   (plain global CSS; the drawer is portalled, so scoped styles would not match).

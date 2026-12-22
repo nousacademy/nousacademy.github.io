@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Visible faces of the assembled 6×6×6 cube, read row by row from the
-	// reference projection (top, left, right). G = Osiris green (3³ = 27),
-	// O = Isis orange (4³ = 64), M = Horus magenta (5³ = 125).
+	// reference projection (top, left, right). G = Osiris black (3³ = 27),
+	// O = Isis blue (4³ = 64), M = Horus red (5³ = 125).
 	const faces = [
 		{
 			name: 'top',
@@ -18,12 +18,15 @@
 	] as const;
 
 	const pieces = ['osiris', 'isis', 'horus'] as const;
+
+	export let size = 250;
 </script>
 
 <div
 	class="cube-figure"
+	style={`--cube-size:${size}px`}
 	role="img"
-	aria-label="Assembled 6 by 6 by 6 cube: green Osiris 3 cubed equals 27, orange Isis 4 cubed equals 64, and magenta Horus 5 cubed equals 125 merged into one cube"
+	aria-label="Assembled 6 by 6 by 6 cube: black Osiris 3 cubed equals 27, blue Isis 4 cubed equals 64, and red Horus 5 cubed equals 125 merged into one cube"
 >
 	<div class="cube-stage" aria-hidden="true">
 		<div class="cube">
@@ -60,7 +63,7 @@
 
 	.cube-stage {
 		position: relative;
-		width: min(250px, 100%);
+		width: min(var(--cube-size, 250px), 100%);
 		aspect-ratio: 585 / 637;
 		margin: 0 auto;
 	}
@@ -83,24 +86,24 @@
 	.cube-piece--osiris {
 		--explode-x: -34%;
 		--explode-y: 22%;
-		--piece-shadow: drop-shadow(1.6px 2px 0 #5c8c2c) drop-shadow(1.6px 2px 0 #3a521a)
-			drop-shadow(1.6px 2px 0 #253611);
+		--piece-shadow: drop-shadow(1.6px 2px 0 #282828) drop-shadow(1.6px 2px 0 #131313)
+			drop-shadow(1.6px 2px 0 #050505);
 		animation-name: cube-explode-osiris;
 	}
 
 	.cube-piece--isis {
 		--explode-x: -2%;
 		--explode-y: -4%;
-		--piece-shadow: drop-shadow(1.6px 2px 0 #b35417) drop-shadow(1.6px 2px 0 #7b3a0e)
-			drop-shadow(1.6px 2px 0 #542609);
+		--piece-shadow: drop-shadow(1.6px 2px 0 #7e5ac9) drop-shadow(1.6px 2px 0 #4a2a8f)
+			drop-shadow(1.6px 2px 0 #2d1a5c);
 		animation-name: cube-explode-isis;
 	}
 
 	.cube-piece--horus {
 		--explode-x: 34%;
 		--explode-y: -18%;
-		--piece-shadow: drop-shadow(1.6px 2px 0 #6d1d3f) drop-shadow(1.6px 2px 0 #4a1429)
-			drop-shadow(1.6px 2px 0 #2e0b19);
+		--piece-shadow: drop-shadow(1.6px 2px 0 #7e1f15) drop-shadow(1.6px 2px 0 #5b160f)
+			drop-shadow(1.6px 2px 0 #3d0e0a);
 		animation-name: cube-explode-horus;
 	}
 
@@ -174,9 +177,9 @@
 		height: 51.019%;
 		z-index: 1;
 		transform: matrix(1, -0.419231, 1, 0.273846, 0, 0);
-		--cube-osiris: #7caf38;
-		--cube-isis: #b95b17;
-		--cube-horus: #772249;
+		--cube-osiris: #111111;
+		--cube-isis: #4b2a90;
+		--cube-horus: #8a2116;
 	}
 
 	.cube-face--left {
@@ -186,9 +189,9 @@
 		height: 67.5039%;
 		z-index: 2;
 		transform: matrix(1, 0.273846, 0, 1, 0, 0);
-		--cube-osiris: #7caf38;
-		--cube-isis: #d5691b;
-		--cube-horus: #892754;
+		--cube-osiris: #161616;
+		--cube-isis: #5e35b1;
+		--cube-horus: #a5281b;
 	}
 
 	.cube-face--right {
@@ -198,9 +201,9 @@
 		height: 66.719%;
 		z-index: 2;
 		transform: matrix(1, -0.419231, 0, 1, 0, 0);
-		--cube-osiris: #3a521a;
-		--cube-isis: #64320c;
-		--cube-horus: #411228;
+		--cube-osiris: #0b0b0b;
+		--cube-isis: #352063;
+		--cube-horus: #5c160f;
 	}
 
 	.cube-cell {
@@ -214,12 +217,13 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		border-top: 1px solid #1a0f17;
-		border-left: 1px solid #1a0f17;
+		border-top: 1px solid var(--cube-gridline, #1a0f17);
+		border-left: 1px solid var(--cube-gridline, #1a0f17);
 		pointer-events: none;
 	}
 
 	.cube-cell--osiris {
+		--cube-gridline: rgba(255, 255, 255, 0.18);
 		background: var(--cube-osiris);
 	}
 
@@ -236,6 +240,10 @@
 	}
 
 	@media (max-width: 600px) {
+		.cube-stage {
+			width: min(var(--cube-size, 250px), 260px, 100%);
+		}
+
 		.cube-piece--osiris {
 			--explode-x: -30%;
 			--explode-y: 18%;
