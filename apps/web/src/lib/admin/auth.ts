@@ -1,6 +1,5 @@
 import { browser } from '$app/environment';
 import { PUBLIC_API_BASE } from '$env/static/public';
-import { markInternalVisitor } from '$lib/analytics';
 
 const TOKEN_KEY = 'nous_admin_token';
 
@@ -15,7 +14,6 @@ export function getAdminToken(): string | null {
 
 export function setAdminToken(token: string) {
 	if (!browser) return;
-	markInternalVisitor();
 	try {
 		sessionStorage.setItem(TOKEN_KEY, token);
 	} catch {

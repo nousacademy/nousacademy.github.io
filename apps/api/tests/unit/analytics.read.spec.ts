@@ -148,6 +148,33 @@ describe('router/analytics.ts handleEvents', () => {
     expect(select.values.slice(3)).toEqual([25, 50]);
   });
 
+  it('excludes heartbeats by default, supports include_heartbeat and exclude_bots', async () => {
+    const { db, queries } = mockReadDb({ first: () => ({ count: 0 }), all: () => [] });
+    await handleEvents(new URL('http://local.test/api/v1/psychopompos/events'), {
+      ANALYTICS_DB: db
+    });
+    let select = queries.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
+    expect(select.sql).toContain("event != 'heartbeat'");
+    const { db: db2, queries: q2 } = mockReadDb({ first: () => ({ count: 0 }), all: () => [] });
+    await handleEvents(
+      new URL(
+        'http://local.test/api/v1/psychopompos/events?include_heartbeat=1&exclude_bots=1&exclude_admin=1'
+      ),
+      { ANALYTICS_DB: db2 }
+    );
+    select = q2.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
+    expect(select.sql).not.toContain("event != 'heartbeat'");
+    expect(select.sql).toContain('is_bot = 0');
+    expect(select.sql).toContain('is_internal = 0');
+    const { db: db3, queries: q3 } = mockReadDb({ first: () => ({ count: 0 }), all: () => [] });
+    await handleEvents(
+      new URL('http://local.test/api/v1/psychopompos/events?event=heartbeat'),
+      { ANALYTICS_DB: db3 }
+    );
+    select = q3.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
+    expect(select.sql).toContain('event = ?');
+  });
+
   it('rejects invalid query parameters', async () => {
     const { db } = mockReadDb({});
     for (const qs of [
@@ -286,6 +313,7 @@ describe('router/analytics.ts handleSummary', () => {
         }
       ],
       byLanding: [{ landing_page: '/articles', count: 3 }],
+      byScrollDepth: [],
       byExit: [{ path: '/articles', count: 2 }],
       byDevice: [{ device: 'mobile', count: 4 }],
       byViewport: [{ width: 390, count: 4 }],
@@ -375,6 +403,39 @@ describe('router/analytics.ts handleSummary', () => {
     const returningQuery = queries.find((q) => q.sql.includes('HAVING MIN(ts) < ?'))!;
     expect(returningQuery.values).toHaveLength(2);
     expect(returningQuery.values[0]).toBe(returningQuery.values[1]);
+  });
+
+  it('groups days in the requested local timezone and validates tz_offset', async () => {
+    const { db, queries } = mockReadDb({ first: () => ({ count: 0 }), all: () => [] });
+    const res = await handleSummary(
+      new URL('http://local.test/api/v1/psychopompos/summary?tz_offset=300'),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(200);
+    const dayQuery = queries.find((q) => q.sql.includes('datetime(ts, ?)'))!;
+    expect(dayQuery.values[0]).toBe('-300 minutes');
+    const bad = await handleSummary(
+      new URL('http://local.test/api/v1/psychopompos/summary?tz_offset=abc'),
+      { ANALYTICS_DB: db }
+    );
+    expect(bad.status).toBe(400);
+  });
+
+  it('filters bots, heartbeat events and internal visits appropriately', async () => {
+    const { db, queries } = mockReadDb({ first: () => ({ count: 0 }), all: () => [] });
+    const res = await handleSummary(
+      new URL(
+        'http://local.test/api/v1/psychopompos/summary?exclude_admin=1&exclude_bots=1'
+      ),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(200);
+    const eventQuery = queries.find((q) => q.sql.includes('GROUP BY event'))!;
+    expect(eventQuery.sql).toContain("event != 'heartbeat'");
+    const sessionQuery = queries.find((q) => q.sql.includes('AVG(duration_ms)'))!;
+    expect(sessionQuery.sql).not.toContain("event != 'heartbeat'");
+    expect(queries.some((q) => q.sql.includes('is_bot = 0'))).toBe(true);
+    expect(queries.some((q) => q.sql.includes('is_internal = 0'))).toBe(true);
   });
 
   it('returns 503 service_unavailable without a DB binding', async () => {

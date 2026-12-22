@@ -5,7 +5,7 @@ import type { D1Database, D1PreparedStatement } from '../../src/types/d1';
 function makeRequest(body: unknown, cf?: { country?: string }) {
   const req = new Request('http://local.test/api/v1/psychopompos', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0 (Test Browser)' },
     body: typeof body === 'string' ? body : JSON.stringify(body)
   });
   if (cf) Object.defineProperty(req, 'cf', { value: cf });
@@ -152,8 +152,30 @@ describe('router/analytics.ts handleTrack', () => {
       'https://example.com/post',
       4,
       null,
-      null
+      null,
+      0,
+      0
     ]);
+  });
+
+  it('flags bot user agents and internal events', async () => {
+    const { db, statements } = mockDb();
+    const botReq = new Request('http://local.test/api/v1/psychopompos', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
+      },
+      body: JSON.stringify({ event: 'pageview', path: '/' })
+    });
+    const botRes = await handleTrack(botReq, { ANALYTICS_DB: db });
+    expect(botRes.status).toBe(202);
+    expect(statements[0].values.slice(-2)).toEqual([1, 0]);
+
+    const internalReq = makeRequest({ event: 'pageview', path: '/', internal: true });
+    const internalRes = await handleTrack(internalReq, { ANALYTICS_DB: db });
+    expect(internalRes.status).toBe(202);
+    expect(statements[1].values.slice(-2)).toEqual([0, 1]);
   });
 
   it('rejects malformed button and viewport_width values', async () => {

@@ -135,10 +135,7 @@ export async function adminListOrders(): Promise<Order[]> {
 	return data.orders ?? [];
 }
 
-export async function adminFulfillOrder(
-	id: string,
-	trackingNumber: string
-): Promise<Order> {
+export async function adminFulfillOrder(id: string, trackingNumber: string): Promise<Order> {
 	const res = await adminFetch(`/orders/${encodeURIComponent(id)}/fulfill`, {
 		method: 'POST',
 		body: JSON.stringify({ trackingNumber })
@@ -188,7 +185,8 @@ export type AnalyticsSummary = {
 		utm_campaign: string | null;
 		count: number;
 	}[];
-	byLanding: { landing_page: string; count: number }[];
+	byLanding: { landing_page: string | null; count: number }[];
+	byScrollDepth: { depth: number; count: number }[];
 	byExit: { path: string; count: number }[];
 	byDevice: { device: string; count: number }[];
 	byViewport: { width: number; count: number }[];
@@ -208,9 +206,10 @@ export type AnalyticsFilters = {
 	referrer?: string | null;
 	device?: string | null;
 	excludeAdmin?: boolean;
+	excludeBots?: boolean;
 };
 
-export type SummaryQuery = AnalyticsFilters & { days?: number | null };
+export type SummaryQuery = AnalyticsFilters & { days?: number | null; tzOffset?: number | null };
 
 function applyAnalyticsFilters(params: URLSearchParams, filters: AnalyticsFilters) {
 	if (filters.from) params.set('from', filters.from);
@@ -219,6 +218,7 @@ function applyAnalyticsFilters(params: URLSearchParams, filters: AnalyticsFilter
 	if (filters.referrer) params.set('referrer', filters.referrer);
 	if (filters.device) params.set('device', filters.device);
 	if (filters.excludeAdmin) params.set('exclude_admin', '1');
+	if (filters.excludeBots) params.set('exclude_bots', '1');
 }
 
 export async function fetchSummary(
@@ -228,6 +228,9 @@ export async function fetchSummary(
 		typeof query === 'number' || query === null ? { days: query } : query;
 	const params = new URLSearchParams();
 	if (normalized.days) params.set('days', String(normalized.days));
+	if (normalized.tzOffset !== null && normalized.tzOffset !== undefined) {
+		params.set('tz_offset', String(normalized.tzOffset));
+	}
 	applyAnalyticsFilters(params, normalized);
 	const qs = params.toString();
 	const res = await fetch(`${API_BASE}/psychopompos/summary${qs ? `?${qs}` : ''}`);
@@ -256,6 +259,8 @@ export type AnalyticsEventRow = {
 	square_size: number | null;
 	cube_order: number | null;
 	scroll_depth: number | null;
+	is_bot?: number | null;
+	is_internal?: number | null;
 	referrer_host: string | null;
 	country: string | null;
 	visitor_id: string | null;

@@ -33,13 +33,14 @@ const ENDPOINT = `${PUBLIC_API_BASE}/api/v1/psychopompos`;
 const VISITOR_KEY = 'nous_visitor_id';
 const VISITOR_ISSUED_KEY = 'nous_visitor_issued';
 const VISITOR_COOKIE = 'nous_visitor_id';
-const INTERNAL_COOKIE = 'nous_internal';
 const SESSION_KEY = 'nous_session_id';
 const OPT_OUT_KEY = 'nous_analytics_opt_out';
+const OPT_OUT_COOKIE = 'nous_analytics_opt_out';
 const UTM_KEY = 'nous_utm_v1';
 const LANDING_KEY = 'nous_landing_v1';
-const ADMIN_TOKEN_KEY = 'nous_admin_token';
 const ROTATE_MS = 90 * 24 * 60 * 60 * 1000;
+const HEARTBEAT_INTERVAL_MS = 15_000;
+const HEARTBEAT_IDLE_MS = 5 * 60 * 1000;
 
 function readCookie(name: string): string | undefined {
 	if (!browser) return undefined;
@@ -73,22 +74,10 @@ function deleteCookie(name: string) {
 	}
 }
 
-/** Mark this browser as an internal/admin visitor so its activity is not tracked. */
-export function markInternalVisitor() {
-	writeCookie(INTERNAL_COOKIE, '1', 365 * 24 * 60 * 60);
-}
-
-function isInternalTraffic(): boolean {
+function isAdminPath(): boolean {
 	if (!browser) return true;
 	const path = window.location.pathname;
-	if (path === '/admin' || path.startsWith('/admin/')) return true;
-	try {
-		if (sessionStorage.getItem(ADMIN_TOKEN_KEY) || localStorage.getItem(ADMIN_TOKEN_KEY))
-			return true;
-	} catch {
-		// storage unavailable
-	}
-	return readCookie(INTERNAL_COOKIE) === '1';
+	return path === '/admin' || path.startsWith('/admin/');
 }
 
 /** True when this browser has opted out, the URL says analytics=off, or GPC/DNT is on. */
@@ -98,6 +87,7 @@ export function isOptedOut(): boolean {
 		const urlParam = new URLSearchParams(window.location.search).get('analytics');
 		if (urlParam === 'off') return true;
 		if (urlParam === 'on') return false;
+		if (readCookie(OPT_OUT_COOKIE) === '1') return true;
 		try {
 			if (localStorage.getItem(OPT_OUT_KEY) === '1') return true;
 		} catch {
@@ -121,6 +111,8 @@ export function isOptedOut(): boolean {
 export function setAnalyticsOptOut(optOut: boolean) {
 	if (!browser) return;
 	deleteCookie(VISITOR_COOKIE);
+	if (optOut) writeCookie(OPT_OUT_COOKIE, '1', 365 * 24 * 60 * 60);
+	else deleteCookie(OPT_OUT_COOKIE);
 	try {
 		if (optOut) {
 			localStorage.setItem(OPT_OUT_KEY, '1');
@@ -339,13 +331,13 @@ function send(body: unknown) {
 
 /** Escort a single event to the Worker (best-effort, fire-and-forget). */
 export function escort(event: string, props: AnalyticsProps = {}) {
-	if (!browser || isOptedOut() || isInternalTraffic()) return;
+	if (!browser || isOptedOut() || isAdminPath()) return;
 	send(withIds({ event, ...props }));
 }
 
 /** Escort several events in one request (max 20). */
 export function escortBatch(events: AnalyticsEvent[]) {
-	if (!browser || isOptedOut() || isInternalTraffic() || events.length === 0) return;
+	if (!browser || isOptedOut() || isAdminPath() || events.length === 0) return;
 	send({ events: events.map(withIds) });
 }
 
@@ -410,7 +402,7 @@ export function initButtonClickTracking() {
 			if (!button) return;
 
 			const path = window.location.pathname;
-			if (isInternalTraffic()) return;
+			if (isAdminPath()) return;
 
 			const label = buttonLabel(button);
 			if (!label) return;
@@ -427,7 +419,7 @@ export function initButtonClickTracking() {
  * preflight, falling back to a keepalive fetch.
  */
 export function escortOnExit(event: string, props: AnalyticsProps = {}) {
-	if (!browser || isOptedOut() || isInternalTraffic()) return;
+	if (!browser || isOptedOut() || isAdminPath()) return;
 	const payload = JSON.stringify(withIds({ event, ...props }));
 	try {
 		if (typeof navigator.sendBeacon === 'function') {
@@ -447,4 +439,82 @@ export function escortOnExit(event: string, props: AnalyticsProps = {}) {
 	} catch {
 		// Analytics must never break the page.
 	}
+}
+
+let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
+let heartbeatCleanup: (() => void) | null = null;
+let lastHeartbeatActivity = 0;
+let lastHeartbeatPath = '';
+let lastHeartbeatSentAt = 0;
+
+/** Reset the heartbeat active window (call on route changes or interaction). */
+export function recordHeartbeatActivity() {
+	if (!browser) return;
+	lastHeartbeatActivity = Date.now();
+	lastHeartbeatPath = window.location.pathname;
+}
+
+function sendHeartbeat(exit = false) {
+	if (!browser || isAdminPath() || isOptedOut()) return;
+	const now = Date.now();
+	if (now - lastHeartbeatActivity > HEARTBEAT_IDLE_MS) return;
+	if (!exit && document.visibilityState !== 'visible') return;
+	if (!exit && now - lastHeartbeatSentAt < HEARTBEAT_INTERVAL_MS - 1000) return;
+	const path = window.location.pathname;
+	lastHeartbeatPath = path;
+	lastHeartbeatSentAt = now;
+	if (exit) escortOnExit('heartbeat', { path });
+	else escort('heartbeat', { path });
+}
+
+/**
+ * Send a lightweight heartbeat while a page is visible and the visitor has
+ * been active recently. This gives session duration a real end time and keeps
+ * single-page readers from being counted as instant bounces.
+ */
+export function initHeartbeat() {
+	if (!browser || heartbeatTimer) return;
+	lastHeartbeatActivity = Date.now();
+	lastHeartbeatPath = window.location.pathname;
+	lastHeartbeatSentAt = 0;
+
+	const onActivity = () => {
+		lastHeartbeatActivity = Date.now();
+	};
+	const onVisibility = () => {
+		if (document.visibilityState === 'visible') lastHeartbeatActivity = Date.now();
+		else sendHeartbeat(true);
+	};
+	const onPageHide = () => sendHeartbeat(true);
+
+	document.addEventListener('pointerdown', onActivity, { capture: true, passive: true });
+	document.addEventListener('keydown', onActivity, { capture: true, passive: true });
+	document.addEventListener('scroll', onActivity, { capture: true, passive: true });
+	document.addEventListener('touchstart', onActivity, { capture: true, passive: true });
+	document.addEventListener('pointermove', onActivity, { capture: true, passive: true });
+	document.addEventListener('visibilitychange', onVisibility);
+	window.addEventListener('pagehide', onPageHide);
+
+	heartbeatTimer = setInterval(() => {
+		if (window.location.pathname !== lastHeartbeatPath) recordHeartbeatActivity();
+		sendHeartbeat(false);
+	}, HEARTBEAT_INTERVAL_MS);
+
+	heartbeatCleanup = () => {
+		document.removeEventListener('pointerdown', onActivity, true);
+		document.removeEventListener('keydown', onActivity, true);
+		document.removeEventListener('scroll', onActivity, true);
+		document.removeEventListener('touchstart', onActivity, true);
+		document.removeEventListener('pointermove', onActivity, true);
+		document.removeEventListener('visibilitychange', onVisibility);
+		window.removeEventListener('pagehide', onPageHide);
+	};
+}
+
+export function destroyHeartbeat() {
+	if (!browser) return;
+	if (heartbeatTimer) clearInterval(heartbeatTimer);
+	heartbeatTimer = null;
+	heartbeatCleanup?.();
+	heartbeatCleanup = null;
 }

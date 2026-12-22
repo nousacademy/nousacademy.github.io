@@ -3,6 +3,7 @@
 	import { Dialog } from 'bits-ui';
 	import { goto } from '$app/navigation';
 	import { clearAdminToken, getAdminToken } from '$lib/admin/auth';
+	import { applyAnalyticsUrlParam, isOptedOut, setAnalyticsOptOut } from '$lib/analytics';
 	import {
 		AdminApiError,
 		adminCreateProduct,
@@ -31,6 +32,7 @@
 
 	let authed = false;
 	let tab: 'overview' | 'products' | 'orders' = 'overview';
+	let analyticsOptedOut = false;
 
 	// Overview / analytics filters
 	type DatePreset = '7' | '30' | '90' | 'all' | 'today' | 'yesterday' | 'custom';
@@ -39,7 +41,7 @@
 	let customFrom = '';
 	let customTo = '';
 	let compareEnabled = true;
-	let excludeAdmin = true;
+	let excludeBots = true;
 	let segmentPath = '';
 	let segmentReferrer = '';
 	let segmentDevice = '';
@@ -49,6 +51,7 @@
 	let previousSummary: AnalyticsSummary | null = null;
 	let analyticsLoading = false;
 	let analyticsError = '';
+	let analyticsRequestId = 0;
 	let chartMetric: ChartMetric = 'pageviews';
 	let filterPaths: string[] = [];
 	let filterReferrers: (string | null)[] = [];
@@ -59,6 +62,7 @@
 	let eventsTotal = 0;
 	let eventsLoading = false;
 	let eventsError = '';
+	let eventsRequestId = 0;
 	let eventsQuery = '';
 	let eventsEventFilter = '';
 	let eventsSort: 'asc' | 'desc' = 'desc';
@@ -178,6 +182,8 @@
 		1,
 		...(summary ? [summary.byLanding?.reduce((sum, item) => sum + item.count, 0) ?? 1] : [1])
 	);
+	$: maxScrollDepth = Math.max(1, ...(summary?.byScrollDepth?.map((item) => item.count) ?? [1]));
+	$: scrollDepthTotal = summary?.byScrollDepth?.reduce((sum, item) => sum + item.count, 0) ?? 0;
 	$: productCounts = countProductsByStatus(products);
 	$: totalInventory = products.reduce(
 		(sum, product) => sum + product.variants.reduce((stock, variant) => stock + variant.stock, 0),
@@ -233,6 +239,8 @@
 	}
 
 	onMount(() => {
+		applyAnalyticsUrlParam(new URLSearchParams(window.location.search).get('analytics'));
+		analyticsOptedOut = isOptedOut();
 		if (!getAdminToken()) {
 			goto('/admin', { replaceState: true });
 			return;
@@ -286,27 +294,42 @@
 		return { from: start.toISOString(), to: end.toISOString() };
 	}
 
+	function startOfLocalDay(date: Date): Date {
+		return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+	}
+
+	function addLocalDays(date: Date, days: number): Date {
+		const next = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+		next.setDate(next.getDate() + days);
+		return next;
+	}
+
 	function computeDateRange(): { from: string | null; to: string | null } {
 		const now = new Date();
+		const today = startOfLocalDay(now);
+		const tomorrow = addLocalDays(today, 1);
 		if (datePreset === 'all') return { from: null, to: null };
-		if (datePreset === '7' || datePreset === '30' || datePreset === '90') {
-			const count = Number(datePreset);
-			return {
-				from: new Date(now.getTime() - count * 86_400_000).toISOString(),
-				to: now.toISOString()
-			};
-		}
 		if (datePreset === 'today') {
-			const bounds = localDayBounds(localDateInput(now));
-			return { from: bounds?.from ?? null, to: bounds?.to ?? null };
+			return { from: today.toISOString(), to: tomorrow.toISOString() };
 		}
 		if (datePreset === 'yesterday') {
-			const yesterday = new Date(now.getTime() - 86_400_000);
-			const bounds = localDayBounds(localDateInput(yesterday));
-			return { from: bounds?.from ?? null, to: bounds?.to ?? null };
+			const yesterday = addLocalDays(today, -1);
+			return { from: yesterday.toISOString(), to: today.toISOString() };
 		}
-		const fromBounds = localDayBounds(customFrom);
-		const toBounds = localDayBounds(customTo);
+		if (datePreset === '7' || datePreset === '30' || datePreset === '90') {
+			const count = Number(datePreset);
+			const start = addLocalDays(today, -(count - 1));
+			return { from: start.toISOString(), to: tomorrow.toISOString() };
+		}
+		let fromDate = customFrom;
+		let toDate = customTo;
+		if (fromDate && toDate && fromDate > toDate) {
+			const swap = fromDate;
+			fromDate = toDate;
+			toDate = swap;
+		}
+		const fromBounds = localDayBounds(fromDate);
+		const toBounds = localDayBounds(toDate);
 		return {
 			from: fromBounds?.from ?? null,
 			to: toBounds?.to ?? null
@@ -320,7 +343,7 @@
 			path: segmentPath || null,
 			referrer: segmentReferrer || null,
 			device: segmentDevice || null,
-			excludeAdmin
+			excludeBots
 		};
 	}
 
@@ -334,6 +357,13 @@
 		return (item.orders / item.sessions) * 100;
 	}
 
+	function localDateKeyFromIso(iso: string | null | undefined, endExclusive = false) {
+		if (!iso) return undefined;
+		const ms = Date.parse(iso);
+		if (Number.isNaN(ms)) return undefined;
+		return localDateInput(new Date(endExclusive ? ms - 1 : ms));
+	}
+
 	function buildChartSeries(item: AnalyticsSummary | null) {
 		if (!item)
 			return [] as {
@@ -344,10 +374,8 @@
 				sessions: number;
 			}[];
 		const byDay = new Map(item.byDay.map((day) => [day.day, day]));
-		let startDay = item.from?.slice(0, 10);
-		let endDay = item.to ? new Date(Date.parse(item.to) - 1).toISOString().slice(0, 10) : undefined;
-		if (!startDay && item.byDay.length) startDay = item.byDay[0].day;
-		if (!endDay && item.byDay.length) endDay = item.byDay[item.byDay.length - 1].day;
+		const startDay = localDateKeyFromIso(item.from) ?? item.byDay[0]?.day;
+		const endDay = localDateKeyFromIso(item.to, true) ?? item.byDay[item.byDay.length - 1]?.day;
 		if (!startDay || !endDay) return [];
 		const out: {
 			day: string;
@@ -356,15 +384,17 @@
 			visitors: number;
 			sessions: number;
 		}[] = [];
-		const start = new Date(`${startDay}T00:00:00.000Z`);
-		const end = new Date(`${endDay}T00:00:00.000Z`);
+		const [sy, sm, sd] = startDay.split('-').map(Number);
+		const [ey, em, ed] = endDay.split('-').map(Number);
+		const start = new Date(sy, sm - 1, sd);
+		const end = new Date(ey, em - 1, ed);
 		if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
 			return [...item.byDay];
 		}
 		let cursor = start;
 		let guard = 0;
 		while (cursor <= end && guard < 400) {
-			const key = cursor.toISOString().slice(0, 10);
+			const key = localDateInput(cursor);
 			out.push(
 				byDay.get(key) ?? {
 					day: key,
@@ -374,7 +404,7 @@
 					sessions: 0
 				}
 			);
-			cursor = new Date(cursor.getTime() + 86_400_000);
+			cursor = addLocalDays(cursor, 1);
 			guard++;
 		}
 		return out;
@@ -402,26 +432,37 @@
 		const range = computeDateRange();
 		filterFrom = range.from;
 		filterTo = range.to;
+		if (datePreset === 'all') {
+			customFrom = '';
+			customTo = '';
+		} else if (datePreset !== 'custom' && range.from && range.to) {
+			customFrom = localDateInput(new Date(range.from));
+			customTo = localDateInput(new Date(Date.parse(range.to) - 1));
+		}
 		eventsPage = 0;
 		void loadAnalytics();
 		void loadEvents();
 	}
 
 	async function loadAnalytics() {
+		const requestId = ++analyticsRequestId;
 		analyticsLoading = true;
 		analyticsError = '';
 		try {
 			const filters = currentFilters();
-			const current = await fetchSummary(filters);
+			const tzOffset = new Date().getTimezoneOffset();
+			const current = await fetchSummary({ ...filters, tzOffset });
 			let previous: AnalyticsSummary | null = null;
-			if (compareEnabled && filterFrom && filterTo) {
-				const span = Date.parse(filterTo) - Date.parse(filterFrom);
+			if (compareEnabled && filters.from && filters.to) {
+				const span = Date.parse(filters.to) - Date.parse(filters.from);
 				previous = await fetchSummary({
 					...filters,
-					from: new Date(Date.parse(filterFrom) - span).toISOString(),
-					to: filterFrom
+					tzOffset,
+					from: new Date(Date.parse(filters.from) - span).toISOString(),
+					to: filters.from
 				});
 			}
+			if (requestId !== analyticsRequestId) return;
 			summary = current;
 			previousSummary = previous;
 			if (!segmentPath && !segmentReferrer && !segmentDevice) {
@@ -430,13 +471,15 @@
 			}
 			availableEvents = current.byEvent.map((item) => item.event);
 		} catch (err) {
+			if (requestId !== analyticsRequestId) return;
 			analyticsError = errorMessage(err);
 		} finally {
-			analyticsLoading = false;
+			if (requestId === analyticsRequestId) analyticsLoading = false;
 		}
 	}
 
 	async function loadEvents() {
+		const requestId = ++eventsRequestId;
 		eventsLoading = true;
 		eventsError = '';
 		try {
@@ -448,12 +491,14 @@
 				limit: eventsPageSize,
 				offset: eventsPage * eventsPageSize
 			});
+			if (requestId !== eventsRequestId) return;
 			events = result.events;
 			eventsTotal = result.total;
 		} catch (err) {
+			if (requestId !== eventsRequestId) return;
 			eventsError = errorMessage(err);
 		} finally {
-			eventsLoading = false;
+			if (requestId === eventsRequestId) eventsLoading = false;
 		}
 	}
 
@@ -464,6 +509,11 @@
 
 	function onCustomDateChange() {
 		datePreset = 'custom';
+		if (customFrom && customTo && customFrom > customTo) {
+			const swap = customFrom;
+			customFrom = customTo;
+			customTo = swap;
+		}
 		applyFilters();
 	}
 
@@ -472,8 +522,20 @@
 		void loadAnalytics();
 	}
 
-	function toggleExcludeAdmin() {
-		excludeAdmin = !excludeAdmin;
+	function updateBrowserAnalytics(enabled: boolean) {
+		setAnalyticsOptOut(!enabled);
+		try {
+			const url = new URL(window.location.href);
+			url.searchParams.delete('analytics');
+			history.replaceState(history.state, '', url);
+		} catch {
+			// URL update is best-effort
+		}
+		analyticsOptedOut = isOptedOut();
+	}
+
+	function toggleExcludeBots() {
+		excludeBots = !excludeBots;
 		applyFilters();
 	}
 
@@ -1101,7 +1163,7 @@
 		try {
 			ordersSummary = await fetchSummary({
 				...orderDateBounds(),
-				excludeAdmin: true
+				excludeBots: true
 			});
 		} catch {
 			ordersSummary = null;
@@ -1671,6 +1733,22 @@
 		<div>
 			<p class="eyebrow">Admin</p>
 			<h1>Dashboard</h1>
+			<p class="browser-analytics-status" role="status">
+				Analytics in this browser:
+				<strong class:is-off={analyticsOptedOut}>{analyticsOptedOut ? 'OFF' : 'ON'}</strong>
+				<span class="browser-analytics-actions">
+					<a
+						href="?analytics=on"
+						on:click|preventDefault={() => updateBrowserAnalytics(true)}
+						class:is-current={!analyticsOptedOut}>Turn on (?analytics=on)</a
+					>
+					<a
+						href="?analytics=off"
+						on:click|preventDefault={() => updateBrowserAnalytics(false)}
+						class:is-current={analyticsOptedOut}>Turn off (?analytics=off)</a
+					>
+				</span>
+			</p>
 		</div>
 		<button class="button button--ghost" type="button" on:click={logout}>Sign out</button>
 	</header>
@@ -1774,9 +1852,15 @@
 							Compare prior
 						</label>
 						<label class="check">
-							<input type="checkbox" checked={excludeAdmin} on:change={toggleExcludeAdmin} />
-							Exclude own/admin visits
+							<input type="checkbox" checked={excludeBots} on:change={toggleExcludeBots} />
+							Exclude bots
 						</label>
+						{#if analyticsLoading}
+							<span class="loading-status" role="status" aria-live="polite">
+								<span class="spinner" aria-hidden="true"></span>
+								Updating analytics…
+							</span>
+						{/if}
 					</div>
 					<div class="filter-row filter-row--segments">
 						<label class="field field--inline">
@@ -1827,9 +1911,9 @@
 						{/if}
 						<span class="muted small filter-range">
 							{#if filterFrom && filterTo}
-								{formatTs(filterFrom, eventsZone)} → {formatTs(filterTo, eventsZone)}
+								{localDateKeyFromIso(filterFrom)} → {localDateKeyFromIso(filterTo, true)}
 							{:else if filterFrom}
-								Since {formatTs(filterFrom, eventsZone)}
+								Since {localDateKeyFromIso(filterFrom)}
 							{:else}
 								All time
 							{/if}
@@ -1842,854 +1926,900 @@
 				{/if}
 
 				{#if summary}
-					<div class="metrics metrics--kpi">
-						<div class="metric">
-							<span class="metric-label">Pageviews</span>
-							<span class="metric-value">{summary.pageviews}</span>
-							{#if compareEnabled && previousSummary}
-								<span
-									class="metric-delta"
-									class:is-down={deltaIsDown(summary.pageviews, previousSummary.pageviews)}
-								>
-									{metricDelta(summary.pageviews, previousSummary.pageviews)} vs prior
-								</span>
-							{/if}
-						</div>
-						<div class="metric">
-							<span class="metric-label">Unique visitors</span>
-							<span class="metric-value">{summary.uniqueVisitors}</span>
-							{#if compareEnabled && previousSummary}
-								<span
-									class="metric-delta"
-									class:is-down={deltaIsDown(
-										summary.uniqueVisitors,
-										previousSummary.uniqueVisitors
-									)}
-								>
-									{metricDelta(summary.uniqueVisitors, previousSummary.uniqueVisitors)} vs prior
-								</span>
-							{/if}
-						</div>
-						<div class="metric">
-							<span class="metric-label">Orders</span>
-							<span class="metric-value">{summary.orders}</span>
-							{#if compareEnabled && previousSummary}
-								<span
-									class="metric-delta"
-									class:is-down={deltaIsDown(summary.orders, previousSummary.orders)}
-								>
-									{metricDelta(summary.orders, previousSummary.orders)} vs prior
-								</span>
-							{/if}
-						</div>
-						<div class="metric">
-							<span class="metric-label">Revenue</span>
-							<span class="metric-value">{formatPrice(Math.round(summary.revenue * 100))}</span>
-							{#if compareEnabled && previousSummary}
-								<span
-									class="metric-delta"
-									class:is-down={deltaIsDown(summary.revenue, previousSummary.revenue)}
-								>
-									{metricDelta(summary.revenue, previousSummary.revenue)} vs prior
-								</span>
-							{/if}
-						</div>
-						<div class="metric">
-							<span class="metric-label">Conversion (orders / sessions)</span>
-							<span class="metric-value">{conversionRate.toFixed(1)}%</span>
-							{#if compareEnabled && previousSummary}
-								{@const prevConv = conversionRateFor(previousSummary)}
-								<span class="metric-delta" class:is-down={deltaIsDown(conversionRate, prevConv)}>
-									{metricDelta(conversionRate, prevConv)} vs prior
-								</span>
-							{/if}
-						</div>
-						<div class="metric">
-							<span class="metric-label">Returning visitors</span>
-							<span class="metric-value">{returningRate.toFixed(1)}%</span>
-							{#if compareEnabled && previousSummary}
-								{@const prevReturn = returningRateFor(previousSummary)}
-								<span class="metric-delta" class:is-down={deltaIsDown(returningRate, prevReturn)}>
-									{metricDelta(returningRate, prevReturn)} vs prior
-								</span>
-							{/if}
-						</div>
-					</div>
-
-					<details class="dash-section" open>
-						<summary>
-							<h3>Acquisition</h3>
-							<span class="muted small"
-								>Traffic, campaigns, referrers, landing pages, countries, devices</span
-							>
-						</summary>
-						<div class="dash-section-body">
-							<div class="card chart-card">
-								<div class="chart-head">
-									<div>
-										<h3>Daily trend</h3>
-										<p class="muted small">
-											Zero-filled days · {chartSeries.length} day{chartSeries.length === 1
-												? ''
-												: 's'}
-										</p>
-									</div>
-									<div class="metric-toggle" role="group" aria-label="Chart metric">
-										<button
-											type="button"
-											class:is-active={chartMetric === 'pageviews'}
-											on:click={() => (chartMetric = 'pageviews')}>Pageviews</button
-										>
-										<button
-											type="button"
-											class:is-active={chartMetric === 'visitors'}
-											on:click={() => (chartMetric = 'visitors')}>Visitors</button
-										>
-										<button
-											type="button"
-											class:is-active={chartMetric === 'sessions'}
-											on:click={() => (chartMetric = 'sessions')}>Sessions</button
-										>
-									</div>
-								</div>
-								{#if chartSeries.length}
-									<div class="chart-shell">
-										<div class="chart-y" aria-hidden="true">
-											{#each chartTicks as tick}<span>{tick}</span>{/each}
-										</div>
-										<div class="chart-scroll">
-											<div
-												class="chart"
-												class:chart--dense={chartSeries.length > 45}
-												style={`min-width:${Math.max(320, chartSeries.length * 16)}px`}
-												role="img"
-												aria-label={`Daily ${chartMetric}`}
-											>
-												{#each chartSeries as day (day.day)}
-													{@const value = day[chartMetric]}
-													<div class="bar-wrap" title={`${day.day}: ${value} ${chartMetric}`}>
-														<div
-															class="bar"
-															style={`height:${value > 0 ? Math.max(2, Math.round((value / chartMax) * 100)) : 0}%`}
-														>
-															<span class="bar-value">{value || ''}</span>
-														</div>
-													</div>
-												{/each}
-											</div>
-											<div class="chart-axis">
-												<span>{chartSeries[0]?.day}</span>
-												<span>{chartSeries[chartSeries.length - 1]?.day}</span>
-											</div>
-										</div>
-									</div>
-								{:else}
-									<p class="muted">No visits in this window yet.</p>
+					<div
+						class="analytics-results"
+						class:is-loading={analyticsLoading}
+						aria-busy={analyticsLoading}
+					>
+						<div class="metrics metrics--kpi">
+							<div class="metric">
+								<span class="metric-label">Pageviews</span>
+								<span class="metric-value">{summary.pageviews}</span>
+								{#if compareEnabled && previousSummary}
+									<span
+										class="metric-delta"
+										class:is-down={deltaIsDown(summary.pageviews, previousSummary.pageviews)}
+									>
+										{metricDelta(summary.pageviews, previousSummary.pageviews)} vs prior
+									</span>
 								{/if}
 							</div>
-
-							<div class="grid-two">
-								<div class="card chart-card">
-									<h3>Events by type</h3>
-									<p class="card-sub muted small">Share of all events in window</p>
-									{#if summary.byEvent.length}
-										{#each summary.byEvent as item (item.event)}
-											<div
-												class="row row--clickable"
-												class:is-active={eventsEventFilter === item.event}
-												on:click={() => toggleEventFilter(item.event)}
-												role="button"
-												tabindex="0"
-												on:keydown={(e) => e.key === 'Enter' && toggleEventFilter(item.event)}
-											>
-												<span class="row-label">{item.event}</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxEvent) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count"
-													>{item.count} · {percentLabel(item.count, summary.total)}</span
-												>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No events yet.</p>
-									{/if}
-								</div>
-
-								<div class="card chart-card">
-									<h3>Referrers</h3>
-									<p class="card-sub muted small">Share of all events · click a row to filter</p>
-									{#if summary.byReferrer?.length}
-										{#each summary.byReferrer as item (item.referrer_host ?? '__direct__')}
-											{@const refKey = item.referrer_host ?? 'direct'}
-											<div
-												class="row row--clickable"
-												class:is-active={segmentReferrer === refKey}
-												on:click={() => toggleSegment('referrer', refKey)}
-												role="button"
-												tabindex="0"
-												on:keydown={(e) => e.key === 'Enter' && toggleSegment('referrer', refKey)}
-											>
-												<span class="row-label">{item.referrer_host ?? 'Direct / unknown'}</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxReferrer) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count"
-													>{item.count} · {percentLabel(item.count, summary.total)}</span
-												>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No referrer data yet.</p>
-									{/if}
-								</div>
+							<div class="metric">
+								<span class="metric-label">Unique visitors</span>
+								<span class="metric-value">{summary.uniqueVisitors}</span>
+								{#if compareEnabled && previousSummary}
+									<span
+										class="metric-delta"
+										class:is-down={deltaIsDown(
+											summary.uniqueVisitors,
+											previousSummary.uniqueVisitors
+										)}
+									>
+										{metricDelta(summary.uniqueVisitors, previousSummary.uniqueVisitors)} vs prior
+									</span>
+								{/if}
 							</div>
-
-							<div class="grid-two">
-								<div class="card chart-card">
-									<h3>Campaigns (UTM)</h3>
-									<p class="card-sub muted small">Share of pageview events</p>
-									{#if summary.byUtm?.length}
-										{#each summary.byUtm as item (`${item.utm_source ?? ''}:${item.utm_medium ?? ''}:${item.utm_campaign ?? ''}`)}
-											<div class="row">
-												<span
-													class="row-label"
-													title={`${item.utm_source ?? '—'} / ${item.utm_medium ?? '—'} / ${item.utm_campaign ?? '—'}`}
-												>
-													{item.utm_source ?? '—'}
-													<span class="muted small"
-														>· {item.utm_medium ?? '—'} · {item.utm_campaign ?? '—'}</span
-													>
-												</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxUtm) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count"
-													>{item.count} · {percentLabel(item.count, summary.pageviews)}</span
-												>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No UTM traffic yet.</p>
-									{/if}
-								</div>
-
-								<div class="card chart-card">
-									<h3>Landing pages</h3>
-									<p class="card-sub muted small">Share of pageview events</p>
-									{#if summary.byLanding?.length}
-										{#each summary.byLanding as item (item.landing_page)}
-											<div class="row">
-												<span class="row-label" title={item.landing_page}>{item.landing_page}</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxLanding) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count"
-													>{item.count} · {percentLabel(item.count, summary.pageviews)}</span
-												>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No landing page data yet.</p>
-									{/if}
-								</div>
+							<div class="metric">
+								<span class="metric-label">Orders</span>
+								<span class="metric-value">{summary.orders}</span>
+								{#if compareEnabled && previousSummary}
+									<span
+										class="metric-delta"
+										class:is-down={deltaIsDown(summary.orders, previousSummary.orders)}
+									>
+										{metricDelta(summary.orders, previousSummary.orders)} vs prior
+									</span>
+								{/if}
 							</div>
-
-							<div class="grid-two">
-								<div class="card chart-card">
-									<h3>Countries</h3>
-									<p class="card-sub muted small">Share of all events</p>
-									{#if summary.byCountry.length}
-										{#each summary.byCountry as item}
-											<div class="row">
-												<span class="row-label">{item.country ?? 'Unknown'}</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxCountry) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count"
-													>{item.count} · {percentLabel(item.count, summary.total)}</span
-												>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No locations yet.</p>
-									{/if}
-								</div>
-
-								<div class="card chart-card">
-									<h3>Device &amp; viewport</h3>
-									<p class="card-sub muted small">Share of all events · click device to filter</p>
-									{#if summary.byDevice?.length}
-										{#each summary.byDevice as item (item.device)}
-											<div
-												class="row row--clickable"
-												class:is-active={segmentDevice === item.device}
-												class:row--warning={item.device === 'unknown'}
-												on:click={() => toggleSegment('device', item.device)}
-												role="button"
-												tabindex="0"
-												on:keydown={(e) =>
-													e.key === 'Enter' && toggleSegment('device', item.device)}
-											>
-												<span class="row-label">
-													{#if item.device === 'unknown'}<span class="flag" aria-label="Flagged"
-															>⚠</span
-														>
-													{/if}{formatDevice(item.device)}
-												</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxDevice) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count">
-													{#if item.device === 'unknown'}
-														{item.count}/{summary.total} · {percentLabel(item.count, summary.total)}
-													{:else}
-														{item.count} · {percentLabel(item.count, summary.total)}
-													{/if}
-												</span>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No device data yet.</p>
-									{/if}
-									<h4 class="chart-subhead chart-subhead--spaced">Top widths</h4>
-									{#if summary.byViewport?.length}
-										{#each summary.byViewport.slice(0, 10) as item (item.width)}
-											<div class="row">
-												<span class="row-label">{item.width}px</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxViewport) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count"
-													>{item.count} · {percentLabel(item.count, summary.total)}</span
-												>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No viewport widths yet.</p>
-									{/if}
-								</div>
+							<div class="metric">
+								<span class="metric-label">Revenue</span>
+								<span class="metric-value">{formatPrice(Math.round(summary.revenue * 100))}</span>
+								{#if compareEnabled && previousSummary}
+									<span
+										class="metric-delta"
+										class:is-down={deltaIsDown(summary.revenue, previousSummary.revenue)}
+									>
+										{metricDelta(summary.revenue, previousSummary.revenue)} vs prior
+									</span>
+								{/if}
+							</div>
+							<div class="metric">
+								<span class="metric-label">Conversion (orders / sessions)</span>
+								<span class="metric-value">{conversionRate.toFixed(1)}%</span>
+								{#if compareEnabled && previousSummary}
+									{@const prevConv = conversionRateFor(previousSummary)}
+									<span class="metric-delta" class:is-down={deltaIsDown(conversionRate, prevConv)}>
+										{metricDelta(conversionRate, prevConv)} vs prior
+									</span>
+								{/if}
+							</div>
+							<div class="metric">
+								<span class="metric-label">Returning visitors</span>
+								<span class="metric-value">{returningRate.toFixed(1)}%</span>
+								{#if compareEnabled && previousSummary}
+									{@const prevReturn = returningRateFor(previousSummary)}
+									<span class="metric-delta" class:is-down={deltaIsDown(returningRate, prevReturn)}>
+										{metricDelta(returningRate, prevReturn)} vs prior
+									</span>
+								{/if}
 							</div>
 						</div>
-					</details>
 
-					<details class="dash-section" open>
-						<summary>
-							<h3>Content</h3>
-							<span class="muted small">Pages, atlas nodes, article depth</span>
-						</summary>
-						<div class="dash-section-body">
-							<div class="grid-two">
+						<details class="dash-section" open>
+							<summary>
+								<h3>Acquisition</h3>
+								<span class="muted small"
+									>Traffic, campaigns, referrers, landing pages, countries, devices</span
+								>
+							</summary>
+							<div class="dash-section-body">
 								<div class="card chart-card">
-									<h3>Top pages</h3>
-									<p class="card-sub muted small">Share of all events · click a row to filter</p>
-									{#if summary.byPath.length}
-										{#each summary.byPath.slice(0, 12) as item (item.path)}
-											<div
-												class="row row--clickable"
-												class:is-active={segmentPath === item.path}
-												on:click={() => toggleSegment('path', item.path)}
-												role="button"
-												tabindex="0"
-												on:keydown={(e) => e.key === 'Enter' && toggleSegment('path', item.path)}
-											>
-												<span class="row-label" title={item.path}>{item.path}</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxPath) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count"
-													>{item.count} · {percentLabel(item.count, summary.total)}</span
-												>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No page views yet.</p>
-									{/if}
-								</div>
-
-								<div class="card chart-card">
-									<h3>Top nodes <span class="muted small">{nodeViews} views</span></h3>
-									<p class="card-sub muted small">Share of node_view events</p>
-									{#if summary.byEntity?.length}
-										{#each summary.byEntity as item (`${item.source_id ?? ''}:${item.entity_id}`)}
-											<div class="row">
-												<span
-													class="row-label"
-													title={`${item.entity_title ?? item.entity_id} — ${item.entity_type ?? 'entity'} · ${item.entity_id} · ${item.source_id ?? 'unknown source'}`}
-												>
-													{item.entity_title ?? item.entity_id}
-													<span class="muted small"
-														>· {item.source_id ?? '—'} · {item.entity_id}</span
-													>
-												</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxEntity) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count"
-													>{item.count} · {percentLabel(item.count, nodeViews)}</span
-												>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No node views yet.</p>
-									{/if}
-								</div>
-							</div>
-						</div>
-					</details>
-
-					<details class="dash-section" open>
-						<summary>
-							<h3>Commerce</h3>
-							<span class="muted small">Funnel, products, checkout events</span>
-						</summary>
-						<div class="dash-section-body">
-							<div class="card chart-card funnel-card">
-								<h3>Conversion funnel</h3>
-								<p class="card-sub muted small">
-									Event counts in selected window · order step uses paid orders
-								</p>
-								{#each funnelSteps as step, index}
-									<div class="funnel-row">
-										<span class="row-label">{step.label}</span>
-										<div class="funnel-bar-wrap">
-											<div class="funnel-bar" style={`width:${Math.max(1, step.share)}%`}></div>
+									<div class="chart-head">
+										<div>
+											<h3>Daily trend</h3>
+											<p class="muted small">
+												Zero-filled days · {chartSeries.length} day{chartSeries.length === 1
+													? ''
+													: 's'}
+											</p>
 										</div>
-										<span class="row-count">{step.value} · {step.share.toFixed(1)}%</span>
-										{#if index > 0}
-											<span class="funnel-step muted small"
-												>{step.stepRate.toFixed(1)}% of prev</span
+										<div class="metric-toggle" role="group" aria-label="Chart metric">
+											<button
+												type="button"
+												class:is-active={chartMetric === 'pageviews'}
+												on:click={() => (chartMetric = 'pageviews')}>Pageviews</button
 											>
-										{:else}
-											<span class="funnel-step muted small">entry</span>
-										{/if}
+											<button
+												type="button"
+												class:is-active={chartMetric === 'visitors'}
+												on:click={() => (chartMetric = 'visitors')}>Visitors</button
+											>
+											<button
+												type="button"
+												class:is-active={chartMetric === 'sessions'}
+												on:click={() => (chartMetric = 'sessions')}>Sessions</button
+											>
+										</div>
 									</div>
-								{/each}
-							</div>
-
-							<div class="grid-two">
-								<div class="card chart-card">
-									<h3>Top products</h3>
-									<p class="card-sub muted small">Share of product_view events</p>
-									{#if summary.byProduct.length}
-										{#each summary.byProduct as item (item.product_slug)}
-											<div class="row">
-												<span class="row-label"
-													><a href={`/store/${item.product_slug}`}>{item.product_slug}</a></span
-												>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxProduct) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count"
-													>{item.count} · {percentLabel(item.count, productViews)}</span
-												>
+									{#if chartSeries.length}
+										<div class="chart-shell">
+											<div class="chart-y" aria-hidden="true">
+												{#each chartTicks as tick}<span>{tick}</span>{/each}
 											</div>
-										{/each}
-									{:else}
-										<p class="muted">No product views yet.</p>
-									{/if}
-								</div>
-
-								<div class="card chart-card">
-									<h3>Button clicks <span class="muted small">{buttonClicks}</span></h3>
-									<p class="card-sub muted small">Share of button_click events</p>
-									{#if summary.byButton?.length}
-										{#each summary.byButton as item (item.button)}
-											<div class="row">
-												<span class="row-label" title={item.button}>{item.button}</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxButton) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count"
-													>{item.count} · {percentLabel(item.count, buttonClicks)}</span
-												>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No button clicks yet.</p>
-									{/if}
-								</div>
-							</div>
-
-							<div class="metrics metrics--compact">
-								<div class="metric">
-									<span class="metric-label">Product views</span>
-									<span class="metric-value">{productViews}</span>
-								</div>
-								<div class="metric">
-									<span class="metric-label">Add to cart</span>
-									<span class="metric-value">{addToCarts}</span>
-								</div>
-								<div class="metric">
-									<span class="metric-label">Cart abandoned</span>
-									<span class="metric-value">{abandonedCarts}</span>
-								</div>
-							</div>
-						</div>
-					</details>
-
-					<details class="dash-section" open>
-						<summary>
-							<h3>Engagement</h3>
-							<span class="muted small"
-								>Sessions, bounce, exit pages, visitor flow, recent events</span
-							>
-						</summary>
-						<div class="dash-section-body">
-							<div class="metrics metrics--compact">
-								<div class="metric">
-									<span class="metric-label">Avg session</span>
-									<span class="metric-value"
-										>{formatDuration(summary.avgSessionDurationMs ?? 0)}</span
-									>
-								</div>
-								<div class="metric">
-									<span class="metric-label">Pages / session</span>
-									<span class="metric-value">{(summary.avgPagesPerSession ?? 0).toFixed(1)}</span>
-								</div>
-								<div class="metric">
-									<span class="metric-label">Bounce rate</span>
-									<span class="metric-value">{(summary.bounceRate ?? 0).toFixed(1)}%</span>
-								</div>
-								<div class="metric">
-									<span class="metric-label">New / returning</span>
-									<span class="metric-value metric-value--small"
-										>{summary.newVsReturning.new} / {summary.newVsReturning.returning}</span
-									>
-								</div>
-								<div class="metric">
-									<span class="metric-label">Sessions</span>
-									<span class="metric-value">{summary.sessions}</span>
-								</div>
-							</div>
-
-							<div class="grid-two">
-								<div class="card chart-card">
-									<h3>Exit pages</h3>
-									<p class="card-sub muted small">Last pageview per session · share of exits</p>
-									{#if summary.byExit?.length}
-										{#each summary.byExit.slice(0, 10) as item (item.path)}
-											<div class="row">
-												<span class="row-label" title={item.path}>{item.path}</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxExit) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count">{item.count}</span>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No exit page data yet.</p>
-									{/if}
-								</div>
-								<div class="card chart-card">
-									<h3>Landing pages</h3>
-									<p class="card-sub muted small">First-touch landing page · share of pageviews</p>
-									{#if summary.byLanding?.length}
-										{#each summary.byLanding.slice(0, 10) as item (item.landing_page)}
-											<div class="row">
-												<span class="row-label" title={item.landing_page}>{item.landing_page}</span>
-												<div class="row-bar">
-													<div
-														style={`width:${Math.max(2, Math.round((item.count / maxLandingSum) * 100))}%`}
-													></div>
-												</div>
-												<span class="row-count">{item.count}</span>
-											</div>
-										{/each}
-									{:else}
-										<p class="muted">No landing page data yet.</p>
-									{/if}
-								</div>
-							</div>
-
-							<div class="card" id="visitor-flow">
-								<div class="journey-head">
-									<div>
-										<h3>Visitor flow</h3>
-										<p class="muted small">
-											Time spent on each page between consecutive pageviews, with nodes clicked on
-											each page, grouped by session.
-										</p>
-									</div>
-									<form class="journey-form" on:submit={onJourneySubmit}>
-										<label class="field">
-											<span>Visitor ID or prefix</span>
-											<input bind:value={journeyQuery} placeholder="e.g. b5dfa136" />
-										</label>
-										<button
-											class="button button--primary"
-											type="submit"
-											disabled={journeyLoading || !journeyQuery.trim()}
-										>
-											{journeyLoading ? 'Loading…' : 'Show flow'}
-										</button>
-									</form>
-								</div>
-
-								{#if journeyError}
-									<p class="error" role="alert">{journeyError}</p>
-								{:else if journeyLoading}
-									<p class="muted">Loading visitor journey…</p>
-								{:else if journeySessions.length}
-									<div class="journey-results">
-										{#each journeySessions as session (session.key)}
-											<div class="journey-session">
-												<div class="journey-session-head">
-													<span class="journey-session-title">
-														Visitor {session.visitorId ? session.visitorId.slice(0, 8) : '—'}
-														{#if session.sessionId}
-															· Session {session.sessionId.slice(0, 8)}
-														{/if}
-													</span>
-													<span class="muted small">
-														{formatTs(session.startTs, eventsZone)} → {formatClock(
-															session.endTs,
-															eventsZone
-														)} · {session.stops.length}
-														page{session.stops.length === 1 ? '' : 's'}{#if session.nodeClickCount}
-															· {session.nodeClickCount} node click{session.nodeClickCount === 1
-																? ''
-																: 's'}{/if}
-													</span>
-												</div>
+											<div class="chart-scroll">
 												<div
-													class="journey-flow"
+													class="chart"
+													class:chart--dense={chartSeries.length > 45}
+													style={`min-width:${Math.max(320, chartSeries.length * 16)}px`}
 													role="img"
-													aria-label={`Page flow: ${session.stops.map((stop) => stop.path).join(', then ')}`}
+													aria-label={`Daily ${chartMetric}`}
 												>
-													{#each session.stops as stop, index (stop.ts + stop.path + index)}
-														<div
-															class="journey-node"
-															class:journey-node--last={stop.durationMs === null}
-														>
-															<span class="journey-step">Step {index + 1}</span>
-															<span class="journey-path" title={stop.path}>{stop.path}</span>
-															<span class="journey-duration">
-																{stop.durationMs === null
-																	? 'Last page'
-																	: `Spent ${formatDuration(stop.durationMs)}`}
-															</span>
-															{#if stop.nodeClicks.length}
-																<div class="journey-node-clicks">
-																	<span class="journey-node-clicks-label">Node clicks</span>
-																	<ul>
-																		{#each stop.nodeClicks as click (click.ts + (click.entityId ?? '') + (click.sourceId ?? ''))}
-																			<li
-																				title={`${click.entityTitle ?? click.entityId ?? 'Node'} — ${click.sourceId ?? 'unknown source'} · ${click.entityId ?? ''} · ${click.entityType ?? 'entity'}`}
-																			>
-																				<span class="journey-node-click-title"
-																					>{click.entityTitle ?? click.entityId ?? 'Node'}</span
-																				>
-																				<span class="journey-node-click-meta">
-																					{click.sourceId ?? '—'} · {click.entityId ?? '—'} · {formatClock(
-																						click.ts
-																					)}
-																				</span>
-																			</li>
-																		{/each}
-																	</ul>
-																</div>
-															{/if}
-															<span class="journey-clock">{formatClock(stop.ts, eventsZone)}</span>
-														</div>
-														{#if index < session.stops.length - 1}
-															<div class="journey-arrow" aria-hidden="true">
-																<svg viewBox="0 0 36 12" width="36" height="12" fill="none">
-																	<path d="M0 6h28" stroke="currentColor" stroke-width="1.5" />
-																	<path
-																		d="M27 1.5 33 6l-6 4.5"
-																		stroke="currentColor"
-																		stroke-width="1.5"
-																		stroke-linecap="round"
-																		stroke-linejoin="round"
-																	/>
-																</svg>
+													{#each chartSeries as day (day.day)}
+														{@const value = day[chartMetric]}
+														<div class="bar-wrap" title={`${day.day}: ${value} ${chartMetric}`}>
+															<div
+																class="bar"
+																style={`height:${value > 0 ? Math.max(2, Math.round((value / chartMax) * 100)) : 0}%`}
+															>
+																<span class="bar-value">{value || ''}</span>
 															</div>
-														{/if}
+														</div>
 													{/each}
 												</div>
+												<div class="chart-axis">
+													<span>{chartSeries[0]?.day}</span>
+													<span>{chartSeries[chartSeries.length - 1]?.day}</span>
+												</div>
 											</div>
-										{/each}
-									</div>
-								{:else if journeyFor}
-									<p class="muted">No pageviews found for “{journeyFor}”.</p>
-								{:else}
-									<p class="muted small">
-										Enter a visitor ID/prefix or click a visitor in Recent events below.
-									</p>
-								{/if}
-							</div>
+										</div>
+									{:else}
+										<p class="muted">No visits in this window yet.</p>
+									{/if}
+								</div>
 
-							<div class="card">
-								<div class="events-head">
-									<div>
-										<h3>Recent events</h3>
-										<p class="muted small">
-											{eventsTotal} matching event{eventsTotal === 1 ? '' : 's'} · {eventsZone ===
-											'utc'
-												? 'UTC'
-												: 'Local time'}
-										</p>
-									</div>
-									<button
-										class="button button--ghost"
-										type="button"
-										on:click={exportEventsCsv}
-										disabled={eventsExporting}
-									>
-										{eventsExporting ? 'Exporting…' : 'Export CSV'}
-									</button>
-								</div>
-								<div class="events-controls">
-									<form class="events-search" on:submit={onEventsSearchSubmit}>
-										<input
-											bind:value={eventsQuery}
-											placeholder="Search path, node, button, visitor…"
-											aria-label="Search recent events"
-										/>
-										<button type="submit" class="button button--ghost">Search</button>
-									</form>
-									<label class="field field--inline">
-										<span>Event</span>
-										<select value={eventsEventFilter} on:change={changeEventsEvent}>
-											<option value="">All events</option>
-											{#each Array.from(new Set( [...(eventsEventFilter ? [eventsEventFilter] : []), ...availableEvents] )) as name (name)}
-												<option value={name}>{name}</option>
+								<div class="grid-two">
+									<div class="card chart-card">
+										<h3>Events by type</h3>
+										<p class="card-sub muted small">Share of all events in window</p>
+										{#if summary.byEvent.length}
+											{#each summary.byEvent as item (item.event)}
+												<div
+													class="row row--clickable"
+													class:is-active={eventsEventFilter === item.event}
+													on:click={() => toggleEventFilter(item.event)}
+													role="button"
+													tabindex="0"
+													on:keydown={(e) => e.key === 'Enter' && toggleEventFilter(item.event)}
+												>
+													<span class="row-label">{item.event}</span>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxEvent) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, summary.total)}</span
+													>
+												</div>
 											{/each}
-										</select>
-									</label>
-									<label class="field field--inline">
-										<span>Sort</span>
-										<select value={eventsSort} on:change={changeEventsSort}>
-											<option value="desc">Newest first</option>
-											<option value="asc">Oldest first</option>
-										</select>
-									</label>
-									<label class="field field--inline">
-										<span>Per page</span>
-										<select value={String(eventsPageSize)} on:change={changeEventsPageSize}>
-											<option value="25">25</option>
-											<option value="50">50</option>
-											<option value="100">100</option>
-										</select>
-									</label>
-									<label class="field field--inline">
-										<span>Timezone</span>
-										<select bind:value={eventsZone}>
-											<option value="local">Local</option>
-											<option value="utc">UTC</option>
-										</select>
-									</label>
+										{:else}
+											<p class="muted">No events yet.</p>
+										{/if}
+									</div>
+
+									<div class="card chart-card">
+										<h3>Referrers</h3>
+										<p class="card-sub muted small">Share of pageviews · click a row to filter</p>
+										{#if summary.byReferrer?.length}
+											{#each summary.byReferrer as item (item.referrer_host ?? '__direct__')}
+												{@const refKey = item.referrer_host ?? 'direct'}
+												<div
+													class="row row--clickable"
+													class:is-active={segmentReferrer === refKey}
+													on:click={() => toggleSegment('referrer', refKey)}
+													role="button"
+													tabindex="0"
+													on:keydown={(e) => e.key === 'Enter' && toggleSegment('referrer', refKey)}
+												>
+													<span class="row-label">{item.referrer_host ?? 'Direct / unknown'}</span>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxReferrer) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, summary.pageviews)}</span
+													>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No referrer data yet.</p>
+										{/if}
+									</div>
 								</div>
-								{#if eventsError}<p class="error" role="alert">{eventsError}</p>{/if}
-								{#if eventsLoading}<p class="muted small">Loading events…</p>{/if}
-								{#if events.length}
-									<div class="table-wrap">
-										<table>
-											<thead>
-												<tr>
-													<th>Time ({eventsZone === 'utc' ? 'UTC' : 'Local'})</th>
-													<th>Event</th>
-													<th>Detail</th>
-													<th>Button</th>
-													<th>Node</th>
-													<th>Path</th>
-													<th>Product</th>
-													<th>Width</th>
-													<th>Referrer</th>
-													<th>Country</th>
-													<th>Visitor</th>
-												</tr>
-											</thead>
-											<tbody>
-												{#each events as event (event.id)}
-													<tr>
-														<td>{formatTs(event.ts, eventsZone)}</td>
-														<td>{event.event}</td>
-														<td title={eventDetail(event)}>{eventDetail(event)}</td>
-														<td>{event.button ?? '—'}</td>
-														<td
-															title={event.entity_id
-																? `${event.entity_id} · ${event.source_id ?? 'unknown source'} · ${event.entity_type ?? 'entity'}`
-																: undefined}
+
+								<div class="grid-two">
+									<div class="card chart-card">
+										<h3>Campaigns (UTM)</h3>
+										<p class="card-sub muted small">Share of pageview events</p>
+										{#if summary.byUtm?.length}
+											{#each summary.byUtm as item (`${item.utm_source ?? ''}:${item.utm_medium ?? ''}:${item.utm_campaign ?? ''}`)}
+												<div class="row">
+													<span
+														class="row-label"
+														title={`${item.utm_source ?? '—'} / ${item.utm_medium ?? '—'} / ${item.utm_campaign ?? '—'}`}
+													>
+														{item.utm_source ?? '—'}
+														<span class="muted small"
+															>· {item.utm_medium ?? '—'} · {item.utm_campaign ?? '—'}</span
 														>
-															{event.entity_title ?? event.entity_id ?? '—'}
-														</td>
-														<td>{event.path ?? '—'}</td>
-														<td>{event.product_slug ?? '—'}</td>
-														<td>{event.viewport_width ? `${event.viewport_width}px` : '—'}</td>
-														<td title={event.referrer_url ?? undefined}
-															>{event.referrer_host ?? 'Direct / unknown'}</td
-														>
-														<td>{event.country ?? '—'}</td>
-														<td>
-															{#if event.visitor_id}
-																<button
-																	class="visitor-link"
-																	type="button"
-																	on:click={() => loadJourney(event.visitor_id ?? '')}
-																>
-																	{event.visitor_id.slice(0, 8)}
-																</button>
-															{:else}
-																—
-															{/if}
-														</td>
-													</tr>
-												{/each}
-											</tbody>
-										</table>
+													</span>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxUtm) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, summary.pageviews)}</span
+													>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No UTM traffic yet.</p>
+										{/if}
 									</div>
-									<div class="pagination">
-										<button
-											class="button button--ghost button--small"
-											type="button"
-											disabled={eventsPage === 0 || eventsLoading}
-											on:click={() => gotoEventsPage(eventsPage - 1)}>← Prev</button
-										>
-										<span class="muted small">
-											Page {eventsPage + 1} of {Math.max(
-												1,
-												Math.ceil(eventsTotal / eventsPageSize)
-											)}
-										</span>
-										<button
-											class="button button--ghost button--small"
-											type="button"
-											disabled={(eventsPage + 1) * eventsPageSize >= eventsTotal || eventsLoading}
-											on:click={() => gotoEventsPage(eventsPage + 1)}>Next →</button
-										>
+
+									<div class="card chart-card">
+										<h3>Landing pages</h3>
+										<p class="card-sub muted small">Share of pageviews</p>
+										{#if summary.byLanding?.length}
+											{#each summary.byLanding as item (item.landing_page ?? '__unknown__')}
+												<div class="row">
+													<span class="row-label" title={item.landing_page ?? undefined}
+														>{item.landing_page ?? 'Unknown'}</span
+													>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxLanding) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, summary.pageviews)}</span
+													>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No landing page data yet.</p>
+										{/if}
 									</div>
-								{:else if !eventsLoading}
-									<p class="muted">No events match these filters.</p>
-								{/if}
+								</div>
+
+								<div class="grid-two">
+									<div class="card chart-card">
+										<h3>Countries</h3>
+										<p class="card-sub muted small">Share of all events</p>
+										{#if summary.byCountry.length}
+											{#each summary.byCountry as item}
+												<div class="row">
+													<span class="row-label">{item.country ?? 'Unknown'}</span>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxCountry) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, summary.total)}</span
+													>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No locations yet.</p>
+										{/if}
+									</div>
+
+									<div class="card chart-card">
+										<h3>Device &amp; viewport</h3>
+										<p class="card-sub muted small">Share of pageviews · click device to filter</p>
+										{#if summary.byDevice?.length}
+											{#each summary.byDevice as item (item.device)}
+												<div
+													class="row row--clickable"
+													class:is-active={segmentDevice === item.device}
+													class:row--warning={item.device === 'unknown'}
+													on:click={() => toggleSegment('device', item.device)}
+													role="button"
+													tabindex="0"
+													on:keydown={(e) =>
+														e.key === 'Enter' && toggleSegment('device', item.device)}
+												>
+													<span class="row-label">
+														{#if item.device === 'unknown'}<span class="flag" aria-label="Flagged"
+																>⚠</span
+															>
+														{/if}{formatDevice(item.device)}
+													</span>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxDevice) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count">
+														{#if item.device === 'unknown'}
+															{item.count}/{summary.pageviews} · {percentLabel(
+																item.count,
+																summary.pageviews
+															)}
+														{:else}
+															{item.count} · {percentLabel(item.count, summary.pageviews)}
+														{/if}
+													</span>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No device data yet.</p>
+										{/if}
+										<h4 class="chart-subhead chart-subhead--spaced">Top widths</h4>
+										{#if summary.byViewport?.length}
+											{#each summary.byViewport.slice(0, 10) as item (item.width)}
+												<div class="row">
+													<span class="row-label">{item.width}px</span>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxViewport) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, summary.pageviews)}</span
+													>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No viewport widths yet.</p>
+										{/if}
+									</div>
+								</div>
 							</div>
-						</div>
-					</details>
+						</details>
+
+						<details class="dash-section" open>
+							<summary>
+								<h3>Content</h3>
+								<span class="muted small">Pages, atlas nodes, article depth</span>
+							</summary>
+							<div class="dash-section-body">
+								<div class="grid-two">
+									<div class="card chart-card">
+										<h3>Top pages</h3>
+										<p class="card-sub muted small">Share of pageviews · click a row to filter</p>
+										{#if summary.byPath.length}
+											{#each summary.byPath.slice(0, 12) as item (item.path)}
+												<div
+													class="row row--clickable"
+													class:is-active={segmentPath === item.path}
+													on:click={() => toggleSegment('path', item.path)}
+													role="button"
+													tabindex="0"
+													on:keydown={(e) => e.key === 'Enter' && toggleSegment('path', item.path)}
+												>
+													<span class="row-label" title={item.path}>{item.path}</span>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxPath) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, summary.pageviews)}</span
+													>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No page views yet.</p>
+										{/if}
+									</div>
+
+									<div class="card chart-card">
+										<h3>Top nodes <span class="muted small">{nodeViews} views</span></h3>
+										<p class="card-sub muted small">Share of node_view events</p>
+										{#if summary.byEntity?.length}
+											{#each summary.byEntity as item (`${item.source_id ?? ''}:${item.entity_id}`)}
+												<div class="row">
+													<span
+														class="row-label"
+														title={`${item.entity_title ?? item.entity_id} — ${item.entity_type ?? 'entity'} · ${item.entity_id} · ${item.source_id ?? 'unknown source'}`}
+													>
+														{item.entity_title ?? item.entity_id}
+														<span class="muted small"
+															>· {item.source_id ?? '—'} · {item.entity_id}</span
+														>
+													</span>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxEntity) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, nodeViews)}</span
+													>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No node views yet.</p>
+										{/if}
+									</div>
+
+									<div class="card chart-card">
+										<h3>Article scroll depth</h3>
+										<p class="card-sub muted small">Share of article_scroll events</p>
+										{#if summary.byScrollDepth?.length}
+											{#each summary.byScrollDepth as item (item.depth)}
+												<div class="row">
+													<span class="row-label">{item.depth}%</span>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxScrollDepth) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, scrollDepthTotal)}</span
+													>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No scroll depth data yet.</p>
+										{/if}
+									</div>
+								</div>
+							</div>
+						</details>
+
+						<details class="dash-section" open>
+							<summary>
+								<h3>Commerce</h3>
+								<span class="muted small">Funnel, products, checkout events</span>
+							</summary>
+							<div class="dash-section-body">
+								<div class="card chart-card funnel-card">
+									<h3>Conversion funnel</h3>
+									<p class="card-sub muted small">
+										Event counts in selected window · order step uses paid orders
+									</p>
+									{#each funnelSteps as step, index}
+										<div class="funnel-row">
+											<span class="row-label">{step.label}</span>
+											<div class="funnel-bar-wrap">
+												<div class="funnel-bar" style={`width:${Math.max(1, step.share)}%`}></div>
+											</div>
+											<span class="row-count">{step.value} · {step.share.toFixed(1)}%</span>
+											{#if index > 0}
+												<span class="funnel-step muted small"
+													>{step.stepRate.toFixed(1)}% of prev</span
+												>
+											{:else}
+												<span class="funnel-step muted small">entry</span>
+											{/if}
+										</div>
+									{/each}
+								</div>
+
+								<div class="grid-two">
+									<div class="card chart-card">
+										<h3>Top products</h3>
+										<p class="card-sub muted small">Share of product_view events</p>
+										{#if summary.byProduct.length}
+											{#each summary.byProduct as item (item.product_slug)}
+												<div class="row">
+													<span class="row-label"
+														><a href={`/store/${item.product_slug}`}>{item.product_slug}</a></span
+													>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxProduct) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, productViews)}</span
+													>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No product views yet.</p>
+										{/if}
+									</div>
+
+									<div class="card chart-card">
+										<h3>Button clicks <span class="muted small">{buttonClicks}</span></h3>
+										<p class="card-sub muted small">Share of button_click events</p>
+										{#if summary.byButton?.length}
+											{#each summary.byButton as item (item.button)}
+												<div class="row">
+													<span class="row-label" title={item.button}>{item.button}</span>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxButton) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, buttonClicks)}</span
+													>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No button clicks yet.</p>
+										{/if}
+									</div>
+								</div>
+
+								<div class="metrics metrics--compact">
+									<div class="metric">
+										<span class="metric-label">Product views</span>
+										<span class="metric-value">{productViews}</span>
+									</div>
+									<div class="metric">
+										<span class="metric-label">Add to cart</span>
+										<span class="metric-value">{addToCarts}</span>
+									</div>
+									<div class="metric">
+										<span class="metric-label">Cart abandoned</span>
+										<span class="metric-value">{abandonedCarts}</span>
+									</div>
+								</div>
+							</div>
+						</details>
+
+						<details class="dash-section" open>
+							<summary>
+								<h3>Engagement</h3>
+								<span class="muted small"
+									>Sessions, bounce, exit pages, visitor flow, recent events</span
+								>
+							</summary>
+							<div class="dash-section-body">
+								<div class="metrics metrics--compact">
+									<div class="metric">
+										<span class="metric-label">Avg session</span>
+										<span class="metric-value"
+											>{formatDuration(summary.avgSessionDurationMs ?? 0)}</span
+										>
+									</div>
+									<div class="metric">
+										<span class="metric-label">Pages / session</span>
+										<span class="metric-value">{(summary.avgPagesPerSession ?? 0).toFixed(1)}</span>
+									</div>
+									<div class="metric">
+										<span class="metric-label">Bounce rate</span>
+										<span class="metric-value">{(summary.bounceRate ?? 0).toFixed(1)}%</span>
+									</div>
+									<div class="metric">
+										<span class="metric-label">New / returning</span>
+										<span class="metric-value metric-value--small"
+											>{summary.newVsReturning.new} / {summary.newVsReturning.returning}</span
+										>
+									</div>
+									<div class="metric">
+										<span class="metric-label">Sessions</span>
+										<span class="metric-value">{summary.sessions}</span>
+									</div>
+								</div>
+
+								<div class="grid-two">
+									<div class="card chart-card">
+										<h3>Exit pages</h3>
+										<p class="card-sub muted small">Last pageview per session · share of exits</p>
+										{#if summary.byExit?.length}
+											{#each summary.byExit.slice(0, 10) as item (item.path)}
+												<div class="row">
+													<span class="row-label" title={item.path}>{item.path}</span>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxExit) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count">{item.count}</span>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No exit page data yet.</p>
+										{/if}
+									</div>
+									<div class="card chart-card">
+										<h3>Landing pages</h3>
+										<p class="card-sub muted small">
+											First-touch landing page · share of pageviews
+										</p>
+										{#if summary.byLanding?.length}
+											{#each summary.byLanding.slice(0, 10) as item (item.landing_page ?? '__unknown__')}
+												<div class="row">
+													<span class="row-label" title={item.landing_page ?? undefined}
+														>{item.landing_page ?? 'Unknown'}</span
+													>
+													<div class="row-bar">
+														<div
+															style={`width:${Math.max(2, Math.round((item.count / maxLandingSum) * 100))}%`}
+														></div>
+													</div>
+													<span class="row-count"
+														>{item.count} · {percentLabel(item.count, summary.pageviews)}</span
+													>
+												</div>
+											{/each}
+										{:else}
+											<p class="muted">No landing page data yet.</p>
+										{/if}
+									</div>
+								</div>
+
+								<div class="card" id="visitor-flow">
+									<div class="journey-head">
+										<div>
+											<h3>Visitor flow</h3>
+											<p class="muted small">
+												Time spent on each page between consecutive pageviews, with nodes clicked on
+												each page, grouped by session.
+											</p>
+										</div>
+										<form class="journey-form" on:submit={onJourneySubmit}>
+											<label class="field">
+												<span>Visitor ID or prefix</span>
+												<input bind:value={journeyQuery} placeholder="e.g. b5dfa136" />
+											</label>
+											<button
+												class="button button--primary"
+												type="submit"
+												disabled={journeyLoading || !journeyQuery.trim()}
+											>
+												{journeyLoading ? 'Loading…' : 'Show flow'}
+											</button>
+										</form>
+									</div>
+
+									{#if journeyError}
+										<p class="error" role="alert">{journeyError}</p>
+									{:else if journeyLoading}
+										<p class="muted">Loading visitor journey…</p>
+									{:else if journeySessions.length}
+										<div class="journey-results">
+											{#each journeySessions as session (session.key)}
+												<div class="journey-session">
+													<div class="journey-session-head">
+														<span class="journey-session-title">
+															Visitor {session.visitorId ? session.visitorId.slice(0, 8) : '—'}
+															{#if session.sessionId}
+																· Session {session.sessionId.slice(0, 8)}
+															{/if}
+														</span>
+														<span class="muted small">
+															{formatTs(session.startTs, eventsZone)} → {formatClock(
+																session.endTs,
+																eventsZone
+															)} · {session.stops.length}
+															page{session.stops.length === 1
+																? ''
+																: 's'}{#if session.nodeClickCount}
+																· {session.nodeClickCount} node click{session.nodeClickCount === 1
+																	? ''
+																	: 's'}{/if}
+														</span>
+													</div>
+													<div
+														class="journey-flow"
+														role="img"
+														aria-label={`Page flow: ${session.stops.map((stop) => stop.path).join(', then ')}`}
+													>
+														{#each session.stops as stop, index (stop.ts + stop.path + index)}
+															<div
+																class="journey-node"
+																class:journey-node--last={stop.durationMs === null}
+															>
+																<span class="journey-step">Step {index + 1}</span>
+																<span class="journey-path" title={stop.path}>{stop.path}</span>
+																<span class="journey-duration">
+																	{stop.durationMs === null
+																		? 'Last page'
+																		: `Spent ${formatDuration(stop.durationMs)}`}
+																</span>
+																{#if stop.nodeClicks.length}
+																	<div class="journey-node-clicks">
+																		<span class="journey-node-clicks-label">Node clicks</span>
+																		<ul>
+																			{#each stop.nodeClicks as click (click.ts + (click.entityId ?? '') + (click.sourceId ?? ''))}
+																				<li
+																					title={`${click.entityTitle ?? click.entityId ?? 'Node'} — ${click.sourceId ?? 'unknown source'} · ${click.entityId ?? ''} · ${click.entityType ?? 'entity'}`}
+																				>
+																					<span class="journey-node-click-title"
+																						>{click.entityTitle ?? click.entityId ?? 'Node'}</span
+																					>
+																					<span class="journey-node-click-meta">
+																						{click.sourceId ?? '—'} · {click.entityId ?? '—'} · {formatClock(
+																							click.ts
+																						)}
+																					</span>
+																				</li>
+																			{/each}
+																		</ul>
+																	</div>
+																{/if}
+																<span class="journey-clock">{formatClock(stop.ts, eventsZone)}</span
+																>
+															</div>
+															{#if index < session.stops.length - 1}
+																<div class="journey-arrow" aria-hidden="true">
+																	<svg viewBox="0 0 36 12" width="36" height="12" fill="none">
+																		<path d="M0 6h28" stroke="currentColor" stroke-width="1.5" />
+																		<path
+																			d="M27 1.5 33 6l-6 4.5"
+																			stroke="currentColor"
+																			stroke-width="1.5"
+																			stroke-linecap="round"
+																			stroke-linejoin="round"
+																		/>
+																	</svg>
+																</div>
+															{/if}
+														{/each}
+													</div>
+												</div>
+											{/each}
+										</div>
+									{:else if journeyFor}
+										<p class="muted">No pageviews found for “{journeyFor}”.</p>
+									{:else}
+										<p class="muted small">
+											Enter a visitor ID/prefix or click a visitor in Recent events below.
+										</p>
+									{/if}
+								</div>
+
+								<div class="card events-card" class:is-loading={eventsLoading}>
+									<div class="events-head">
+										<div>
+											<h3>Recent events</h3>
+											<p class="muted small">
+												{eventsTotal} matching event{eventsTotal === 1 ? '' : 's'} · {eventsZone ===
+												'utc'
+													? 'UTC'
+													: 'Local time'}
+											</p>
+										</div>
+										<button
+											class="button button--ghost"
+											type="button"
+											on:click={exportEventsCsv}
+											disabled={eventsExporting}
+										>
+											{eventsExporting ? 'Exporting…' : 'Export CSV'}
+										</button>
+									</div>
+									<div class="events-controls">
+										<form class="events-search" on:submit={onEventsSearchSubmit}>
+											<input
+												bind:value={eventsQuery}
+												placeholder="Search path, node, button, visitor…"
+												aria-label="Search recent events"
+											/>
+											<button type="submit" class="button button--ghost">Search</button>
+										</form>
+										<label class="field field--inline">
+											<span>Event</span>
+											<select value={eventsEventFilter} on:change={changeEventsEvent}>
+												<option value="">All events</option>
+												{#each Array.from(new Set( [...(eventsEventFilter ? [eventsEventFilter] : []), ...availableEvents] )) as name (name)}
+													<option value={name}>{name}</option>
+												{/each}
+											</select>
+										</label>
+										<label class="field field--inline">
+											<span>Sort</span>
+											<select value={eventsSort} on:change={changeEventsSort}>
+												<option value="desc">Newest first</option>
+												<option value="asc">Oldest first</option>
+											</select>
+										</label>
+										<label class="field field--inline">
+											<span>Per page</span>
+											<select value={String(eventsPageSize)} on:change={changeEventsPageSize}>
+												<option value="25">25</option>
+												<option value="50">50</option>
+												<option value="100">100</option>
+											</select>
+										</label>
+										<label class="field field--inline">
+											<span>Timezone</span>
+											<select bind:value={eventsZone}>
+												<option value="local">Local</option>
+												<option value="utc">UTC</option>
+											</select>
+										</label>
+									</div>
+									{#if eventsError}<p class="error" role="alert">{eventsError}</p>{/if}
+									{#if eventsLoading}
+										<p class="muted small loading-inline" role="status" aria-live="polite">
+											<span class="spinner" aria-hidden="true"></span> Updating events…
+										</p>
+									{/if}
+									{#if events.length}
+										<div class="table-wrap">
+											<table>
+												<thead>
+													<tr>
+														<th>Time ({eventsZone === 'utc' ? 'UTC' : 'Local'})</th>
+														<th>Event</th>
+														<th>Detail</th>
+														<th>Button</th>
+														<th>Node</th>
+														<th>Path</th>
+														<th>Product</th>
+														<th>Width</th>
+														<th>Referrer</th>
+														<th>Country</th>
+														<th>Visitor</th>
+													</tr>
+												</thead>
+												<tbody>
+													{#each events as event (event.id)}
+														<tr>
+															<td>{formatTs(event.ts, eventsZone)}</td>
+															<td>{event.event}</td>
+															<td title={eventDetail(event)}>{eventDetail(event)}</td>
+															<td>{event.button ?? '—'}</td>
+															<td
+																title={event.entity_id
+																	? `${event.entity_id} · ${event.source_id ?? 'unknown source'} · ${event.entity_type ?? 'entity'}`
+																	: undefined}
+															>
+																{event.entity_title ?? event.entity_id ?? '—'}
+															</td>
+															<td>{event.path ?? '—'}</td>
+															<td>{event.product_slug ?? '—'}</td>
+															<td>{event.viewport_width ? `${event.viewport_width}px` : '—'}</td>
+															<td title={event.referrer_url ?? undefined}
+																>{event.referrer_host ?? 'Direct / unknown'}</td
+															>
+															<td>{event.country ?? '—'}</td>
+															<td>
+																{#if event.visitor_id}
+																	<button
+																		class="visitor-link"
+																		type="button"
+																		on:click={() => loadJourney(event.visitor_id ?? '')}
+																	>
+																		{event.visitor_id.slice(0, 8)}
+																	</button>
+																{:else}
+																	—
+																{/if}
+															</td>
+														</tr>
+													{/each}
+												</tbody>
+											</table>
+										</div>
+										<div class="pagination">
+											<button
+												class="button button--ghost button--small"
+												type="button"
+												disabled={eventsPage === 0 || eventsLoading}
+												on:click={() => gotoEventsPage(eventsPage - 1)}>← Prev</button
+											>
+											<span class="muted small">
+												Page {eventsPage + 1} of {Math.max(
+													1,
+													Math.ceil(eventsTotal / eventsPageSize)
+												)}
+											</span>
+											<button
+												class="button button--ghost button--small"
+												type="button"
+												disabled={(eventsPage + 1) * eventsPageSize >= eventsTotal || eventsLoading}
+												on:click={() => gotoEventsPage(eventsPage + 1)}>Next →</button
+											>
+										</div>
+									{:else if !eventsLoading}
+										<p class="muted">No events match these filters.</p>
+									{/if}
+								</div>
+							</div>
+						</details>
+					</div>
 				{:else if analyticsLoading}
 					<p class="muted">Loading analytics…</p>
 				{/if}
@@ -3670,6 +3800,38 @@
 		justify-content: space-between;
 		gap: 16px;
 		margin-bottom: 20px;
+	}
+
+	.browser-analytics-status {
+		margin: 8px 0 0;
+		font-size: 0.8rem;
+		color: #5c554d;
+	}
+
+	.browser-analytics-status strong {
+		color: #1e7d47;
+	}
+
+	.browser-analytics-status strong.is-off {
+		color: #a5281b;
+	}
+
+	.browser-analytics-actions {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-left: 8px;
+	}
+
+	.browser-analytics-actions a {
+		color: #5e35b1;
+		text-decoration-color: #c9a86a;
+	}
+
+	.browser-analytics-actions a.is-current {
+		font-weight: 600;
+		text-decoration: none;
+		color: #3d3832;
 	}
 
 	.eyebrow {
@@ -5038,6 +5200,41 @@
 
 	.filter-range {
 		margin-left: auto;
+	}
+
+	.loading-status,
+	.loading-inline {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		margin: 0;
+		font-size: 0.78rem;
+		color: #5e35b1;
+	}
+
+	.spinner {
+		width: 12px;
+		height: 12px;
+		border: 2px solid #d9d0f4;
+		border-top-color: #5e35b1;
+		border-radius: 50%;
+		animation: admin-spin 0.7s linear infinite;
+		flex: 0 0 auto;
+	}
+
+	@keyframes admin-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	.analytics-results {
+		transition: opacity 120ms ease;
+	}
+
+	.analytics-results.is-loading,
+	.events-card.is-loading {
+		opacity: 0.55;
 	}
 
 	.button--small {

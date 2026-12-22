@@ -45,7 +45,8 @@ export const TrackEventSchema = z.object({
   referrer_url: z.string().trim().max(1024).optional(),
   square_size: z.number().int().min(1).max(20).optional(),
   cube_order: z.number().int().min(1).max(20).optional(),
-  scroll_depth: z.number().int().min(0).max(100).optional()
+  scroll_depth: z.number().int().min(0).max(100).optional(),
+  internal: z.boolean().optional()
 });
 
 export const TrackPayloadSchema = z.union([

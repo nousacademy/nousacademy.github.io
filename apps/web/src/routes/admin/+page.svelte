@@ -2,7 +2,6 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { adminLogin, getAdminToken, setAdminToken } from '$lib/admin/auth';
-	import { markInternalVisitor } from '$lib/analytics';
 
 	let email = '';
 	let password = '';
@@ -10,7 +9,6 @@
 	let submitting = false;
 
 	onMount(() => {
-		markInternalVisitor();
 		if (getAdminToken()) goto('/admin/dashboard', { replaceState: true });
 	});
 

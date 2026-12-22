@@ -65,7 +65,8 @@ apps/
 │   │                        0012_add_entity_fields.sql,
 │   │                        0013_add_attribution_and_interaction_fields.sql,
 │   │                        0014_add_product_status.sql,
-│   │                        0015_add_order_fulfillment.sql
+│   │                        0015_add_order_fulfillment.sql,
+│   │                        0016_add_bot_and_internal_flags.sql
 │   │                        (catalog/orders/analytics)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
@@ -112,9 +113,9 @@ No web framework — `src/index.ts` dispatches manually.
 | GET | `/api/v1/bodymap?source=<id>[&region=front\|back\|head\|subtle]` | `BodymapCollection`. `source` required. Every source combines `front/`, optional `back/`, `head/`, and `subtle/` datasets; entities carry a `view` (`front`, `back`, `head`, or `subtle`) and `region` returns only that view; without `region` all entities are returned. Head-region nodes live in `data/head/<file>.ts`; all region entities (`head`, `diaphragm`, `torso`) live in `data/subtle/<file>.ts`, so front returns nodes only and subtle returns regions only. Sends `ETag` + `Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400`; answers `304` when `If-None-Match` matches. |
 | GET | `/api/v1/bodymap/entities/:id?source=<id>` | Single entity with the same `ETag`/`Cache-Control`/`304` behavior; `404` `not_found` if the id is unknown; `source` required |
 | POST | `/api/v1/contact` | Public contact form. Body `{ name, email, subject, message }` validated by `ContactSchema`. Forwards the message via Resend (`RESEND_API_KEY`) to `CONTACT_TO_EMAIL` (default `shuffling-skimpily30@bravealias.com`) from `CONTACT_FROM_EMAIL` (default `Nous Academy <onboarding@resend.dev>`), with `reply_to` set to the sender. Returns `202 { ok: true, id }`; `502 service_unavailable` if Resend fails, `503` if `RESEND_API_KEY` is unset. |
-| POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, button?, viewport_width?, referrer_host?, visitor_id?, session_id?, source_id?, entity_id?, entity_type?, entity_title? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
-| GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `visitor_id`, `visitor_prefix`, `session_id`, `source_id`, `entity_id`, `since` (ISO 8601), `limit` (1–500, default 100), `offset` (default 0). Rows include `visitor_id`, `session_id`, `button`, `viewport_width`, `source_id`, `entity_id`, `entity_type`, `entity_title`, `utm_source`, `utm_medium`, `utm_campaign`, `landing_page`, `referrer_url`, `square_size`, `cube_order`, and `scroll_depth`. Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
-| GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, uniqueVisitors, sessions, avgSessionDurationMs, avgPagesPerSession, newVsReturning: { new, returning }, byEvent, byProduct, byPath, byCountry, byReferrer, byButton, byEntity, byUtm, byLanding, byDevice, byViewport, byDay }`; optional `days` (1–365) limits the window (new = first event in window; returning = first event before it). `byPath`, `byReferrer`, `byButton`, `byEntity` (top nodes from `node_view` events, grouped by source/entity with title and type), `byUtm`, `byLanding`, and `byViewport` cap at top 50; `byDevice` groups `viewport_width` into mobile (<768px), desktop, and unknown; `byDay` ascending. `503 service_unavailable` without a binding. |
+| POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, button?, viewport_width?, referrer_host?, visitor_id?, session_id?, source_id?, entity_id?, entity_type?, entity_title?, internal?, ... }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts, `request.cf.country`, `is_bot` from the request User-Agent, and `is_internal` from `internal`) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
+| GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `visitor_id`, `visitor_prefix`, `session_id`, `source_id`, `entity_id`, `since`/`from`, `to`/`until`, `path`, `referrer`, `device`, `q`, `sort`, `limit` (1–500, default 100), `offset`, `exclude_admin`, `exclude_bots`, `include_heartbeat`. Heartbeats are hidden unless an event is requested or `include_heartbeat=1`. `exclude_admin=1` hides `/admin` and `is_internal` rows; `exclude_bots=1` hides `is_bot` rows. Rows include analytics fields plus `is_bot`/`is_internal`. Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
+| GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, uniqueVisitors, sessions, avgSessionDurationMs, avgPagesPerSession, bounceRate, newVsReturning: { new, returning }, byEvent, byProduct, byPath, byCountry, byReferrer, byButton, byEntity, byUtm, byLanding, byScrollDepth, byDevice, byViewport, byDay }`; optional `days` (1–365), `from`/`to` (ISO, `to` exclusive), `tz_offset` (minutes, -840..840) for local-day grouping, segment filters (`path`, `referrer`, `device`), `exclude_admin`, and `exclude_bots`. Heartbeats are excluded from event totals/breakdowns but included in session duration; a bounce is a single-pageview session under 10s. Pageview-based breakdowns (`byPath`, `byReferrer`, `byLanding`, `byDevice`, `byViewport`) use pageviews as their denominator; `byLanding` includes null/unknown rows. `byScrollDepth` aggregates `article_scroll` depths. `503 service_unavailable` without a binding. |
 | POST | `/api/v1/admin/login` | `{ email, password }` → `{ token, expiresAt }` (HMAC token, 12h). Email is matched case-insensitively against `ADMIN_EMAIL`; `401 unauthorized` on bad credentials; `503 service_unavailable` if `ADMIN_EMAIL` or `ADMIN_PASSWORD` secret is unset. |
 | GET/POST | `/api/v1/admin/products` | Bearer-protected. List all products across active/draft/archived statuses (each decorated with `stripeSyncStatus`: `dynamic`, `inactive`, or `not_configured`) / create one (`ProductCreateSchema` includes `status`; `409 conflict` on duplicate slug). |
 | GET/PUT/DELETE | `/api/v1/admin/products/:slug` | Bearer-protected. Read, update (`ProductUpdateSchema`, slug immutable) or delete a product (also deletes its images). |
@@ -325,8 +326,8 @@ value.
   `npx wrangler d1 create bodymap-analytics-dev`; then apply
   `migrations/0001_create_events.sql` with
   `npx wrangler d1 migrations apply ANALYTICS_DB --remote [--env dev]`
-  (`--local` for local dev). Deploys do not run migrations; currently 0001–0011
-  exist (prod/dev D1 need 0008–0011 applied when deployed; older pending ones too
+  (`--local` for local dev). Deploys do not run migrations; currently 0001–0016
+  exist (prod/dev D1 need 0014–0016 applied when deployed; older pending ones too
   when skipping releases).
 - The web production build (`PUBLIC_API_BASE`) targets the **prod** worker; local dev
   uses `http://localhost:8787` (`wrangler dev`), which runs the current working copy.
@@ -399,8 +400,10 @@ importing other `.svelte`-shipping packages.
   `static/svg/human-body-back.svg` is currently a single raster `<image>` with **no
   vector paths or class names**, so it renders but has zero hotspots until it is
   replaced with a vector SVG whose classes match entity ids (like the front asset).
-- `/human-body/ront` (`src/routes/human-body/ront/+page.svelte`) — noindex client redirect to
-  `/human-body/front` preserving query/hash (typo redirect). `/articles/threshold-of-identity`
+- `/human-body/ront` (`src/routes/human-body/ront/+page.svelte`) and `/ront`
+  (`src/routes/ront/+page.svelte`) — noindex client redirects to `/human-body/front`
+  preserving query/hash (typo redirects); static `ront/index.html` and
+  `human-body/ront/index.html` cover trailing-slash variants. `/articles/threshold-of-identity`
   similarly redirects to `/articles/the-head-region-across-ancient-traditions`.
 - `/contact` (`src/routes/contact/+page.svelte`) — prerendered contact page with a
   name/email/title/message form that POSTs to `POST /api/v1/contact` (Worker forwards via
@@ -601,12 +604,13 @@ when the knowledge-set dropdown changes, `magic_square_view`/`magic_square_order
 `square_size`, `magic_cube_view`/`magic_cube_order` with `cube_order`, `article_scroll`
 at 25/50/75/100% with `scroll_depth`, `newsletter_signup`, `not_found`, and checkout
 events (`checkout_view`, `checkout_shipping_rates`, `checkout_payment_start`,
-`order_confirmed`). The analytics client also captures UTM source/medium/campaign,
-first-touch `landing_page` and full external `referrer_url` in sessionStorage, sets a
-90-day first-party `nous_visitor_id` cookie alongside localStorage, and excludes admin/
-internal visits (`nous_internal` cookie or admin token/path). The initial pageview of a full page
-load also carries `referrer_host` when the visitor arrived from an external host
-(from `document.referrer`).
+`order_confirmed`), plus `heartbeat` every 15s while visible and active (5-minute idle
+cutoff; sent via beacon on hide/pagehide) to measure session duration. The analytics
+client captures UTM source/medium/campaign, first-touch `landing_page` and full external
+`referrer_url` in sessionStorage and sets a 90-day first-party `nous_visitor_id` cookie
+alongside localStorage. Admin routes themselves do not emit events. The initial pageview
+of a full page load also carries `referrer_host` when the visitor arrived from an external
+host (from `document.referrer`).
 
 Every event carries two pseudonymous IDs — `visitor_id` (random UUID in `localStorage`,
 rotated every 90 days) and `session_id` (random UUID in `sessionStorage`, per tab) —
@@ -616,12 +620,14 @@ No PII (email/name/IP) is stored; the Worker records only `request.cf.country`. 
 privacy note/consent consideration applies in the EU/UK since this is a client-side
 identifier.
 
-Opting out: visiting any page with `?analytics=off` sets `nous_analytics_opt_out` in
-localStorage, clears the visitor/session IDs, and disables `escort()`; `?analytics=on`
-re-enables it. Global Privacy Control and Do Not Track are also respected. The
-`?analytics=` param is handled in the layout's `afterNavigate` and checked directly in
-`isOptedOut()`. Storage is per origin, so opting out on the live site does not affect
-localhost.
+Opting out: visiting any page with `?analytics=off` sets the `nous_analytics_opt_out`
+cookie (365 days) and localStorage/sessionStorage flag, clears the visitor/session IDs,
+and disables `escort()`; `?analytics=on` clears the flag and re-enables tracking. Global
+Privacy Control and Do Not Track are also respected. The `?analytics=` param is handled in
+the layout's `afterNavigate` (including admin routes) and checked directly in
+`isOptedOut()`. The admin dashboard header shows `Analytics in this browser: OFF / ON`
+with links to switch between `?analytics=off` and `?analytics=on`. Storage is per origin,
+so opting out on the live site does not affect localhost.
 
 Read endpoints `GET /api/v1/psychopompos/events` and `/summary` are public (no auth) and
 used by the admin dashboard; add a token check before exposing anything sensitive.
