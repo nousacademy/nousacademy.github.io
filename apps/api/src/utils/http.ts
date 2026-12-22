@@ -6,12 +6,13 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*'
 };
 
-export function json(data: unknown, status = 200) {
+export function json(data: unknown, status = 200, headers: Record<string, string> = {}) {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       ...CORS_HEADERS,
-      'content-type': 'application/json; charset=utf-8'
+      'content-type': 'application/json; charset=utf-8',
+      ...headers
     }
   });
 }
