@@ -1,4 +1,5 @@
 <script lang="ts">
+	import MagicCube from '$lib/components/MagicCube.svelte';
 	import { magicSquare } from '$lib/magic/squares';
 
 	export let size = 130;
@@ -56,12 +57,21 @@
 		</div>
 	</div>
 	<figcaption class="tri-caption">
-		<p class="tri-caption-title">The triangle, in Plutarch's mapping</p>
-		<p>3, the upright, Osiris. First perfect odd number, male, origin, logos.</p>
-		<p>4, the base, Isis. Square of the even 2, female, receptacle, matter that receives form.</p>
+		<p class="tri-caption-title">The 3-4-5 Triangle, according to Plutarch</p>
+		<p>3<sup>2</sup> The upright, Osiris. First perfect odd number, male, origin, logos.</p>
+		<p>4<sup>2</sup> The base, Isis. Square of the even 2, female, receptacle, matter that receives form.</p>
 		<p>
-			5, the hypotenuse, Horus. Offspring of both, made of 3 and 2, resembling father and mother,
+			5<sup>2</sup> The hypotenuse, Horus. Offspring of both, made of 3 and 2, resembling father and mother,
 			the perceptible cosmos.
+		</p>
+		<MagicCube />
+		<p class="tri-caption-title">The 3-4-5-6 Cube</p>
+		<p>3<sup>3</sup> Osiris cubed. Logos given volume, origin made solid.</p>
+		<p>4<sup>3</sup> Isis cubed. Receptacle given volume, matter made solid.</p>
+		<p>5<sup>3</sup> Horus cubed. Offspring given volume, perceptible cosmos made solid.</p>
+		<p>
+			6<sup>3</sup> Father, mother, and child, dissolved to unit and reseated together, fill the Throne of Horus
+			exactly, nothing left over, nothing missing.
 		</p>
 	</figcaption>
 </figure>
@@ -79,10 +89,8 @@
 	}
 
 	.tri-canvas {
-		padding: calc(var(--tri-effective-w) + 8px)
-			calc(var(--tri-effective-w) * 0.75 + 12px)
-			calc(var(--tri-effective-w) + 16px)
-			calc(var(--tri-effective-w) * 0.75 + 12px);
+		padding: calc(var(--tri-effective-w) + 8px) calc(var(--tri-effective-w) * 0.75 + 12px)
+			calc(var(--tri-effective-w) + 16px) calc(var(--tri-effective-w) * 0.75 + 12px);
 	}
 
 	.tri-caption {
@@ -164,7 +172,11 @@
 		grid-template-rows: repeat(3, 1fr);
 		background: #161616;
 		color: #fff;
-		font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+		font-family:
+			'Roboto',
+			system-ui,
+			-apple-system,
+			sans-serif;
 		font-size: calc(var(--tri-effective-w) * 0.08);
 		font-weight: 600;
 		line-height: 1;

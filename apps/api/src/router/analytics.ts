@@ -20,10 +20,14 @@ type EventRow = {
   session_id: string | null;
   button: string | null;
   viewport_width: number | null;
+  source_id: string | null;
+  entity_id: string | null;
+  entity_type: string | null;
+  entity_title: string | null;
 };
 
 const INSERT_SQL =
-  'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+  'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
 
 const EVENT_NAME_RE = /^[a-z0-9_.-]+$/;
 const ID_RE = /^[A-Za-z0-9_-]+$/;
@@ -122,7 +126,11 @@ export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<
       event.visitor_id ?? null,
       event.session_id ?? null,
       event.button ?? null,
-      event.viewport_width ?? null
+      event.viewport_width ?? null,
+      event.source_id ?? null,
+      event.entity_id ?? null,
+      event.entity_type ?? null,
+      event.entity_title ?? null
     )
   );
 
@@ -138,7 +146,7 @@ export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<
 /**
  * GET /api/v1/psychopompos/events
  *
- * Optional filters: event, product_slug, since (ISO 8601).
+ * Optional filters: event, product_slug, source_id, entity_id, since (ISO 8601).
  * Pagination: limit (1..500, default 100), offset (>= 0, default 0).
  * Newest first.
  */
@@ -161,6 +169,10 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
   if (visitorPrefixOrErr instanceof Response) return visitorPrefixOrErr;
   const sessionOrErr = parseOptionalText(url, 'session_id', 64, ID_RE);
   if (sessionOrErr instanceof Response) return sessionOrErr;
+  const sourceOrErr = parseOptionalText(url, 'source_id', 64, ID_RE);
+  if (sourceOrErr instanceof Response) return sourceOrErr;
+  const entityOrErr = parseOptionalText(url, 'entity_id', 128, ID_RE);
+  if (entityOrErr instanceof Response) return entityOrErr;
   const sinceOrErr = parseSince(url);
   if (sinceOrErr instanceof Response) return sinceOrErr;
 
@@ -189,6 +201,14 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
     conditions.push('session_id = ?');
     params.push(sessionOrErr);
   }
+  if (sourceOrErr) {
+    conditions.push('source_id = ?');
+    params.push(sourceOrErr);
+  }
+  if (entityOrErr) {
+    conditions.push('entity_id = ?');
+    params.push(entityOrErr);
+  }
   if (sinceOrErr) {
     conditions.push('ts >= ?');
     params.push(sinceOrErr);
@@ -203,7 +223,7 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
 
   const rows = await db
     .prepare(
-      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width FROM events${where} ORDER BY id DESC LIMIT ? OFFSET ?`
+      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title FROM events${where} ORDER BY id DESC LIMIT ? OFFSET ?`
     )
     .bind(...filterParams, limitOrErr, offsetOrErr)
     .all<EventRow>();
@@ -295,6 +315,22 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     .bind(...baseParams)
     .all<{ button: string; count: number }>();
 
+  const entityWhere = since
+    ? " WHERE ts >= ? AND event = 'node_view' AND entity_id IS NOT NULL"
+    : " WHERE event = 'node_view' AND entity_id IS NOT NULL";
+  const byEntity = await db
+    .prepare(
+      `SELECT source_id, entity_id, entity_type, MAX(entity_title) AS entity_title, COUNT(*) AS count FROM events${entityWhere} GROUP BY source_id, entity_id, entity_type ORDER BY count DESC, entity_id ASC LIMIT 50`
+    )
+    .bind(...baseParams)
+    .all<{
+      source_id: string | null;
+      entity_id: string;
+      entity_type: string | null;
+      entity_title: string | null;
+      count: number;
+    }>();
+
   const byDevice = await db
     .prepare(
       `SELECT CASE WHEN viewport_width IS NULL THEN 'unknown' WHEN viewport_width < 768 THEN 'mobile' ELSE 'desktop' END AS device, COUNT(*) AS count FROM events${baseWhere} GROUP BY device ORDER BY count DESC, device ASC`
@@ -366,6 +402,7 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     byCountry: byCountry.results ?? [],
     byReferrer: byReferrer.results ?? [],
     byButton: byButton.results ?? [],
+    byEntity: byEntity.results ?? [],
     byDevice: byDevice.results ?? [],
     byViewport: byViewport.results ?? [],
     byDay: byDay.results ?? []

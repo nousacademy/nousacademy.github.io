@@ -10,6 +10,10 @@ export type AnalyticsProps = {
 	referrer_host?: string;
 	visitor_id?: string;
 	session_id?: string;
+	source_id?: string;
+	entity_id?: string;
+	entity_type?: 'node' | 'region';
+	entity_title?: string;
 };
 
 export type AnalyticsEvent = { event: string } & AnalyticsProps;

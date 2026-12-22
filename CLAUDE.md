@@ -60,7 +60,9 @@ apps/
 │   │                        0003_create_store.sql, 0004_seed_store.sql, 0005_add_sale_price.sql,
 │   │                        0006_create_variants.sql, 0007_create_orders.sql,
 │   │                        0008_add_order_shipping.sql, 0009_add_order_payment.sql,
-│   │                        0010_remove_static_seeded_images.sql (catalog/orders)
+│   │                        0010_remove_static_seeded_images.sql,
+│   │                        0011_add_interaction_fields.sql,
+│   │                        0012_add_entity_fields.sql (catalog/orders/analytics)
 │   ├── tests/               unit/, integration/, test-utils/
 │   ├── wrangler.toml        name=bodymap-api
 │   ├── tsconfig.json        typecheck; includes src + ../shared
@@ -106,9 +108,9 @@ No web framework — `src/index.ts` dispatches manually.
 | GET | `/api/v1/bodymap?source=<id>[&region=front\|back\|head\|subtle]` | `BodymapCollection`. `source` required. Every source combines `front/`, optional `back/`, `head/`, and `subtle/` datasets; entities carry a `view` (`front`, `back`, `head`, or `subtle`) and `region` returns only that view; without `region` all entities are returned. Head-region nodes live in `data/head/<file>.ts`; all region entities (`head`, `diaphragm`, `torso`) live in `data/subtle/<file>.ts`, so front returns nodes only and subtle returns regions only. |
 | GET | `/api/v1/bodymap/entities/:id?source=<id>` | Single entity; `404` `not_found` if the id is unknown; `source` required |
 | POST | `/api/v1/contact` | Public contact form. Body `{ name, email, subject, message }` validated by `ContactSchema`. Forwards the message via Resend (`RESEND_API_KEY`) to `CONTACT_TO_EMAIL` (default `shuffling-skimpily30@bravealias.com`) from `CONTACT_FROM_EMAIL` (default `Nous Academy <onboarding@resend.dev>`), with `reply_to` set to the sender. Returns `202 { ok: true, id }`; `502 service_unavailable` if Resend fails, `503` if `RESEND_API_KEY` is unset. |
-| POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, button?, viewport_width?, referrer_host?, visitor_id?, session_id? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
-| GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `visitor_id`, `visitor_prefix`, `session_id`, `since` (ISO 8601), `limit` (1–500, default 100), `offset` (default 0). Rows include `visitor_id`, `session_id`, `button`, and `viewport_width`. Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
-| GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, uniqueVisitors, sessions, newVsReturning: { new, returning }, byEvent, byProduct, byPath, byCountry, byReferrer, byButton, byDevice, byViewport, byDay }`; optional `days` (1–365) limits the window (new = first event in window; returning = first event before it). `byPath`, `byReferrer`, `byButton`, and `byViewport` cap at top 50; `byDevice` groups `viewport_width` into mobile (<768px), desktop, and unknown; `byDay` ascending. `503 service_unavailable` without a binding. |
+| POST | `/api/v1/psychopompos` | Analytics ingest. Body: one event `{ event, path?, product_slug?, price?, button?, viewport_width?, referrer_host?, visitor_id?, session_id?, source_id?, entity_id?, entity_type?, entity_title? }` or `{ events: [...] }` (1–20); validated by `TrackPayloadSchema`. Inserts into D1 `events` (ts and `request.cf.country` added server-side) and returns `202 { ok: true, stored }`. If no `ANALYTICS_DB` binding is present it accepts and drops (`stored: 0`). |
+| GET | `/api/v1/psychopompos/events` | Escaped events, newest first. Query: `event`, `product_slug`, `visitor_id`, `visitor_prefix`, `session_id`, `source_id`, `entity_id`, `since` (ISO 8601), `limit` (1–500, default 100), `offset` (default 0). Rows include `visitor_id`, `session_id`, `button`, `viewport_width`, `source_id`, `entity_id`, `entity_type`, and `entity_title`. Returns `{ events, total, limit, offset }`. `503 service_unavailable` when `ANALYTICS_DB` is unbound. |
+| GET | `/api/v1/psychopompos/summary` | Counts: `{ total, days, uniqueVisitors, sessions, newVsReturning: { new, returning }, byEvent, byProduct, byPath, byCountry, byReferrer, byButton, byEntity, byDevice, byViewport, byDay }`; optional `days` (1–365) limits the window (new = first event in window; returning = first event before it). `byPath`, `byReferrer`, `byButton`, `byEntity` (top nodes from `node_view` events, grouped by source/entity with title and type), and `byViewport` cap at top 50; `byDevice` groups `viewport_width` into mobile (<768px), desktop, and unknown; `byDay` ascending. `503 service_unavailable` without a binding. |
 | POST | `/api/v1/admin/login` | `{ email, password }` → `{ token, expiresAt }` (HMAC token, 12h). Email is matched case-insensitively against `ADMIN_EMAIL`; `401 unauthorized` on bad credentials; `503 service_unavailable` if `ADMIN_EMAIL` or `ADMIN_PASSWORD` secret is unset. |
 | GET/POST | `/api/v1/admin/products` | Bearer-protected. List all products / create one (`ProductCreateSchema`; `409 conflict` on duplicate slug). |
 | GET/PUT/DELETE | `/api/v1/admin/products/:slug` | Bearer-protected. Read, update (`ProductUpdateSchema`, slug immutable) or delete a product (also deletes its images). |
@@ -565,9 +567,11 @@ failure, no-op during SSR), plus `escortOnExit(event, props)` which uses a text/
 `afterNavigate`, `store_view` on `/store`, `product_view` (slug + numeric price) and
 `add_to_cart` (slug + numeric price) on `/store/[slug]`, `cart_abandoned` (path +
 cart subtotal in `price`) from `lib/store/cartTracking.ts` on `pagehide` when a cart
-modified in that tab is left without a confirmed order, and `button_click` (stable
+modified in that tab is left without a confirmed order, `button_click` (stable
 accessible label in `button`) from the delegated document click listener installed by
-`initButtonClickTracking()` (admin routes excluded). The initial pageview of a full page
+`initButtonClickTracking()` (admin routes excluded), and `node_view` when a visitor
+selects an atlas node or region on the SVG or from the list view (`lib/bodymap/tracking.ts`;
+carries `path`, `source_id`, `entity_id`, `entity_type`, and `entity_title`). The initial pageview of a full page
 load also carries `referrer_host` when the visitor arrived from an external host
 (from `document.referrer`).
 

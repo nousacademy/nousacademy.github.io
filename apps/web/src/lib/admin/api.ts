@@ -127,6 +127,13 @@ export type AnalyticsSummary = {
 	byCountry: { country: string | null; count: number }[];
 	byReferrer: { referrer_host: string; count: number }[];
 	byButton: { button: string; count: number }[];
+	byEntity: {
+		source_id: string | null;
+		entity_id: string;
+		entity_type: string | null;
+		entity_title: string | null;
+		count: number;
+	}[];
 	byDevice: { device: string; count: number }[];
 	byViewport: { width: number; count: number }[];
 	byDay: { day: string; count: number }[];
@@ -148,6 +155,10 @@ export type AnalyticsEventRow = {
 	price: number | null;
 	button: string | null;
 	viewport_width: number | null;
+	source_id: string | null;
+	entity_id: string | null;
+	entity_type: string | null;
+	entity_title: string | null;
 	referrer_host: string | null;
 	country: string | null;
 	visitor_id: string | null;
@@ -161,17 +172,27 @@ export async function fetchRecentEvents(limit = 25): Promise<AnalyticsEventRow[]
 	return data.events ?? [];
 }
 
-export async function fetchVisitorPageviews(
+export async function fetchVisitorEvents(
 	visitorQuery: string,
 	limit = 500
 ): Promise<AnalyticsEventRow[]> {
-	const params = new URLSearchParams({
-		event: 'pageview',
-		visitor_prefix: visitorQuery.trim(),
-		limit: String(limit)
-	});
-	const res = await fetch(`${API_BASE}/psychopompos/events?${params}`);
-	if (!res.ok) throw new Error(await parseError(res, 'Failed to load visitor journey'));
-	const data = (await res.json()) as { events: AnalyticsEventRow[] };
-	return data.events ?? [];
+	const prefix = visitorQuery.trim();
+	const fetchEvent = async (event: 'pageview' | 'node_view') => {
+		const params = new URLSearchParams({
+			event,
+			visitor_prefix: prefix,
+			limit: String(limit)
+		});
+		const res = await fetch(`${API_BASE}/psychopompos/events?${params}`);
+		if (!res.ok) throw new Error(await parseError(res, 'Failed to load visitor journey'));
+		const data = (await res.json()) as { events: AnalyticsEventRow[] };
+		return data.events ?? [];
+	};
+	const [pageviews, nodeViews] = await Promise.all([
+		fetchEvent('pageview'),
+		fetchEvent('node_view')
+	]);
+	return [...pageviews, ...nodeViews].sort(
+		(a, b) => Date.parse(a.ts) - Date.parse(b.ts) || a.id - b.id
+	);
 }

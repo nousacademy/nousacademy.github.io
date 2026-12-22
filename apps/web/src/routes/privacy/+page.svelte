@@ -34,10 +34,11 @@
 	<section>
 		<h2>Analytics</h2>
 		<p>
-			The site records pageview and store interaction events (such as pageview, store_view,
-			product_view, add_to_cart, cart_abandoned, and button_click). Events may include the page
-			path, product slug, price or cart subtotal, clicked button label, viewport width, external
-			referrer hostname, and the country inferred from the network request.
+			The site records pageview, atlas, and store interaction events (such as pageview, node_view,
+			store_view, product_view, add_to_cart, cart_abandoned, and button_click). Events may include
+			the page path, knowledge-set source ID, selected node ID, type, and title, product slug, price
+			or cart subtotal, clicked button label, viewport width, external referrer hostname, and the
+			country inferred from the network request.
 		</p>
 		<p>
 			We use two pseudonymous identifiers stored in your browser rather than a name or email: a

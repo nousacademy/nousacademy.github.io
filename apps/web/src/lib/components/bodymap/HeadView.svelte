@@ -3,11 +3,12 @@
 	import { bindBodymapSvg } from './bodymapView.logic';
 	import SourceSelect from '$lib/components/header/SourceSelect.svelte';
 	import InfoModal from '$lib/components/InfoModal.svelte';
+	import { trackEntityView } from '$lib/bodymap/tracking';
 	import { SOURCE_IDS, SOURCE_META } from '$lib/constants/sources';
 	import { bodymapSource } from '$lib/stores/bodymap';
 	import './bodymapView.styles.css';
 
-	import type { BodymapCollection, BodyEntity } from '$lib/types/bodymap';
+	import type { BodymapCollection, BodyEntity, SourceId } from '$lib/types/bodymap';
 
 	$: headSources = SOURCE_IDS.filter((id) => SOURCE_META[id].regions.includes('head'));
 
@@ -28,6 +29,11 @@
 					.map((entity, index) => [entity.id, index + 1])
 			)
 		: new Map<string, number>();
+
+	function selectEntity(entity: BodyEntity, source: SourceId) {
+		selected = entity;
+		trackEntityView(entity, source);
+	}
 
 	function openList(event: Event) {
 		event.preventDefault();
@@ -50,7 +56,7 @@
 		loadError = '';
 		try {
 			const next = await bindBodymapSvg(container, svgHtml, source, 'head', (entity) => {
-				selected = entity;
+				selectEntity(entity, source);
 			});
 			if (token !== loadToken) return;
 			collection = next;
@@ -89,7 +95,11 @@
 						<ul class="entity-list">
 							{#each headEntities as entity (entity.id)}
 								<li>
-									<button type="button" class="entity-button" on:click={() => (selected = entity)}>
+									<button
+										type="button"
+										class="entity-button"
+										on:click={() => selectEntity(entity, collection?.source ?? $bodymapSource)}
+									>
 										<span class="entity-kind">
 											{entity.type === 'region'
 												? 'Region'
@@ -113,9 +123,9 @@
 		</div>
 
 		<p class="atlas-instructions" id="atlas-instructions">
-			Choose a knowledge set from the selector, then select a numbered marker on the head (hover
-			or focus to see its label) or open the <a href="#atlas-list" on:click={openList}>list view</a
-			>. Right and left refer to the body’s own right and left. Keyboard users can Tab through the
+			Choose a knowledge set from the selector, then select a numbered marker on the head (hover or
+			focus to see its label) or open the <a href="#atlas-list" on:click={openList}>list view</a>.
+			Right and left refer to the body’s own right and left. Keyboard users can Tab through the
 			points and press Enter to open them.
 		</p>
 	</header>

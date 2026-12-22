@@ -105,6 +105,29 @@ describe('router/analytics.ts handleTrack', () => {
     expect(statements[0].values[10]).toBe(390);
   });
 
+  it('stores source, entity id, type and title when provided', async () => {
+    const { db, statements } = mockDb();
+    const res = await handleTrack(
+      makeRequest({
+        event: 'node_view',
+        path: '/human-body/front',
+        source_id: 'sefer_yetzirah',
+        entity_id: 'left_eye',
+        entity_type: 'node',
+        entity_title: 'Left Eye'
+      }),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(202);
+    expect(statements).toHaveLength(1);
+    expect(statements[0].values.slice(11)).toEqual([
+      'sefer_yetzirah',
+      'left_eye',
+      'node',
+      'Left Eye'
+    ]);
+  });
+
   it('rejects malformed button and viewport_width values', async () => {
     const { db, statements } = mockDb();
     const badButton = await handleTrack(
@@ -117,6 +140,16 @@ describe('router/analytics.ts handleTrack', () => {
       { ANALYTICS_DB: db }
     );
     expect(badWidth.status).toBe(400);
+    const badEntityType = await handleTrack(
+      makeRequest({ event: 'node_view', entity_type: 'organ' }),
+      { ANALYTICS_DB: db }
+    );
+    expect(badEntityType.status).toBe(400);
+    const badSource = await handleTrack(
+      makeRequest({ event: 'node_view', source_id: 'not_a_real_source' }),
+      { ANALYTICS_DB: db }
+    );
+    expect(badSource.status).toBe(400);
     expect(statements).toHaveLength(0);
   });
 

@@ -14,7 +14,7 @@
 		adminUploadImage,
 		fetchRecentEvents,
 		fetchSummary,
-		fetchVisitorPageviews,
+		fetchVisitorEvents,
 		type AnalyticsEventRow,
 		type AnalyticsSummary
 	} from '$lib/admin/api';
@@ -41,10 +41,19 @@
 	let productsError = '';
 	let saveMessage = '';
 
+	type JourneyNodeClick = {
+		ts: string;
+		sourceId: string | null;
+		entityId: string | null;
+		entityType: string | null;
+		entityTitle: string | null;
+	};
+
 	type JourneyStop = {
 		path: string;
 		ts: string;
 		durationMs: number | null;
+		nodeClicks: JourneyNodeClick[];
 	};
 
 	type JourneySession = {
@@ -54,6 +63,7 @@
 		startTs: string;
 		endTs: string;
 		stops: JourneyStop[];
+		nodeClickCount: number;
 	};
 
 	// Visitor flow
@@ -92,12 +102,14 @@
 	$: addToCarts = summary?.byEvent.find((item) => item.event === 'add_to_cart')?.count ?? 0;
 	$: abandonedCarts = summary?.byEvent.find((item) => item.event === 'cart_abandoned')?.count ?? 0;
 	$: buttonClicks = summary?.byEvent.find((item) => item.event === 'button_click')?.count ?? 0;
+	$: nodeViews = summary?.byEvent.find((item) => item.event === 'node_view')?.count ?? 0;
 	$: maxEvent = Math.max(1, ...(summary?.byEvent.map((item) => item.count) ?? [1]));
 	$: maxProduct = Math.max(1, ...(summary?.byProduct.map((item) => item.count) ?? [1]));
 	$: maxPath = Math.max(1, ...(summary?.byPath.map((item) => item.count) ?? [1]));
 	$: maxCountry = Math.max(1, ...(summary?.byCountry.map((item) => item.count) ?? [1]));
 	$: maxReferrer = Math.max(1, ...(summary?.byReferrer?.map((item) => item.count) ?? [1]));
 	$: maxButton = Math.max(1, ...(summary?.byButton?.map((item) => item.count) ?? [1]));
+	$: maxEntity = Math.max(1, ...(summary?.byEntity?.map((item) => item.count) ?? [1]));
 	$: maxDevice = Math.max(1, ...(summary?.byDevice?.map((item) => item.count) ?? [1]));
 	$: maxViewport = Math.max(1, ...(summary?.byViewport?.map((item) => item.count) ?? [1]));
 	$: maxDay = Math.max(1, ...(summary?.byDay.map((item) => item.count) ?? [1]));
@@ -167,14 +179,14 @@
 	}
 
 	function buildJourneySessions(rows: AnalyticsEventRow[]): JourneySession[] {
-		const pageviews = rows
-			.filter((row) => row.event === 'pageview' && row.path)
+		const flowRows = rows
+			.filter((row) => (row.event === 'pageview' || row.event === 'node_view') && row.path)
 			.slice()
 			.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts) || a.id - b.id);
 
 		type Group = { visitorId: string | null; sessionId: string | null; rows: AnalyticsEventRow[] };
 		const groups: Group[] = [];
-		for (const row of pageviews) {
+		for (const row of flowRows) {
 			const tsMs = Date.parse(row.ts);
 			const previous = groups[groups.length - 1];
 			let join = false;
@@ -199,23 +211,44 @@
 		return groups
 			.map((group) => {
 				const ordered = group.rows;
-				const stops: JourneyStop[] = ordered.map((row, index) => {
-					const next = ordered[index + 1];
-					return {
-						path: row.path ?? '/',
+				const stops: JourneyStop[] = [];
+				for (const row of ordered) {
+					if (row.event === 'pageview') {
+						stops.push({
+							path: row.path ?? '/',
+							ts: row.ts,
+							durationMs: null,
+							nodeClicks: []
+						});
+						continue;
+					}
+					const target =
+						[...stops].reverse().find((stop) => stop.path === row.path) ?? stops.at(-1);
+					if (!target) continue;
+					target.nodeClicks.push({
 						ts: row.ts,
-						durationMs: next ? Math.max(0, Date.parse(next.ts) - Date.parse(row.ts)) : null
-					};
+						sourceId: row.source_id,
+						entityId: row.entity_id,
+						entityType: row.entity_type,
+						entityTitle: row.entity_title
+					});
+				}
+				stops.forEach((stop, index) => {
+					const next = stops[index + 1];
+					stop.durationMs = next ? Math.max(0, Date.parse(next.ts) - Date.parse(stop.ts)) : null;
 				});
+				const nodeClickCount = stops.reduce((count, stop) => count + stop.nodeClicks.length, 0);
 				return {
 					key: `${group.visitorId ?? 'anon'}:${group.sessionId ?? ordered[0]?.ts ?? ''}:${ordered[0]?.id ?? ''}`,
 					visitorId: group.visitorId,
 					sessionId: group.sessionId,
 					startTs: ordered[0]?.ts ?? '',
 					endTs: ordered[ordered.length - 1]?.ts ?? '',
-					stops
+					stops,
+					nodeClickCount
 				};
 			})
+			.filter((session) => session.stops.length > 0)
 			.sort((a, b) => Date.parse(b.endTs) - Date.parse(a.endTs));
 	}
 
@@ -226,7 +259,7 @@
 		journeyLoading = true;
 		journeyError = '';
 		try {
-			const rows = await fetchVisitorPageviews(query);
+			const rows = await fetchVisitorEvents(query);
 			journeySessions = buildJourneySessions(rows);
 			journeyFor = query;
 		} catch (err) {
@@ -802,6 +835,10 @@
 							<span class="metric-label">Cart abandoned</span>
 							<span class="metric-value">{abandonedCarts}</span>
 						</div>
+						<div class="metric">
+							<span class="metric-label">Node views</span>
+							<span class="metric-value">{nodeViews}</span>
+						</div>
 					</div>
 					<p class="muted small">
 						New visitors {summary.newVsReturning.new} · Returning {summary.newVsReturning.returning}
@@ -969,6 +1006,31 @@
 					</div>
 
 					<div class="card chart-card">
+						<h3>Top nodes <span class="muted small">{nodeViews}</span></h3>
+						{#if summary.byEntity?.length}
+							{#each summary.byEntity as item (`${item.source_id ?? ''}:${item.entity_id}`)}
+								<div class="row">
+									<span
+										class="row-label"
+										title={`${item.entity_title ?? item.entity_id} — ${item.entity_type ?? 'entity'} · ${item.entity_id} · ${item.source_id ?? 'unknown source'}`}
+									>
+										{item.entity_title ?? item.entity_id}
+										<span class="muted small">· {item.source_id ?? '—'} · {item.entity_id}</span>
+									</span>
+									<div class="row-bar">
+										<div
+											style={`width:${Math.max(2, Math.round((item.count / maxEntity) * 100))}%`}
+										></div>
+									</div>
+									<span class="row-count">{item.count}</span>
+								</div>
+							{/each}
+						{:else}
+							<p class="muted">No node views yet.</p>
+						{/if}
+					</div>
+
+					<div class="card chart-card">
 						<h3>Referrers</h3>
 						{#if summary.byReferrer?.length}
 							{#each summary.byReferrer as item (item.referrer_host)}
@@ -992,7 +1054,8 @@
 							<div>
 								<h3>Visitor flow</h3>
 								<p class="muted small">
-									Time spent on each page between consecutive pageviews, grouped by session.
+									Time spent on each page between consecutive pageviews, with nodes clicked on each
+									page, grouped by session.
 								</p>
 							</div>
 							<form class="journey-form" on:submit={onJourneySubmit}>
@@ -1028,7 +1091,10 @@
 											<span class="muted small">
 												{formatTs(session.startTs)} → {formatClock(session.endTs)} · {session.stops
 													.length}
-												page{session.stops.length === 1 ? '' : 's'}
+												page{session.stops.length === 1 ? '' : 's'}{#if session.nodeClickCount}
+													· {session.nodeClickCount} node click{session.nodeClickCount === 1
+														? ''
+														: 's'}{/if}
 											</span>
 										</div>
 										<div
@@ -1048,6 +1114,27 @@
 															? 'Last page'
 															: `Spent ${formatDuration(stop.durationMs)}`}
 													</span>
+													{#if stop.nodeClicks.length}
+														<div class="journey-node-clicks">
+															<span class="journey-node-clicks-label">Node clicks</span>
+															<ul>
+																{#each stop.nodeClicks as click (click.ts + (click.entityId ?? '') + (click.sourceId ?? ''))}
+																	<li
+																		title={`${click.entityTitle ?? click.entityId ?? 'Node'} — ${click.sourceId ?? 'unknown source'} · ${click.entityId ?? ''} · ${click.entityType ?? 'entity'}`}
+																	>
+																		<span class="journey-node-click-title"
+																			>{click.entityTitle ?? click.entityId ?? 'Node'}</span
+																		>
+																		<span class="journey-node-click-meta">
+																			{click.sourceId ?? '—'} · {click.entityId ?? '—'} · {formatClock(
+																				click.ts
+																			)}
+																		</span>
+																	</li>
+																{/each}
+															</ul>
+														</div>
+													{/if}
 													<span class="journey-clock">{formatClock(stop.ts)}</span>
 												</div>
 												{#if index < session.stops.length - 1}
@@ -1088,6 +1175,7 @@
 											<th>Time</th>
 											<th>Event</th>
 											<th>Button</th>
+											<th>Node</th>
 											<th>Path</th>
 											<th>Product</th>
 											<th>Width</th>
@@ -1102,6 +1190,13 @@
 												<td>{formatTs(event.ts)}</td>
 												<td>{event.event}</td>
 												<td>{event.button ?? '—'}</td>
+												<td
+													title={event.entity_id
+														? `${event.entity_id} · ${event.source_id ?? 'unknown source'} · ${event.entity_type ?? 'entity'}`
+														: undefined}
+												>
+													{event.entity_title ?? event.entity_id ?? '—'}
+												</td>
 												<td>{event.path ?? '—'}</td>
 												<td>{event.product_slug ?? '—'}</td>
 												<td>{event.viewport_width ? `${event.viewport_width}px` : '—'}</td>
@@ -1837,6 +1932,54 @@
 	.journey-clock {
 		font-size: 0.72rem;
 		color: #8a8178;
+	}
+
+	.journey-node-clicks {
+		margin-top: 2px;
+		padding-top: 6px;
+		border-top: 1px solid #e8e2d8;
+	}
+
+	.journey-node-clicks-label {
+		display: block;
+		margin-bottom: 4px;
+		font-size: 0.64rem;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #7a5c28;
+	}
+
+	.journey-node-clicks ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.journey-node-clicks li {
+		padding: 4px 6px;
+		border-radius: 6px;
+		background: #fff;
+		border: 1px solid #ece5d9;
+	}
+
+	.journey-node-click-title {
+		display: block;
+		font-size: 0.74rem;
+		font-weight: 500;
+		color: #221420;
+		overflow-wrap: anywhere;
+	}
+
+	.journey-node-click-meta {
+		display: block;
+		margin-top: 1px;
+		font-size: 0.62rem;
+		color: #8a8178;
+		overflow-wrap: anywhere;
 	}
 
 	.journey-arrow {

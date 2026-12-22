@@ -59,6 +59,7 @@ describe('router/analytics.ts handleEvents', () => {
     expect(select.sql).toContain('ORDER BY id DESC');
     expect(select.sql).toContain('visitor_id, session_id');
     expect(select.sql).toContain('button, viewport_width');
+    expect(select.sql).toContain('source_id, entity_id, entity_type, entity_title');
     expect(select.values).toEqual([100, 0]);
   });
 
@@ -85,6 +86,21 @@ describe('router/analytics.ts handleEvents', () => {
     const select = queries.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
     expect(select.sql).toContain('visitor_id LIKE ?');
     expect(select.values.slice(0, 1)).toEqual(['b5dfa136%']);
+  });
+
+  it('filters by source_id and entity_id', async () => {
+    const { db, queries } = mockReadDb({ first: () => ({ count: 0 }), all: () => [] });
+    const res = await handleEvents(
+      new URL(
+        'http://local.test/api/v1/psychopompos/events?event=node_view&source_id=sefer_yetzirah&entity_id=left_eye'
+      ),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(200);
+    const select = queries.find((q) => q.sql.includes('LIMIT ? OFFSET ?'))!;
+    expect(select.sql).toContain('source_id = ?');
+    expect(select.sql).toContain('entity_id = ?');
+    expect(select.values.slice(0, 3)).toEqual(['node_view', 'sefer_yetzirah', 'left_eye']);
   });
 
   it('applies event, product_slug, since, limit and offset filters', async () => {
@@ -154,6 +170,16 @@ describe('router/analytics.ts handleSummary', () => {
         if (sql.includes('GROUP BY referrer_host'))
           return [{ referrer_host: 'google.com', count: 2 }];
         if (sql.includes('GROUP BY button')) return [{ button: 'Add to cart', count: 2 }];
+        if (sql.includes('GROUP BY source_id, entity_id, entity_type'))
+          return [
+            {
+              source_id: 'sefer_yetzirah',
+              entity_id: 'left_eye',
+              entity_type: 'node',
+              entity_title: 'Left Eye',
+              count: 3
+            }
+          ];
         if (sql.includes('GROUP BY device')) return [{ device: 'mobile', count: 4 }];
         if (sql.includes('GROUP BY viewport_width')) return [{ width: 390, count: 4 }];
         if (sql.includes('GROUP BY day')) return [{ day: '2026-12-14', count: 7 }];
@@ -176,6 +202,15 @@ describe('router/analytics.ts handleSummary', () => {
       byCountry: [{ country: 'US', count: 7 }],
       byReferrer: [{ referrer_host: 'google.com', count: 2 }],
       byButton: [{ button: 'Add to cart', count: 2 }],
+      byEntity: [
+        {
+          source_id: 'sefer_yetzirah',
+          entity_id: 'left_eye',
+          entity_type: 'node',
+          entity_title: 'Left Eye',
+          count: 3
+        }
+      ],
       byDevice: [{ device: 'mobile', count: 4 }],
       byViewport: [{ width: 390, count: 4 }],
       byDay: [{ day: '2026-12-14', count: 7 }]

@@ -3,11 +3,12 @@
 	import { bindBodymapSvg } from './bodymapView.logic';
 	import SourceSelect from '$lib/components/header/SourceSelect.svelte';
 	import InfoModal from '$lib/components/InfoModal.svelte';
+	import { trackEntityView } from '$lib/bodymap/tracking';
 	import { SOURCE_IDS, SOURCE_META } from '$lib/constants/sources';
 	import { bodymapSource } from '$lib/stores/bodymap';
 	import './bodymapView.styles.css';
 
-	import type { BodymapCollection, BodyEntity } from '$lib/types/bodymap';
+	import type { BodymapCollection, BodyEntity, SourceId } from '$lib/types/bodymap';
 
 	$: subtleSources = SOURCE_IDS.filter((id) => SOURCE_META[id].regions.includes('subtle'));
 
@@ -21,6 +22,11 @@
 	let listPanel: HTMLDetailsElement | null = null;
 
 	$: subtleEntities = collection ? collection.entities : [];
+
+	function selectEntity(entity: BodyEntity, source: SourceId) {
+		selected = entity;
+		trackEntityView(entity, source);
+	}
 
 	function openList(event: Event) {
 		event.preventDefault();
@@ -43,7 +49,7 @@
 		loadError = '';
 		try {
 			const next = await bindBodymapSvg(container, svgHtml, source, 'subtle', (entity) => {
-				selected = entity;
+				selectEntity(entity, source);
 			});
 			if (token !== loadToken) return;
 			collection = next;
@@ -65,8 +71,8 @@
 			differently, nefesh, ruach, and neshamah, Plato's three souls, the five koshas, qi in three
 			dantian, but they describe the same figure: one substance at different altitudes, dense and
 			hungry below, moving and feeling in the middle, quiet and knowing above. It has no organs and
-			no left or right. It is drawn here as a gradient because that is what it is, breath refining as
-			it rises.
+			no left or right. It is drawn here as a gradient because that is what it is, breath refining
+			as it rises.
 		</p>
 
 		<div class="atlas-toolbar">
@@ -85,7 +91,11 @@
 						<ul class="entity-list">
 							{#each subtleEntities as entity (entity.id)}
 								<li>
-									<button type="button" class="entity-button" on:click={() => (selected = entity)}>
+									<button
+										type="button"
+										class="entity-button"
+										on:click={() => selectEntity(entity, collection?.source ?? $bodymapSource)}
+									>
 										<span class="entity-kind">
 											{entity.type === 'region' ? 'Region' : 'Node'}
 										</span>
@@ -108,8 +118,8 @@
 
 		<p class="atlas-instructions" id="atlas-instructions">
 			Choose a knowledge set from the selector, then select a region on the subtle body (hover or
-			focus to see its label) or open the <a href="#atlas-list" on:click={openList}>list view</a
-			>. Keyboard users can Tab through the regions and press Enter to open them.
+			focus to see its label) or open the <a href="#atlas-list" on:click={openList}>list view</a>.
+			Keyboard users can Tab through the regions and press Enter to open them.
 		</p>
 	</header>
 

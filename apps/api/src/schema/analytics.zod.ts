@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SourceIdSchema } from './bodymap.zod';
 
 export const TrackEventSchema = z.object({
   event: z
@@ -26,7 +27,17 @@ export const TrackEventSchema = z.object({
     .min(8)
     .max(64)
     .regex(/^[A-Za-z0-9_-]+$/)
-    .optional()
+    .optional(),
+  source_id: SourceIdSchema.optional(),
+  entity_id: z
+    .string()
+    .trim()
+    .min(1)
+    .max(128)
+    .regex(/^[A-Za-z0-9_-]+$/)
+    .optional(),
+  entity_type: z.enum(['node', 'region']).optional(),
+  entity_title: z.string().trim().min(1).max(200).optional()
 });
 
 export const TrackPayloadSchema = z.union([

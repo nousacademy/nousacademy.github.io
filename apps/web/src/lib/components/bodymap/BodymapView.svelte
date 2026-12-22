@@ -3,6 +3,7 @@
 	import { bindBodymapSvg } from './bodymapView.logic';
 	import SourceSelect from '$lib/components/header/SourceSelect.svelte';
 	import InfoModal from '$lib/components/InfoModal.svelte';
+	import { trackEntityView } from '$lib/bodymap/tracking';
 	import { bodymapSource } from '$lib/stores/bodymap';
 	import { SOURCE_IDS, SOURCE_META, type SourceId } from '$lib/constants/sources';
 	import { BACK_DESCRIPTION, FRONT_DESCRIPTION } from '$lib/bodymapSeo';
@@ -36,6 +37,11 @@
 	let loadToken = 0;
 	let listPanel: HTMLDetailsElement | null = null;
 
+	function selectEntity(entity: BodyEntity, source: SourceId) {
+		selected = entity;
+		trackEntityView(entity, source);
+	}
+
 	function openList(event: Event) {
 		event.preventDefault();
 		if (listPanel) listPanel.open = true;
@@ -57,7 +63,7 @@
 		loadError = '';
 		try {
 			const next = await bindBodymapSvg(container, svgHtml, source, region, (entity) => {
-				selected = entity;
+				selectEntity(entity, source);
 			});
 			if (token !== loadToken) return;
 			collection = next;
@@ -92,7 +98,11 @@
 						<ul class="entity-list">
 							{#each collection.entities as entity (entity.id)}
 								<li>
-									<button type="button" class="entity-button" on:click={() => (selected = entity)}>
+									<button
+										type="button"
+										class="entity-button"
+										on:click={() => selectEntity(entity, collection?.source ?? $bodymapSource)}
+									>
 										<span class="entity-kind">
 											{entity.type === 'region'
 												? 'Region'
