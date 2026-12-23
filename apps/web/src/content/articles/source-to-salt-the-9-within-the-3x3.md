@@ -4,7 +4,7 @@ description: "How the Heliopolitan Ennead maps onto the Delphic 3×3 magic squar
 date: 2026-12-17
 tags: [symbolic-anatomy, magic-squares, ennead, qumran, alchemy]
 cover: /img/og/ennead-tetractys-nine-areas-colored.png
-og_image: /img/og/source-to-salt.png
+og_image: /img/og/ennead-tetractys-nine-areas-og.png
 related_product: taped-up-odd-cross
 ---
 
