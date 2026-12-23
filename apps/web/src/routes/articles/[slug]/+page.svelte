@@ -267,7 +267,7 @@
 		color: #1d1a16;
 	}
 
-	.article[data-slug='plutarch-3-4-5-isis-osiris-horus'] :global(.prose h3) {
+	.article[data-slug='plutarch-3-4-5-osiris-isis-horus'] :global(.prose h3) {
 		margin: 28px 0 8px;
 		font-family:
 			'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;

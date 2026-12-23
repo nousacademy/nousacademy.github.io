@@ -1,8 +1,8 @@
 ---
-title: "Plutarch’s 3-4-5 Triangle: Isis, Osiris, and Horus"
+title: "Plutarch’s 3-4-5 Triangle: Osiris, Isis, and Horus"
 description: "Plutarch reads the 3-4-5 right triangle as Osiris, Isis, and Horus, linking Egyptian myth, Plato's Timaeus, and the Greek alphabet."
 date: 2026-12-22
-slug: plutarch-3-4-5-isis-osiris-horus
+slug: plutarch-3-4-5-osiris-isis-horus
 tags: [symbolic-anatomy, plutarch, egypt, plato, pythagoreanism, geometry]
 cover: /img/articles/plutarch-345-triangle.png
 og_image: /img/articles/plutarch-345-triangle.png
