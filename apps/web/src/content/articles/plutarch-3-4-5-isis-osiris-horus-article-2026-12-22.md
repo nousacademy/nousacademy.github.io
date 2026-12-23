@@ -63,7 +63,7 @@ Much later, the Cairo Mathematical Papyrus, from around 300 BCE, lists Pythagore
 
 Egyptian practice shows cords, measurement, and right angles laid out with great accuracy. Surveyors measured fields with knotted cords, and tomb paintings, including the tomb of Menna, show men measuring a grain field with a long cord. The temple foundation ceremony called **stretching the cord**, in which the king and the goddess Seshat fixed a temple's orientation and corners, is attested from the First Dynasty to the Ptolemaic period. Greek writers remembered Egyptian surveyors as *harpedonaptai*, rope stretchers, and Democritus boasted that no one surpassed him in constructing figures with proof, not even the rope stretchers among the Egyptians.
 
-Explore the triangle on the [Magic page](https://nousacademy.github.io/magic), and the family in the [Subtle Body atlas](https://nousacademy.github.io/human-body/subtle).
+Explore the triangle on the [Magic page](https://nousacademy.github.io/magic).
 
 ## Sources
 
