@@ -5,8 +5,8 @@ export const DEFAULT_OG_IMAGE = `${SITE_URL}/img/og/home.jpg`;
 export const API_BASE_URL = 'https://bodymap-api.alex-elkan5-6b9.workers.dev';
 export const INSTAGRAM_URL = 'https://www.instagram.com/nousacademy/';
 export const AUTHOR_HANDLE = '@nousacademy';
-/** Date of the last meaningful site/content update (YYYY-MM-DD). */
-export const SITE_UPDATED = '2026-12-22';
+/** Build date (YYYY-MM-DD), injected by Vite at build time. */
+export const SITE_UPDATED = __SITE_UPDATED__;
 
 export const DEFAULT_DESCRIPTION =
 	'Explore symbolic anatomy — an interactive atlas mapping the human body as microcosm through classical, philosophical, and esoteric traditions.';

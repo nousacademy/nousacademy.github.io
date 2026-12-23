@@ -1,5 +1,5 @@
 import { getAllArticles, getArticle } from '$lib/articles';
-import { AUTHOR_HANDLE, INSTAGRAM_URL, SITE_NAME, SITE_URL } from '$lib/seo';
+import { AUTHOR_HANDLE, INSTAGRAM_URL, SITE_NAME, SITE_UPDATED, SITE_URL } from '$lib/seo';
 import type { RequestHandler } from './$types';
 
 export const prerender = true;
@@ -19,9 +19,7 @@ function cdata(value: string): string {
 
 export const GET: RequestHandler = () => {
 	const articles = getAllArticles();
-	const lastBuild = articles[0]
-		? new Date(`${articles[0].updated ?? articles[0].date}T00:00:00Z`).toUTCString()
-		: new Date().toUTCString();
+	const lastBuild = new Date(`${SITE_UPDATED}T00:00:00Z`).toUTCString();
 
 	const items = articles
 		.map((article) => {

@@ -5,8 +5,6 @@ import { argv } from 'node:process';
 const ROOT = process.cwd();
 const ARTICLES_DIR = `${ROOT}/apps/web/src/content/articles`;
 const STATIC_DIR = `${ROOT}/apps/web/static`;
-const SEO_FILE = `${ROOT}/apps/web/src/lib/seo.ts`;
-const LLMS_FILE = `${ROOT}/apps/web/static/llms.txt`;
 
 function fail(message) {
 	console.log(`✗ ${message}`);
@@ -106,14 +104,8 @@ if (!targets.length) {
 }
 
 const seenSlugs = new Map();
-let siteUpdated = '';
-if (existsSync(SEO_FILE)) {
-	const m = readFileSync(SEO_FILE, 'utf8').match(/SITE_UPDATED\s*=\s*'(\d{4}-\d{2}-\d{2})'/);
-	if (m) siteUpdated = m[1];
-}
-const llmsDate = existsSync(LLMS_FILE)
-	? readFileSync(LLMS_FILE, 'utf8').match(/Last updated:\s*(\d{4}-\d{2}-\d{2})/)?.[1] ?? ''
-	: '';
+// SITE_UPDATED is injected from the Vite build date (today, UTC).
+const siteUpdated = new Date().toISOString().slice(0, 10);
 
 for (const rawPath of targets) {
 	const file = rawPath.startsWith('/') ? rawPath : `${ROOT}/${rawPath}`;
@@ -206,11 +198,8 @@ for (const rawPath of targets) {
 		warn('no internal links to /human-body, /human-body/front|back|head|subtle, /magic/squares, /articles, or /store');
 	}
 
-	if (date && siteUpdated && date > siteUpdated) {
-		warn(`article date ${date} is newer than SITE_UPDATED (${siteUpdated}); update seo.ts and static/llms.txt`);
-	}
-	if (siteUpdated && llmsDate && siteUpdated !== llmsDate) {
-		warn(`SITE_UPDATED (${siteUpdated}) and llms.txt last-updated (${llmsDate}) differ`);
+	if (date && date > siteUpdated) {
+		warn(`article date ${date} is in the future relative to today (${siteUpdated})`);
 	}
 }
 

@@ -53,9 +53,9 @@ related_product: product-slug       # optional; adds the store CTA card
   `/human-body/back`, `/human-body/head`, `/human-body/subtle`, `/magic/squares`,
   `/articles`, `/store`) and cite sources where appropriate.
 - Ensure images have descriptive alt text and exist under `apps/web/static/`.
-- If a new article changes the site meaningfully, update the freshness date in
-  `apps/web/src/lib/seo.ts` (`SITE_UPDATED`) and the matching date in
-  `apps/web/static/llms.txt`.
+- `SITE_UPDATED` is injected from the Vite build date and flows automatically into
+  the homepage freshness label, JSON-LD/ARD, sitemap, RSS, `llms.txt`, and
+  `llms-full.txt`; no manual date bump is needed.
 
 ## 4. Build and verify
 

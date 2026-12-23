@@ -2,7 +2,7 @@
 
 > An atlas of symbolic anatomy — mapping the human body as microcosm through classical, philosophical, and esoteric traditions.
 
-Last updated: 2026-12-22
+Last updated: {{SITE_UPDATED}}
 
 Nous Academy is a free interactive atlas that overlays symbolic correspondences on front, back, head, and subtle views of the human body. Each knowledge set is a structured dataset of body entities with descriptions, tags, and regional groupings. The site also includes a dynamic magic-squares generator with planetary correspondences and Greek and Proto-Canaanite numerals, plus a small store.
 
