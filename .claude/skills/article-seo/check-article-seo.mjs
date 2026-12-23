@@ -62,6 +62,25 @@ function imageDimensions(file) {
 			offset += 2 + length;
 		}
 	}
+	if (buf.length >= 30 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+		const chunk = buf.toString('ascii', 12, 16);
+		if (chunk === 'VP8X') {
+			const width = 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16));
+			const height = 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16));
+			return { width, height };
+		}
+		if (chunk === 'VP8 ' && buf.length >= 30) {
+			const width = (buf[26] | (buf[27] << 8)) & 0x3fff;
+			const height = (buf[28] | (buf[29] << 8)) & 0x3fff;
+			return { width, height };
+		}
+		if (chunk === 'VP8L' && buf.length >= 25) {
+			const bits = buf.readUInt32LE(21);
+			const width = (bits & 0x3fff) + 1;
+			const height = ((bits >> 14) & 0x3fff) + 1;
+			return { width, height };
+		}
+	}
 	return null;
 }
 

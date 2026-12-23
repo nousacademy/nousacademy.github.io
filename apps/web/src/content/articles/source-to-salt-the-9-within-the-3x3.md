@@ -18,9 +18,9 @@ Place the nine of the Heliopolitan Ennead into the Delphic magic square by their
 
 | | | |
 |---|---|---|
-| **2 · Tefnut** (water) `#26A7DF` | **9 · Set** (dry) `#813162` | **4 · Nut** (air) `#FFD016` |
-| **7 · Osiris** (moisture) `#8CC63F` | **5 · Geb** (earth) `#20459D` | **3 · Shu** (fire) `#E21D26` |
-| **6 · Isis** (hot) `#F1771E` | **1 · Atum** (white light) `#FFFFFF` | **8 · Nephthys** (cold) `#2376BE` |
+| **2 · Tefnut** (water) <span class="color-square" style="background:#26A7DF" title="water" aria-label="water"></span> | **9 · Set** (dry) <span class="color-square" style="background:#813162" title="dry, salt" aria-label="dry, salt"></span> | **4 · Nut** (air) <span class="color-square" style="background:#FFD016" title="air" aria-label="air"></span> |
+| **7 · Osiris** (moisture) <span class="color-square" style="background:#8CC63F" title="moisture" aria-label="moisture"></span> | **5 · Geb** (earth) <span class="color-square" style="background:#20459D" title="earth" aria-label="earth"></span> | **3 · Shu** (fire) <span class="color-square" style="background:#E21D26" title="fire" aria-label="fire"></span> |
+| **6 · Isis** (hot) <span class="color-square" style="background:#F1771E" title="hot" aria-label="hot"></span> | **1 · Atum** (white light) <span class="color-square" style="background:#FFFFFF" title="white light" aria-label="white light"></span> | **8 · Nephthys** (cold) <span class="color-square" style="background:#2376BE" title="cold" aria-label="cold"></span> |
 
 Every row, column, and diagonal sums to 15. The even numbers — 2, 4, 6, 8 — occupy the four corners, and all four are female. The odd numbers — 1, 3, 5, 7, 9 — form the cross, and all five are male. The elemental assignments follow René Schwaller de Lubicz: Shu is fire, Tefnut is water, Nut is air, Geb is earth, and the remaining four carry the Aristotelian qualities — Isis hot, Osiris moisture, Nephthys cold, Set dry.
 
@@ -36,24 +36,37 @@ Set's colour required a decision. In Cheak's diagram the two DRY triangles are l
 
 ## The axis: 1 – 5 – 9, source to salt
 
-The vertical through the centre is the whole opus in three cells: **white light → earth → salt**.
+The vertical through the centre is the whole opus in three cells: **light** <span class="color-square" style="background:#FFFFFF" title="white light" aria-label="white light"></span> → **earth** <span class="color-square" style="background:#20459D" title="earth" aria-label="earth"></span> → **salt** <span class="color-square" style="background:#813162" title="dry, salt" aria-label="dry, salt"></span>.
 
-**1, Atum (white)** — unity before polarisation, the spark.
+**1, Atum** <span class="color-square" style="background:#FFFFFF" title="white light" aria-label="white light"></span> — unity before polarisation, the spark.
 
-**5, Geb (earth, indigo)** — the centre. Earth sits at the indigo end of Schwaller's spectrum, the "anomalous" colour he restored after violet to complete the Newtonian septenary. Cheak calls indigo's hidden quality the *secret fire*: the fire that must be joined to water in the alchemical opus is found not in ordinary fire, under sulphur, but in the fire of the earth, under the aegis of salt. Geb at centre is not dead matter. He is where light gets arrested and concretised — the saline nucleus where spirit takes form.
+**5, Geb** (earth) <span class="color-square" style="background:#20459D" title="earth" aria-label="earth"></span> — the centre. Earth sits at the indigo end of Schwaller's spectrum, the "anomalous" colour he restored after violet to complete the Newtonian septenary. Cheak calls indigo's hidden quality the *secret fire*: the fire that must be joined to water in the alchemical opus is found not in ordinary fire, under sulphur, but in the fire of the earth, under the aegis of salt. Geb at centre is not dead matter. He is where light gets arrested and concretised — the saline nucleus where spirit takes form.
 
-**9, Set (dry, salt violet)** — fixation. Salt as the coagulated state; dryness as form locked in. Set is not the opposite of Atum so much as Atum fully descended: unity become separation, light become crystal.
+**9, Set** (dry, salt) <span class="color-square" style="background:#813162" title="dry, salt" aria-label="dry, salt"></span> — fixation. Salt as the coagulated state; dryness as form locked in. Set is not the opposite of Atum so much as Atum fully descended: unity become separation, light become crystal.
 
 Read downward, 1→5→9 is involution: unity, concretion, fixation. Read upward, 9→5→1 is the alchemical return — dissolve the salt, pass through earth, recover the white light. The axis runs down Schwaller's cold pole (blue-violet-indigo): manifestation along it is a *cooling*, light losing heat as it gains form, while the warmth pole — Shu's red, Isis's amber — flanks it off-axis.
 
 ## Twenty and twenty-five
 
-Sum the two polarities separately:
+Sum the two polarities separately. The even numbers frame the square; the odd cross-arms circle the centre.
 
-- **Even corners: 2 + 4 + 6 + 8 = 20.**
-- **Odd cross: 1 + 3 + 5 + 7 + 9 = 25 = 5².**
+### The even cross: 20
+
+- **Even Cross:** Tefnut **2** <span class="color-square" style="background:#26A7DF" title="water" aria-label="water"></span> + Nut **4** <span class="color-square" style="background:#FFD016" title="air" aria-label="air"></span> + Isis **6** <span class="color-square" style="background:#F1771E" title="hot" aria-label="hot"></span> + Nephthys **8** <span class="color-square" style="background:#2376BE" title="cold" aria-label="cold"></span> = **20**.
+
+Physically, they create weather: hot air lifts water as vapour, cold air condenses it into cloud, rain, dew, or frost. Symbolically, they form the even tetrad of 20, the receptive containing matrix around the odd cross of 25.
 
 Twenty is the icosahedron. In Plato's *Timaeus*, water is given the icosahedron — twenty triangular faces, the roundest of the solids, the one that rolls and flows. In the square, the evens are the four female corners: Tefnut (water herself), Nut, Isis, Nephthys. The feminine frame sums to the water solid: receptive, containing, flowing. The corners are the vessel, and 20 is its measure — named, fittingly, by its first member, Tefnut.
+
+### The odd cross: 20
+
+- **Odd cross:** Atum **1** <span class="color-square" style="background:#FFFFFF" title="white light" aria-label="white light"></span> + Shu **3** <span class="color-square" style="background:#E21D26" title="fire" aria-label="fire"></span> + Osiris **7** <span class="color-square" style="background:#8CC63F" title="moisture" aria-label="moisture"></span> + Set **9** <span class="color-square" style="background:#813162" title="dry, salt" aria-label="dry, salt"></span> = **20**.
+
+They create the missing centre: Geb 5, Earth, the embodied form. White light is the source, fire animates it, moisture binds and germinates it, and dry salt fixes it into a stable body. So the even tetrad makes the surrounding weather/matrix, while this odd tetrad makes the living earth/body at the centre.
+
+### The centre: 25 against 20
+
+- **Odd Cross + Center:** 20 + 5 <span class="color-square" style="background:#20459D" title="earth" aria-label="earth"></span> = **25 = 5²**.
 
 Twenty-five is not a Platonic face-count. It is 5 generating itself — the square of the centre. Earth in Plato is the cube, the stable solid that sits firm on its square faces, and here Geb's cell is literally a square within the square. The masculine cross does not sum to a solid; it sums to the centre squared. Geb contains the measure of his own cross.
 

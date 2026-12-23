@@ -1,4 +1,5 @@
 import { marked } from 'marked';
+import katex from 'katex';
 
 export type ArticleMeta = {
 	slug: string;
@@ -100,6 +101,22 @@ function asTags(value: string | string[] | boolean | undefined): string[] {
 	return [];
 }
 
+function renderMarkdown(body: string): string {
+	const mathBlocks: string[] = [];
+	const withPlaceholders = body.replace(/\$\$([\s\S]+?)\$\$/g, (_match, tex: string) => {
+		const html = katex.renderToString(tex.trim(), { displayMode: true, throwOnError: false });
+		const token = `@@NOUS_MATH_${mathBlocks.length}@@`;
+		mathBlocks.push(`<div class="math-block">${html}</div>`);
+		return `\n\n${token}\n\n`;
+	});
+	let html = marked.parse(withPlaceholders, { async: false }) as string;
+	html = html.replace(
+		/<p>@@NOUS_MATH_(\d+)@@<\/p>/g,
+		(_match, index: string) => mathBlocks[Number(index)] ?? ''
+	);
+	return html;
+}
+
 function loadArticles(): Article[] {
 	const articles: Article[] = [];
 	const seen = new Set<string>();
@@ -138,7 +155,7 @@ function loadArticles(): Article[] {
 		}
 		seen.add(slug);
 
-		const html = marked.parse(body, { async: false }) as string;
+		const html = renderMarkdown(body);
 		const words = body.trim().split(/\s+/).filter(Boolean).length;
 		articles.push({
 			slug,

@@ -2,6 +2,7 @@
 	import { onDestroy, onMount } from 'svelte';
 	import { browser } from '$app/environment';
 	import { escort } from '$lib/analytics';
+	import 'katex/dist/katex.min.css';
 	import Seo from '$lib/components/Seo.svelte';
 	import NewsletterSignup from '$lib/components/NewsletterSignup.svelte';
 	import RelatedProduct from '$lib/components/RelatedProduct.svelte';
@@ -242,12 +243,16 @@
 	}
 
 	.cover {
+		display: flex;
+		justify-content: center;
 		margin: 26px 0 0;
 	}
 
 	.cover img {
 		display: block;
-		width: 100%;
+		width: auto;
+		max-width: 100%;
+		max-height: 520px;
 		height: auto;
 		border-radius: 16px;
 	}
@@ -277,6 +282,27 @@
 		color: #221420;
 		text-align: center;
 		word-spacing: clamp(24px, 7vw, 64px);
+	}
+
+	.prose :global(.color-square) {
+		display: inline-block;
+		width: 1em;
+		height: 1em;
+		margin-left: 5px;
+		vertical-align: -0.14em;
+		border: 1px solid rgba(34, 20, 32, 0.35);
+		border-radius: 2px;
+		box-sizing: border-box;
+	}
+
+	.prose :global(.math-block) {
+		margin: 22px 0;
+		overflow-x: auto;
+		text-align: center;
+	}
+
+	.prose :global(.math-block .katex-display) {
+		margin: 0;
 	}
 
 	.prose :global(h3) {
