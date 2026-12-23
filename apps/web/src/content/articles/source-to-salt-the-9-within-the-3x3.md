@@ -3,7 +3,7 @@ title: "Source to Salt: The Ennead within the 3×3 Square"
 description: "How the Heliopolitan Ennead maps onto the Delphic 3×3 magic square through Schwaller de Lubicz's colour alchemy and the 4:5 ratio."
 date: 2026-12-17
 tags: [symbolic-anatomy, magic-squares, ennead, qumran, alchemy]
-cover: /img/articles/ennead-3x3-updated-hex-labeled.png
+cover: /img/og/ennead-tetractys-nine-areas-colored.png
 og_image: /img/og/source-to-salt.png
 related_product: taped-up-odd-cross
 ---
