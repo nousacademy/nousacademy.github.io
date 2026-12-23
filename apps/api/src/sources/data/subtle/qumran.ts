@@ -24,7 +24,7 @@ export const subtleDataset: BodymapDataset = {
             type: 'region',
             id: 'torso',
             tags: ['tradition:qumran', 'motif:winter-nadir', 'ratio:25:38', 'status:reconstruction'],
-            title: 'Lower Body — 29 Light : 38 Darkness',
+            title: 'Lower Body — 25 Light : 38 Darkness',
             description:
                 'The lower register moving from Virgo (6:3 Earth) and Libra (5:4 Air) across the darkness threshold through Scorpio (4:5 Water), Sagittarius (3:6 Fire), Capricorn (1:8 Earth), Aquarius (2:7 Air), and Pisces (4:5 Water). Region total 25 Light : 38 Darkness, darkness in the majority below the diaphragm.',
         }
