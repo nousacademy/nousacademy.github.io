@@ -7,6 +7,15 @@ export const qumranZodiac: BodymapDataset = {
     entities: [
 
         // 12 individual zodiac nodes (1-to-1)
+    
+        {
+            type: 'node',
+            id: 'throat',
+            tags: ['tradition:qumran', 'source:4q186', 'zodiac:taurus', 'element:earth', 'ratio:6:3'],
+            title: 'Taurus (6:3 Earth) — Neck, Throat & 4Q186 Anchor',
+            description:
+                'Mid-spring waxing earth (6 Light : 3 Darkness) and the sole sign explicitly named in 4Q186 ("in the foot of the Bull"). Governs the neck, throat, and vocal cords; calm, measured voice and long, slender thighs and toes, offset by inertia and modest means.'
+        },
         {
             type: 'node',
             id: 'lungs',
