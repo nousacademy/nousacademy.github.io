@@ -3,8 +3,8 @@ title: "6³ - The Throne of Apollo"
 description: "Why Plutarch's 3-4-5 triangle becomes Apollo's cube when cubed, why 3³ + 4³ + 5³ = 6³, and why the virgin number seven stands beyond it."
 date: 2026-12-23
 tags: [symbolic-anatomy, apollo, plutarch, pythagoreanism, magic-squares, magic-cubes, egypt]
-cover: /img/og/Throne-of-Apollo.webp
-og_image: /img/og/throne-of-apollo.jpg
+cover: /img/articles/throne-of-apollo.webp
+og_image: /img/preview/throne-of-apollo.jpg
 ---
 
 *Why does Plutarch's triangle become a throne when it is cubed, and why does the virgin number seven stand beyond it?*
@@ -56,6 +56,10 @@ The cube can therefore carry two names without changing its structure. In Greek 
 This is more than a change of language. Apollo is the god of the Delian altar and the Delphic oracle. Horus is the son who succeeds Osiris, contests Set, and takes the throne of Egypt. The Greek name points toward prophecy, measure, and the riddle of construction. The Egyptian name points toward succession, kingship, and the seat that receives the son.
 
 The number six joins them. Horus is five in Plutarch's triangle, the hypotenuse and child. The cube that contains the whole family is six. The son does not remain only the diagonal result of his parents. Raised into volume with them, he is seated inside the completed form.
+
+> **𓊨𓏏𓆇**
+>
+> Isis (*ꜣst*, Aset): Gardiner Q1, the throne, + X1, the loaf, + H8, the egg.
 
 Isis completes the image. Her Egyptian name, Aset, is understood as "she of the throne." The throne sign begins her written name and was worn upon her head. In the familiar image of Isis and Horus, the mother herself becomes the seat and the child rests upon her lap.
 
@@ -144,6 +148,8 @@ Seven breaks the enclosure. It is not produced by the numbers before it and does
 That is the movement from altar to oracle. The cube gives the god a seat. The seventh gives him a voice beyond the seat.
 
 The throne can contain the family. It cannot contain the riddle.
+
+**Diagram:** [Magic Cube — order 6](/magic/cube?order=6).
 
 ---
 

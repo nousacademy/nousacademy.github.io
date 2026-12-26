@@ -41,7 +41,7 @@
 <header class="site-header" class:is-scrolled={scrolled}>
 	<div class="header-inner">
 		<a class="brand" href="/" aria-label="Nous Academy — home">
-			<img class="brand-icon" src="/img/i-exist.jpg" alt="" />
+			<img class="brand-icon" src="/img/main/i-exist.jpg" alt="" />
 		</a>
 
 		<nav class="main-nav" aria-label="Primary">

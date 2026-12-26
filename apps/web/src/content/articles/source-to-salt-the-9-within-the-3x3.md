@@ -3,8 +3,8 @@ title: "Source to Salt: The Ennead within the 3×3 Square"
 description: "How the Heliopolitan Ennead maps onto the Delphic 3×3 magic square through Schwaller de Lubicz's colour alchemy and the 4:5 ratio."
 date: 2026-12-17
 tags: [symbolic-anatomy, magic-squares, ennead, qumran, alchemy]
-cover: /img/og/ennead-tetractys-nine-areas-colored.png
-og_image: /img/og/ennead-tetractys-nine-areas-og.png
+cover: /img/articles/ennead-tetractys-nine-areas-colored.png
+og_image: /img/preview/ennead-tetractys-nine-areas.png
 related_product: taped-up-odd-cross
 ---
 
@@ -57,6 +57,8 @@ Sum the two polarities separately. The even numbers frame the square; the odd cr
 Physically, they create weather: hot air lifts water as vapour, cold air condenses it into cloud, rain, dew, or frost. Symbolically, they form the even tetrad of 20, the receptive containing matrix around the odd cross of 25.
 
 Twenty is the icosahedron. In Plato's *Timaeus*, water is given the icosahedron — twenty triangular faces, the roundest of the solids, the one that rolls and flows. In the square, the evens are the four female corners: Tefnut (water herself), Nut, Isis, Nephthys. The feminine frame sums to the water solid: receptive, containing, flowing. The corners are the vessel, and 20 is its measure — named, fittingly, by its first member, Tefnut.
+
+<a id="odd-cross"></a>
 
 ### The odd cross: 20
 

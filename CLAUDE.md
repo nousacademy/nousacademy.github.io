@@ -91,8 +91,9 @@ apps/
     │       └── types/       bodymap.ts, sources.ts
     ├── static/svg/          human-body-front.svg (class names are the API contract),
     │                        subtle-body.svg (Subtle view), human-head-anatomy.svg
-    ├── static/img/          i-exist.jpg, school-of-athens-hall.jpg,
-    │                        hermes-themis-zeus-athena.jpeg, hermes-with-package.jpeg
+    ├── static/img/          main/ site images (i-exist.jpg, school-of-athens-hall.jpg,
+    │                        hermes-themis-zeus-athena.jpeg, hermes-with-package.jpeg);
+    │                        preview/ article preview/OG images; articles/ article-page images
     └── vite.config.ts       dev proxy /api → :8787; fs.allow for apps/shared;
                              ssr.noExternal for bits-ui
 ```
@@ -373,7 +374,7 @@ importing other `.svelte`-shipping packages.
 ### Routes
 
 - `/` (`src/routes/+page.svelte`) — the landing page: a full-bleed
-  `/img/school-of-athens-hall.jpg` background (optimized JPEG, ~426 KB) filling the
+  `/img/main/school-of-athens-hall.jpg` background (optimized JPEG, ~426 KB) filling the
   area between the white header and footer. No bodymap runs here; `/human-body` hosts the atlas.
 - `/human-body` (`src/routes/human-body/+page.svelte`) — overview hub listing the Front,
   Back, Head, and Subtle views.
@@ -551,7 +552,7 @@ importing other `.svelte`-shipping packages.
   module-singleton store can't leak between requests.
 - `Header.svelte` — fixed 56px dark-plum app bar (`rgba(34,20,32,.92)`, blur, gold
   bottom border, solid `#221420` when scrolled) overlaying the page; main content has
-  56px top padding except the full-bleed homepage hero. Left: the `/img/i-exist.jpg` icon image linking
+  56px top padding except the full-bleed homepage hero. Left: the `/img/main/i-exist.jpg` icon image linking
   to home (no visible wordmark). Desktop right: inline nav links (Front, Back,
   Magic → Squares/Cube, Articles, Store, About) with gold active pill, then header cart button
   (`Cart, N items`). Mobile (<768px): icon + cart + labeled Menu button that toggles
@@ -686,6 +687,24 @@ without horizontal scrolling. `bindBodymapSvg` adds a viewBox at runtime when a 
 SVG lacks one, so scaling still works with stale assets. Note the
 SVG pointer-events pattern: `svg * { pointer-events: none }` with hit targets
 re-enabled. `InfoModal` uses component-scoped styles.
+
+### Static image standards
+
+`apps/web/static/img/` is split by usage:
+
+- `main/` — site-wide images (logo, homepage background, policy/checkout art).
+  Use SVG for vector marks/icons, JPEG/WebP for photos, ~1600–2000px for heroes.
+- `preview/` — article preview/social images (`og_image`).
+  Use JPEG (or PNG for sharp text) at exactly **1200×630**, ideally < 200 KB.
+  Avoid WebP for social previews for crawler compatibility.
+- `articles/` — article covers and inline diagrams shown on article pages.
+  Prefer WebP for covers/photos, PNG for maps/diagrams with fine text,
+  JPEG only as fallback. Keep covers ~1080–1200px wide and inline diagrams
+  ~600–1200px; target < 300 KB where practical.
+
+Never put article `og_image` files back in a generic `og/` path; keep references
+in frontmatter and components aligned with these folders. The article SEO
+checker, `_template.md`, and skill docs assume this layout.
 
 ### Commands (from `apps/web`)
 

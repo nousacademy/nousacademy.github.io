@@ -6,6 +6,9 @@
 	import Seo from '$lib/components/Seo.svelte';
 	import NewsletterSignup from '$lib/components/NewsletterSignup.svelte';
 	import RelatedProduct from '$lib/components/RelatedProduct.svelte';
+	import MagicCubeFold from '$lib/components/MagicCubeFold.svelte';
+	import HuneferPanels from '$lib/components/HuneferPanels.svelte';
+	import NomesMap from '$lib/components/NomesMap.svelte';
 	import { humanizeTag } from '$lib/tags';
 	import {
 		AUTHOR_HANDLE,
@@ -19,6 +22,39 @@
 	export let data: PageData;
 
 	$: article = data.article;
+	type ArticlePart = {
+		kind: 'html' | 'overview' | 'panel1' | 'panel2' | 'panel3' | 'nomes';
+		html?: string;
+	};
+
+	function splitHunefer(html: string): ArticlePart[] | null {
+		const pattern = /<!-- (HUNEFER_(?:OVERVIEW|PANEL_1|PANEL_2|PANEL_3)|NOMES_MAP) -->/g;
+		const parts: ArticlePart[] = [];
+		let last = 0;
+		let found = false;
+		let match: RegExpExecArray | null;
+		while ((match = pattern.exec(html))) {
+			found = true;
+			if (match.index > last) parts.push({ kind: 'html', html: html.slice(last, match.index) });
+			const kind =
+				match[1] === 'NOMES_MAP'
+					? 'nomes'
+					: match[1] === 'HUNEFER_OVERVIEW'
+						? 'overview'
+						: match[1] === 'HUNEFER_PANEL_1'
+							? 'panel1'
+							: match[1] === 'HUNEFER_PANEL_2'
+								? 'panel2'
+								: 'panel3';
+			parts.push({ kind });
+			last = pattern.lastIndex;
+		}
+		if (!found) return null;
+		if (last < html.length) parts.push({ kind: 'html', html: html.slice(last) });
+		return parts;
+	}
+
+	$: articleParts = splitHunefer(article.html);
 	$: articleImage = article.ogImage
 		? absoluteAssetUrl(article.ogImage)
 		: article.cover
@@ -45,13 +81,101 @@
 		publisher: {
 			'@type': 'Organization',
 			name: 'Nous Academy',
-			logo: { '@type': 'ImageObject', url: absoluteAssetUrl('/img/i-exist.jpg') }
+			logo: { '@type': 'ImageObject', url: absoluteAssetUrl('/img/main/i-exist.jpg') }
 		}
 	};
 
 	const SCROLL_DEPTHS = [25, 50, 75, 100] as const;
 	let sentDepths = new Set<number>();
 	let scrollSlug = '';
+	let cubeCover: HTMLDivElement;
+	let cubeRevealRequest = 0;
+	let cubeSequenceRequest = 0;
+	let huneferPointRequest: { mode: string; point: string; nonce: number } | null = null;
+	let huneferPointNonce = 0;
+	let nomesPointRequest: { point: string; nonce: number } | null = null;
+	let nomesPointNonce = 0;
+	let returnButtonVisible = false;
+	let savedScrollY = 0;
+
+	function onProseClick(event: MouseEvent) {
+		const element = event.target instanceof Element ? event.target : null;
+		const nomeLink = element?.closest('a[href^="#nomes-"]') ?? null;
+		if (nomeLink) {
+			event.preventDefault();
+			const point = nomeLink.getAttribute('href')?.replace('#nomes-', '') ?? '';
+			if (!point) return;
+			savedScrollY = window.scrollY;
+			nomesPointRequest = { point, nonce: ++nomesPointNonce };
+			returnButtonVisible = true;
+			requestAnimationFrame(() => {
+				const map = document.getElementById('nomes-map');
+				if (!map) return;
+				const top = map.getBoundingClientRect().top + window.scrollY - 72;
+				window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+			});
+			return;
+		}
+		const panelLink =
+			element?.closest('a[href^="#panel1-"], a[href^="#panel2-"], a[href^="#panel3-"]') ?? null;
+		if (panelLink) {
+			event.preventDefault();
+			const match = /^#(panel[123])-(.+)$/.exec(panelLink.getAttribute('href') ?? '');
+			if (!match) return;
+			const mode = match[1];
+			const point = match[2];
+			savedScrollY = window.scrollY;
+			huneferPointRequest = { mode, point, nonce: ++huneferPointNonce };
+			returnButtonVisible = true;
+			requestAnimationFrame(() => {
+				const panel = document.getElementById(`panel-${mode.slice(-1)}`);
+				if (!panel) return;
+				const top = panel.getBoundingClientRect().top + window.scrollY - 72;
+				window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+			});
+			return;
+		}
+		const revealLink = element?.closest('a.cube-reveal-link') ?? null;
+		const sequenceLink = element?.closest('a.cube-sequence-link') ?? null;
+		const target = revealLink ?? sequenceLink;
+		if (!target) return;
+		event.preventDefault();
+		savedScrollY = window.scrollY;
+		if (revealLink) cubeRevealRequest += 1;
+		else cubeSequenceRequest += 1;
+		returnButtonVisible = true;
+		requestAnimationFrame(() => {
+			if (!cubeCover) return;
+			const top = cubeCover.getBoundingClientRect().top + window.scrollY - 72;
+			window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+		});
+	}
+
+	function onHuneferPoint(event: CustomEvent<{ target: string }>) {
+		const section = document.getElementById(event.detail.target);
+		if (!section) return;
+		savedScrollY = window.scrollY;
+		returnButtonVisible = true;
+		requestAnimationFrame(() => {
+			const top = section.getBoundingClientRect().top + window.scrollY - 72;
+			window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+		});
+	}
+
+	function returnToReading() {
+		returnButtonVisible = false;
+		window.scrollTo({ top: savedScrollY, behavior: 'smooth' });
+	}
+
+	function proseLinks(node: HTMLElement) {
+		const handler = (event: Event) => onProseClick(event as MouseEvent);
+		node.addEventListener('click', handler);
+		return {
+			destroy() {
+				node.removeEventListener('click', handler);
+			}
+		};
+	}
 
 	function checkScrollDepth() {
 		if (!browser) return;
@@ -134,15 +258,38 @@
 		{/if}
 	</header>
 
-	{#if article.cover}
+	{#if article.slug === 'hall-of-two-truths'}
+		<div class="cube-cover" id="article-cube" bind:this={cubeCover}>
+			<MagicCubeFold
+				revealCenterRequest={cubeRevealRequest}
+				centerSequenceRequest={cubeSequenceRequest}
+			/>
+		</div>
+	{:else if article.cover}
 		<figure class="cover">
 			<img src={article.cover} alt={article.title} />
 		</figure>
 	{/if}
 
-	<div class="prose">
-		{@html article.html}
-	</div>
+	{#if articleParts}
+		{#each articleParts as part, index (index)}
+			{#if part.kind === 'html'}
+				<div class="prose" use:proseLinks>{@html part.html ?? ''}</div>
+			{:else if part.kind === 'nomes'}
+				<NomesMap focusRequest={nomesPointRequest} on:point={onHuneferPoint} />
+			{:else}
+				<HuneferPanels
+					mode={part.kind}
+					focusRequest={huneferPointRequest}
+					on:point={onHuneferPoint}
+				/>
+			{/if}
+		{/each}
+	{:else}
+		<div class="prose" use:proseLinks>
+			{@html article.html}
+		</div>
+	{/if}
 
 	{#if data.relatedProduct}
 		<RelatedProduct product={data.relatedProduct} ctaLabel="Shop the shirt" />
@@ -157,6 +304,12 @@
 		<a class="button button--ghost" href="/human-body/front">Open the atlas</a>
 	</footer>
 </article>
+
+{#if returnButtonVisible}
+	<button type="button" class="return-to-reading" on:click={returnToReading}>
+		← Back to reading
+	</button>
+{/if}
 
 <style>
 	@font-face {
@@ -246,6 +399,63 @@
 		display: flex;
 		justify-content: center;
 		margin: 26px 0 0;
+	}
+
+	.cube-cover {
+		margin: 26px 0 0;
+		scroll-margin-top: 72px;
+	}
+
+	.prose :global(a.cube-reveal-link),
+	.prose :global(a.cube-sequence-link) {
+		text-decoration-style: dotted;
+	}
+
+	.prose :global(h2 a[href^='#panel']),
+	.prose :global(h3 a[href^='#panel']) {
+		color: inherit;
+		text-decoration: underline dotted rgba(122, 92, 40, 0.45);
+		text-underline-offset: 4px;
+	}
+
+	.prose :global(h2 a[href^='#panel']:hover),
+	.prose :global(h3 a[href^='#panel']:hover) {
+		color: #7a5c28;
+		text-decoration-color: #7a5c28;
+	}
+
+	.return-to-reading {
+		position: fixed;
+		right: 22px;
+		bottom: 22px;
+		z-index: 900;
+		padding: 10px 16px;
+		border: 1px solid #c9a86a;
+		border-radius: 999px;
+		background: #221420;
+		color: #f6f0e4;
+		font-family:
+			'Roboto',
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
+		font-size: 0.82rem;
+		font-weight: 500;
+		cursor: pointer;
+		box-shadow: 0 8px 24px rgba(34, 20, 32, 0.26);
+	}
+
+	.return-to-reading:hover {
+		background: #3a251f;
+	}
+
+	@media (max-width: 600px) {
+		.return-to-reading {
+			right: 12px;
+			bottom: 14px;
+		}
 	}
 
 	.cover img {

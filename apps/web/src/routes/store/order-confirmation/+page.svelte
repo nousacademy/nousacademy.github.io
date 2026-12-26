@@ -98,7 +98,7 @@
 			<div class="hermes-scene">
 				<img
 					class="hermes-image"
-					src="/img/hermes-with-package.jpeg"
+					src="/img/main/hermes-with-package.jpeg"
 					alt="Hermes carrying a package"
 				/>
 				{#if bubbleVisible}

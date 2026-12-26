@@ -173,7 +173,7 @@
 <style>
 	.content {
 		min-height: calc(100vh - 48px);
-		background-image: url('/img/school-of-athens-hall.jpg');
+		background-image: url('/img/main/school-of-athens-hall.jpg');
 		background-size: cover;
 		background-position: center;
 		background-repeat: no-repeat;

@@ -279,7 +279,7 @@
 	title="Magic Squares — Planetary, Greek & Proto-Canaanite Readings | Nous Academy"
 	{description}
 	path="/magic/squares"
-	image="/img/school-of-athens-hall.jpg"
+	image="/img/main/school-of-athens-hall.jpg"
 	{jsonLd}
 />
 

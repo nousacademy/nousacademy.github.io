@@ -32,7 +32,7 @@ description: "Complete 110–160 character sentence; not cut off mid-sentence."
 date: 2026-12-20
 tags: [symbolic-anatomy, ...]
 cover: /img/articles/example.jpg
-og_image: /img/og/example.jpg       # required if cover isn't 1200×630
+og_image: /img/preview/example.jpg       # required if cover isn't 1200×630
 related_product: product-slug       # optional; adds the store CTA card
 ---
 ```
@@ -40,7 +40,7 @@ related_product: product-slug       # optional; adds the store CTA card
 - Use an absolute static path (`/img/...`) for every image; never relative paths.
 - `cover` is the in-page display image; `og_image` is the 1200×630 social preview.
 - If the cover is square, portrait, or oversized, create a **1200×630** `og_image`
-  in `apps/web/static/img/og/` and reference it from frontmatter.
+  in `apps/web/static/img/preview/` and reference it from frontmatter.
 - If the article explains a product in the store, set `related_product` to its slug
   so the article-end product CTA is rendered at build time.
 - Keep the meta description as a complete sentence, ideally 120–155 characters.

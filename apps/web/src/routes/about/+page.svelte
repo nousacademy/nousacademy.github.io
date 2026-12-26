@@ -55,7 +55,7 @@
 		<section class="about-section">
 			<h2>Author</h2>
 			<div class="author-card">
-				<img src="/img/i-exist.jpg" alt="Nous Academy" width="56" height="56" />
+				<img src="/img/main/i-exist.jpg" alt="Nous Academy" width="56" height="56" />
 				<div>
 					<p class="author-name">Nous Academy</p>
 					<p class="author-handle">

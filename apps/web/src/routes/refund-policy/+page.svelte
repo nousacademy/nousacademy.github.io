@@ -18,7 +18,7 @@
 	title="Refund & Return Policy — Nous Academy"
 	{description}
 	path="/refund-policy"
-	image="/img/hermes-themis-zeus-athena.jpeg"
+	image="/img/main/hermes-themis-zeus-athena.jpeg"
 	imageAlt="Hermes, Themis, Zeus, and Athena gathered in council"
 	{jsonLd}
 />
@@ -35,7 +35,7 @@
 		</div>
 		<div class="policy-art">
 			<img
-				src="/img/hermes-themis-zeus-athena.jpeg"
+				src="/img/main/hermes-themis-zeus-athena.jpeg"
 				alt="Hermes, Themis, Zeus, and Athena gathered in council"
 			/>
 		</div>

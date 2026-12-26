@@ -4,8 +4,8 @@ description: "How the Dionysian tradition treats the head — masks, crowns, and
 date: 2026-12-14
 updated: 2026-12-21
 tags: [symbolic-anatomy, dionysian, head, comparative-religion]
-cover: /img/polychrome-dionysian-mask.jpg
-og_image: /img/og/dionysian-head.jpg
+cover: /img/articles/polychrome-dionysian-mask.jpg
+og_image: /img/preview/dionysian-head.jpg
 ---
 
 In the Dionysian tradition, the head (*kephalē*) is the primary site where civic containment meets divine possession. Unlike frameworks that reduce the head to detached intellect, Dionysian ritual, theater, symposium practice, and visual art treat the head—and every emblem bound to or crowning it—as a **threshold of transformation**, where fixed social identity loosens and the god enters human perception, posture, and breath.

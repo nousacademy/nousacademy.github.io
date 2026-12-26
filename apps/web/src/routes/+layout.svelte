@@ -39,7 +39,7 @@
 		'@type': 'Organization',
 		name: SITE_NAME,
 		url: SITE_URL,
-		logo: absoluteAssetUrl('/img/i-exist.jpg'),
+		logo: absoluteAssetUrl('/img/main/i-exist.jpg'),
 		description: DEFAULT_DESCRIPTION,
 		sameAs: [INSTAGRAM_URL]
 	}).replace(/</g, '\\u003c');

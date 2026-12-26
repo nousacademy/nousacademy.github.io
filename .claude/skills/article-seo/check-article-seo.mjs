@@ -201,10 +201,10 @@ for (const rawPath of targets) {
 				warn(`no og_image set and cover is ${dims.width}×${dims.height} — add a 1200×630 og_image`);
 			}
 		}
-	} else if (existsSync(`${STATIC_DIR}/img/og/home.jpg`)) {
-		const dims = imageDimensions(`${STATIC_DIR}/img/og/home.jpg`);
+	} else if (existsSync(`${STATIC_DIR}/img/preview/home.jpg`)) {
+		const dims = imageDimensions(`${STATIC_DIR}/img/preview/home.jpg`);
 		if (dims && (dims.width !== 1200 || dims.height !== 630)) {
-			fail(`default OG image /img/og/home.jpg is ${dims.width}×${dims.height}, expected 1200×630`);
+			fail(`default OG image /img/preview/home.jpg is ${dims.width}×${dims.height}, expected 1200×630`);
 		}
 	}
 

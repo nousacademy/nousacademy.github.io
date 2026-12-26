@@ -53,6 +53,10 @@ In Greek terms, the 3-4-5 triangle is written into the alphabet itself as **Γ �
 At Delphi that same epsilon was consecrated to Apollo and read by Plutarch through several meanings at once: five, “if,” and *ei*, “thou art,” the worshipper’s address to the god who truly is. So Γ gives the right angle, Δ gives the triangular field, and Ε gives the completed five, the question that opens every inquiry, and the verb that says the god simply is; where the other letters describe geometry, **Ε** names existence.
 
 
+> **𓊨𓁹𓀭 · 𓊨𓏏𓆇 · 𓅃**
+>
+> Osiris (*wsjr*) · Isis (*ꜣst*) · Horus (*ḥrw*)
+
 ## How did the Egyptians show the 3-4-5 triangle?
 
 Here the evidence must be separated into three kinds: what Egyptian mathematics shows, what Egyptian practice shows, and what Plutarch reports.

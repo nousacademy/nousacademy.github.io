@@ -5,7 +5,7 @@ date: 2026-12-14
 updated: 2026-12-14
 tags: [symbolic-anatomy, sefer-yetzirah]
 cover: /img/articles/example.jpg
-# og_image: /img/og/example.jpg
+# og_image: /img/preview/example.jpg
 # related_product: taped-up-odd-cross
 draft: true
 ---
