@@ -534,6 +534,11 @@
 		opacity: 0.24;
 	}
 
+	/* Clear the front shell so the 4×4×4 interior reads cleanly. */
+	.reveal .face.front {
+		opacity: 0;
+	}
+
 	.reveal .core {
 		opacity: 1;
 	}

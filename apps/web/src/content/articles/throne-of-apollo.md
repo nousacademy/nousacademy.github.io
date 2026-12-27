@@ -4,8 +4,8 @@ description: "Why Plutarch's 3-4-5 triangle becomes Apollo's throne when cubed, 
 date: 2026-12-23
 updated: 2026-12-27
 tags: [symbolic-anatomy, apollo, plutarch, pythagoreanism, magic-squares, magic-cubes, egypt]
-cover: /img/articles/throne-of-apollo.webp
-og_image: /img/preview/throne-of-apollo.jpg
+cover: /img/articles/throne-of-apollo-reveal.webp
+og_image: /img/preview/throne-of-apollo-reveal.jpg
 ---
 
 *Why does Plutarch's triangle become a throne when it is cubed, why is Isis hidden inside it as 4³, and why does the virgin number seven stand beyond it?*
