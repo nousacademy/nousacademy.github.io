@@ -280,16 +280,20 @@
 					? panels[2]
 					: null;
 
-	function activate(id: string) {
+	function select(id: string) {
 		selectedId = id;
-		const target = sectionTargets[id];
+	}
+
+	function navigateSelected() {
+		if (!selectedId) return;
+		const target = sectionTargets[selectedId];
 		if (target) dispatch('point', { target });
 	}
 
 	function onMarkerKeydown(event: KeyboardEvent, id: string) {
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
-			activate(id);
+			select(id);
 		}
 	}
 </script>
@@ -329,7 +333,7 @@
 						role="button"
 						tabindex="0"
 						aria-label={marker.label}
-						on:click={() => activate(marker.id)}
+						on:click={() => select(marker.id)}
 						on:keydown={(event) => onMarkerKeydown(event, marker.id)}
 					>
 						<circle class="hit" cx={marker.cx} cy={marker.cy} r={marker.hitR}></circle>
@@ -348,7 +352,7 @@
 				<a
 					class="section-link"
 					href={`#${sectionTargets[selectedId]}`}
-					on:click|preventDefault={() => activate(selectedId)}
+					on:click|preventDefault={navigateSelected}
 				>
 					Read this point in the article ↓
 				</a>
@@ -455,14 +459,12 @@
 	}
 
 	.detail {
-		position: sticky;
-		bottom: 10px;
-		z-index: 2;
-		background: rgba(34, 20, 32, 0.96);
+		margin-top: 10px;
+		background: #221420;
 		border: 1px solid #d8b46a;
 		border-radius: 14px;
 		padding: 14px 16px;
-		box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+		box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
 	}
 
 	.detail small {

@@ -70,16 +70,19 @@
 	$: activePoint = selectedId ? (points.find((point) => point.id === selectedId) ?? null) : null;
 	$: activeDetail = activePoint ?? defaultDetail;
 
-	function activate(id: NomeId) {
+	function select(id: NomeId) {
 		selectedId = id;
-		const point = points.find((entry) => entry.id === id);
-		if (point) dispatch('point', { target: point.target });
+	}
+
+	function navigateSelected() {
+		if (!activePoint) return;
+		dispatch('point', { target: activePoint.target });
 	}
 
 	function onKeydown(event: KeyboardEvent, id: NomeId) {
 		if (event.key === 'Enter' || event.key === ' ') {
 			event.preventDefault();
-			activate(id);
+			select(id);
 		}
 	}
 </script>
@@ -100,7 +103,7 @@
 					role="button"
 					tabindex="0"
 					aria-label={point.label}
-					on:click={() => activate(point.id)}
+					on:click={() => select(point.id)}
 					on:keydown={(event) => onKeydown(event, point.id)}
 				>
 					<title>{point.label}</title>
@@ -119,7 +122,7 @@
 			<a
 				class="section-link"
 				href={`#${activePoint.target}`}
-				on:click|preventDefault={() => activate(activePoint.id)}
+				on:click|preventDefault={navigateSelected}
 			>
 				Read this nome in the article ↓
 			</a>
@@ -178,7 +181,7 @@
 	.detail {
 		margin-top: 12px;
 		padding: 14px 16px;
-		background: rgba(34, 20, 32, 0.96);
+		background: #221420;
 		border: 1px solid #d8b46a;
 		border-radius: 14px;
 		box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);

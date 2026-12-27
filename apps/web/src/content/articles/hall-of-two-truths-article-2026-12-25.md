@@ -107,6 +107,8 @@ Position 4 is form, matter, and containment. Nut 4 is air and the containing vau
 
 She stands at the center of the seven. Entrance mirrors presentation. Guide mirrors justified man. Measurer mirrors recorder. Ammit remains between them as the possibility that transformation may fail.
 
+<!-- HUNEFER_PANEL_2 -->
+
 <a id="figure-5-thoth"></a>
 
 ### [5. Thoth recording: verdict fixed](#panel2-thoth)
@@ -137,11 +139,9 @@ The sequence is therefore:
 
 Seven does not merely count the figures. It describes the passage from one unjudged life to presentation before Osiris.
 
-<!-- HUNEFER_PANEL_2 -->
-
 <a id="fourteen-witnesses"></a>
 
-## [Fourteen witnesses display the attributes](#panel2-witnesses)
+## [Fourteen witnesses display the heart](#panel2-witnesses)
 
 Above the scales sit fourteen named witnesses:
 
@@ -157,8 +157,6 @@ These fourteen are visible because they are the heart displayed outwardly as att
 
 Fourteen witnesses surround the scales, but the decisive fourteen remains hidden inside the volume. The court hears the declarations. The heart itself must still be weighed.
 
-That distinction is the philosophical center of the article. Fourteen witnesses can surround the scales, but the decisive fourteen remains hidden inside the volume. In the same way, the court can hear declarations, but the heart must still be weighed.
-
 With Hunefer kneeling before them, the upper register contains fifteen figures. Fourteen witnesses plus the deceased complete the constant of the 3×3 square: 1 + 2 + 3 + 4 + 5 = 15. Source, separation, measure, form, and recorded result gather into the same total that every row, column, and diagonal of the Ennead square must reach.
 
 <!-- NOMES_MAP -->
@@ -169,7 +167,7 @@ Egypt also has two fifteenth nomes, and both belong to Thoth. U15 is the Hare no
 
 <a id="plutarchs-fourteen"></a>
 
-## [Plutarch's fourteen](#panel1-heart)
+## [Plutarch’s fourteen](#panel1-heart)
 
 Plutarch reports that Set divided Osiris into fourteen parts and scattered them. He also interprets fourteen through the moon's waning from fullness toward disappearance and gives Osiris a life or reign of twenty-eight years.
 
@@ -183,7 +181,9 @@ Fourteen is the heart scattered through a life and given bodily form as Osiris d
 
 Osiris's pieces, Hunefer's witnesses, and the cube center all carry fourteen as the number of division awaiting restoration.
 
-At the deepest level, what is divided is the heart. The body gives the division visible form, but judgement weighs thought, memory, desire, speech, and deed gathered in the heart. Its fourteen parts are scattered through the life that was lived and reflected back by the fourteen witnesses. The scales gather them into one testimony. When the heart balances against Maat, the divided center becomes whole and the deceased can receive the preserved organs as a living body again.
+At the deepest level, what is divided is the heart. The body gives the division visible form, but judgement weighs thought, memory, desire, speech, and deed gathered in the heart. Its fourteen parts are scattered through the life that was lived and reflected back by the fourteen witnesses. The scales gather them into one testimony. When the heart balances against Maat, the divided center becomes whole and the deceased can receive the energetic principles again as an ordered energetic body.
+
+<!-- HUNEFER_PANEL_3 -->
 
 <a id="twenty-eight-uraei"></a>
 
@@ -227,30 +227,28 @@ Their sum is exactly twice Osiris:
 
 The fourteen witnesses above the scales therefore reappear behind the throne as two sisters. What the court displays as fourteen attributes, the shrine concentrates into the two goddesses who restored the divided god.
 
-<!-- HUNEFER_PANEL_3 -->
-
 <a id="four-sons"></a>
 
-## [The Four Sons offer the transformed body](#panel3-sons)
+## [The Four Sons offer the energetic principles](#panel3-sons)
 
-Beneath Osiris's seat, the Four Sons rise on a lotus from the waters. They are not decorative attendants. They guard the organs through which bodily completeness is preserved.
+Beneath Osiris's seat, the Four Sons rise on a lotus from the waters. They are not decorative attendants. They guard the energetic principles through which the being is reconstituted.
 
-- **1. Imsety** guards **Mist**, the liver: vital substance. Atum 1, source and originating spark, at the south.
-- **9. Hapy** guards **Taw**, the lungs: breath, wind, and the sweet north wind that animates the ka. Set 9, dryness and salt, at the north, where breath is preserved from decay.
-- **3. Duamutef** guards **Khet**, the stomach: sustenance, bread, and beer. Shu 3, fire, at the east, where sustenance is transformed.
-- **7. Qebehsenuef** guards **Mht**, the intestines: the inner channels through which the body remains complete. Osiris 7, moisture, at the west, where the divided body is gathered.
+- **1. Imsety** guards **Mist**, the energetic principle behind the liver: vital substance. Atum 1, source and originating spark, at the south.
+- **9. Hapy** guards **Taw**, the energetic principle behind the lungs: breath, wind, and the sweet north wind that animates the ka. Set 9, dryness and salt, at the north, where breath is protected from dispersal.
+- **3. Duamutef** guards **Khet**, the energetic principle behind the stomach: reception, sustenance, and transformation. Shu 3, fire, at the east.
+- **7. Qebehsenuef** guards **Mht**, the energetic principle behind the intestines: inner passage and completion. Osiris 7, moisture, at the west, where the divided being is gathered.
 
-These are the four elements of the preserved body offered up in transformed state. Liver, lungs, stomach, and intestines no longer belong to a corpse awaiting decay. Guarded by Horus's sons, they become those principles emerging from the waters in their active form.
+The physical organs are the vessels and signatures of deeper energetic principles. Mist is vital substance, Taw is breath and animation, Khet is reception and transformation, and Mht is inner passage and completion. Rising on the lotus, the Four Sons show those principles emerging from the waters in their active form.
 
-Osiris presents them beneath his throne because they are the four principles by which a divided body can live again: Mist gives vital substance, Taw gives breath, Khet gives sustenance, and Mht gives inner passage and completion. Substance without breath is inert. Breath without sustenance starves. Sustenance without channels cannot move through the body. The four together restore the conditions of life. Osiris, himself divided and gathered, displays that completeness as the foundation of his throne and as the pattern offered to the justified dead.
+Osiris presents them beneath his throne because they are the four energetic principles by which the divided being is reconstituted. Substance without breath is inert. Breath without sustenance cannot endure. Sustenance without channels cannot circulate. The four together restore the pattern of life. Osiris, himself divided and gathered, displays that pattern as the foundation of his throne and as the form offered to the justified dead.
 
-The presentation moves in both directions. The Four Sons stand before Osiris as proof that the deceased's body has been preserved complete, but they face the deceased because the organs belong to him and are being returned to his use. The balanced heart does not create the organs. Once thought has been gathered into one testimony, the justified dead receives them back as living principles rather than losing them to decay or Ammit.
+The presentation moves in both directions. The Four Sons stand before Osiris as the complete energetic pattern, but they face the deceased because those principles belong to his own being and are being returned to his use. The balanced heart does not create them. Once thought has been gathered into one testimony, the justified dead can receive them again as an ordered energetic body rather than lose them to dispersal or Ammit.
 
-Plutarch's triangle explains their generation. Osiris is the upright 3, Isis the base 4, and Horus the hypotenuse 5, the perfected result. The Four Sons belong to the next generation. Horus the result returns beneath his father's throne as a fourfold body.
+Plutarch's triangle explains their generation. Osiris is the upright 3, Isis the base 4, and Horus the hypotenuse 5, the perfected result. The Four Sons belong to the next generation. Horus the result returns beneath his father's throne as a fourfold energetic pattern.
 
-The triangle gives generation. The Four Sons give embodiment.
+The triangle gives generation. The Four Sons give energetic reconstitution.
 
-On the Ennead chart, they occupy the <a href="/articles/source-to-salt-the-9-within-the-3x3#odd-cross" target="_blank" rel="noopener noreferrer">odd cross</a> around Geb 5, because they are the four cardinal guardians of the embodied organs. Hapy of the north stands at Set 9, Duamutef of the east at Shu 3, Imsety of the south at Atum 1, and Qebehsenuef of the west at Osiris 7. Their positions sum to 20. With Geb 5, earth and body at the center, they complete the odd cross of 25. The even female corners remain the receptive matrix of 20 around them.
+On the Ennead chart, they occupy the <a href="/articles/source-to-salt-the-9-within-the-3x3#odd-cross" target="_blank" rel="noopener noreferrer">odd cross</a> around Geb 5, because they are the four cardinal guardians of the energetic principles. Hapy of the north stands at Set 9, Duamutef of the east at Shu 3, Imsety of the south at Atum 1, and Qebehsenuef of the west at Osiris 7. Their positions sum to 20. With Geb 5, earth and the energetic body at the center, they complete the odd cross of 25. The even female corners remain the receptive matrix of 20 around them.
 
 <a id="land-and-court"></a>
 
@@ -284,7 +282,7 @@ The assessors gather conduct. The nomes gather land. The books gather knowledge.
 
 Phoenician numerals write forty-two additively as **20 + 20 + 2**. The spoken form was approximately *ʾarbaʿim wa-šnêm*, "forty and two." Hebrew letter values then reveal Mem 40 and Bet 2. Mem means water. Bet means house.
 
-Water is brought inside the ordered house. The Four Sons rise from water beneath Osiris. The scattered body is gathered inside the hall. The hidden center is enclosed inside the cube.
+Water is brought inside the ordered house. The Four Sons rise from water beneath Osiris. The scattered heart is gathered inside the hall. The hidden center is enclosed inside the cube.
 
 ## The hidden fourteen completes the visible forty-two
 
