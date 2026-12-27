@@ -308,7 +308,7 @@ The Hall displays forty-two. Its heart remains fourteen, hidden inside the volum
 - <a href="/articles/source-to-salt-the-9-within-the-3x3" target="_blank" rel="noopener noreferrer">Source to Salt: The Ennead within the 3×3 Square</a> — companion article on the Ennead square, its colours, and the odd/even sums.
 - *Book of the Dead of Hunefer* (British Museum EA9901,3), judgement scene, the weighing of the heart, the fourteen witnesses, the twenty-eight uraei, and the shrine of Osiris. [British Museum collection](https://www.britishmuseum.org/collection/object/Y_EA9901-3)
 - *Book of the Dead*, Spell 125, the judgement hall, the negative confession, and the forty-two assessors.
-- Plutarch, *Isis and Osiris* 18 and 56, on the fourteen parts of Osiris and the 3-4-5 triangle of Osiris, Isis, and Horus. [Perseus text](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:2008.01.0239:section=56)
+- Plutarch, *Isis and Osiris* 18, 42, and 56, on Osiris divided into fourteen parts, the lunar meaning of fourteen and Osiris’s twenty-eight years, and the 3-4-5 triangle of Osiris, Isis, and Horus. [Perseus text](https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:2008.01.0239:section=56)
 - Clement of Alexandria, *Stromata* 6.4, on the forty-two books of Hermes.
 - Pseudo-Iamblichus, *The Theology of Arithmetic*, on Pythagorean number symbolism, including the virgin and motherless character of seven.
 - J. Baines and J. Málek, *Atlas of Ancient Egypt* (1980), for the Upper and Lower Egyptian nome totals of 22 + 20 = 42.

@@ -354,12 +354,7 @@
 		{#each square as row}
 			{#each row as value}
 				{@const glyph = numeralForNumber(value, system)}
-				<div
-					class="ms-cell"
-					class:ms-cell--mars={size === 3 && value % 2 === 1}
-					class:ms-cell--jupiter={size === 3 && value % 2 === 0}
-					title={`${value}`}
-				>
+				<div class="ms-cell" class:ms-cell--odd={value % 2 === 1} title={`${value}`}>
 					{#if system === 'arabic' || !glyph}
 						<span class="ms-glyph ms-glyph--number">{value}</span>
 					{:else}

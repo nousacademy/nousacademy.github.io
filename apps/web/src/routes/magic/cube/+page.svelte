@@ -285,6 +285,8 @@
 
 	.cube-net {
 		--face-size: clamp(94px, 24vw, 150px);
+		--cube-even: #111;
+		--cube-even-ink: #fff;
 		display: grid;
 		grid-template-columns: repeat(3, var(--face-size));
 		grid-template-rows: repeat(4, var(--face-size));
@@ -366,9 +368,28 @@
 		font-variant-numeric: tabular-nums;
 	}
 
+	/* Planetary even-cell colors match /magic/squares: Saturn 3 black,
+	   Jupiter 4 violet, Mars 5 rust, Sun 6 gold. Odd cells stay white. */
+	.cube-net--3 {
+		--cube-even: #161616;
+	}
+
+	.cube-net--4 {
+		--cube-even: #5e35b1;
+	}
+
+	.cube-net--5 {
+		--cube-even: #a5281b;
+	}
+
+	.cube-net--6 {
+		--cube-even: #e9a91a;
+		--cube-even-ink: #241a00;
+	}
+
 	.cube-cell--even {
-		background: #111;
-		color: #fff;
+		background: var(--cube-even);
+		color: var(--cube-even-ink);
 	}
 
 	.cube-net--1 .cube-cell {

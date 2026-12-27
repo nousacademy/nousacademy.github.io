@@ -61,6 +61,7 @@
 
 	let selectedId: NomeId | '' = '';
 	let lastFocusNonce = 0;
+	let detailEl: HTMLElement;
 	$: if (focusRequest && focusRequest.nonce !== lastFocusNonce) {
 		lastFocusNonce = focusRequest.nonce;
 		if (points.some((point) => point.id === focusRequest.point)) {
@@ -72,6 +73,9 @@
 
 	function select(id: NomeId) {
 		selectedId = id;
+		requestAnimationFrame(() => {
+			detailEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+		});
 	}
 
 	function navigateSelected() {
@@ -114,7 +118,7 @@
 		</svg>
 	</div>
 
-	<aside class="detail" aria-live="polite">
+	<aside class="detail" aria-live="polite" bind:this={detailEl}>
 		<small>{activeDetail.kicker}</small>
 		<h3>{activeDetail.title}</h3>
 		<p>{activeDetail.text}</p>
@@ -180,6 +184,7 @@
 
 	.detail {
 		margin-top: 12px;
+		scroll-margin-bottom: 12px;
 		padding: 14px 16px;
 		background: #221420;
 		border: 1px solid #d8b46a;

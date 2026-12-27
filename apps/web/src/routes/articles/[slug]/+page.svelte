@@ -7,7 +7,9 @@
 	import NewsletterSignup from '$lib/components/NewsletterSignup.svelte';
 	import RelatedProduct from '$lib/components/RelatedProduct.svelte';
 	import MagicCubeFold from '$lib/components/MagicCubeFold.svelte';
+	import MagicCubeSixFold from '$lib/components/MagicCubeSixFold.svelte';
 	import HuneferPanels from '$lib/components/HuneferPanels.svelte';
+	import DenderaZodiacStars from '$lib/components/DenderaZodiacStars.svelte';
 	import NomesMap from '$lib/components/NomesMap.svelte';
 	import { humanizeTag } from '$lib/tags';
 	import {
@@ -23,12 +25,13 @@
 
 	$: article = data.article;
 	type ArticlePart = {
-		kind: 'html' | 'overview' | 'panel1' | 'panel2' | 'panel3' | 'nomes';
+		kind: 'html' | 'overview' | 'panel1' | 'panel2' | 'panel3' | 'nomes' | 'dendera';
 		html?: string;
 	};
 
 	function splitHunefer(html: string): ArticlePart[] | null {
-		const pattern = /<!-- (HUNEFER_(?:OVERVIEW|PANEL_1|PANEL_2|PANEL_3)|NOMES_MAP) -->/g;
+		const pattern =
+			/<!-- (HUNEFER_(?:OVERVIEW|PANEL_1|PANEL_2|PANEL_3)|NOMES_MAP|DENDERA_STARS) -->/g;
 		const parts: ArticlePart[] = [];
 		let last = 0;
 		let found = false;
@@ -39,13 +42,15 @@
 			const kind =
 				match[1] === 'NOMES_MAP'
 					? 'nomes'
-					: match[1] === 'HUNEFER_OVERVIEW'
-						? 'overview'
-						: match[1] === 'HUNEFER_PANEL_1'
-							? 'panel1'
-							: match[1] === 'HUNEFER_PANEL_2'
-								? 'panel2'
-								: 'panel3';
+					: match[1] === 'DENDERA_STARS'
+						? 'dendera'
+						: match[1] === 'HUNEFER_OVERVIEW'
+							? 'overview'
+							: match[1] === 'HUNEFER_PANEL_1'
+								? 'panel1'
+								: match[1] === 'HUNEFER_PANEL_2'
+									? 'panel2'
+									: 'panel3';
 			parts.push({ kind });
 			last = pattern.lastIndex;
 		}
@@ -265,6 +270,10 @@
 				centerSequenceRequest={cubeSequenceRequest}
 			/>
 		</div>
+	{:else if article.slug === 'throne-of-apollo'}
+		<div class="cube-cover" id="article-cube" bind:this={cubeCover}>
+			<MagicCubeSixFold revealCenterRequest={cubeRevealRequest} />
+		</div>
 	{:else if article.cover}
 		<figure class="cover">
 			<img src={article.cover} alt={article.title} />
@@ -277,6 +286,8 @@
 				<div class="prose" use:proseLinks>{@html part.html ?? ''}</div>
 			{:else if part.kind === 'nomes'}
 				<NomesMap focusRequest={nomesPointRequest} on:point={onHuneferPoint} />
+			{:else if part.kind === 'dendera'}
+				<DenderaZodiacStars />
 			{:else}
 				<HuneferPanels
 					mode={part.kind}
@@ -566,6 +577,40 @@
 		font-size: 0.8rem;
 		color: #8a8178;
 		text-align: center;
+	}
+
+	.prose :global(figure.article-figure--right) {
+		float: right;
+		width: min(200px, 40%);
+		margin: 4px 0 18px 22px;
+	}
+
+	.prose :global(figure.article-figure--right img) {
+		width: 100%;
+		margin: 0;
+	}
+
+	.prose :global(figure.article-figure--right figcaption) {
+		font-size: 0.72rem;
+		line-height: 1.4;
+		text-align: left;
+	}
+
+	.article[data-slug='throne-of-apollo'] .prose :global(h2) {
+		clear: both;
+	}
+
+	@media (max-width: 560px) {
+		.prose :global(figure.article-figure--right) {
+			float: none;
+			width: 100%;
+			max-width: 240px;
+			margin: 20px auto;
+		}
+
+		.prose :global(figure.article-figure--right figcaption) {
+			text-align: center;
+		}
 	}
 
 	.prose :global(code) {

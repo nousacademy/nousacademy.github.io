@@ -151,11 +151,23 @@
 		}
 	];
 
-	const defaultDetail = {
-		kicker: 'Begin',
-		title: 'Tap a point',
-		text: 'The seven appearances enact judgement. Fourteen witnesses display the divided heart outwardly. Twenty-eight uraei guard completion. Fourteen plus twenty-eight reaches forty-two.'
-	};
+	const panelDefaults = {
+		panel1: {
+			kicker: 'Panel I · Entrance and Weighing',
+			title: 'The scales and the heart',
+			text: 'Tap a numbered point to follow Hunefer from the source through separation, measurement, and the devouring form beside the scales. Fourteen witnesses preside above.'
+		},
+		panel2: {
+			kicker: 'Panel II · Record and Presentation',
+			title: 'Verdict and presentation',
+			text: 'Tap a numbered point to follow Thoth recording the verdict, Hunefer justified, and Horus presenting him to Osiris. The fourteen witnesses remain above the scales.'
+		},
+		panel3: {
+			kicker: 'Panel III · Osiris’s Shrine',
+			title: 'The guarded completion',
+			text: 'Tap a point to inspect the twenty-eight uraei, the restored Eye of Horus, the lotus columns, the Four Sons, Osiris enthroned, and Isis with Nephthys.'
+		}
+	} as const;
 
 	const details: Record<string, { kicker: string; title: string; text: string }> = {
 		witnesses: {
@@ -266,11 +278,13 @@
 
 	let selectedId = '';
 	let lastFocusNonce = 0;
+	let detailEl: HTMLElement;
 	$: if (focusRequest && focusRequest.nonce !== lastFocusNonce) {
 		lastFocusNonce = focusRequest.nonce;
 		if (focusRequest.mode === mode) selectedId = focusRequest.point;
 	}
-	$: activeDetail = selectedId ? (details[selectedId] ?? defaultDetail) : defaultDetail;
+	$: panelDefault = mode === 'overview' ? panelDefaults.panel1 : panelDefaults[mode];
+	$: activeDetail = selectedId ? (details[selectedId] ?? panelDefault) : panelDefault;
 	$: activePanel =
 		mode === 'panel1'
 			? panels[0]
@@ -282,6 +296,9 @@
 
 	function select(id: string) {
 		selectedId = id;
+		requestAnimationFrame(() => {
+			detailEl?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+		});
 	}
 
 	function navigateSelected() {
@@ -344,7 +361,7 @@
 			</svg>
 		</section>
 
-		<aside class="detail" aria-live="polite">
+		<aside class="detail" aria-live="polite" bind:this={detailEl}>
 			<small>{activeDetail.kicker}</small>
 			<h3>{activeDetail.title}</h3>
 			<p>{activeDetail.text}</p>
@@ -460,6 +477,7 @@
 
 	.detail {
 		margin-top: 10px;
+		scroll-margin-bottom: 12px;
 		background: #221420;
 		border: 1px solid #d8b46a;
 		border-radius: 14px;

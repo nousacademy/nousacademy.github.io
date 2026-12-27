@@ -231,17 +231,13 @@
 	align-items: center;
 	justify-content: center;
 	overflow: hidden;
-	transition: background-color 140ms ease;
 }
 
-/* On the Saturn 3×3, odd cells warm to the Mars rust and even cells to
-   the Jupiter violet on hover. */
-.ms-cell--mars:hover {
-	background: #a5281b;
-}
-
-.ms-cell--jupiter:hover {
-	background: #5e35b1;
+/* Matches the /magic triangle: odd cells are white with dark glyphs,
+   even cells keep the order's planetary background. */
+.ms-cell--odd {
+	--ms-ink: #000;
+	background: #fff;
 }
 
 .ms-glyph {
