@@ -263,6 +263,17 @@
 		{/if}
 	</header>
 
+	<aside class="how-to-read-box" aria-label="How to read this">
+		<p>
+			<strong>How to read this.</strong> Western thought begins in Egypt, where knowledge was encoded
+			in image, number and form, guarded by temple and initiation, then carried through Greece and
+			Rome into coded occult tradition. Eastern thought published the path and gated only the core.
+			These articles read the Western register the Eastern way: openly. Count, position and colour are
+			shown so you can verify them yourself.
+			<a href="/how-to-read">Full page <span aria-hidden="true">→</span></a>
+		</p>
+	</aside>
+
 	{#if article.slug === 'hall-of-two-truths'}
 		<div class="cube-cover" id="article-cube" bind:this={cubeCover}>
 			<MagicCubeFold
@@ -356,6 +367,46 @@
 
 	.back:hover {
 		color: #1d1a16;
+	}
+
+	.how-to-read-box {
+		margin: 22px 0 0;
+		padding: 14px 16px;
+		border-left: 3px solid #c9a86a;
+		border-radius: 8px;
+		background: #f8f6f1;
+		font-family:
+			'Roboto',
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
+		font-size: 0.86rem;
+		line-height: 1.65;
+		color: #3d3832;
+	}
+
+	.how-to-read-box p {
+		margin: 0;
+	}
+
+	.how-to-read-box strong {
+		font-weight: 600;
+		color: #221420;
+	}
+
+	.how-to-read-box a {
+		font-weight: 500;
+		color: #7a5c28;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+		white-space: nowrap;
+	}
+
+	.how-to-read-box a:hover,
+	.how-to-read-box a:focus-visible {
+		color: #221420;
 	}
 
 	.article-head h1 {

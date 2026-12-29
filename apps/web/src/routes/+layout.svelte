@@ -111,6 +111,7 @@
 	<footer class="site-footer">
 		<nav class="footer-nav" aria-label="Footer">
 			<a href="/">Home</a>
+			<a href="/how-to-read">How to Read</a>
 			<a href="/about">About</a>
 			<a href="/contact">Contact</a>
 			<a href="/shipping">Shipping</a>
