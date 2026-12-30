@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { clearAdminToken, getAdminToken } from '$lib/admin/auth';
 	import { applyAnalyticsUrlParam, isOptedOut, setAnalyticsOptOut } from '$lib/analytics';
+	import { readingMinutesForArticlePath } from '$lib/articleReading';
 	import {
 		AdminApiError,
 		adminCreateProduct,
@@ -663,7 +664,11 @@
 				'landing_page',
 				'square_size',
 				'cube_order',
-				'scroll_depth'
+				'scroll_depth',
+				'view_id',
+				'open_ms',
+				'visible_ms',
+				'active_ms'
 			];
 			const lines = [columns.join(',')];
 			for (const event of all) {
@@ -691,7 +696,11 @@
 						event.landing_page,
 						event.square_size,
 						event.cube_order,
-						event.scroll_depth
+						event.scroll_depth,
+						event.view_id,
+						event.open_ms,
+						event.visible_ms,
+						event.active_ms
 					]
 						.map(csvEscape)
 						.join(',')
@@ -1682,6 +1691,11 @@
 			parts.push(`cube ${event.cube_order}×${event.cube_order}×${event.cube_order}`);
 		}
 		if (event.scroll_depth !== null) parts.push(`scroll ${event.scroll_depth}%`);
+		if (event.open_ms !== null && event.open_ms !== undefined) {
+			parts.push(
+				`open ${formatDuration(event.open_ms)} · visible ${formatDuration(event.visible_ms ?? 0)} · active ${formatDuration(event.active_ms ?? 0)}`
+			);
+		}
 		if (event.utm_source || event.utm_medium || event.utm_campaign) {
 			parts.push(
 				[event.utm_source ?? '—', event.utm_medium ?? '—', event.utm_campaign ?? '—'].join(' / ')
@@ -1719,6 +1733,12 @@
 		const hours = Math.floor(minutes / 60);
 		const remainingMinutes = minutes % 60;
 		return remainingMinutes ? `${hours}h ${remainingMinutes}m` : `${hours}h`;
+	}
+
+	function engagementCompletion(activeMs: number, readMinutes: number | null): string {
+		if (!readMinutes || readMinutes <= 0) return '—';
+		const ratio = (activeMs / (readMinutes * 60_000)) * 100;
+		return `${Math.min(100, Math.max(0, Math.round(ratio)))}%`;
 	}
 </script>
 
@@ -2368,6 +2388,53 @@
 											<p class="muted">No scroll depth data yet.</p>
 										{/if}
 									</div>
+								</div>
+
+								<div class="card chart-card">
+									<h3>Engagement by path</h3>
+									<p class="card-sub muted small">
+										Median visible and active time per route view · completion proxy compares
+										median active time with estimated article read time
+									</p>
+									{#if summary.byPathEngagement?.length}
+										<div class="table-wrap">
+											<table>
+												<thead>
+													<tr>
+														<th>Path</th>
+														<th>Views</th>
+														<th>Median visible</th>
+														<th>Median active</th>
+														<th>Est. read</th>
+														<th>Completion proxy</th>
+													</tr>
+												</thead>
+												<tbody>
+													{#each summary.byPathEngagement.slice(0, 20) as item (item.path)}
+														{@const readMinutes = readingMinutesForArticlePath(item.path)}
+														<tr>
+															<td title={item.path}>{item.path}</td>
+															<td>{item.views}</td>
+															<td title={`Median open: ${formatDuration(item.medianOpenMs)}`}
+																>{formatDuration(item.medianVisibleMs)}</td
+															>
+															<td>{formatDuration(item.medianActiveMs)}</td>
+															<td>{readMinutes ? `${readMinutes} min` : '—'}</td>
+															<td
+																title={readMinutes
+																	? `${formatDuration(item.medianActiveMs)} active vs ${readMinutes} min read`
+																	: 'No article reading time'}
+															>
+																{engagementCompletion(item.medianActiveMs, readMinutes)}
+															</td>
+														</tr>
+													{/each}
+												</tbody>
+											</table>
+										</div>
+									{:else}
+										<p class="muted">No engagement data yet.</p>
+									{/if}
 								</div>
 							</div>
 						</details>

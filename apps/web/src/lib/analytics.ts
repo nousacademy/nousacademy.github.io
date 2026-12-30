@@ -22,6 +22,10 @@ export type AnalyticsProps = {
 	square_size?: number;
 	cube_order?: number;
 	scroll_depth?: number;
+	view_id?: string;
+	open_ms?: number;
+	visible_ms?: number;
+	active_ms?: number;
 };
 
 export type AnalyticsEvent = { event: string } & AnalyticsProps;
@@ -74,10 +78,13 @@ function deleteCookie(name: string) {
 	}
 }
 
+function isAdminPathname(path: string): boolean {
+	return path === '/admin' || path.startsWith('/admin/');
+}
+
 function isAdminPath(): boolean {
 	if (!browser) return true;
-	const path = window.location.pathname;
-	return path === '/admin' || path.startsWith('/admin/');
+	return isAdminPathname(window.location.pathname);
 }
 
 /** True when this browser has opted out, the URL says analytics=off, or GPC/DNT is on. */
@@ -418,9 +425,9 @@ export function initButtonClickTracking() {
  * with a simple text/plain payload so it can survive unload without a CORS
  * preflight, falling back to a keepalive fetch.
  */
-export function escortOnExit(event: string, props: AnalyticsProps = {}) {
-	if (!browser || isOptedOut() || isAdminPath()) return;
-	const payload = JSON.stringify(withIds({ event, ...props }));
+function sendOnExitPayload(body: unknown) {
+	if (!browser) return;
+	const payload = JSON.stringify(body);
 	try {
 		if (typeof navigator.sendBeacon === 'function') {
 			const blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
@@ -439,6 +446,173 @@ export function escortOnExit(event: string, props: AnalyticsProps = {}) {
 	} catch {
 		// Analytics must never break the page.
 	}
+}
+
+export function escortOnExit(event: string, props: AnalyticsProps = {}) {
+	if (!browser || isOptedOut() || isAdminPath()) return;
+	sendOnExitPayload(withIds({ event, ...props }));
+}
+
+// --- Engagement time per route view ---------------------------------------
+// Cumulative totals are kept per view and sent with a stable view_id on every
+// flush (hidden / pagehide / SPA route change). The Worker upserts the row by
+// view_id, so repeated sends update the same record instead of duplicating it.
+
+const ENGAGEMENT_IDLE_MS = 30_000;
+const POINTER_MOVE_THROTTLE_MS = 250;
+
+type EngagementView = {
+	viewId: string;
+	path: string;
+	startedAt: number;
+	visibleMs: number;
+	activeMs: number;
+	visibleSince: number | null;
+	activeSince: number | null;
+	isVisible: boolean;
+	lastActivityAt: number;
+};
+
+let engagementView: EngagementView | null = null;
+let engagementCleanup: (() => void) | null = null;
+let lastPointerMoveMark = 0;
+
+function monotonicNow(): number {
+	return typeof performance !== 'undefined' && typeof performance.now === 'function'
+		? performance.now()
+		: Date.now();
+}
+
+function syncEngagement(now: number) {
+	const view = engagementView;
+	if (!view) return;
+
+	if (view.isVisible && view.visibleSince !== null) {
+		view.visibleMs += Math.max(0, now - view.visibleSince);
+		view.visibleSince = now;
+	}
+
+	if (view.activeSince !== null) {
+		const idleCutoff = view.lastActivityAt + ENGAGEMENT_IDLE_MS;
+		const end = Math.min(now, idleCutoff);
+		if (end > view.activeSince) view.activeMs += end - view.activeSince;
+		view.activeSince = view.isVisible && now < idleCutoff ? now : null;
+	}
+}
+
+function markEngagementActivity(now = monotonicNow()) {
+	const view = engagementView;
+	if (!view || !view.isVisible) return;
+	syncEngagement(now);
+	view.lastActivityAt = now;
+	view.activeSince = now;
+}
+
+/** Flush the current route view's cumulative engagement totals. */
+export function flushEngagement() {
+	if (!browser) return;
+	const view = engagementView;
+	if (!view) return;
+	if (isOptedOut() || isAdminPathname(view.path)) return;
+	const now = monotonicNow();
+	syncEngagement(now);
+	const openMs = Math.max(0, Math.round(now - view.startedAt));
+	const visibleMs = Math.max(0, Math.round(view.visibleMs));
+	const activeMs = Math.max(0, Math.round(view.activeMs));
+	sendOnExitPayload(
+		withIds({
+			event: 'engagement',
+			path: view.path,
+			view_id: view.viewId,
+			open_ms: openMs,
+			visible_ms: visibleMs,
+			active_ms: activeMs
+		})
+	);
+}
+
+/** Flush the previous route view and start a fresh one for the new path. */
+export function startEngagementView(path: string) {
+	if (!browser) return;
+	flushEngagement();
+	engagementView = null;
+	if (isAdminPathname(path) || isOptedOut()) return;
+	const now = monotonicNow();
+	const visible = document.visibilityState === 'visible';
+	engagementView = {
+		viewId: randomId(),
+		path,
+		startedAt: now,
+		visibleMs: 0,
+		activeMs: 0,
+		visibleSince: visible ? now : null,
+		activeSince: visible ? now : null,
+		isVisible: visible,
+		lastActivityAt: now
+	};
+}
+
+export function initEngagementTracking() {
+	if (!browser || engagementCleanup) return;
+
+	const onActivity = () => markEngagementActivity();
+	const onPointerMove = () => {
+		const now = monotonicNow();
+		if (now - lastPointerMoveMark < POINTER_MOVE_THROTTLE_MS) return;
+		lastPointerMoveMark = now;
+		markEngagementActivity(now);
+	};
+
+	const onVisibilityChange = () => {
+		const view = engagementView;
+		if (!view) return;
+		const now = monotonicNow();
+		const visible = document.visibilityState === 'visible';
+		if (visible) {
+			if (!view.isVisible) {
+				view.isVisible = true;
+				view.visibleSince = now;
+				view.lastActivityAt = now;
+				view.activeSince = now;
+			}
+			return;
+		}
+		if (view.isVisible) {
+			syncEngagement(now);
+			view.isVisible = false;
+			view.visibleSince = null;
+			view.activeSince = null;
+			flushEngagement();
+		}
+	};
+
+	const onPageHide = () => flushEngagement();
+
+	document.addEventListener('scroll', onActivity, { capture: true, passive: true });
+	document.addEventListener('click', onActivity, { capture: true, passive: true });
+	document.addEventListener('keydown', onActivity, { capture: true, passive: true });
+	document.addEventListener('touchstart', onActivity, { capture: true, passive: true });
+	document.addEventListener('pointermove', onPointerMove, { capture: true, passive: true });
+	document.addEventListener('visibilitychange', onVisibilityChange);
+	window.addEventListener('pagehide', onPageHide);
+
+	engagementCleanup = () => {
+		document.removeEventListener('scroll', onActivity, true);
+		document.removeEventListener('click', onActivity, true);
+		document.removeEventListener('keydown', onActivity, true);
+		document.removeEventListener('touchstart', onActivity, true);
+		document.removeEventListener('pointermove', onPointerMove, true);
+		document.removeEventListener('visibilitychange', onVisibilityChange);
+		window.removeEventListener('pagehide', onPageHide);
+	};
+}
+
+export function destroyEngagementTracking() {
+	if (!browser) return;
+	flushEngagement();
+	engagementCleanup?.();
+	engagementCleanup = null;
+	engagementView = null;
 }
 
 let heartbeatTimer: ReturnType<typeof setInterval> | null = null;

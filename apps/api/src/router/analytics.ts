@@ -34,10 +34,14 @@ type EventRow = {
   scroll_depth: number | null;
   is_bot: number | null;
   is_internal: number | null;
+  view_id: string | null;
+  open_ms: number | null;
+  visible_ms: number | null;
+  active_ms: number | null;
 };
 
 const INSERT_SQL =
-  'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth, is_bot, is_internal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+  'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth, is_bot, is_internal, view_id, open_ms, visible_ms, active_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(view_id) DO UPDATE SET ts = excluded.ts, path = excluded.path, visitor_id = excluded.visitor_id, session_id = excluded.session_id, viewport_width = excluded.viewport_width, country = excluded.country, referrer_host = excluded.referrer_host, referrer_url = excluded.referrer_url, open_ms = excluded.open_ms, visible_ms = excluded.visible_ms, active_ms = excluded.active_ms, is_bot = excluded.is_bot, is_internal = excluded.is_internal';
 
 const EVENT_NAME_RE = /^[a-z0-9_.-]+$/;
 const ID_RE = /^[A-Za-z0-9_-]+$/;
@@ -135,8 +139,9 @@ export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<
 
   const ts = new Date().toISOString();
   const stmt = env.ANALYTICS_DB.prepare(INSERT_SQL);
-  const statements = events.map((event) =>
-    stmt.bind(
+  const statements = events.map((event) => {
+    const isEngagement = event.event === 'engagement';
+    return stmt.bind(
       ts,
       event.event,
       event.path ?? null,
@@ -161,9 +166,13 @@ export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<
       event.cube_order ?? null,
       event.scroll_depth ?? null,
       isBot,
-      event.internal ? 1 : 0
-    )
-  );
+      event.internal ? 1 : 0,
+      isEngagement ? event.view_id ?? null : null,
+      isEngagement ? event.open_ms ?? null : null,
+      isEngagement ? event.visible_ms ?? null : null,
+      isEngagement ? event.active_ms ?? null : null
+    );
+  });
 
   if (statements.length === 1) {
     await statements[0].run();
@@ -213,6 +222,56 @@ function parseTzOffset(url: URL): number | Response {
 
 function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
+function median(values: number[]): number {
+  if (!values.length) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 1) return Math.round(sorted[mid]);
+  return Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+}
+
+function aggregatePathEngagement(
+  rows: Array<{
+    path: string | null;
+    open_ms: number | null;
+    visible_ms: number | null;
+    active_ms: number | null;
+  }>
+): Array<{
+  path: string;
+  views: number;
+  medianOpenMs: number;
+  medianVisibleMs: number;
+  medianActiveMs: number;
+}> {
+  const byPath = new Map<
+    string,
+    { open: number[]; visible: number[]; active: number[] }
+  >();
+  for (const row of rows) {
+    if (!row.path) continue;
+    if (row.visible_ms === null || row.active_ms === null) continue;
+    let entry = byPath.get(row.path);
+    if (!entry) {
+      entry = { open: [], visible: [], active: [] };
+      byPath.set(row.path, entry);
+    }
+    if (row.open_ms !== null) entry.open.push(Number(row.open_ms));
+    entry.visible.push(Number(row.visible_ms));
+    entry.active.push(Number(row.active_ms));
+  }
+  return [...byPath.entries()]
+    .map(([path, entry]) => ({
+      path,
+      views: entry.visible.length,
+      medianOpenMs: median(entry.open),
+      medianVisibleMs: median(entry.visible),
+      medianActiveMs: median(entry.active)
+    }))
+    .sort((a, b) => b.views - a.views || a.path.localeCompare(b.path))
+    .slice(0, 100);
 }
 
 /**
@@ -352,7 +411,7 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
 
   const rows = await db
     .prepare(
-      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth, is_bot, is_internal FROM events${where} ORDER BY id ${sort} LIMIT ? OFFSET ?`
+      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth, is_bot, is_internal, view_id, open_ms, visible_ms, active_ms FROM events${where} ORDER BY id ${sort} LIMIT ? OFFSET ?`
     )
     .bind(...filterParams, limitOrErr, offsetOrErr)
     .all<EventRow>();
@@ -574,6 +633,25 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     .bind(...viewportFilter.params)
     .all<{ width: number; count: number }>();
 
+  const engagementFilter = whereFor([
+    "event = 'engagement'",
+    'path IS NOT NULL',
+    'visible_ms IS NOT NULL',
+    'active_ms IS NOT NULL'
+  ]);
+  const engagementRows = await db
+    .prepare(
+      `SELECT path, open_ms, visible_ms, active_ms FROM events${engagementFilter.where}`
+    )
+    .bind(...engagementFilter.params)
+    .all<{
+      path: string | null;
+      open_ms: number | null;
+      visible_ms: number | null;
+      active_ms: number | null;
+    }>();
+  const byPathEngagement = aggregatePathEngagement(engagementRows.results ?? []);
+
   // Group days in the viewer's local timezone (JS getTimezoneOffset minutes).
   const tzModifier = `${-tzOffset} minutes`;
   const dayFilter = viewWhereFor();
@@ -709,6 +787,7 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     byEvent: byEvent.results ?? [],
     byProduct: byProduct.results ?? [],
     byPath: byPath.results ?? [],
+    byPathEngagement,
     byCountry: byCountry.results ?? [],
     byReferrer: byReferrer.results ?? [],
     byButton: byButton.results ?? [],

@@ -292,6 +292,7 @@ describe('router/analytics.ts handleSummary', () => {
       byEvent: [{ event: 'pageview', count: 5 }],
       byProduct: [{ product_slug: 'a', count: 1 }],
       byPath: [{ path: '/store', count: 3 }],
+      byPathEngagement: [],
       byCountry: [{ country: 'US', count: 7 }],
       byReferrer: [{ referrer_host: 'google.com', count: 2 }],
       byButton: [{ button: 'Add to cart', count: 2 }],
@@ -436,6 +437,48 @@ describe('router/analytics.ts handleSummary', () => {
     expect(sessionQuery.sql).not.toContain("event != 'heartbeat'");
     expect(queries.some((q) => q.sql.includes('is_bot = 0'))).toBe(true);
     expect(queries.some((q) => q.sql.includes('is_internal = 0'))).toBe(true);
+  });
+
+  it('aggregates median engagement time per path', async () => {
+    const rows = [
+      { path: '/articles/a', open_ms: 10000, visible_ms: 8000, active_ms: 6000 },
+      { path: '/articles/a', open_ms: 30000, visible_ms: 12000, active_ms: 9000 },
+      { path: '/articles/a', open_ms: 20000, visible_ms: 10000, active_ms: 3000 },
+      { path: '/articles/b', open_ms: 5000, visible_ms: 4000, active_ms: 2000 },
+      { path: '/articles/b', open_ms: 7000, visible_ms: 6000, active_ms: 5000 }
+    ];
+    const { db, queries } = mockReadDb({
+      first: () => ({ count: 0 }),
+      all: (sql) =>
+        sql.includes('SELECT path, open_ms, visible_ms, active_ms FROM events') ? rows : []
+    });
+    const res = await handleSummary(
+      new URL('http://local.test/api/v1/psychopompos/summary?exclude_bots=1'),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(200);
+    const body = await readJson(res);
+    expect(body.byPathEngagement).toEqual([
+      {
+        path: '/articles/a',
+        views: 3,
+        medianOpenMs: 20000,
+        medianVisibleMs: 10000,
+        medianActiveMs: 6000
+      },
+      {
+        path: '/articles/b',
+        views: 2,
+        medianOpenMs: 6000,
+        medianVisibleMs: 5000,
+        medianActiveMs: 3500
+      }
+    ]);
+    const engagementQuery = queries.find((q) =>
+      q.sql.includes('SELECT path, open_ms, visible_ms, active_ms FROM events')
+    )!;
+    expect(engagementQuery.sql).toContain("event = 'engagement'");
+    expect(engagementQuery.sql).toContain('is_bot = 0');
   });
 
   it('returns 503 service_unavailable without a DB binding', async () => {

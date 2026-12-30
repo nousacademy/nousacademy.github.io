@@ -46,6 +46,16 @@ export const TrackEventSchema = z.object({
   square_size: z.number().int().min(1).max(20).optional(),
   cube_order: z.number().int().min(1).max(20).optional(),
   scroll_depth: z.number().int().min(0).max(100).optional(),
+  view_id: z
+    .string()
+    .trim()
+    .min(8)
+    .max(64)
+    .regex(/^[A-Za-z0-9_-]+$/)
+    .optional(),
+  open_ms: z.number().int().min(0).max(2_592_000_000).optional(),
+  visible_ms: z.number().int().min(0).max(2_592_000_000).optional(),
+  active_ms: z.number().int().min(0).max(2_592_000_000).optional(),
   internal: z.boolean().optional()
 });
 

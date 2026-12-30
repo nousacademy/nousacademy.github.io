@@ -7,11 +7,14 @@
 		captureAttribution,
 		escort,
 		destroyHeartbeat,
+		destroyEngagementTracking,
 		externalReferrerHost,
 		externalReferrerUrl,
 		initButtonClickTracking,
+		initEngagementTracking,
 		initHeartbeat,
 		recordHeartbeatActivity,
+		startEngagementView,
 		type AnalyticsProps
 	} from '$lib/analytics';
 
@@ -49,15 +52,18 @@
 		initCartAbandonmentTracking();
 		initButtonClickTracking();
 		initHeartbeat();
+		initEngagementTracking();
 	});
 
 	onDestroy(() => {
 		destroyHeartbeat();
+		destroyEngagementTracking();
 	});
 
 	afterNavigate(({ from, to }) => {
 		if (!to) return;
 		applyAnalyticsUrlParam(to.url.searchParams.get('analytics'));
+		startEngagementView(to.url.pathname);
 		if (to.url.pathname === '/admin' || to.url.pathname.startsWith('/admin/')) return;
 		captureAttribution();
 		recordHeartbeatActivity();

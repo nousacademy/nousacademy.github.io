@@ -169,6 +169,13 @@ export type AnalyticsSummary = {
 	byEvent: { event: string; count: number }[];
 	byProduct: { product_slug: string; count: number }[];
 	byPath: { path: string; count: number }[];
+	byPathEngagement?: {
+		path: string;
+		views: number;
+		medianOpenMs: number;
+		medianVisibleMs: number;
+		medianActiveMs: number;
+	}[];
 	byCountry: { country: string | null; count: number }[];
 	byReferrer: { referrer_host: string | null; count: number }[];
 	byButton: { button: string; count: number }[];
@@ -259,6 +266,10 @@ export type AnalyticsEventRow = {
 	square_size: number | null;
 	cube_order: number | null;
 	scroll_depth: number | null;
+	view_id?: string | null;
+	open_ms?: number | null;
+	visible_ms?: number | null;
+	active_ms?: number | null;
 	is_bot?: number | null;
 	is_internal?: number | null;
 	referrer_host: string | null;

@@ -157,6 +157,11 @@ function loadArticles(): Article[] {
 
 		const html = renderMarkdown(body);
 		const words = body.trim().split(/\s+/).filter(Boolean).length;
+		const explicitReading = Number(asString(data.reading_time ?? data.reading_minutes));
+		const readingMinutes =
+			Number.isFinite(explicitReading) && explicitReading > 0
+				? Math.round(explicitReading)
+				: Math.max(1, Math.ceil(words / 200));
 		articles.push({
 			slug,
 			title,
@@ -167,7 +172,7 @@ function loadArticles(): Article[] {
 			cover,
 			ogImage,
 			relatedProduct,
-			readingMinutes: Math.max(1, Math.ceil(words / 200)),
+			readingMinutes,
 			html,
 			markdown: body.trim()
 		});

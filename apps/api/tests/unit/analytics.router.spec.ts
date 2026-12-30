@@ -144,7 +144,7 @@ describe('router/analytics.ts handleTrack', () => {
       { ANALYTICS_DB: db }
     );
     expect(res.status).toBe(202);
-    expect(statements[0].values.slice(15)).toEqual([
+    expect(statements[0].values.slice(15, 25)).toEqual([
       'newsletter',
       'email',
       'launch',
@@ -156,6 +156,7 @@ describe('router/analytics.ts handleTrack', () => {
       0,
       0
     ]);
+    expect(statements[0].values.slice(25)).toEqual([null, null, null, null]);
   });
 
   it('flags bot user agents and internal events', async () => {
@@ -170,12 +171,52 @@ describe('router/analytics.ts handleTrack', () => {
     });
     const botRes = await handleTrack(botReq, { ANALYTICS_DB: db });
     expect(botRes.status).toBe(202);
-    expect(statements[0].values.slice(-2)).toEqual([1, 0]);
+    expect(statements[0].values.slice(23, 25)).toEqual([1, 0]);
 
     const internalReq = makeRequest({ event: 'pageview', path: '/', internal: true });
     const internalRes = await handleTrack(internalReq, { ANALYTICS_DB: db });
     expect(internalRes.status).toBe(202);
-    expect(statements[1].values.slice(-2)).toEqual([0, 1]);
+    expect(statements[1].values.slice(23, 25)).toEqual([0, 1]);
+  });
+
+  it('upserts engagement events by view_id with duration fields', async () => {
+    const { db, statements } = mockDb();
+    const res = await handleTrack(
+      makeRequest({
+        event: 'engagement',
+        path: '/articles/throne-of-apollo',
+        view_id: 'view-12345678',
+        open_ms: 35000,
+        visible_ms: 15000,
+        active_ms: 12000,
+        visitor_id: '11111111-2222-4333-8444-555555555555',
+        session_id: 'session-abc-123'
+      }),
+      { ANALYTICS_DB: db }
+    );
+    expect(res.status).toBe(202);
+    expect(statements).toHaveLength(1);
+    expect(statements[0].sql).toContain('ON CONFLICT(view_id) DO UPDATE');
+    const values = statements[0].values;
+    expect(values[1]).toBe('engagement');
+    expect(values[2]).toBe('/articles/throne-of-apollo');
+    expect(values.slice(25)).toEqual(['view-12345678', 35000, 15000, 12000]);
+  });
+
+  it('ignores engagement-only fields on other event types', async () => {
+    const { db, statements } = mockDb();
+    await handleTrack(
+      makeRequest({
+        event: 'pageview',
+        path: '/',
+        view_id: 'view-12345678',
+        open_ms: 5000,
+        visible_ms: 5000,
+        active_ms: 5000
+      }),
+      { ANALYTICS_DB: db }
+    );
+    expect(statements[0].values.slice(25)).toEqual([null, null, null, null]);
   });
 
   it('rejects malformed button and viewport_width values', async () => {
