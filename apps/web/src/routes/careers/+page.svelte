@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { Accordion } from 'bits-ui';
 	import Seo from '$lib/components/Seo.svelte';
 	import { SITE_URL } from '$lib/seo';
@@ -19,6 +20,7 @@
 
 	type Role = {
 		title: string;
+		slug: string;
 		badges: string[];
 		summary: string;
 		fits: string;
@@ -29,6 +31,7 @@
 	const roles: Role[] = [
 		{
 			title: 'Research Contributor, Ancient Traditions',
+			slug: 'research-contributor-ancient-traditions',
 			badges: ['Remote', 'Contributor', 'Per article'],
 			summary:
 				'Writes or co-writes articles in the house method: synopsis first, number and form first, each tradition kept in its own context, sources named.',
@@ -37,6 +40,7 @@
 		},
 		{
 			title: 'Ancient Languages Fact-Checker',
+			slug: 'ancient-languages-fact-checker',
 			badges: ['Remote', 'Per article'],
 			summary:
 				'Verifies translations, etymologies, and source claims before publication in Greek, Egyptian, Hebrew, or Sanskrit.',
@@ -45,6 +49,7 @@
 		},
 		{
 			title: 'Diagram and Illustration Designer',
+			slug: 'diagram-and-illustration-designer',
 			badges: ['Remote', 'Contract'],
 			summary: 'Magic squares, cubes, body maps, temple plans, and SVG interactives.',
 			fits: 'Someone who can build clean, exact, labelled diagrams in our plum-and-gold system. Our articles live or die on their figures.',
@@ -52,6 +57,7 @@
 		},
 		{
 			title: 'Frontend Developer, Interactive Pages',
+			slug: 'frontend-developer-interactive-pages',
 			badges: ['Remote', 'Contract'],
 			summary: 'Folding cubes, rotating discs, body-map explorers, and the analytics dashboard.',
 			fits: 'Svelte or a comparable front-end stack, comfortable with SVG, animation, and data-driven pages. Contract, project-based.',
@@ -59,6 +65,7 @@
 		},
 		{
 			title: 'Newsletter and Community Editor',
+			slug: 'newsletter-and-community-editor',
 			badges: ['Remote', 'Part-time'],
 			summary:
 				'Turn each article into a Buttondown email, run the Instagram/Reel pipeline, and answer readers.',
@@ -67,6 +74,7 @@
 		},
 		{
 			title: 'SEO and Distribution',
+			slug: 'seo-and-distribution',
 			badges: ['Remote', 'Contract'],
 			summary: 'Search Console, keywords, backlinks, and repurposing articles for social.',
 			fits: 'Practical SEO and distribution experience with respect for the material. Part-time or contract.',
@@ -74,6 +82,7 @@
 		},
 		{
 			title: 'Research Intern, Ancient Traditions',
+			slug: 'research-intern-ancient-traditions',
 			badges: ['Remote', 'Internship', 'Academic credit'],
 			summary:
 				'Assists with research, source gathering, and article preparation in the house method.',
@@ -83,9 +92,70 @@
 		}
 	];
 
+	let openRoles: string[] = [];
+	let copiedRole = '';
+	let copyTimer: ReturnType<typeof setTimeout> | null = null;
+
 	function mailtoFor(role: Role): string {
 		return `mailto:${APPLY_EMAIL}?subject=${encodeURIComponent(role.title)}`;
 	}
+
+	function roleHash(role: Role): string {
+		return `#role-${role.slug}`;
+	}
+
+	function roleFromHash(): Role | undefined {
+		if (typeof window === 'undefined') return undefined;
+		const raw = window.location.hash.replace(/^#/, '');
+		if (!raw) return undefined;
+		let slug = raw;
+		try {
+			slug = decodeURIComponent(raw);
+		} catch {
+			// use raw hash
+		}
+		if (slug.startsWith('role-')) slug = slug.slice(5);
+		return roles.find((role) => role.slug === slug);
+	}
+
+	function syncFromHash() {
+		const role = roleFromHash();
+		if (!role) return;
+		if (!openRoles.includes(role.title)) openRoles = [...openRoles, role.title];
+		requestAnimationFrame(() => {
+			const element = document.getElementById(`role-${role.slug}`);
+			element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		});
+	}
+
+	async function shareRole(role: Role) {
+		const url = `${window.location.origin}${window.location.pathname}${roleHash(role)}`;
+		if (typeof navigator.share === 'function') {
+			try {
+				await navigator.share({ title: `${role.title} — Nous Academy`, url });
+				return;
+			} catch (error) {
+				if ((error as DOMException)?.name === 'AbortError') return;
+			}
+		}
+		try {
+			await navigator.clipboard.writeText(url);
+			copiedRole = role.slug;
+			if (copyTimer) clearTimeout(copyTimer);
+			copyTimer = setTimeout(() => {
+				copiedRole = '';
+				copyTimer = null;
+			}, 2200);
+		} catch {
+			window.prompt('Copy this role link:', url);
+		}
+	}
+
+	onMount(() => {
+		syncFromHash();
+		window.addEventListener('hashchange', syncFromHash);
+		return () => window.removeEventListener('hashchange', syncFromHash);
+	});
 </script>
 
 <Seo title="Work With Us — Nous Academy" {description} path="/careers" {jsonLd} />
@@ -101,37 +171,44 @@
 		</div>
 	</header>
 
-	<Accordion.Root type="multiple" class="roles-grid">
+	<Accordion.Root type="multiple" bind:value={openRoles} class="roles-grid">
 		{#each roles as role (role.title)}
-			<Accordion.Item
-				value={role.title}
-				class={`role-card${role.intern ? ' role-card--intern' : ''}`}
-			>
-				<Accordion.Header class="role-header">
-					<Accordion.Trigger class="role-trigger">
-						<span class="role-title-row">
-							<span class="role-title">{role.title}</span>
-							<span class="chev" aria-hidden="true">+</span>
-						</span>
-						<span class="badges">
-							{#each role.badges as badge (badge)}
-								<span class:badge--credit={badge === 'Academic credit'} class="badge"
-									>{badge}</span
-								>
-							{/each}
-						</span>
-						<span class="role-summary">{role.summary}</span>
-						<span class="details-hint">Details</span>
-					</Accordion.Trigger>
-				</Accordion.Header>
-				<Accordion.Content class="role-content">
-					<div class="role-details">
-						<p><strong>Who it fits:</strong> {role.fits}</p>
-						<p><strong>What you send:</strong> {role.send}</p>
-						<a class="apply-button" href={mailtoFor(role)}>Apply by email</a>
-					</div>
-				</Accordion.Content>
-			</Accordion.Item>
+			<div class="role-anchor" id={`role-${role.slug}`}>
+				<Accordion.Item
+					value={role.title}
+					class={`role-card${role.intern ? ' role-card--intern' : ''}`}
+				>
+					<Accordion.Header class="role-header">
+						<Accordion.Trigger class="role-trigger">
+							<span class="role-title-row">
+								<span class="role-title">{role.title}</span>
+								<span class="chev" aria-hidden="true">+</span>
+							</span>
+							<span class="badges">
+								{#each role.badges as badge (badge)}
+									<span class:badge--credit={badge === 'Academic credit'} class="badge"
+										>{badge}</span
+									>
+								{/each}
+							</span>
+							<span class="role-summary">{role.summary}</span>
+							<span class="details-hint">Details</span>
+						</Accordion.Trigger>
+					</Accordion.Header>
+					<Accordion.Content class="role-content">
+						<div class="role-details">
+							<p><strong>Who it fits:</strong> {role.fits}</p>
+							<p><strong>What you send:</strong> {role.send}</p>
+							<div class="role-actions">
+								<a class="apply-button" href={mailtoFor(role)}>Apply by email</a>
+								<button type="button" class="share-button" on:click={() => shareRole(role)}>
+									{copiedRole === role.slug ? 'Link copied' : 'Share role'}
+								</button>
+							</div>
+						</div>
+					</Accordion.Content>
+				</Accordion.Item>
+			</div>
 		{/each}
 	</Accordion.Root>
 
@@ -203,6 +280,11 @@
 		align-items: start;
 		gap: 16px;
 		margin-top: 28px;
+	}
+
+	.role-anchor {
+		min-width: 0;
+		scroll-margin-top: 78px;
 	}
 
 	:global(.role-card) {
@@ -361,23 +443,50 @@
 		color: #221420;
 	}
 
-	.apply-button {
-		display: inline-block;
+	.role-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
 		margin-top: 16px;
+	}
+
+	.apply-button,
+	.share-button {
+		display: inline-block;
 		padding: 8px 16px;
 		border-radius: 999px;
-		background: #221420;
-		color: #fff;
+		font-family: inherit;
 		font-size: 0.8rem;
 		font-weight: 500;
-		text-decoration: none;
+		line-height: 1.2;
+		cursor: pointer;
 		transition: background 120ms ease;
+	}
+
+	.apply-button {
+		border: 1px solid #221420;
+		background: #221420;
+		color: #fff;
+		text-decoration: none;
 	}
 
 	.apply-button:hover,
 	.apply-button:focus-visible {
 		background: #3a251f;
 		color: #fff;
+	}
+
+	.share-button {
+		border: 1px solid rgba(34, 20, 32, 0.25);
+		background: transparent;
+		color: #221420;
+	}
+
+	.share-button:hover,
+	.share-button:focus-visible {
+		border-color: #221420;
+		background: #f8f6f1;
 	}
 
 	.apply-band {
