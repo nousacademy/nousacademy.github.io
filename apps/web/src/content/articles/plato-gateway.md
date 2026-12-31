@@ -39,9 +39,10 @@ The Dyad is multiplicity awaiting limit. The hologram is multiplicity awaiting a
 ![Torus exhibit](/img/articles/gateway-torus-exhibit.png)
 *Exhibit 4: diagram of the cosmic egg and stylized torus. The universal hologram as self-contained spiral. Plato's cosmos in the Timaeus is the same figure: a sphere, the most perfect shape, turning within itself, with the World Soul stretched through it in two bands crossing like the letter chi, the Same and the Different circling in opposite directions, and the whole held in the Receptacle, the nurse of becoming. McDonnell's egg is Plato's sphere with the circulation drawn in.*
 
-![The Ogdoad and the cosmic egg](/img/articles/ogdoad.webp)
-
 Look at Exhibit 4 again. An egg. A nucleus at the center where energy pours out, a shell around which the world circulates, a far pole where it turns and returns. McDonnell calls it the cosmic egg, and he is not inventing the term. Egypt drew this egg three thousand years before Fort Meade. In the Papyrus of Khonsumes, Isis and Nephthys stand at either side pouring the waters of Nun around a great circle. Inside the circle the eight gods of the Ogdoad plough the earth of creation. Above it the sun rises over the akhet, the twin horizon, born out of the egg into the world. The Ogdoad are what fills the egg before it hatches: Nun and Naunet the waters, Heh and Hauhet endlessness, Kek and Kauket darkness, Amun and Amaunet hiddenness, four pairs at rest, unformed, the Absolute before motion, the Dyad before limit. Plato took the same figure and made it philosophy: the cosmos a sphere turning within itself, held in the Receptacle, the nurse of becoming. Three drawings of one thing. The Army diagram labels the circulation. The papyrus shows who pours the waters and who works inside. Plato states the principle. The egg is the oldest image in the article, and it is the one the classified document could not avoid redrawing.
+
+![The Ogdoad and the cosmic egg](/img/articles/ogdoad.webp)
+*Isis and Nephthys pouring the waters of Nun around the primeval mound, the Ogdoad hoeing inside the circle, the sun rising over the akhet. Papyrus of Khonsumes, 21st Dynasty.*
 
 The sequence is written on the Coffin of Petamon, in the voice of the one who makes the journey:
 
@@ -80,7 +81,7 @@ McDonnell's mind does not build knowledge from sense data either. It is a hologr
 
 Both deny that knowledge is assembled from outside. Both say the mind already contains, or is already part of, what it is looking for. Memory is the axis of the whole structure.
 
-## The five parts and the Egyptian school
+## The parts of the person and the Egyptian school
 
 The Greek tradition is consistent about where its founders learned this. Solon traveled to Sais in Egypt, and in Plato's own *Timaeus* the priests tell him the Greeks are children, possessing no knowledge hoary with age. Thales studied in Egypt. Pythagoras is said to have spent twenty-two years there, admitted to temples closed to other foreigners. Plato himself, by Strabo's account, spent thirteen years at Heliopolis with the priests. Eudoxus studied astronomy at Heliopolis. Herodotus reported that nearly all the names of the gods came into Greece from Egypt. Plutarch, centuries later, wrote a whole treatise on [Isis and Osiris](/articles/plutarch-3-4-5-osiris-isis-horus). These accounts come to us through Greek and later sources, and they are how the Greeks themselves told it: the wisdom was older than Greece, and it was carried home.
 
@@ -132,7 +133,10 @@ But the cosmos underneath is the same. A motionless One behind a patterned many.
 - Aristoxenus, *Elements of Harmony* II, on Plato's lecture On the Good.
 - Strabo, *Geography* 17.1.29, Plato and Eudoxus at Heliopolis.
 - Herodotus, *Histories* 2.50, the names of the gods from Egypt.
-- Plutarch, *De Iside et Osiride*.
+- Papyrus of Khonsumes, pVienna 3859, for Isis and Nephthys pouring the waters of Nun around the Ogdoad and the sun rising over the akhet.
+- Coffin of Petamon, Cairo 1160, for "I am One who becomes Two; I am Two who becomes Four; I am Four who becomes Eight; I am the One after that."
+- Plutarch, *De Iside et Osiride*, on Abydos.
+- Philostratus, *Heroicus*, on Orpheus's head at Lesbos.
 - Wayne M. McDonnell, *Analysis and Assessment of Gateway Process*, US Army Operational Group, Fort Meade, 9 June 1983. CIA reading room, CIA-RDP96-00788R001700210016-5, released 2003; page 25 supplied from Monroe Institute files, 2021.
 - Itzhak Bentov, *Stalking the Wild Pendulum* (1977), McDonnell's main source for the torus and the Absolute.
 - Robert A. Monroe, *Journeys Out of the Body* (1971).
