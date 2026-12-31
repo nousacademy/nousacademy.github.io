@@ -4,7 +4,7 @@ description: "How the Dionysian tradition treats the head — masks, crowns, and
 date: 2026-12-14
 updated: 2026-12-21
 tags: [symbolic-anatomy, dionysian, head, comparative-religion]
-cover: /img/articles/polychrome-dionysian-mask.jpg
+cover: /img/articles/polychrome-dionysian-mask.webp
 og_image: /img/preview/dionysian-head.jpg
 ---
 

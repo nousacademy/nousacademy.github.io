@@ -20,7 +20,7 @@
 		markers: Marker[];
 	};
 
-	const huneferImage = '/img/articles/hunefer-judgement.jpg';
+	const huneferImage = '/img/articles/hunefer-judgement.webp';
 
 	const panels: Panel[] = [
 		{

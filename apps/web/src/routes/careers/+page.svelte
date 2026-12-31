@@ -226,7 +226,7 @@
 
 <style>
 	.careers {
-		max-width: 820px;
+		max-width: 760px;
 		margin: 0 auto;
 		padding: 40px 20px 72px;
 		font-family:
@@ -265,18 +265,18 @@
 
 	.principles span {
 		padding: 6px 12px;
-		border: 1px solid #ddd2bd;
+		border: 1px solid #c9a227;
 		border-radius: 999px;
 		background: #f8f6f1;
 		font-size: 0.78rem;
 		font-weight: 500;
 		letter-spacing: 0.02em;
-		color: #5b4630;
+		color: #7a5a12;
 	}
 
 	:global(.roles-grid) {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: minmax(0, 1fr);
 		align-items: start;
 		gap: 16px;
 		margin-top: 28px;
@@ -307,6 +307,7 @@
 	:global(.role-trigger) {
 		display: block;
 		width: 100%;
+		min-height: 44px;
 		padding: 18px;
 		border: none;
 		background: transparent;
@@ -342,7 +343,7 @@
 		font-size: 1.25rem;
 		font-weight: 400;
 		line-height: 1;
-		color: #7a5c28;
+		color: #7a5a12;
 		transition: transform 180ms ease;
 	}
 
@@ -359,14 +360,15 @@
 
 	.badge {
 		padding: 3px 8px;
-		border: 1px solid #c9a86a;
+		border: 1px solid #c9a227;
 		border-radius: 999px;
 		font-size: 0.68rem;
 		font-weight: 500;
 		letter-spacing: 0.03em;
 		line-height: 1.3;
-		color: #7a5c28;
+		color: #7a5a12;
 		background: #fffdf8;
+		white-space: nowrap;
 	}
 
 	.badge--credit {
@@ -387,9 +389,9 @@
 		margin-top: 14px;
 		font-size: 0.75rem;
 		font-weight: 500;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		color: #7a5c28;
+		color: #7a5a12;
 	}
 
 	:global(.role-content) {
@@ -516,14 +518,17 @@
 
 	.apply-band-link {
 		display: inline-block;
+		max-width: 100%;
+		box-sizing: border-box;
 		margin-top: 16px;
 		padding: 9px 16px;
-		border: 1px solid #c9a86a;
+		border: 1px solid #c9a227;
 		border-radius: 999px;
 		color: #f6e6c6;
 		font-size: 0.82rem;
 		font-weight: 500;
 		text-decoration: none;
+		overflow-wrap: anywhere;
 	}
 
 	.apply-band-link:hover,
@@ -539,10 +544,6 @@
 
 		.careers-hero h1 {
 			font-size: 1.7rem;
-		}
-
-		:global(.roles-grid) {
-			grid-template-columns: 1fr;
 		}
 
 		.apply-band {
