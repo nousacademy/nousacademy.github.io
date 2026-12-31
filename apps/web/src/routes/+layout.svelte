@@ -120,6 +120,7 @@
 			<a href="/how-to-read">How to Read</a>
 			<a href="/about">About</a>
 			<a href="/contact">Contact</a>
+			<a href="/careers">Careers</a>
 			<a href="/shipping">Shipping</a>
 			<a href="/privacy">Privacy</a>
 			<a href="/terms">Terms</a>

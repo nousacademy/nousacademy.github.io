@@ -26,6 +26,7 @@ const staticPages: SitemapEntry[] = [
 	{ path: '/articles', changefreq: 'weekly', priority: '0.8' },
 	{ path: '/store', changefreq: 'weekly', priority: '0.7' },
 	{ path: '/about', changefreq: 'yearly', priority: '0.5' },
+	{ path: '/careers', changefreq: 'monthly', priority: '0.4' },
 	{ path: '/contact', changefreq: 'yearly', priority: '0.4' },
 	{ path: '/shipping', changefreq: 'yearly', priority: '0.4' },
 	{ path: '/privacy', changefreq: 'yearly', priority: '0.3' },

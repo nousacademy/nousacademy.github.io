@@ -89,6 +89,11 @@
 			</p>
 		</section>
 	</div>
+
+	<p class="about-careers">
+		Nous Academy is small and growing. See open
+		<a href="/careers">contributor and intern roles →</a>.
+	</p>
 </section>
 
 <style>
@@ -210,6 +215,20 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: 6px 10px;
+	}
+
+	.about-careers {
+		margin: 22px 0 0;
+		font-size: 0.9rem;
+		line-height: 1.6;
+		color: #3d3832;
+	}
+
+	.about-careers a {
+		color: #7a5c28;
+		font-weight: 500;
+		text-decoration: underline;
+		text-underline-offset: 2px;
 	}
 
 	@media (max-width: 600px) {

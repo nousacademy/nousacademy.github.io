@@ -1,0 +1,452 @@
+<script lang="ts">
+	import { Accordion } from 'bits-ui';
+	import Seo from '$lib/components/Seo.svelte';
+	import { SITE_URL } from '$lib/seo';
+
+	const APPLY_EMAIL = 'thinning-spleen39@bravealias.com';
+
+	const description =
+		'Work with Nous Academy: remote contributor, intern, and contract roles in ancient-tradition research, ancient languages, diagram design, frontend development, newsletter editing, and SEO.';
+
+	const jsonLd = {
+		'@context': 'https://schema.org',
+		'@type': 'WebPage',
+		name: 'Work With Us — Nous Academy',
+		url: `${SITE_URL}/careers`,
+		description,
+		isPartOf: { '@type': 'WebSite', name: 'Nous Academy', url: SITE_URL }
+	};
+
+	type Role = {
+		title: string;
+		badges: string[];
+		summary: string;
+		fits: string;
+		send: string;
+		intern?: boolean;
+	};
+
+	const roles: Role[] = [
+		{
+			title: 'Research Contributor, Ancient Traditions',
+			badges: ['Remote', 'Contributor', 'Per article'],
+			summary:
+				'Writes or co-writes articles in the house method: synopsis first, number and form first, each tradition kept in its own context, sources named.',
+			fits: 'Background in Egyptology, classics, religious studies, or the history of mathematics. Articles are published under your name with full source credit.',
+			send: 'A writing sample or published article, and a short note on the tradition and subject you would like to write about.'
+		},
+		{
+			title: 'Ancient Languages Fact-Checker',
+			badges: ['Remote', 'Per article'],
+			summary:
+				'Verifies translations, etymologies, and source claims before publication in Greek, Egyptian, Hebrew, or Sanskrit.',
+			fits: 'Part-time, per article. Strong reading knowledge in one or more of those languages and careful source habits.',
+			send: 'A short sample of source-checking, translation notes, or annotation work.'
+		},
+		{
+			title: 'Diagram and Illustration Designer',
+			badges: ['Remote', 'Contract'],
+			summary: 'Magic squares, cubes, body maps, temple plans, and SVG interactives.',
+			fits: 'Someone who can build clean, exact, labelled diagrams in our plum-and-gold system. Our articles live or die on their figures.',
+			send: 'A portfolio link showing precise diagrams, maps, or information graphics.'
+		},
+		{
+			title: 'Frontend Developer, Interactive Pages',
+			badges: ['Remote', 'Contract'],
+			summary: 'Folding cubes, rotating discs, body-map explorers, and the analytics dashboard.',
+			fits: 'Svelte or a comparable front-end stack, comfortable with SVG, animation, and data-driven pages. Contract, project-based.',
+			send: 'A portfolio or GitHub link and a short note on relevant interactive work.'
+		},
+		{
+			title: 'Newsletter and Community Editor',
+			badges: ['Remote', 'Part-time'],
+			summary:
+				'Turn each article into a Buttondown email, run the Instagram/Reel pipeline, and answer readers.',
+			fits: 'Part-time. Clear writing, genuine interest in this material, and comfort with email and social publishing.',
+			send: 'A short writing sample or note on how you would adapt one of our articles for the newsletter.'
+		},
+		{
+			title: 'SEO and Distribution',
+			badges: ['Remote', 'Contract'],
+			summary: 'Search Console, keywords, backlinks, and repurposing articles for social.',
+			fits: 'Practical SEO and distribution experience with respect for the material. Part-time or contract.',
+			send: 'A portfolio, results, or a short sample plan for distributing a Nous Academy article.'
+		},
+		{
+			title: 'Research Intern, Ancient Traditions',
+			badges: ['Remote', 'Internship', 'Academic credit'],
+			summary:
+				'Assists with research, source gathering, and article preparation in the house method.',
+			fits: 'Students or early-career researchers in Egyptology, classics, religious studies, or the history of mathematics. This is an academic-credit internship, not a paid position.',
+			send: "A short writing sample, a CV or résumé, and your institution's credit requirements.",
+			intern: true
+		}
+	];
+
+	function mailtoFor(role: Role): string {
+		return `mailto:${APPLY_EMAIL}?subject=${encodeURIComponent(role.title)}`;
+	}
+</script>
+
+<Seo title="Work With Us — Nous Academy" {description} path="/careers" {jsonLd} />
+
+<section class="careers">
+	<header class="careers-hero">
+		<h1>Work With Us</h1>
+		<p class="careers-intro">Nous Academy is small, remote, and growing.</p>
+		<div class="principles" aria-label="Working at Nous Academy">
+			<span>Remote</span>
+			<span>Contributor &amp; contract</span>
+			<span>No full-time roles yet</span>
+		</div>
+	</header>
+
+	<Accordion.Root type="multiple" class="roles-grid">
+		{#each roles as role (role.title)}
+			<Accordion.Item
+				value={role.title}
+				class={`role-card${role.intern ? ' role-card--intern' : ''}`}
+			>
+				<Accordion.Header class="role-header">
+					<Accordion.Trigger class="role-trigger">
+						<span class="role-title-row">
+							<span class="role-title">{role.title}</span>
+							<span class="chev" aria-hidden="true">+</span>
+						</span>
+						<span class="badges">
+							{#each role.badges as badge (badge)}
+								<span class:badge--credit={badge === 'Academic credit'} class="badge"
+									>{badge}</span
+								>
+							{/each}
+						</span>
+						<span class="role-summary">{role.summary}</span>
+						<span class="details-hint">Details</span>
+					</Accordion.Trigger>
+				</Accordion.Header>
+				<Accordion.Content class="role-content">
+					<div class="role-details">
+						<p><strong>Who it fits:</strong> {role.fits}</p>
+						<p><strong>What you send:</strong> {role.send}</p>
+						<a class="apply-button" href={mailtoFor(role)}>Apply by email</a>
+					</div>
+				</Accordion.Content>
+			</Accordion.Item>
+		{/each}
+	</Accordion.Root>
+
+	<section class="apply-band" aria-labelledby="apply-band-title">
+		<h2 id="apply-band-title">
+			Don&apos;t see your role? If you work in these traditions, write to us.
+		</h2>
+		<p>
+			Nous Academy is small, remote, and growing. There are no full-time positions yet; current
+			openings are contributor, intern, and contract roles.
+		</p>
+		<a class="apply-band-link" href={`mailto:${APPLY_EMAIL}`}>{APPLY_EMAIL}</a>
+	</section>
+</section>
+
+<style>
+	.careers {
+		max-width: 820px;
+		margin: 0 auto;
+		padding: 40px 20px 72px;
+		font-family:
+			'Roboto',
+			system-ui,
+			-apple-system,
+			BlinkMacSystemFont,
+			'Segoe UI',
+			sans-serif;
+		color: #1d1a16;
+	}
+
+	.careers-hero h1 {
+		margin: 0;
+		font-family:
+			'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+		font-size: 2rem;
+		font-weight: 600;
+		line-height: 1.15;
+		color: #221420;
+	}
+
+	.careers-intro {
+		margin: 12px 0 0;
+		font-size: 1rem;
+		line-height: 1.6;
+		color: #3d3832;
+	}
+
+	.principles {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 18px;
+	}
+
+	.principles span {
+		padding: 6px 12px;
+		border: 1px solid #ddd2bd;
+		border-radius: 999px;
+		background: #f8f6f1;
+		font-size: 0.78rem;
+		font-weight: 500;
+		letter-spacing: 0.02em;
+		color: #5b4630;
+	}
+
+	:global(.roles-grid) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+		gap: 16px;
+		margin-top: 28px;
+	}
+
+	:global(.role-card) {
+		border: 1px solid rgba(34, 20, 32, 0.18);
+		border-radius: 12px;
+		background: #fff;
+		box-shadow: 0 6px 18px rgba(40, 32, 20, 0.05);
+		overflow: hidden;
+	}
+
+	:global(.role-card--intern) {
+		border-color: #c9a86a;
+		background: #fffaf0;
+	}
+
+	:global(.role-header) {
+		margin: 0;
+	}
+
+	:global(.role-trigger) {
+		display: block;
+		width: 100%;
+		padding: 18px;
+		border: none;
+		background: transparent;
+		text-align: left;
+		font: inherit;
+		color: inherit;
+		cursor: pointer;
+	}
+
+	:global(.role-trigger:focus-visible) {
+		outline: 2px solid #221420;
+		outline-offset: -2px;
+	}
+
+	.role-title-row {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 12px;
+	}
+
+	.role-title {
+		font-family:
+			'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+		font-size: 1.15rem;
+		font-weight: 600;
+		line-height: 1.3;
+		color: #221420;
+	}
+
+	.chev {
+		flex: 0 0 auto;
+		font-size: 1.25rem;
+		font-weight: 400;
+		line-height: 1;
+		color: #7a5c28;
+		transition: transform 180ms ease;
+	}
+
+	:global(.role-trigger[data-state='open']) .chev {
+		transform: rotate(45deg);
+	}
+
+	.badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-top: 12px;
+	}
+
+	.badge {
+		padding: 3px 8px;
+		border: 1px solid #c9a86a;
+		border-radius: 999px;
+		font-size: 0.68rem;
+		font-weight: 500;
+		letter-spacing: 0.03em;
+		line-height: 1.3;
+		color: #7a5c28;
+		background: #fffdf8;
+	}
+
+	.badge--credit {
+		background: #f3e3bd;
+		color: #5b4115;
+	}
+
+	.role-summary {
+		display: block;
+		margin-top: 12px;
+		font-size: 0.9rem;
+		line-height: 1.6;
+		color: #3d3832;
+	}
+
+	.details-hint {
+		display: inline-block;
+		margin-top: 14px;
+		font-size: 0.75rem;
+		font-weight: 500;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #7a5c28;
+	}
+
+	:global(.role-content) {
+		overflow: hidden;
+	}
+
+	:global(.role-content[data-state='open']) {
+		animation: careers-accordion-down 200ms ease-out;
+	}
+
+	:global(.role-content[data-state='closed']) {
+		animation: careers-accordion-up 160ms ease-in;
+	}
+
+	@keyframes careers-accordion-down {
+		from {
+			height: 0;
+			opacity: 0;
+		}
+		to {
+			height: var(--bits-accordion-content-height);
+			opacity: 1;
+		}
+	}
+
+	@keyframes careers-accordion-up {
+		from {
+			height: var(--bits-accordion-content-height);
+			opacity: 1;
+		}
+		to {
+			height: 0;
+			opacity: 0;
+		}
+	}
+
+	.role-details {
+		padding: 0 18px 18px;
+		border-top: 1px solid #ece7df;
+	}
+
+	.role-details p {
+		margin: 14px 0 0;
+		font-size: 0.88rem;
+		line-height: 1.65;
+		color: #3d3832;
+	}
+
+	.role-details strong {
+		font-weight: 500;
+		color: #221420;
+	}
+
+	.apply-button {
+		display: inline-block;
+		margin-top: 16px;
+		padding: 8px 16px;
+		border-radius: 999px;
+		background: #221420;
+		color: #fff;
+		font-size: 0.8rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition: background 120ms ease;
+	}
+
+	.apply-button:hover,
+	.apply-button:focus-visible {
+		background: #3a251f;
+		color: #fff;
+	}
+
+	.apply-band {
+		margin-top: 32px;
+		padding: 26px 24px;
+		border-radius: 16px;
+		background: #221420;
+		color: #f6f0e4;
+	}
+
+	.apply-band h2 {
+		margin: 0;
+		font-family:
+			'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+		font-size: 1.3rem;
+		font-weight: 500;
+		line-height: 1.35;
+		color: #fff;
+	}
+
+	.apply-band p {
+		margin: 10px 0 0;
+		font-size: 0.9rem;
+		line-height: 1.65;
+		color: #e6dccb;
+	}
+
+	.apply-band-link {
+		display: inline-block;
+		margin-top: 16px;
+		padding: 9px 16px;
+		border: 1px solid #c9a86a;
+		border-radius: 999px;
+		color: #f6e6c6;
+		font-size: 0.82rem;
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.apply-band-link:hover,
+	.apply-band-link:focus-visible {
+		background: #c9a86a;
+		color: #221420;
+	}
+
+	@media (max-width: 640px) {
+		.careers {
+			padding: 28px 14px 56px;
+		}
+
+		.careers-hero h1 {
+			font-size: 1.7rem;
+		}
+
+		:global(.roles-grid) {
+			grid-template-columns: 1fr;
+		}
+
+		.apply-band {
+			padding: 22px 18px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.chev,
+		:global(.role-content[data-state='open']),
+		:global(.role-content[data-state='closed']) {
+			animation: none;
+			transition: none;
+		}
+	}
+</style>
