@@ -99,6 +99,7 @@
 	/>
 	<meta name="theme-color" content="#221420" />
 	<meta name="google-site-verification" content="DKpy3KxuIomBYURMKpZUR9fBgyQ2SEbjVtQnwKIZi0U" />
+	<meta name="msvalidate.01" content="1035A3F0C9758A5ED6F0D442A8E199AD" />
 	{@html `<script type="application/ld+json">${organizationJsonLd}</script>`}
 </svelte:head>
 
