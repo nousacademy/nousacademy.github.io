@@ -98,6 +98,7 @@
 		rel="stylesheet"
 	/>
 	<meta name="theme-color" content="#221420" />
+	<meta name="google-site-verification" content="DKpy3KxuIomBYURMKpZUR9fBgyQ2SEbjVtQnwKIZi0U" />
 	{@html `<script type="application/ld+json">${organizationJsonLd}</script>`}
 </svelte:head>
 
