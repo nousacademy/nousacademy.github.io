@@ -25,6 +25,8 @@
 					const title = article.title.toLowerCase();
 					return titleTerms.every((term) => title.includes(term));
 				});
+	$: featuredArticle = filteredArticles[0] ?? null;
+	$: rowArticles = filteredArticles.slice(1);
 
 	function selectTag(tag: string) {
 		if (selectedTag.toLowerCase() === tag.toLowerCase()) {
@@ -143,14 +145,73 @@
 
 		{#if filteredArticles.length}
 			<div class="article-list">
-				{#each filteredArticles as article (article.slug)}
-					<article class="card">
+				{#if featuredArticle}
+					<article class="featured">
+						{#if featuredArticle.cover}
+							<a
+								class="preview"
+								href={`/articles/${featuredArticle.slug}`}
+								tabindex="-1"
+								aria-hidden="true"
+							>
+								<img src={featuredArticle.cover} alt="" loading="eager" />
+							</a>
+						{:else}
+							<a
+								class="preview preview--placeholder"
+								href={`/articles/${featuredArticle.slug}`}
+								tabindex="-1"
+								aria-hidden="true"
+							></a>
+						{/if}
+						<div class="featured-body">
+							<p class="meta">
+								{formatDate(featuredArticle.date)} · {featuredArticle.readingMinutes} min read · By
+								<a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">{AUTHOR_HANDLE}</a
+								>
+							</p>
+							<h2><a href={`/articles/${featuredArticle.slug}`}>{featuredArticle.title}</a></h2>
+							<p class="desc">{featuredArticle.description}</p>
+							{#if featuredArticle.tags.length}
+								<ul class="tags">
+									{#each featuredArticle.tags as tag (tag)}
+										<li>
+											<button
+												type="button"
+												on:click={() => selectTag(tag)}
+												title={`Filter by ${humanizeTag(tag)}`}
+											>
+												{humanizeTag(tag)}
+											</button>
+										</li>
+									{/each}
+								</ul>
+							{/if}
+							<a class="read" href={`/articles/${featuredArticle.slug}`}>Read article →</a>
+						</div>
+					</article>
+				{/if}
+
+				{#each rowArticles as article, index (article.slug)}
+					<article class="row" class:row--reverse={index % 2 === 1}>
 						{#if article.cover}
-							<a class="thumb" href={`/articles/${article.slug}`} tabindex="-1" aria-hidden="true">
+							<a
+								class="preview"
+								href={`/articles/${article.slug}`}
+								tabindex="-1"
+								aria-hidden="true"
+							>
 								<img src={article.cover} alt="" loading="lazy" />
 							</a>
+						{:else}
+							<a
+								class="preview preview--placeholder"
+								href={`/articles/${article.slug}`}
+								tabindex="-1"
+								aria-hidden="true"
+							></a>
 						{/if}
-						<div class="card-body">
+						<div class="row-body">
 							<p class="meta">
 								{formatDate(article.date)} · {article.readingMinutes} min read · By
 								<a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">{AUTHOR_HANDLE}</a
@@ -323,13 +384,10 @@
 	.article-list {
 		display: flex;
 		flex-direction: column;
-		gap: 20px;
+		gap: 28px;
 	}
 
-	.card {
-		display: grid;
-		grid-template-columns: 180px minmax(0, 1fr);
-		gap: 20px;
+	.featured {
 		padding: 20px;
 		border: 1px solid #e8e4dd;
 		border-radius: 16px;
@@ -337,27 +395,52 @@
 		box-shadow: 0 10px 28px rgba(40, 32, 20, 0.08);
 	}
 
-	.card-body {
-		min-width: 0;
-	}
-
-	.card:not(:has(.thumb)) {
-		grid-template-columns: 1fr;
-	}
-
-	.thumb {
+	.preview {
 		display: block;
+		width: 100%;
+		aspect-ratio: 16 / 10;
 		border-radius: 12px;
 		overflow: hidden;
-		background: #f4f1ea;
-		min-height: 120px;
+		background: #221420;
 	}
 
-	.thumb img {
+	.preview img {
 		width: 100%;
 		height: 100%;
 		object-fit: cover;
 		display: block;
+	}
+
+	.preview--placeholder {
+		background: #221420;
+	}
+
+	.featured-body {
+		padding: 20px 2px 2px;
+	}
+
+	.row {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+		align-items: center;
+		padding: 18px;
+		border: 1px solid #e8e4dd;
+		border-radius: 16px;
+		background: #fff;
+		box-shadow: 0 10px 28px rgba(40, 32, 20, 0.08);
+	}
+
+	.row--reverse .preview {
+		order: 2;
+	}
+
+	.row--reverse .row-body {
+		order: 1;
+	}
+
+	.row-body {
+		min-width: 0;
 	}
 
 	.meta {
@@ -376,19 +459,30 @@
 		outline-offset: 1px;
 	}
 
-	.card h2 {
+	.featured h2,
+	.row h2 {
 		margin: 8px 0 0;
-		font-size: 1.25rem;
 		font-weight: 500;
 		line-height: 1.3;
 	}
 
-	.card h2 a {
+	.featured h2 {
+		font-size: 1.6rem;
+		line-height: 1.25;
+	}
+
+	.row h2 {
+		font-size: 1.25rem;
+	}
+
+	.featured h2 a,
+	.row h2 a {
 		color: inherit;
 		text-decoration: none;
 	}
 
-	.card h2 a:hover {
+	.featured h2 a:hover,
+	.row h2 a:hover {
 		color: #7a5c28;
 	}
 
@@ -444,19 +538,35 @@
 		border-color: #7a5c28;
 	}
 
-	@media (max-width: 640px) {
-		.articles {
-			padding: 28px 12px 56px;
-		}
-
-		.card {
+	@media (max-width: 767px) {
+		.row,
+		.row--reverse {
 			grid-template-columns: 1fr;
 			gap: 14px;
 			padding: 16px;
 		}
 
-		.thumb {
-			max-height: 180px;
+		.row--reverse .preview,
+		.row--reverse .row-body {
+			order: 0;
+		}
+
+		.featured {
+			padding: 16px;
+		}
+
+		.featured-body {
+			padding: 16px 0 0;
+		}
+
+		.featured h2 {
+			font-size: 1.35rem;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.articles {
+			padding: 28px 12px 56px;
 		}
 	}
 </style>

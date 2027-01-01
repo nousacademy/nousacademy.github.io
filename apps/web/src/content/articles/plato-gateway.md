@@ -3,7 +3,7 @@ title: "The Unwritten and the Redacted: Plato's Doctrine and the CIA Gateway Doc
 description: "Plato's unwritten doctrine and the Army's Gateway Process share one structure: a motionless One behind a patterned many, and knowledge by resonance."
 date: 2026-12-31
 tags: [symbolic-anatomy, plato, philosophy, gateway-process, consciousness, egypt]
-cover: /img/articles/gateway-exhibit-5.png
+cover: /img/articles/gateway-exhibit-5-cover.png
 og_image: /img/preview/gateway-cover.png
 ---
 
