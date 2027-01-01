@@ -3,14 +3,11 @@ title: "The Unwritten and the Redacted: Plato's Doctrine and the CIA Gateway Doc
 description: "Plato's unwritten doctrine and the Army's Gateway Process share one structure: a motionless One behind a patterned many, and knowledge by resonance."
 date: 2026-12-31
 tags: [symbolic-anatomy, plato, philosophy, gateway-process, consciousness, egypt]
-cover: /img/articles/gateway-cover.webp
+cover: /img/articles/gateway-exhibit-5.png
 og_image: /img/preview/gateway-cover.png
 ---
 
 Two teachings about the nature of reality reached the public incomplete. One was never written down. The other was written, stamped secret, and released with a page missing. The first belongs to Plato, who taught in the Academy what he would not put in his dialogues. The second belongs to Lieutenant Colonel Wayne McDonnell, whose 1983 Army assessment of the Gateway Process sits in the CIA reading room under the Stargate collection. Set side by side, they describe the same structure: a motionless One behind a patterned many, and a mind that knows by resonance with the pattern rather than by looking at it.
-
-![Gateway document cover](/img/articles/gateway-cover.webp)
-*Analysis and Assessment of Gateway Process, Fort Meade, 9 June 1983. Released 2003.*
 
 ## Two gates
 
@@ -49,6 +46,13 @@ The sequence is written on the Coffin of Petamon, in the voice of the one who ma
 > **I am One who becomes Two; I am Two who becomes Four; I am Four who becomes Eight; I am the One after that.**
 
 Atum 1, Shu and Tefnut 2, Geb and Nut making 4, the next generation 8, and the circuit closing back at unity. It is the egg stated as number: out of the nucleus, around the shell, back to the source.
+
+Exhibit 5 draws the same figure at the scale of the universe. The torus is the cosmos itself, energy pouring out of a nucleus McDonnell labels a white hole, circulating around the shell, and returning. Our galaxy is a speck on the shell, marked with galactic north and south. The circuit is one motion: out of the center, around the outside, back in. Plato drew the axis and the counter-rotation in the myth of Er at the end of the Republic: the spindle of Necessity turning through the center of nested whorls, each rim rotating against the next, souls choosing their next lives on the rim before the circuit carries them back. The Ogdoad hoe inside the egg. The souls choose on the spindle. The galaxy rides the shell. One circulation, three scales.
+
+![Exhibit 5: the universe as torus](/img/articles/gateway-exhibit-5.png)
+*Exhibit 5: the universe as torus. Energy pours from the white hole nucleus, circulates around the shell, and returns. Our galaxy rides the shell.*
+
+The axis is judged in Egypt. Among the fourteen witnesses above the scales in the [Hall of Two Truths](/articles/hall-of-two-truths) are Southern Road, Northern Road, and Western Road, the paths of the sky named as judges: the south where the sun returns, the north of the imperishable stars that never set, the west where the dead travel. There is no Eastern Road. The east is not assessed because the east is where the justified dead are reborn at dawn, the door left open. Below the witnesses the Four Sons of Horus hold the four quarters around the center, south, north, east, and west, the energetic principles stationed at the cardinal points. Exhibit 5 draws the same court at galaxy scale: galactic north and south as the axis, the return flow down the back of the torus as the western road, our galaxy on the shell where the deceased stands, and the outflow from the white hole as the east, unjudged, pure beginning. Center, axis, four quarters, rim. The Hall and the torus are one structure at two scales.
 
 ## The Forms and the patterns
 
@@ -138,8 +142,10 @@ But the cosmos underneath is the same. A motionless One behind a patterned many.
 - Plutarch, *De Iside et Osiride*, on Abydos.
 - Philostratus, *Heroicus*, on Orpheus's head at Lesbos.
 - Wayne M. McDonnell, *Analysis and Assessment of Gateway Process*, US Army Operational Group, Fort Meade, 9 June 1983. CIA reading room, CIA-RDP96-00788R001700210016-5, released 2003; page 25 supplied from Monroe Institute files, 2021.
+- Plato, Republic X, 614b-621d, the myth of Er and the spindle of Necessity.
 - Itzhak Bentov, *Stalking the Wild Pendulum* (1977), McDonnell's main source for the torus and the Absolute.
 - Robert A. Monroe, *Journeys Out of the Body* (1971).
 - On the Egyptian parts of the person: *Book of the Dead* spells 89-92, 105; the Papyrus of Ani, British Museum EA 10470.
 - [The Crowned Head of the God: Symbolic Anatomy, Ivy, and the Mask in the Dionysian Tradition](/articles/the-dionysian-head)
 - [Threshold of Identity, Vision, and Sacred Utterance: The Head Across Ancient Traditions](/articles/the-head-region-across-ancient-traditions)
+- [3³ - The Hall of Two Truths](/articles/hall-of-two-truths), on the Hall, the fourteen witnesses, the scales, and the Four Sons of Horus.
