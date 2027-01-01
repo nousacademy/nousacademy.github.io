@@ -508,8 +508,8 @@ importing other `.svelte`-shipping packages.
   summary cards (active/draft/archived, total inventory, low stock), per-product
   views/add-to-cart/conversion stats, inline price/sale/status/stock editing, bulk
   status/archive/duplicate actions, product duplication, status badges, and Stripe
-  dynamic-checkout status. Orders are polled every 15s; unseen orders show a red count
-  badge on the Orders tab (seen order IDs in localStorage) that clears when Orders is opened.
+  dynamic-checkout status. Orders load only when the Orders tab is selected and have a manual
+  Refresh button (no polling).
   401 responses clear the token and return to `/admin`.
 - `+layout.ts` — exports `prerender = true` only (no server load); all data fetching is
   client-side against `PUBLIC_API_BASE`.
@@ -605,8 +605,10 @@ when the knowledge-set dropdown changes, `magic_square_view`/`magic_square_order
 `square_size`, `magic_cube_view`/`magic_cube_order` with `cube_order`, `article_scroll`
 at 25/50/75/100% with `scroll_depth`, `newsletter_signup`, `not_found`, and checkout
 events (`checkout_view`, `checkout_shipping_rates`, `checkout_payment_start`,
-`order_confirmed`), plus `heartbeat` every 15s while visible and active (5-minute idle
-cutoff; sent via beacon on hide/pagehide) to measure session duration. The analytics
+`order_confirmed`), plus `heartbeat` via beacon on `visibilitychange` hidden and
+`pagehide` (event-driven, no polling; 5-minute idle cutoff) and per-view `engagement`
+events (`view_id`, `open_ms`, `visible_ms`, `active_ms`) flushed on hide/pagehide/SPA
+route change. The analytics
 client captures UTM source/medium/campaign, first-touch `landing_page` and full external
 `referrer_url` in sessionStorage and sets a 90-day first-party `nous_visitor_id` cookie
 alongside localStorage. Admin routes themselves do not emit events. The initial pageview

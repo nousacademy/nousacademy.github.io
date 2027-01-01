@@ -43,7 +43,6 @@ const OPT_OUT_COOKIE = 'nous_analytics_opt_out';
 const UTM_KEY = 'nous_utm_v1';
 const LANDING_KEY = 'nous_landing_v1';
 const ROTATE_MS = 90 * 24 * 60 * 60 * 1000;
-const HEARTBEAT_INTERVAL_MS = 15_000;
 const HEARTBEAT_IDLE_MS = 5 * 60 * 1000;
 
 function readCookie(name: string): string | undefined {
@@ -615,51 +614,52 @@ export function destroyEngagementTracking() {
 	engagementView = null;
 }
 
-let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
 let heartbeatCleanup: (() => void) | null = null;
 let lastHeartbeatActivity = 0;
-let lastHeartbeatPath = '';
-let lastHeartbeatSentAt = 0;
+let hiddenHeartbeatSent = false;
 
 /** Reset the heartbeat active window (call on route changes or interaction). */
 export function recordHeartbeatActivity() {
 	if (!browser) return;
 	lastHeartbeatActivity = Date.now();
-	lastHeartbeatPath = window.location.pathname;
 }
 
-function sendHeartbeat(exit = false) {
+function sendHeartbeat() {
 	if (!browser || isAdminPath() || isOptedOut()) return;
-	const now = Date.now();
-	if (now - lastHeartbeatActivity > HEARTBEAT_IDLE_MS) return;
-	if (!exit && document.visibilityState !== 'visible') return;
-	if (!exit && now - lastHeartbeatSentAt < HEARTBEAT_INTERVAL_MS - 1000) return;
-	const path = window.location.pathname;
-	lastHeartbeatPath = path;
-	lastHeartbeatSentAt = now;
-	if (exit) escortOnExit('heartbeat', { path });
-	else escort('heartbeat', { path });
+	if (Date.now() - lastHeartbeatActivity > HEARTBEAT_IDLE_MS) return;
+	escortOnExit('heartbeat', { path: window.location.pathname });
 }
 
 /**
- * Send a lightweight heartbeat while a page is visible and the visitor has
- * been active recently. This gives session duration a real end time and keeps
- * single-page readers from being counted as instant bounces.
+ * Send a lightweight heartbeats on page lifecycle events instead of polling:
+ * visibilitychange to hidden and pagehide. This gives session duration a real
+ * end time without a background interval.
  */
 export function initHeartbeat() {
-	if (!browser || heartbeatTimer) return;
+	if (!browser || heartbeatCleanup) return;
 	lastHeartbeatActivity = Date.now();
-	lastHeartbeatPath = window.location.pathname;
-	lastHeartbeatSentAt = 0;
+	hiddenHeartbeatSent = false;
 
 	const onActivity = () => {
 		lastHeartbeatActivity = Date.now();
 	};
 	const onVisibility = () => {
-		if (document.visibilityState === 'visible') lastHeartbeatActivity = Date.now();
-		else sendHeartbeat(true);
+		if (document.visibilityState === 'visible') {
+			lastHeartbeatActivity = Date.now();
+			hiddenHeartbeatSent = false;
+			return;
+		}
+		if (!hiddenHeartbeatSent) {
+			hiddenHeartbeatSent = true;
+			sendHeartbeat();
+		}
 	};
-	const onPageHide = () => sendHeartbeat(true);
+	const onPageHide = () => {
+		if (!hiddenHeartbeatSent) {
+			hiddenHeartbeatSent = true;
+			sendHeartbeat();
+		}
+	};
 
 	document.addEventListener('pointerdown', onActivity, { capture: true, passive: true });
 	document.addEventListener('keydown', onActivity, { capture: true, passive: true });
@@ -668,11 +668,6 @@ export function initHeartbeat() {
 	document.addEventListener('pointermove', onActivity, { capture: true, passive: true });
 	document.addEventListener('visibilitychange', onVisibility);
 	window.addEventListener('pagehide', onPageHide);
-
-	heartbeatTimer = setInterval(() => {
-		if (window.location.pathname !== lastHeartbeatPath) recordHeartbeatActivity();
-		sendHeartbeat(false);
-	}, HEARTBEAT_INTERVAL_MS);
 
 	heartbeatCleanup = () => {
 		document.removeEventListener('pointerdown', onActivity, true);
@@ -687,8 +682,6 @@ export function initHeartbeat() {
 
 export function destroyHeartbeat() {
 	if (!browser) return;
-	if (heartbeatTimer) clearInterval(heartbeatTimer);
-	heartbeatTimer = null;
 	heartbeatCleanup?.();
 	heartbeatCleanup = null;
 }

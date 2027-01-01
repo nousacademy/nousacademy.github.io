@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onDestroy, onMount } from 'svelte';
+	import { onMount } from 'svelte';
 	import { Dialog } from 'bits-ui';
 	import { goto } from '$app/navigation';
 	import { clearAdminToken, getAdminToken } from '$lib/admin/auth';
@@ -29,7 +29,6 @@
 
 	const MAX_IMAGE_BYTES = 1_200_000;
 	const SEEN_ORDERS_KEY = 'nous_admin_seen_orders_v1';
-	const ORDERS_POLL_MS = 15_000;
 
 	let authed = false;
 	let tab: 'overview' | 'products' | 'orders' = 'overview';
@@ -128,7 +127,6 @@
 	let ordersLoading = false;
 	let ordersError = '';
 	let unseenOrders: string[] = [];
-	let ordersPoll: ReturnType<typeof setInterval> | null = null;
 	let orderSearch = '';
 	let orderStatusFilter = 'all';
 	let orderDateFrom = '';
@@ -252,14 +250,6 @@
 		customFrom = localDateInput(new Date(today.getTime() - 6 * 86_400_000));
 		applyFilters();
 		void loadProducts();
-		void loadOrders();
-		ordersPoll = setInterval(() => {
-			if (!document.hidden) void loadOrders({ silent: true });
-		}, ORDERS_POLL_MS);
-	});
-
-	onDestroy(() => {
-		if (ordersPoll) clearInterval(ordersPoll);
 	});
 
 	function errorMessage(err: unknown): string {
