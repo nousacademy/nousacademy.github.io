@@ -22,6 +22,7 @@ const staticPages: SitemapEntry[] = [
 	{ path: '/magic', lastmod: SITE_UPDATED, changefreq: 'monthly', priority: '0.8' },
 	{ path: '/magic/squares', lastmod: SITE_UPDATED, changefreq: 'monthly', priority: '0.8' },
 	{ path: '/magic/cube', lastmod: SITE_UPDATED, changefreq: 'monthly', priority: '0.8' },
+	{ path: '/magic/thema', lastmod: SITE_UPDATED, changefreq: 'monthly', priority: '0.8' },
 	{ path: '/how-to-read', lastmod: SITE_UPDATED, changefreq: 'monthly', priority: '0.7' },
 	{ path: '/articles', changefreq: 'weekly', priority: '0.8' },
 	{ path: '/store', changefreq: 'weekly', priority: '0.7' },

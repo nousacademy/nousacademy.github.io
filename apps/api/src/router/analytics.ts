@@ -1,7 +1,7 @@
-import { apiError } from '../utils/errors';
-import { TrackPayloadSchema, type TrackEvent } from '../schema/analytics.zod';
-import type { D1Database } from '../types/d1';
-import { invalidParam, json } from '../utils/http';
+import { apiError } from "../utils/errors";
+import { TrackPayloadSchema, type TrackEvent } from "../schema/analytics.zod";
+import type { D1Database } from "../types/d1";
+import { invalidParam, json } from "../utils/http";
 
 export type AnalyticsEnv = { ANALYTICS_DB?: D1Database };
 
@@ -41,7 +41,7 @@ type EventRow = {
 };
 
 const INSERT_SQL =
-  'INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth, is_bot, is_internal, view_id, open_ms, visible_ms, active_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(view_id) DO UPDATE SET ts = excluded.ts, path = excluded.path, visitor_id = excluded.visitor_id, session_id = excluded.session_id, viewport_width = excluded.viewport_width, country = excluded.country, referrer_host = excluded.referrer_host, referrer_url = excluded.referrer_url, open_ms = excluded.open_ms, visible_ms = excluded.visible_ms, active_ms = excluded.active_ms, is_bot = excluded.is_bot, is_internal = excluded.is_internal';
+  "INSERT INTO events (ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth, is_bot, is_internal, view_id, open_ms, visible_ms, active_ms, email, chart_type, chart_summary, birth_date, birth_time, birth_place, birth_lat, birth_lon, birth_tz) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(view_id) DO UPDATE SET ts = excluded.ts, path = excluded.path, visitor_id = excluded.visitor_id, session_id = excluded.session_id, viewport_width = excluded.viewport_width, country = excluded.country, referrer_host = excluded.referrer_host, referrer_url = excluded.referrer_url, open_ms = excluded.open_ms, visible_ms = excluded.visible_ms, active_ms = excluded.active_ms, is_bot = excluded.is_bot, is_internal = excluded.is_internal";
 
 const EVENT_NAME_RE = /^[a-z0-9_.-]+$/;
 const ID_RE = /^[A-Za-z0-9_-]+$/;
@@ -58,19 +58,20 @@ function isBotUserAgent(userAgent: string | null): boolean {
 
 function unavailable(): Response {
   return json(
-    apiError('service_unavailable', 'Analytics storage is not configured'),
-    503
+    apiError("service_unavailable", "Analytics storage is not configured"),
+    503,
   );
 }
 
 function parseIntegerParam(
   url: URL,
   name: string,
-  opts: { min: number; max: number; fallback: number }
+  opts: { min: number; max: number; fallback: number },
 ): number | Response {
   const raw = url.searchParams.get(name);
-  if (raw === null || raw === '') return opts.fallback;
-  if (!/^\d+$/.test(raw)) return invalidParam(name, raw, [`${opts.min}..${opts.max}`]);
+  if (raw === null || raw === "") return opts.fallback;
+  if (!/^\d+$/.test(raw))
+    return invalidParam(name, raw, [`${opts.min}..${opts.max}`]);
   const value = Number(raw);
   if (!Number.isInteger(value) || value < opts.min || value > opts.max) {
     return invalidParam(name, raw, [`${opts.min}..${opts.max}`]);
@@ -82,10 +83,10 @@ function parseOptionalText(
   url: URL,
   name: string,
   maxLength: number,
-  pattern?: RegExp
+  pattern?: RegExp,
 ): string | undefined | Response {
   const raw = url.searchParams.get(name);
-  if (raw === null || raw === '') return undefined;
+  if (raw === null || raw === "") return undefined;
   if (raw.length > maxLength || (pattern && !pattern.test(raw))) {
     return invalidParam(name, raw, [`up to ${maxLength} chars`]);
   }
@@ -93,17 +94,21 @@ function parseOptionalText(
 }
 
 function parseSince(url: URL): string | undefined | Response {
-  const raw = url.searchParams.get('since');
-  if (raw === null || raw === '') return undefined;
+  const raw = url.searchParams.get("since");
+  if (raw === null || raw === "") return undefined;
   const ms = Date.parse(raw);
-  if (Number.isNaN(ms)) return invalidParam('since', raw, ['ISO 8601 timestamp']);
+  if (Number.isNaN(ms))
+    return invalidParam("since", raw, ["ISO 8601 timestamp"]);
   return new Date(ms).toISOString();
 }
 
-function buildFilter(conditions: string[], params: unknown[]): { where: string; params: unknown[] } {
+function buildFilter(
+  conditions: string[],
+  params: unknown[],
+): { where: string; params: unknown[] } {
   return {
-    where: conditions.length ? ` WHERE ${conditions.join(' AND ')}` : '',
-    params
+    where: conditions.length ? ` WHERE ${conditions.join(" AND ")}` : "",
+    params,
   };
 }
 
@@ -114,33 +119,44 @@ function buildFilter(conditions: string[], params: unknown[]): { where: string; 
  * binding is configured the event is accepted and dropped so the site never
  * retries; analytics must never break the page.
  */
-export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<Response> {
+export async function handleTrack(
+  request: Request,
+  env: AnalyticsEnv,
+): Promise<Response> {
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return invalidParam('body', null, ['valid JSON']);
+    return invalidParam("body", null, ["valid JSON"]);
   }
 
   const parsed = TrackPayloadSchema.safeParse(body);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
-    return invalidParam(issue?.path.join('.') || 'body', issue?.message ?? 'invalid payload');
+    return invalidParam(
+      issue?.path.join(".") || "body",
+      issue?.message ?? "invalid payload",
+    );
   }
 
-  const events: TrackEvent[] = 'events' in parsed.data ? parsed.data.events : [parsed.data];
+  const events: TrackEvent[] =
+    "events" in parsed.data ? parsed.data.events : [parsed.data];
   const country = (request as RequestWithCf).cf?.country ?? null;
-  const isBot = isBotUserAgent(request.headers.get('User-Agent')) ? 1 : 0;
+  const isBot = isBotUserAgent(request.headers.get("User-Agent")) ? 1 : 0;
 
   if (!env.ANALYTICS_DB) {
-    console.log('psychopompos: no ANALYTICS_DB binding; dropped', events.length);
+    console.log(
+      "psychopompos: no ANALYTICS_DB binding; dropped",
+      events.length,
+    );
     return json({ ok: true, stored: 0 }, 202);
   }
 
   const ts = new Date().toISOString();
   const stmt = env.ANALYTICS_DB.prepare(INSERT_SQL);
   const statements = events.map((event) => {
-    const isEngagement = event.event === 'engagement';
+    const isEngagement = event.event === "engagement";
+    const isChart = event.event === "chart_tracked";
     return stmt.bind(
       ts,
       event.event,
@@ -167,10 +183,19 @@ export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<
       event.scroll_depth ?? null,
       isBot,
       event.internal ? 1 : 0,
-      isEngagement ? event.view_id ?? null : null,
-      isEngagement ? event.open_ms ?? null : null,
-      isEngagement ? event.visible_ms ?? null : null,
-      isEngagement ? event.active_ms ?? null : null
+      isEngagement ? (event.view_id ?? null) : null,
+      isEngagement ? (event.open_ms ?? null) : null,
+      isEngagement ? (event.visible_ms ?? null) : null,
+      isEngagement ? (event.active_ms ?? null) : null,
+      isChart ? (event.email ?? null) : null,
+      isChart ? (event.chart_type ?? null) : null,
+      isChart ? (event.chart_summary ?? null) : null,
+      isChart ? (event.birth_date ?? null) : null,
+      isChart ? (event.birth_time ?? null) : null,
+      isChart ? (event.birth_place ?? null) : null,
+      isChart && typeof event.birth_lat === "number" ? event.birth_lat : null,
+      isChart && typeof event.birth_lon === "number" ? event.birth_lon : null,
+      isChart ? (event.birth_tz ?? null) : null,
     );
   });
 
@@ -185,37 +210,41 @@ export async function handleTrack(request: Request, env: AnalyticsEnv): Promise<
 
 function parseTimeParam(
   url: URL,
-  names: string[]
+  names: string[],
 ): string | undefined | Response {
   for (const name of names) {
     const raw = url.searchParams.get(name);
-    if (raw === null || raw === '') continue;
+    if (raw === null || raw === "") continue;
     const ms = Date.parse(raw);
-    if (Number.isNaN(ms)) return invalidParam(name, raw, ['ISO 8601 timestamp']);
+    if (Number.isNaN(ms))
+      return invalidParam(name, raw, ["ISO 8601 timestamp"]);
     return new Date(ms).toISOString();
   }
   return undefined;
 }
 
-function parseDeviceParam(url: URL): 'mobile' | 'desktop' | 'unknown' | undefined | Response {
-  const raw = url.searchParams.get('device');
+function parseDeviceParam(
+  url: URL,
+): "mobile" | "desktop" | "unknown" | undefined | Response {
+  const raw = url.searchParams.get("device");
   if (!raw) return undefined;
-  if (raw === 'mobile' || raw === 'desktop' || raw === 'unknown') return raw;
-  return invalidParam('device', raw, ['mobile', 'desktop', 'unknown']);
+  if (raw === "mobile" || raw === "desktop" || raw === "unknown") return raw;
+  return invalidParam("device", raw, ["mobile", "desktop", "unknown"]);
 }
 
 function parseBooleanFlag(url: URL, name: string): boolean {
   const raw = url.searchParams.get(name);
-  return raw === '1' || raw === 'true';
+  return raw === "1" || raw === "true";
 }
 
 function parseTzOffset(url: URL): number | Response {
-  const raw = url.searchParams.get('tz_offset');
-  if (raw === null || raw === '') return 0;
-  if (!/^-?\d+$/.test(raw)) return invalidParam('tz_offset', raw, ['-840..840']);
+  const raw = url.searchParams.get("tz_offset");
+  if (raw === null || raw === "") return 0;
+  if (!/^-?\d+$/.test(raw))
+    return invalidParam("tz_offset", raw, ["-840..840"]);
   const value = Number(raw);
   if (!Number.isInteger(value) || value < -840 || value > 840) {
-    return invalidParam('tz_offset', raw, ['-840..840']);
+    return invalidParam("tz_offset", raw, ["-840..840"]);
   }
   return value;
 }
@@ -238,7 +267,7 @@ function aggregatePathEngagement(
     open_ms: number | null;
     visible_ms: number | null;
     active_ms: number | null;
-  }>
+  }>,
 ): Array<{
   path: string;
   views: number;
@@ -268,7 +297,7 @@ function aggregatePathEngagement(
       views: entry.visible.length,
       medianOpenMs: median(entry.open),
       medianVisibleMs: median(entry.visible),
-      medianActiveMs: median(entry.active)
+      medianActiveMs: median(entry.active),
     }))
     .sort((a, b) => b.views - a.views || a.path.localeCompare(b.path))
     .slice(0, 100);
@@ -281,49 +310,61 @@ function aggregatePathEngagement(
  * to/until, path, referrer (hostname or "direct"), device, exclude_admin,
  * q (search), event. Pagination via limit/offset; sort=asc|desc.
  */
-export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Response> {
-  const limitOrErr = parseIntegerParam(url, 'limit', { min: 1, max: 500, fallback: 100 });
+export async function handleEvents(
+  url: URL,
+  env: AnalyticsEnv,
+): Promise<Response> {
+  const limitOrErr = parseIntegerParam(url, "limit", {
+    min: 1,
+    max: 500,
+    fallback: 100,
+  });
   if (limitOrErr instanceof Response) return limitOrErr;
-  const offsetOrErr = parseIntegerParam(url, 'offset', {
+  const offsetOrErr = parseIntegerParam(url, "offset", {
     min: 0,
     max: 1_000_000,
-    fallback: 0
+    fallback: 0,
   });
   if (offsetOrErr instanceof Response) return offsetOrErr;
-  const eventOrErr = parseOptionalText(url, 'event', 64, EVENT_NAME_RE);
+  const eventOrErr = parseOptionalText(url, "event", 64, EVENT_NAME_RE);
   if (eventOrErr instanceof Response) return eventOrErr;
-  const slugOrErr = parseOptionalText(url, 'product_slug', 128);
+  const slugOrErr = parseOptionalText(url, "product_slug", 128);
   if (slugOrErr instanceof Response) return slugOrErr;
-  const visitorOrErr = parseOptionalText(url, 'visitor_id', 64, ID_RE);
+  const visitorOrErr = parseOptionalText(url, "visitor_id", 64, ID_RE);
   if (visitorOrErr instanceof Response) return visitorOrErr;
-  const visitorPrefixOrErr = parseOptionalText(url, 'visitor_prefix', 64, ID_RE);
+  const visitorPrefixOrErr = parseOptionalText(
+    url,
+    "visitor_prefix",
+    64,
+    ID_RE,
+  );
   if (visitorPrefixOrErr instanceof Response) return visitorPrefixOrErr;
-  const sessionOrErr = parseOptionalText(url, 'session_id', 64, ID_RE);
+  const sessionOrErr = parseOptionalText(url, "session_id", 64, ID_RE);
   if (sessionOrErr instanceof Response) return sessionOrErr;
-  const sourceOrErr = parseOptionalText(url, 'source_id', 64, ID_RE);
+  const sourceOrErr = parseOptionalText(url, "source_id", 64, ID_RE);
   if (sourceOrErr instanceof Response) return sourceOrErr;
-  const entityOrErr = parseOptionalText(url, 'entity_id', 128, ID_RE);
+  const entityOrErr = parseOptionalText(url, "entity_id", 128, ID_RE);
   if (entityOrErr instanceof Response) return entityOrErr;
-  const pathOrErr = parseOptionalText(url, 'path', 512);
+  const pathOrErr = parseOptionalText(url, "path", 512);
   if (pathOrErr instanceof Response) return pathOrErr;
-  const referrerOrErr = parseOptionalText(url, 'referrer', 255);
+  const referrerOrErr = parseOptionalText(url, "referrer", 255);
   if (referrerOrErr instanceof Response) return referrerOrErr;
   const deviceOrErr = parseDeviceParam(url);
   if (deviceOrErr instanceof Response) return deviceOrErr;
-  const searchOrErr = parseOptionalText(url, 'q', 256);
+  const searchOrErr = parseOptionalText(url, "q", 256);
   if (searchOrErr instanceof Response) return searchOrErr;
-  const fromOrErr = parseTimeParam(url, ['from', 'since']);
+  const fromOrErr = parseTimeParam(url, ["from", "since"]);
   if (fromOrErr instanceof Response) return fromOrErr;
-  const toOrErr = parseTimeParam(url, ['to', 'until']);
+  const toOrErr = parseTimeParam(url, ["to", "until"]);
   if (toOrErr instanceof Response) return toOrErr;
-  const sortRaw = (url.searchParams.get('sort') ?? '').toLowerCase();
-  if (sortRaw && sortRaw !== 'asc' && sortRaw !== 'desc') {
-    return invalidParam('sort', sortRaw, ['asc', 'desc']);
+  const sortRaw = (url.searchParams.get("sort") ?? "").toLowerCase();
+  if (sortRaw && sortRaw !== "asc" && sortRaw !== "desc") {
+    return invalidParam("sort", sortRaw, ["asc", "desc"]);
   }
-  const sort = sortRaw === 'asc' ? 'ASC' : 'DESC';
-  const excludeAdmin = parseBooleanFlag(url, 'exclude_admin');
-  const excludeBots = parseBooleanFlag(url, 'exclude_bots');
-  const includeHeartbeat = parseBooleanFlag(url, 'include_heartbeat');
+  const sort = sortRaw === "asc" ? "ASC" : "DESC";
+  const excludeAdmin = parseBooleanFlag(url, "exclude_admin");
+  const excludeBots = parseBooleanFlag(url, "exclude_bots");
+  const includeHeartbeat = parseBooleanFlag(url, "include_heartbeat");
 
   const db = env.ANALYTICS_DB;
   if (!db) return unavailable();
@@ -331,65 +372,67 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
   const conditions: string[] = [];
   const params: unknown[] = [];
   if (eventOrErr) {
-    conditions.push('event = ?');
+    conditions.push("event = ?");
     params.push(eventOrErr);
   }
   if (slugOrErr) {
-    conditions.push('product_slug = ?');
+    conditions.push("product_slug = ?");
     params.push(slugOrErr);
   }
   if (visitorOrErr) {
-    conditions.push('visitor_id = ?');
+    conditions.push("visitor_id = ?");
     params.push(visitorOrErr);
   }
   if (visitorPrefixOrErr) {
-    conditions.push('visitor_id LIKE ?');
+    conditions.push("visitor_id LIKE ?");
     params.push(`${visitorPrefixOrErr}%`);
   }
   if (sessionOrErr) {
-    conditions.push('session_id = ?');
+    conditions.push("session_id = ?");
     params.push(sessionOrErr);
   }
   if (sourceOrErr) {
-    conditions.push('source_id = ?');
+    conditions.push("source_id = ?");
     params.push(sourceOrErr);
   }
   if (entityOrErr) {
-    conditions.push('entity_id = ?');
+    conditions.push("entity_id = ?");
     params.push(entityOrErr);
   }
   if (fromOrErr) {
-    conditions.push('ts >= ?');
+    conditions.push("ts >= ?");
     params.push(fromOrErr);
   }
   if (toOrErr) {
-    conditions.push('ts < ?');
+    conditions.push("ts < ?");
     params.push(toOrErr);
   }
   if (pathOrErr) {
-    conditions.push('path = ?');
+    conditions.push("path = ?");
     params.push(pathOrErr);
   }
   if (referrerOrErr) {
-    if (referrerOrErr === 'direct') {
-      conditions.push('referrer_host IS NULL');
+    if (referrerOrErr === "direct") {
+      conditions.push("referrer_host IS NULL");
     } else {
-      conditions.push('referrer_host = ?');
+      conditions.push("referrer_host = ?");
       params.push(referrerOrErr);
     }
   }
-  if (deviceOrErr === 'unknown') {
-    conditions.push('viewport_width IS NULL');
-  } else if (deviceOrErr === 'mobile') {
-    conditions.push('viewport_width IS NOT NULL AND viewport_width < 768');
-  } else if (deviceOrErr === 'desktop') {
-    conditions.push('viewport_width IS NOT NULL AND viewport_width >= 768');
+  if (deviceOrErr === "unknown") {
+    conditions.push("viewport_width IS NULL");
+  } else if (deviceOrErr === "mobile") {
+    conditions.push("viewport_width IS NOT NULL AND viewport_width < 768");
+  } else if (deviceOrErr === "desktop") {
+    conditions.push("viewport_width IS NOT NULL AND viewport_width >= 768");
   }
   if (excludeAdmin) {
-    conditions.push("COALESCE(path, '') NOT LIKE '/admin%' AND is_internal = 0");
+    conditions.push(
+      "COALESCE(path, '') NOT LIKE '/admin%' AND is_internal = 0",
+    );
   }
   if (excludeBots) {
-    conditions.push('is_bot = 0');
+    conditions.push("is_bot = 0");
   }
   if (!eventOrErr && !includeHeartbeat) {
     conditions.push("event != 'heartbeat'");
@@ -397,7 +440,7 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
   if (searchOrErr) {
     const like = `%${escapeLike(searchOrErr)}%`;
     conditions.push(
-      "(event LIKE ? ESCAPE '\\' OR path LIKE ? ESCAPE '\\' OR product_slug LIKE ? ESCAPE '\\' OR button LIKE ? ESCAPE '\\' OR source_id LIKE ? ESCAPE '\\' OR entity_id LIKE ? ESCAPE '\\' OR entity_title LIKE ? ESCAPE '\\' OR visitor_id LIKE ? ESCAPE '\\' OR session_id LIKE ? ESCAPE '\\')"
+      "(event LIKE ? ESCAPE '\\' OR path LIKE ? ESCAPE '\\' OR product_slug LIKE ? ESCAPE '\\' OR button LIKE ? ESCAPE '\\' OR source_id LIKE ? ESCAPE '\\' OR entity_id LIKE ? ESCAPE '\\' OR entity_title LIKE ? ESCAPE '\\' OR visitor_id LIKE ? ESCAPE '\\' OR session_id LIKE ? ESCAPE '\\')",
     );
     params.push(like, like, like, like, like, like, like, like, like);
   }
@@ -411,7 +454,7 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
 
   const rows = await db
     .prepare(
-      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth, is_bot, is_internal, view_id, open_ms, visible_ms, active_ms FROM events${where} ORDER BY id ${sort} LIMIT ? OFFSET ?`
+      `SELECT id, ts, event, path, product_slug, price, referrer_host, country, visitor_id, session_id, button, viewport_width, source_id, entity_id, entity_type, entity_title, utm_source, utm_medium, utm_campaign, landing_page, referrer_url, square_size, cube_order, scroll_depth, is_bot, is_internal, view_id, open_ms, visible_ms, active_ms FROM events${where} ORDER BY id ${sort} LIMIT ? OFFSET ?`,
     )
     .bind(...filterParams, limitOrErr, offsetOrErr)
     .all<EventRow>();
@@ -420,7 +463,7 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
     events: rows.results ?? [],
     total,
     limit: limitOrErr,
-    offset: offsetOrErr
+    offset: offsetOrErr,
   });
 }
 
@@ -431,31 +474,39 @@ export async function handleEvents(url: URL, env: AnalyticsEnv): Promise<Respons
  * plus segment filters: path, referrer (hostname or "direct"), device,
  * exclude_admin=1. Returns KPIs, engagement, funnel, and breakdowns.
  */
-export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Response> {
+export async function handleSummary(
+  url: URL,
+  env: AnalyticsEnv,
+): Promise<Response> {
   let days: number | undefined;
-  const daysRaw = url.searchParams.get('days');
-  if (daysRaw !== null && daysRaw !== '') {
-    const parsed = parseIntegerParam(url, 'days', { min: 1, max: 365, fallback: 0 });
+  const daysRaw = url.searchParams.get("days");
+  if (daysRaw !== null && daysRaw !== "") {
+    const parsed = parseIntegerParam(url, "days", {
+      min: 1,
+      max: 365,
+      fallback: 0,
+    });
     if (parsed instanceof Response) return parsed;
     days = parsed;
   }
 
-  const fromOrErr = parseTimeParam(url, ['from']);
+  const fromOrErr = parseTimeParam(url, ["from"]);
   if (fromOrErr instanceof Response) return fromOrErr;
-  const toOrErr = parseTimeParam(url, ['to']);
+  const toOrErr = parseTimeParam(url, ["to"]);
   if (toOrErr instanceof Response) return toOrErr;
   let from = fromOrErr;
-  if (!from && days) from = new Date(Date.now() - days * 86_400_000).toISOString();
+  if (!from && days)
+    from = new Date(Date.now() - days * 86_400_000).toISOString();
   const to = toOrErr;
 
-  const pathOrErr = parseOptionalText(url, 'path', 512);
+  const pathOrErr = parseOptionalText(url, "path", 512);
   if (pathOrErr instanceof Response) return pathOrErr;
-  const referrerOrErr = parseOptionalText(url, 'referrer', 255);
+  const referrerOrErr = parseOptionalText(url, "referrer", 255);
   if (referrerOrErr instanceof Response) return referrerOrErr;
   const deviceOrErr = parseDeviceParam(url);
   if (deviceOrErr instanceof Response) return deviceOrErr;
-  const excludeAdmin = parseBooleanFlag(url, 'exclude_admin');
-  const excludeBots = parseBooleanFlag(url, 'exclude_bots');
+  const excludeAdmin = parseBooleanFlag(url, "exclude_admin");
+  const excludeBots = parseBooleanFlag(url, "exclude_bots");
   const tzOffsetOrErr = parseTzOffset(url);
   if (tzOffsetOrErr instanceof Response) return tzOffsetOrErr;
   const tzOffset = tzOffsetOrErr;
@@ -466,37 +517,39 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
   const baseConditions: string[] = [];
   const baseParams: unknown[] = [];
   if (from) {
-    baseConditions.push('ts >= ?');
+    baseConditions.push("ts >= ?");
     baseParams.push(from);
   }
   if (to) {
-    baseConditions.push('ts < ?');
+    baseConditions.push("ts < ?");
     baseParams.push(to);
   }
   if (pathOrErr) {
-    baseConditions.push('path = ?');
+    baseConditions.push("path = ?");
     baseParams.push(pathOrErr);
   }
   if (referrerOrErr) {
-    if (referrerOrErr === 'direct') {
-      baseConditions.push('referrer_host IS NULL');
+    if (referrerOrErr === "direct") {
+      baseConditions.push("referrer_host IS NULL");
     } else {
-      baseConditions.push('referrer_host = ?');
+      baseConditions.push("referrer_host = ?");
       baseParams.push(referrerOrErr);
     }
   }
-  if (deviceOrErr === 'unknown') {
-    baseConditions.push('viewport_width IS NULL');
-  } else if (deviceOrErr === 'mobile') {
-    baseConditions.push('viewport_width IS NOT NULL AND viewport_width < 768');
-  } else if (deviceOrErr === 'desktop') {
-    baseConditions.push('viewport_width IS NOT NULL AND viewport_width >= 768');
+  if (deviceOrErr === "unknown") {
+    baseConditions.push("viewport_width IS NULL");
+  } else if (deviceOrErr === "mobile") {
+    baseConditions.push("viewport_width IS NOT NULL AND viewport_width < 768");
+  } else if (deviceOrErr === "desktop") {
+    baseConditions.push("viewport_width IS NOT NULL AND viewport_width >= 768");
   }
   if (excludeAdmin) {
-    baseConditions.push("COALESCE(path, '') NOT LIKE '/admin%' AND is_internal = 0");
+    baseConditions.push(
+      "COALESCE(path, '') NOT LIKE '/admin%' AND is_internal = 0",
+    );
   }
   if (excludeBots) {
-    baseConditions.push('is_bot = 0');
+    baseConditions.push("is_bot = 0");
   }
   const whereFor = (extra: string[] = []) =>
     buildFilter([...baseConditions, ...extra], [...baseParams]);
@@ -514,23 +567,23 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
   const byEventFilter = viewWhereFor();
   const byEvent = await db
     .prepare(
-      `SELECT event, COUNT(*) AS count FROM events${byEventFilter.where} GROUP BY event ORDER BY count DESC, event ASC`
+      `SELECT event, COUNT(*) AS count FROM events${byEventFilter.where} GROUP BY event ORDER BY count DESC, event ASC`,
     )
     .bind(...byEventFilter.params)
     .all<{ event: string; count: number }>();
 
-  const productFilter = viewWhereFor(['product_slug IS NOT NULL']);
+  const productFilter = viewWhereFor(["product_slug IS NOT NULL"]);
   const byProduct = await db
     .prepare(
-      `SELECT product_slug, COUNT(*) AS count FROM events${productFilter.where} GROUP BY product_slug ORDER BY count DESC, product_slug ASC`
+      `SELECT product_slug, COUNT(*) AS count FROM events${productFilter.where} GROUP BY product_slug ORDER BY count DESC, product_slug ASC`,
     )
     .bind(...productFilter.params)
     .all<{ product_slug: string; count: number }>();
 
-  const pathFilter = viewWhereFor(["event = 'pageview'", 'path IS NOT NULL']);
+  const pathFilter = viewWhereFor(["event = 'pageview'", "path IS NOT NULL"]);
   const byPath = await db
     .prepare(
-      `SELECT path, COUNT(*) AS count FROM events${pathFilter.where} GROUP BY path ORDER BY count DESC, path ASC LIMIT 50`
+      `SELECT path, COUNT(*) AS count FROM events${pathFilter.where} GROUP BY path ORDER BY count DESC, path ASC LIMIT 50`,
     )
     .bind(...pathFilter.params)
     .all<{ path: string; count: number }>();
@@ -538,7 +591,7 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
   const countryFilter = viewWhereFor();
   const byCountry = await db
     .prepare(
-      `SELECT country, COUNT(*) AS count FROM events${countryFilter.where} GROUP BY country ORDER BY count DESC`
+      `SELECT country, COUNT(*) AS count FROM events${countryFilter.where} GROUP BY country ORDER BY count DESC`,
     )
     .bind(...countryFilter.params)
     .all<{ country: string | null; count: number }>();
@@ -546,23 +599,29 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
   const referrerFilter = viewWhereFor(["event = 'pageview'"]);
   const byReferrer = await db
     .prepare(
-      `SELECT referrer_host, COUNT(*) AS count FROM events${referrerFilter.where} GROUP BY referrer_host ORDER BY count DESC, referrer_host ASC LIMIT 50`
+      `SELECT referrer_host, COUNT(*) AS count FROM events${referrerFilter.where} GROUP BY referrer_host ORDER BY count DESC, referrer_host ASC LIMIT 50`,
     )
     .bind(...referrerFilter.params)
     .all<{ referrer_host: string | null; count: number }>();
 
-  const buttonFilter = viewWhereFor(["event = 'button_click'", 'button IS NOT NULL']);
+  const buttonFilter = viewWhereFor([
+    "event = 'button_click'",
+    "button IS NOT NULL",
+  ]);
   const byButton = await db
     .prepare(
-      `SELECT button, COUNT(*) AS count FROM events${buttonFilter.where} GROUP BY button ORDER BY count DESC, button ASC LIMIT 50`
+      `SELECT button, COUNT(*) AS count FROM events${buttonFilter.where} GROUP BY button ORDER BY count DESC, button ASC LIMIT 50`,
     )
     .bind(...buttonFilter.params)
     .all<{ button: string; count: number }>();
 
-  const entityFilter = viewWhereFor(["event = 'node_view'", 'entity_id IS NOT NULL']);
+  const entityFilter = viewWhereFor([
+    "event = 'node_view'",
+    "entity_id IS NOT NULL",
+  ]);
   const byEntity = await db
     .prepare(
-      `SELECT source_id, entity_id, entity_type, MAX(entity_title) AS entity_title, COUNT(*) AS count FROM events${entityFilter.where} GROUP BY source_id, entity_id, entity_type ORDER BY count DESC, entity_id ASC LIMIT 50`
+      `SELECT source_id, entity_id, entity_type, MAX(entity_title) AS entity_title, COUNT(*) AS count FROM events${entityFilter.where} GROUP BY source_id, entity_id, entity_type ORDER BY count DESC, entity_id ASC LIMIT 50`,
     )
     .bind(...entityFilter.params)
     .all<{
@@ -575,11 +634,11 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
 
   const utmFilter = viewWhereFor([
     "event = 'pageview'",
-    '(utm_source IS NOT NULL OR utm_medium IS NOT NULL OR utm_campaign IS NOT NULL)'
+    "(utm_source IS NOT NULL OR utm_medium IS NOT NULL OR utm_campaign IS NOT NULL)",
   ]);
   const byUtm = await db
     .prepare(
-      `SELECT utm_source, utm_medium, utm_campaign, COUNT(*) AS count FROM events${utmFilter.where} GROUP BY utm_source, utm_medium, utm_campaign ORDER BY count DESC LIMIT 50`
+      `SELECT utm_source, utm_medium, utm_campaign, COUNT(*) AS count FROM events${utmFilter.where} GROUP BY utm_source, utm_medium, utm_campaign ORDER BY count DESC LIMIT 50`,
     )
     .bind(...utmFilter.params)
     .all<{
@@ -592,27 +651,30 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
   const landingFilter = viewWhereFor(["event = 'pageview'"]);
   const byLanding = await db
     .prepare(
-      `SELECT landing_page, COUNT(*) AS count FROM events${landingFilter.where} GROUP BY landing_page ORDER BY count DESC, landing_page ASC LIMIT 50`
+      `SELECT landing_page, COUNT(*) AS count FROM events${landingFilter.where} GROUP BY landing_page ORDER BY count DESC, landing_page ASC LIMIT 50`,
     )
     .bind(...landingFilter.params)
     .all<{ landing_page: string | null; count: number }>();
 
-  const scrollFilter = viewWhereFor(["event = 'article_scroll'", 'scroll_depth IS NOT NULL']);
+  const scrollFilter = viewWhereFor([
+    "event = 'article_scroll'",
+    "scroll_depth IS NOT NULL",
+  ]);
   const byScrollDepth = await db
     .prepare(
-      `SELECT scroll_depth AS depth, COUNT(*) AS count FROM events${scrollFilter.where} GROUP BY scroll_depth ORDER BY scroll_depth ASC`
+      `SELECT scroll_depth AS depth, COUNT(*) AS count FROM events${scrollFilter.where} GROUP BY scroll_depth ORDER BY scroll_depth ASC`,
     )
     .bind(...scrollFilter.params)
     .all<{ depth: number; count: number }>();
 
   const exitFilter = viewWhereFor([
     "event = 'pageview'",
-    'session_id IS NOT NULL',
-    'path IS NOT NULL'
+    "session_id IS NOT NULL",
+    "path IS NOT NULL",
   ]);
   const byExit = await db
     .prepare(
-      `SELECT path, COUNT(*) AS count FROM (SELECT path, ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY id DESC) AS rn FROM events${exitFilter.where}) WHERE rn = 1 GROUP BY path ORDER BY count DESC, path ASC LIMIT 50`
+      `SELECT path, COUNT(*) AS count FROM (SELECT path, ROW_NUMBER() OVER (PARTITION BY session_id ORDER BY id DESC) AS rn FROM events${exitFilter.where}) WHERE rn = 1 GROUP BY path ORDER BY count DESC, path ASC LIMIT 50`,
     )
     .bind(...exitFilter.params)
     .all<{ path: string; count: number }>();
@@ -620,28 +682,31 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
   const deviceFilter = viewWhereFor(["event = 'pageview'"]);
   const byDevice = await db
     .prepare(
-      `SELECT CASE WHEN viewport_width IS NULL THEN 'unknown' WHEN viewport_width < 768 THEN 'mobile' ELSE 'desktop' END AS device, COUNT(*) AS count FROM events${deviceFilter.where} GROUP BY device ORDER BY count DESC, device ASC`
+      `SELECT CASE WHEN viewport_width IS NULL THEN 'unknown' WHEN viewport_width < 768 THEN 'mobile' ELSE 'desktop' END AS device, COUNT(*) AS count FROM events${deviceFilter.where} GROUP BY device ORDER BY count DESC, device ASC`,
     )
     .bind(...deviceFilter.params)
     .all<{ device: string; count: number }>();
 
-  const viewportFilter = viewWhereFor(["event = 'pageview'", 'viewport_width IS NOT NULL']);
+  const viewportFilter = viewWhereFor([
+    "event = 'pageview'",
+    "viewport_width IS NOT NULL",
+  ]);
   const byViewport = await db
     .prepare(
-      `SELECT viewport_width AS width, COUNT(*) AS count FROM events${viewportFilter.where} GROUP BY viewport_width ORDER BY count DESC, viewport_width ASC LIMIT 50`
+      `SELECT viewport_width AS width, COUNT(*) AS count FROM events${viewportFilter.where} GROUP BY viewport_width ORDER BY count DESC, viewport_width ASC LIMIT 50`,
     )
     .bind(...viewportFilter.params)
     .all<{ width: number; count: number }>();
 
   const engagementFilter = whereFor([
     "event = 'engagement'",
-    'path IS NOT NULL',
-    'visible_ms IS NOT NULL',
-    'active_ms IS NOT NULL'
+    "path IS NOT NULL",
+    "visible_ms IS NOT NULL",
+    "active_ms IS NOT NULL",
   ]);
   const engagementRows = await db
     .prepare(
-      `SELECT path, open_ms, visible_ms, active_ms FROM events${engagementFilter.where}`
+      `SELECT path, open_ms, visible_ms, active_ms FROM events${engagementFilter.where}`,
     )
     .bind(...engagementFilter.params)
     .all<{
@@ -650,14 +715,16 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
       visible_ms: number | null;
       active_ms: number | null;
     }>();
-  const byPathEngagement = aggregatePathEngagement(engagementRows.results ?? []);
+  const byPathEngagement = aggregatePathEngagement(
+    engagementRows.results ?? [],
+  );
 
   // Group days in the viewer's local timezone (JS getTimezoneOffset minutes).
   const tzModifier = `${-tzOffset} minutes`;
   const dayFilter = viewWhereFor();
   const byDay = await db
     .prepare(
-      `SELECT substr(datetime(ts, ?), 1, 10) AS day, COUNT(*) AS count, SUM(CASE WHEN event = 'pageview' THEN 1 ELSE 0 END) AS pageviews, COUNT(DISTINCT visitor_id) AS visitors, COUNT(DISTINCT session_id) AS sessions FROM events${dayFilter.where} GROUP BY day ORDER BY day ASC`
+      `SELECT substr(datetime(ts, ?), 1, 10) AS day, COUNT(*) AS count, SUM(CASE WHEN event = 'pageview' THEN 1 ELSE 0 END) AS pageviews, COUNT(DISTINCT visitor_id) AS visitors, COUNT(DISTINCT session_id) AS sessions FROM events${dayFilter.where} GROUP BY day ORDER BY day ASC`,
     )
     .bind(tzModifier, ...dayFilter.params)
     .all<{
@@ -668,22 +735,26 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
       sessions: number;
     }>();
 
-  const visitorFilter = whereFor(['visitor_id IS NOT NULL']);
+  const visitorFilter = whereFor(["visitor_id IS NOT NULL"]);
   const uniqueVisitorRow = await db
-    .prepare(`SELECT COUNT(DISTINCT visitor_id) AS count FROM events${visitorFilter.where}`)
+    .prepare(
+      `SELECT COUNT(DISTINCT visitor_id) AS count FROM events${visitorFilter.where}`,
+    )
     .bind(...visitorFilter.params)
     .first<{ count: number }>();
 
-  const sessionFilter = whereFor(['session_id IS NOT NULL']);
+  const sessionFilter = whereFor(["session_id IS NOT NULL"]);
   const sessionRow = await db
-    .prepare(`SELECT COUNT(DISTINCT session_id) AS count FROM events${sessionFilter.where}`)
+    .prepare(
+      `SELECT COUNT(DISTINCT session_id) AS count FROM events${sessionFilter.where}`,
+    )
     .bind(...sessionFilter.params)
     .first<{ count: number }>();
 
-  const sessionStatsFilter = whereFor(['session_id IS NOT NULL']);
+  const sessionStatsFilter = whereFor(["session_id IS NOT NULL"]);
   const sessionStatsRow = await db
     .prepare(
-      `SELECT AVG(duration_ms) AS avg_duration_ms, AVG(pageviews) AS avg_pages_per_session, SUM(CASE WHEN pageviews <= 1 AND duration_ms < 10000 THEN 1 ELSE 0 END) AS bounce_sessions, COUNT(*) AS session_count FROM (SELECT session_id, (julianday(MAX(ts)) - julianday(MIN(ts))) * 86400000 AS duration_ms, SUM(CASE WHEN event = 'pageview' THEN 1 ELSE 0 END) AS pageviews FROM events${sessionStatsFilter.where} GROUP BY session_id)`
+      `SELECT AVG(duration_ms) AS avg_duration_ms, AVG(pageviews) AS avg_pages_per_session, SUM(CASE WHEN pageviews <= 1 AND duration_ms < 10000 THEN 1 ELSE 0 END) AS bounce_sessions, COUNT(*) AS session_count FROM (SELECT session_id, (julianday(MAX(ts)) - julianday(MIN(ts))) * 86400000 AS duration_ms, SUM(CASE WHEN event = 'pageview' THEN 1 ELSE 0 END) AS pageviews FROM events${sessionStatsFilter.where} GROUP BY session_id)`,
     )
     .bind(...sessionStatsFilter.params)
     .first<{
@@ -703,10 +774,10 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
   let newVisitors = uniqueVisitors;
   let returningVisitors = 0;
   const visitorBaseWhere = [
-    'visitor_id IS NOT NULL',
-    ...(excludeBots ? ['is_bot = 0'] : []),
-    ...(excludeAdmin ? ['is_internal = 0'] : [])
-  ].join(' AND ');
+    "visitor_id IS NOT NULL",
+    ...(excludeBots ? ["is_bot = 0"] : []),
+    ...(excludeAdmin ? ["is_internal = 0"] : []),
+  ].join(" AND ");
   if (from) {
     const newSql = to
       ? `SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE ${visitorBaseWhere} GROUP BY visitor_id HAVING MIN(ts) >= ? AND MIN(ts) < ?)`
@@ -729,7 +800,7 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
   } else {
     const returningRow = await db
       .prepare(
-        `SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE ${visitorBaseWhere} GROUP BY visitor_id HAVING COUNT(DISTINCT session_id) > 1)`
+        `SELECT COUNT(*) AS count FROM (SELECT visitor_id FROM events WHERE ${visitorBaseWhere} GROUP BY visitor_id HAVING COUNT(DISTINCT session_id) > 1)`,
       )
       .first<{ count: number }>();
     returningVisitors = Number(returningRow?.count ?? 0);
@@ -738,25 +809,25 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
 
   const eventCount = (name: string) =>
     Number(byEvent.results?.find((row) => row.event === name)?.count ?? 0);
-  const pageviews = eventCount('pageview');
-  const productViews = eventCount('product_view');
-  const addToCarts = eventCount('add_to_cart');
-  const checkouts = eventCount('checkout_view');
+  const pageviews = eventCount("pageview");
+  const productViews = eventCount("product_view");
+  const addToCarts = eventCount("add_to_cart");
+  const checkouts = eventCount("checkout_view");
 
   const orderConditions = ["status = 'paid'"];
   const orderParams: unknown[] = [];
   if (from) {
-    orderConditions.push('COALESCE(paid_at, created_at) >= ?');
+    orderConditions.push("COALESCE(paid_at, created_at) >= ?");
     orderParams.push(from);
   }
   if (to) {
-    orderConditions.push('COALESCE(paid_at, created_at) < ?');
+    orderConditions.push("COALESCE(paid_at, created_at) < ?");
     orderParams.push(to);
   }
   const orderFilter = buildFilter(orderConditions, orderParams);
   const orderStats = await db
     .prepare(
-      `SELECT COUNT(*) AS count, COALESCE(SUM(total_cents), 0) AS revenue_cents FROM orders${orderFilter.where}`
+      `SELECT COUNT(*) AS count, COALESCE(SUM(total_cents), 0) AS revenue_cents FROM orders${orderFilter.where}`,
     )
     .bind(...orderFilter.params)
     .first<{ count: number; revenue_cents: number }>();
@@ -782,7 +853,7 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
       productViews,
       addToCarts,
       checkouts,
-      orders
+      orders,
     },
     byEvent: byEvent.results ?? [],
     byProduct: byProduct.results ?? [],
@@ -798,6 +869,6 @@ export async function handleSummary(url: URL, env: AnalyticsEnv): Promise<Respon
     byExit: byExit.results ?? [],
     byDevice: byDevice.results ?? [],
     byViewport: byViewport.results ?? [],
-    byDay: byDay.results ?? []
+    byDay: byDay.results ?? [],
   });
 }

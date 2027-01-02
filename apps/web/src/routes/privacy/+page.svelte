@@ -20,7 +20,7 @@
 <LegalPage
 	title="Privacy Policy"
 	lead="What Nous Academy collects when you read the atlas, use the store, or send a message — and the choices you have."
-	updated="December 22, 2026"
+	updated="January 2, 2027"
 >
 	<section>
 		<h2>Overview</h2>
@@ -46,6 +46,13 @@
 			sessionStorage. We do not store IP addresses in the analytics table. You can opt out by
 			visiting any page with <code>?analytics=off</code>, and the site also respects Global Privacy
 			Control and Do Not Track signals.
+		</p>
+		<p>
+			If you enter your email on the Thema birth-chart page to receive the full reading, we store
+			your email address together with the chart details (chart type, birth date, birth time,
+			birthplace or coordinates, timezone, and computed placements and aspects) in our analytics
+			database so we can track readings and follow up. This tracking is also skipped when analytics
+			is opted out.
 		</p>
 	</section>
 

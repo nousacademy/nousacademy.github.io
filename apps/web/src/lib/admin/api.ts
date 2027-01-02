@@ -340,3 +340,24 @@ export async function fetchVisitorEvents(
 		(a, b) => Date.parse(a.ts) - Date.parse(b.ts) || a.id - b.id
 	);
 }
+
+export type ChartRecord = {
+	id: number;
+	ts: string;
+	email: string | null;
+	chart_type: string | null;
+	chart_summary: string | null;
+	birth_date: string | null;
+	birth_time: string | null;
+	birth_place: string | null;
+	birth_lat: number | null;
+	birth_lon: number | null;
+	birth_tz: string | null;
+};
+
+export async function adminListChartRecords(): Promise<ChartRecord[]> {
+	const res = await adminFetch('/chart-records');
+	if (!res.ok) throw new AdminApiError(res.status, await parseError(res, 'Failed to load charts'));
+	const data = (await res.json()) as { charts: ChartRecord[] };
+	return data.charts ?? [];
+}

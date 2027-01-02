@@ -45,10 +45,10 @@
 			<h2>What you&apos;ll find here</h2>
 			<p>
 				The atlas brings together nineteen knowledge sets across front, back, head, and subtle views
-				of the human body. Each clickable point opens the tradition&apos;s own terms, symbolic correspondences,
-				and sources, so the same anatomical region can be compared across cultures and schools.
-				The site also includes a dynamic magic-squares generator with planetary and letter
-				correspondences, articles explaining the maps, and a small store.
+				of the human body. Each clickable point opens the tradition&apos;s own terms, symbolic
+				correspondences, and sources, so the same anatomical region can be compared across cultures
+				and schools. The site also includes a dynamic magic-squares generator with planetary and
+				letter correspondences, articles explaining the maps, and a small store.
 			</p>
 		</section>
 
@@ -70,6 +70,36 @@
 					</p>
 				</div>
 			</div>
+		</section>
+
+		<section class="about-section" id="data">
+			<h2>Data</h2>
+			<p>
+				The public datasets behind the Thema wheel and the magic squares are open under
+				<a
+					href="https://creativecommons.org/licenses/by/4.0/"
+					target="_blank"
+					rel="noopener noreferrer">CC BY 4.0</a
+				>. They are served as static JSON with no server or database calls:
+			</p>
+			<ul class="about-data-links">
+				<li>
+					<a href="/api/index.json">/api/index.json</a> — endpoint index, version, and license
+				</li>
+				<li>
+					<a href="/api/letters.json">/api/letters.json</a> — 24 Greek letters with Cratylus glosses and
+					citations
+				</li>
+				<li><a href="/api/signs.json">/api/signs.json</a> — 12 zodiac signs in wheel order</li>
+				<li><a href="/api/squares.json">/api/squares.json</a> — magic squares of orders 3 to 10</li>
+			</ul>
+			<p class="about-data-source">
+				Schema and contribution notes live in the
+				<a href="https://github.com/nousacademy/nousacademy.github.io/tree/master/data"
+					>/data directory on GitHub</a
+				>; questions and corrections are welcome in
+				<a href="https://github.com/nousacademy/nousacademy.github.io/discussions">Discussions</a>.
+			</p>
 		</section>
 
 		<section class="about-section">
@@ -217,6 +247,25 @@
 		gap: 6px 10px;
 	}
 
+	.about-data-links {
+		margin: 10px 0 0;
+		padding-left: 20px;
+		font-size: 0.92rem;
+		line-height: 1.7;
+		color: #3d3832;
+	}
+	.about-data-links a,
+	.about-data-source a {
+		color: #7a5c28;
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+	.about-data-source {
+		margin: 10px 0 0;
+		font-size: 0.9rem;
+		line-height: 1.65;
+		color: #3d3832;
+	}
 	.about-careers {
 		margin: 22px 0 0;
 		font-size: 0.9rem;

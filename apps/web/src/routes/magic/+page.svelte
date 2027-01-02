@@ -22,6 +22,11 @@
 				'@type': 'WebPage',
 				name: 'Magic Cubes — Nous Academy',
 				url: `${SITE_URL}/magic/cube`
+			},
+			{
+				'@type': 'WebPage',
+				name: 'Thema: The Birth Figure — Nous Academy',
+				url: `${SITE_URL}/magic/thema`
 			}
 		]
 	};

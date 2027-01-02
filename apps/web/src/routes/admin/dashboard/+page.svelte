@@ -12,6 +12,7 @@
 		adminDeleteProduct,
 		adminDuplicateProduct,
 		adminFulfillOrder,
+		adminListChartRecords,
 		adminListOrders,
 		adminListProducts,
 		adminProductStats,
@@ -22,6 +23,7 @@
 		fetchSummary,
 		fetchVisitorEvents,
 		type AnalyticsEventRow,
+		type ChartRecord,
 		type AnalyticsSummary
 	} from '$lib/admin/api';
 	import { formatPrice, resolveImageUrl } from '$lib/store/api';
@@ -31,7 +33,7 @@
 	const SEEN_ORDERS_KEY = 'nous_admin_seen_orders_v1';
 
 	let authed = false;
-	let tab: 'overview' | 'products' | 'orders' = 'overview';
+	let tab: 'overview' | 'products' | 'orders' | 'charts' = 'overview';
 	let analyticsOptedOut = false;
 
 	// Overview / analytics filters
@@ -139,6 +141,11 @@
 	let orderFulfilling = false;
 	let orderActionError = '';
 	let ordersSummary: AnalyticsSummary | null = null;
+
+	// Tracked Thema charts
+	let chartRecords: ChartRecord[] = [];
+	let chartsLoading = false;
+	let chartsError = '';
 
 	// Editor
 	let editorOpen = false;
@@ -1120,11 +1127,30 @@
 		unseenOrders = nextOrders.filter((order) => !seen.has(order.id)).map((order) => order.id);
 	}
 
-	function selectTab(nextTab: 'overview' | 'products' | 'orders') {
+	function selectTab(nextTab: 'overview' | 'products' | 'orders' | 'charts') {
 		tab = nextTab;
 		if (nextTab === 'orders') {
 			markOrdersSeen();
 			void loadOrders({ silent: true });
+		}
+		if (nextTab === 'charts') {
+			void loadChartRecords();
+		}
+	}
+
+	async function loadChartRecords() {
+		chartsLoading = true;
+		chartsError = '';
+		try {
+			chartRecords = await adminListChartRecords();
+		} catch (err) {
+			if (err instanceof AdminApiError && err.status === 401) {
+				goto('/admin', { replaceState: true });
+				return;
+			}
+			chartsError = errorMessage(err);
+		} finally {
+			chartsLoading = false;
 		}
 	}
 
@@ -1808,6 +1834,16 @@
 					</span>
 				{/if}
 			</button>
+			<button
+				type="button"
+				role="tab"
+				aria-selected={tab === 'charts'}
+				class="tab"
+				class:is-active={tab === 'charts'}
+				on:click={() => selectTab('charts')}
+			>
+				Charts
+			</button>
 		</div>
 
 		{#if tab === 'overview'}
@@ -2383,8 +2419,8 @@
 								<div class="card chart-card">
 									<h3>Engagement by path</h3>
 									<p class="card-sub muted small">
-										Median visible and active time per route view · completion proxy compares
-										median active time with estimated article read time
+										Median visible and active time per route view · completion proxy compares median
+										active time with estimated article read time
 									</p>
 									{#if summary.byPathEngagement?.length}
 										<div class="table-wrap">
@@ -3400,7 +3436,7 @@
 					</form>
 				{/if}
 			</div>
-		{:else}
+		{:else if tab === 'orders'}
 			<div class="panel">
 				<div class="panel-head">
 					<h2>Orders</h2>
@@ -3832,6 +3868,78 @@
 					</Dialog.Content>
 				</Dialog.Portal>
 			</Dialog.Root>
+		{:else if tab === 'charts'}
+			<div class="panel">
+				<div class="panel-head">
+					<h2>Tracked Thema charts</h2>
+					<button
+						class="button button--ghost button--small"
+						type="button"
+						on:click={loadChartRecords}
+						disabled={chartsLoading}
+					>
+						{chartsLoading ? 'Refreshing…' : 'Refresh'}
+					</button>
+				</div>
+				{#if chartsError}
+					<p class="error" role="alert">{chartsError}</p>
+				{/if}
+				{#if chartsLoading && chartRecords.length === 0}
+					<p class="muted">Loading charts…</p>
+				{:else if chartRecords.length === 0}
+					<p class="muted">No tracked Thema charts yet.</p>
+				{:else}
+					<div class="charts-table-wrap">
+						<table class="charts-table">
+							<thead>
+								<tr>
+									<th>Time</th>
+									<th>Email</th>
+									<th>Type</th>
+									<th>Birth data</th>
+									<th>Chart</th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each chartRecords as record (record.id)}
+									<tr>
+										<td>{formatTs(record.ts)}</td>
+										<td>{record.email ?? '—'}</td>
+										<td>
+											{record.chart_type === 'thema_mundi' ? 'Thema Mundi' : 'Birth chart'}
+										</td>
+										<td>
+											{#if record.chart_type === 'thema_mundi' || !record.birth_date}
+												—
+											{:else}
+												{record.birth_date}
+												{record.birth_time ?? ''}<br />
+												<span class="muted small">
+													{record.birth_place ??
+														''}{#if record.birth_lat !== null && record.birth_lon !== null}
+														· {record.birth_lat.toFixed(4)}, {record.birth_lon.toFixed(4)}
+													{/if}{#if record.birth_tz}
+														· {record.birth_tz}{/if}
+												</span>
+											{/if}
+										</td>
+										<td>
+											{#if record.chart_summary}
+												<details>
+													<summary>View chart</summary>
+													<pre class="chart-summary">{record.chart_summary}</pre>
+												</details>
+											{:else}
+												—
+											{/if}
+										</td>
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				{/if}
+			</div>
 		{/if}
 	{/if}
 </section>
@@ -5526,5 +5634,36 @@
 		.row {
 			grid-template-columns: minmax(80px, 1.1fr) minmax(0, 1.4fr) 82px;
 		}
+	}
+	.charts-table-wrap {
+		overflow-x: auto;
+	}
+	.charts-table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.82rem;
+	}
+	.charts-table th,
+	.charts-table td {
+		padding: 8px 10px;
+		border-bottom: 1px solid #e4d9c5;
+		text-align: left;
+		vertical-align: top;
+	}
+	.charts-table th {
+		font-size: 0.7rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: #6f665b;
+	}
+	.chart-summary {
+		margin: 8px 0 0;
+		max-width: 420px;
+		white-space: pre-wrap;
+		font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+		font-size: 0.74rem;
+		line-height: 1.5;
+		color: #3d3832;
 	}
 </style>

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discuss the data
+    url: https://github.com/nousacademy/nousacademy.github.io/discussions
+    about: Ask questions, share sources, or discuss a proposed correction before opening an issue.
+  - name: Nous Academy website
+    url: https://nousacademy.github.io/
+    about: The public atlas and tools.

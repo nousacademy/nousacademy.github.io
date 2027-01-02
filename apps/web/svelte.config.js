@@ -1,8 +1,14 @@
 import adapter from '@sveltejs/adapter-static';
+import { fileURLToPath } from 'node:url';
+
+const dataDir = fileURLToPath(new URL('../../data', import.meta.url));
 
 /** @type {import('@sveltejs/kit').Config} */
 const config = {
 	kit: {
+		alias: {
+			$data: dataDir
+		},
 		// Static build for GitHub Pages (user site, served at the domain root).
 		// The app is a client-side shell; data comes from PUBLIC_API_BASE.
 		adapter: adapter({

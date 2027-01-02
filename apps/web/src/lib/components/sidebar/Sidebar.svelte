@@ -16,6 +16,7 @@
 	$: isMagic = pathname === '/magic' || pathname.startsWith('/magic/');
 	$: isMagicSquares = pathname === '/magic/squares';
 	$: isMagicCube = pathname === '/magic/cube';
+	$: isMagicThema = pathname === '/magic/thema';
 	$: isArticles = pathname === '/articles' || pathname.startsWith('/articles/');
 	$: isStore = pathname === '/store' || pathname.startsWith('/store/');
 	$: isAbout = pathname === '/about';
@@ -79,6 +80,9 @@
 					</a>
 					<a href="/magic/cube" aria-current={isMagicCube ? 'page' : undefined} on:click={close}>
 						Cubes
+					</a>
+					<a href="/magic/thema" aria-current={isMagicThema ? 'page' : undefined} on:click={close}>
+						Thema
 					</a>
 				</div>
 				<a href="/articles" aria-current={isArticles ? 'page' : undefined} on:click={close}>

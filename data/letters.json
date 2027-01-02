@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0.0",
+  "license": "CC BY 4.0",
+  "source": "https://github.com/nousacademy/nousacademy.github.io/tree/master/data",
+  "letters": [
+    {
+      "glyph": "Α",
+      "name": "Alpha",
+      "transliteration": "a",
+      "number_value": 1,
+      "cratylus_gloss": "Largeness / greatness",
+      "cratylus_citation": "Cratylus 427c",
+      "element_or_quality": "fire",
+      "notes": "Socrates assigns alpha to largeness (megas) at 427c; the ontological note reads magnitude or bigness as participation in the Large (cf. Phaedo 100b–102d), without being Largeness itself.",
+      "working_definition": "Largeness / greatness"
+    },
+    {
+      "glyph": "Β",
+      "name": "Beta",
+      "transliteration": "b",
+      "number_value": 2,
+      "cratylus_gloss": null,
+      "cratylus_citation": null,
+      "element_or_quality": "earth",
+      "notes": "No explicit gloss in Cratylus 426c–427d: beta is absent from Socrates' elementary-sound survey. Broader etymological play links beta to bainein ('to step/go'), but that is not a Cratylus mimetic gloss.",
+      "working_definition": "Unassigned in 426c–427d; bilabial stop/plosive used in words like bainein (\"to step/go\") in broader etymological play rather than given an elementary-sound rule."
+    },
+    {
+      "glyph": "Γ",
+      "name": "Gamma",
+      "transliteration": "g",
+      "number_value": 3,
+      "cratylus_gloss": "Arrest of the tongue's glide; imitates sticky, sweet, gluey things (glischron, gluku, gloiōdes)",
+      "cratylus_citation": "Cratylus 427b",
+      "element_or_quality": "air",
+      "notes": "In the gamma-lambda clusters, gamma checks the gliding movement of lambda; the ontological note is boundary or restraint stopping an unbounded glide.",
+      "working_definition": "Internal check stopping a glide"
+    },
+    {
+      "glyph": "Δ",
+      "name": "Delta",
+      "transliteration": "d",
+      "number_value": 4,
+      "cratylus_gloss": "Compression and pressure of the tongue; imitates binding and rest",
+      "cratylus_citation": "Cratylus 427b",
+      "element_or_quality": "water",
+      "notes": "Grouped with tau at 427b for binding (desmos) and rest (stasis); delta's downward tongue pressure is read as stability or limit (peras).",
+      "working_definition": "Binding, holding fast, rest/stasis"
+    },
+    {
+      "glyph": "Ε",
+      "name": "Epsilon",
+      "transliteration": "e",
+      "number_value": 5,
+      "cratylus_gloss": null,
+      "cratylus_citation": null,
+      "element_or_quality": "fire",
+      "notes": "No explicit gloss in Cratylus 426c–427d: epsilon is omitted from Socrates' elementary-sound survey. The Delphic E (ei, 'thou art') reading comes from Plutarch's De E apud Delphos, not from Cratylus.",
+      "working_definition": "Omitted as an elementary sound in Cratylus 426c–427d, but famously paired in sacred temple tradition with the Delphic E (De E apud Delphos), read as ei (\"thou art\") in address to Apollo."
+    },
+    {
+      "glyph": "Ζ",
+      "name": "Zeta",
+      "transliteration": "z",
+      "number_value": 7,
+      "cratylus_gloss": "Breath, blowing, seething, agitation; grouped with phi, psi, and sigma",
+      "cratylus_citation": "Cratylus 427a",
+      "element_or_quality": "air",
+      "notes": "Grouped with phi, psi, and sigma as breathy letters for seething/boiling/agitation (zein, seiesthai); the ontological note is agitation or effervescence.",
+      "working_definition": "Grouped with Φ, Ψ, Σ in 427a for seething/boiling/agitation (zein / seiesthai), though lacking its own separate rule."
+    },
+    {
+      "glyph": "Η",
+      "name": "Eta",
+      "transliteration": "ē",
+      "number_value": 8,
+      "cratylus_gloss": "Length / elongation",
+      "cratylus_citation": "Cratylus 427c",
+      "element_or_quality": "water",
+      "notes": "Socrates assigns eta to length (mēkos) because the letter is long; the ontological note is extension or linear measure in sensible things.",
+      "working_definition": "Length / elongation"
+    },
+    {
+      "glyph": "Θ",
+      "name": "Theta",
+      "transliteration": "th",
+      "number_value": 9,
+      "cratylus_gloss": null,
+      "cratylus_citation": null,
+      "element_or_quality": "fire",
+      "notes": "No explicit gloss in Cratylus 426c–427d: theta is absent from Socrates' elementary-sound survey. Later etymological riffs linking it to theion ('divine') or thein ('run') are not Cratylus assignments.",
+      "working_definition": "Unassigned in 426c–427d; aspirated dental sometimes linked in later/etymological riffs to theion (\"divine\") or thein (\"run\"), though not in Socrates's elementary list."
+    },
+    {
+      "glyph": "Ι",
+      "name": "Iota",
+      "transliteration": "i",
+      "number_value": 10,
+      "cratylus_gloss": "Subtlety, fineness penetrating all",
+      "cratylus_citation": "Cratylus 426e–427a",
+      "element_or_quality": "quality: close front vowel; subtle penetration",
+      "notes": "Iota is used for subtle things that pass through everything (ienai, iesthai); the ontological note is pervasion or intelligible penetration.",
+      "working_definition": "Subtlety, fineness penetrating all"
+    },
+    {
+      "glyph": "Κ",
+      "name": "Kappa",
+      "transliteration": "k",
+      "number_value": 20,
+      "cratylus_gloss": null,
+      "cratylus_citation": null,
+      "element_or_quality": "quality: voiceless velar stop",
+      "notes": "No explicit gloss in Cratylus 426c–427d. Socrates gives the stopping role to gamma and binding to delta/tau; kappa's crisp articulation is a phonetic quality, not a Cratylus gloss.",
+      "working_definition": "Unassigned in 426c–427d; hard velar stop (analogous to Γ/γ's check, though Socrates assigns the stopping role to Γ/γ and binding to Δ/Τ)."
+    },
+    {
+      "glyph": "Λ",
+      "name": "Lambda",
+      "transliteration": "l",
+      "number_value": 30,
+      "cratylus_gloss": "Smooth gliding / slippery movement (leia, olisthanein, liparon, kollōdes)",
+      "cratylus_citation": "Cratylus 427b",
+      "element_or_quality": "quality: lateral liquid glide",
+      "notes": "The tongue glides most in pronouncing lambda; the ontological note is continuous transition or smooth passage between states.",
+      "working_definition": "Smooth gliding / liquid slip"
+    },
+    {
+      "glyph": "Μ",
+      "name": "Mu",
+      "transliteration": "m",
+      "number_value": 40,
+      "cratylus_gloss": null,
+      "cratylus_citation": null,
+      "element_or_quality": "quality: bilabial nasal",
+      "notes": "No explicit gloss in Cratylus 426c–427d; Socrates uses nu for inwardness rather than mu. Mu is noted here as a bilabial nasal by phonetic quality only.",
+      "working_definition": "Unassigned in 426c–427d (Socrates uses Ν/ν for inwardness rather than Μ/μ, though Μ/μ is labial/nasal)."
+    },
+    {
+      "glyph": "Ν",
+      "name": "Nu",
+      "transliteration": "n",
+      "number_value": 50,
+      "cratylus_gloss": "Inwardness / interiority (endon, entos)",
+      "cratylus_citation": "Cratylus 427c",
+      "element_or_quality": "quality: alveolar nasal; inward resonance",
+      "notes": "Nu is described as an internal sound; the ontological note is interiority or substance-ward depth contrasted with outward projection.",
+      "working_definition": "Inwardness / interiority"
+    },
+    {
+      "glyph": "Ξ",
+      "name": "Xi",
+      "transliteration": "x",
+      "number_value": 60,
+      "cratylus_gloss": null,
+      "cratylus_citation": null,
+      "element_or_quality": "quality: double consonant (k + s)",
+      "notes": "No explicit gloss in Cratylus 426c–427d; xi is a double consonant combining a stop and sibilant friction. The composite/hybrid reading is exposition, not a Cratylus assignment.",
+      "working_definition": "Unassigned in 426c–427d; double consonant (k+s) combining a stop and sibilant friction."
+    },
+    {
+      "glyph": "Ο",
+      "name": "Omicron",
+      "transliteration": "o",
+      "number_value": 70,
+      "cratylus_gloss": "Roundness / circularity (gongylon)",
+      "cratylus_citation": "Cratylus 427c",
+      "element_or_quality": "quality: rounded back vowel",
+      "notes": "Omicron is made the chief element of gongylon ('round'); the ontological note is circularity or sensible wholeness.",
+      "working_definition": "Roundness / circularity"
+    },
+    {
+      "glyph": "Π",
+      "name": "Pi",
+      "transliteration": "p",
+      "number_value": 80,
+      "cratylus_gloss": null,
+      "cratylus_citation": null,
+      "element_or_quality": "quality: voiceless bilabial stop",
+      "notes": "No explicit gloss in Cratylus 426c–427d; pi is absent from the elementary-sound survey. Wordplay with pan ('all') or poreuesthai ('to go') is not a Cratylus mimetic rule.",
+      "working_definition": "Unassigned in 426c–427d; bilabial stop found in words of fullness/going (pan, poreuesthai) in wordplay, not a primary stoicheion rule."
+    },
+    {
+      "glyph": "Ρ",
+      "name": "Rho",
+      "transliteration": "r",
+      "number_value": 100,
+      "cratylus_gloss": "Motion and agitation; the tongue is least at rest (rhein, rhoe, tromos, trechein)",
+      "cratylus_citation": "Cratylus 426c–e",
+      "element_or_quality": "quality: alveolar trill / liquid",
+      "notes": "Rho is called a fine instrument for motion; the ontological note is becoming or flux (genesis/kinesis), with Cratylus 439d–440c warning that flux cannot replace stable Forms.",
+      "working_definition": "Flow, motion, agitation"
+    },
+    {
+      "glyph": "Σ",
+      "name": "Sigma",
+      "transliteration": "s",
+      "number_value": 200,
+      "cratylus_gloss": "Breath, blowing, seething, agitation; grouped with phi, psi, and zeta",
+      "cratylus_citation": "Cratylus 427a",
+      "element_or_quality": "quality: voiceless alveolar fricative",
+      "notes": "Grouped with phi, psi, and zeta as breathy letters for blowing and agitation (seiesthai, seismos); the ontological note is pneumatic motion.",
+      "working_definition": "Breath, blowing, seething, agitation"
+    },
+    {
+      "glyph": "Τ",
+      "name": "Tau",
+      "transliteration": "t",
+      "number_value": 300,
+      "cratylus_gloss": "Compression and pressure of the tongue; imitates binding and rest",
+      "cratylus_citation": "Cratylus 427b",
+      "element_or_quality": "quality: voiceless dental stop",
+      "notes": "Grouped with delta for binding and rest (desmos, stasis); the ontological note is stability or limit (peras) arresting flux.",
+      "working_definition": "Binding, holding fast, rest/stasis"
+    },
+    {
+      "glyph": "Υ",
+      "name": "Upsilon",
+      "transliteration": "u",
+      "number_value": 400,
+      "cratylus_gloss": null,
+      "cratylus_citation": null,
+      "element_or_quality": "quality: close rounded front vowel",
+      "notes": "No explicit gloss in Cratylus 426c–427d; upsilon is absent from the elementary-sound survey. The intermediate/borderline reading is a phonetic note, not a Cratylus gloss.",
+      "working_definition": "Unassigned in 426c–427d; close/rounded front vowel in classical Attic/Ionian."
+    },
+    {
+      "glyph": "Φ",
+      "name": "Phi",
+      "transliteration": "ph",
+      "number_value": 500,
+      "cratylus_gloss": "Breath, blowing, seething, agitation; grouped with psi, sigma, and zeta",
+      "cratylus_citation": "Cratylus 427a",
+      "element_or_quality": "quality: aspirated bilabial, breath",
+      "notes": "Grouped with psi, sigma, and zeta as breathy letters for blowing and agitation; the ontological note is dynamic or pneumatic motion.",
+      "working_definition": "Breath, blowing, seething, agitation"
+    },
+    {
+      "glyph": "Χ",
+      "name": "Chi",
+      "transliteration": "ch",
+      "number_value": 600,
+      "cratylus_gloss": null,
+      "cratylus_citation": null,
+      "element_or_quality": "quality: aspirated velar fricative / stop",
+      "notes": "No explicit gloss in Cratylus 426c–427d; chi is absent from the elementary-sound survey. Its aspiration is a phonetic quality, not a Cratylus mimetic assignment.",
+      "working_definition": "Unassigned in 426c–427d; aspirated velar fricative/stop in classical Greek."
+    },
+    {
+      "glyph": "Ψ",
+      "name": "Psi",
+      "transliteration": "ps",
+      "number_value": 700,
+      "cratylus_gloss": "Breath, blowing, seething, agitation; grouped with phi, sigma, and zeta",
+      "cratylus_citation": "Cratylus 427a",
+      "element_or_quality": "quality: double consonant (p + s), breath",
+      "notes": "Grouped with phi, sigma, and zeta as breathy letters for seething/agitation; the ontological note is dynamic or pneumatic motion.",
+      "working_definition": "Breath, blowing, seething, agitation"
+    },
+    {
+      "glyph": "Ω",
+      "name": "Omega",
+      "transliteration": "ō",
+      "number_value": 800,
+      "cratylus_gloss": null,
+      "cratylus_citation": null,
+      "element_or_quality": "quality: long open back vowel",
+      "notes": "No explicit gloss in Cratylus 426c–427d; omega is absent from the elementary-sound survey (Socrates uses omicron for roundness and eta for length). The completion/bound note is exposition, not a Cratylus assignment.",
+      "working_definition": "Unassigned in 426c–427d (long o, whereas Socrates picks Ο/ο for roundness and Η/η for length)."
+    }
+  ]
+}

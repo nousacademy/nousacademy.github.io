@@ -75,6 +75,7 @@ License / reuse: See ${SITE_URL}/terms
 - Magic: ${SITE_URL}/magic
 - Magic Squares: ${SITE_URL}/magic/squares
 - Magic Cubes: ${SITE_URL}/magic/cube
+- Thema: The Birth Figure: ${SITE_URL}/magic/thema
 - Articles: ${SITE_URL}/articles
 - Store: ${SITE_URL}/store
 - About: ${SITE_URL}/about
@@ -90,7 +91,14 @@ ${knowledgeSets}
 
 ## Public JSON API
 
-Base URL: ${API_BASE_URL}
+Static public datasets (CC BY 4.0, no server or database):
+
+- Index: GET ${SITE_URL}/api/index.json — endpoints, version, and license.
+- Greek letters: GET ${SITE_URL}/api/letters.json — 24 letters with Cratylus glosses and citations.
+- Zodiac signs: GET ${SITE_URL}/api/signs.json — 12 signs in wheel order.
+- Magic squares: GET ${SITE_URL}/api/squares.json — orders 3 to 10.
+
+Worker-backed atlas API — base URL: ${API_BASE_URL}
 
 - Sources: GET ${API_BASE_URL}/api/v1/sources — list knowledge sets, labels, and per-view entity counts. Add \`?region=front\`, \`?region=back\`, \`?region=head\`, or \`?region=subtle\`.
 - Bodymap collection: GET ${API_BASE_URL}/api/v1/bodymap?source=<id>&region=front|back|head|subtle — entities for one knowledge set. \`front\` returns node entities, \`head\` returns head/face nodes, \`subtle\` returns the three region entities (\`head\`, \`diaphragm\`, \`torso\`), and \`back\` returns posterior entities.

@@ -1,0 +1,53 @@
+name: New correspondence proposal
+description: Propose a new correspondence or dataset mapping for /data.
+title: "[Correspondence proposal] "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose a correspondence with clear sourcing. Reconstructions are welcome when labelled as such.
+  - type: dropdown
+    id: target
+    attributes:
+      label: Proposed dataset target
+      options:
+        - letters.json
+        - signs.json
+        - squares.json
+        - New dataset
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed correspondence
+      description: State the mapping clearly, e.g. letter → gloss, sign → wedge phrase/body region/ratio, or order → planetary ruler.
+    validations:
+      required: true
+  - type: input
+    id: tradition
+    attributes:
+      label: Tradition or framework
+      description: e.g. Platonism, Qumran 4Q186, Hellenistic astrology, later commentary.
+    validations:
+      required: true
+  - type: textarea
+    id: citation
+    attributes:
+      label: Sources and citations
+      description: Give primary and, if useful, secondary sources with passages, sigla, page numbers, or stable URLs. Mark reconstruction clearly where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale
+      description: Explain how the correspondence connects to the existing dataset and whether it would update derived sign meanings.
+  - type: checkboxes
+    id: license
+    attributes:
+      label: License and conduct
+      options:
+        - label: I agree my contribution can be published under CC BY 4.0 in /data.
+          required: true

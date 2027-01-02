@@ -29,6 +29,7 @@
 	$: isMagic = pathname === '/magic' || pathname.startsWith('/magic/');
 	$: isMagicSquares = pathname === '/magic/squares';
 	$: isMagicCube = pathname === '/magic/cube';
+	$: isMagicThema = pathname === '/magic/thema';
 	$: isArticles = pathname === '/articles' || pathname.startsWith('/articles/');
 	$: isStore = pathname === '/store' || pathname.startsWith('/store/');
 	$: isAbout = pathname === '/about';
@@ -65,6 +66,7 @@
 				<div class="nav-subnav" role="group" aria-label="Magic pages">
 					<a href="/magic/squares" aria-current={isMagicSquares ? 'page' : undefined}>Squares</a>
 					<a href="/magic/cube" aria-current={isMagicCube ? 'page' : undefined}>Cubes</a>
+					<a href="/magic/thema" aria-current={isMagicThema ? 'page' : undefined}>Thema</a>
 				</div>
 			</div>
 			<a class="nav-link" href="/articles" aria-current={isArticles ? 'page' : undefined}>

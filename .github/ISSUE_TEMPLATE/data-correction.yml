@@ -1,0 +1,68 @@
+name: Data correction
+description: Correct a record in /data with a verifiable citation.
+title: "[Data correction] "
+labels: ["data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve the public dataset. Corrections without a citation cannot be reviewed.
+  - type: dropdown
+    id: dataset
+    attributes:
+      label: Dataset
+      options:
+        - letters.json
+        - signs.json
+        - squares.json
+    validations:
+      required: true
+  - type: input
+    id: record
+    attributes:
+      label: Record
+      description: Which record? e.g. "Alpha (Α)" or "Aries" or "order 6".
+    validations:
+      required: true
+  - type: input
+    id: field
+    attributes:
+      label: Field
+      description: The field to correct, e.g. cratylus_gloss, cratylus_citation, wedge_phrase, qumran_light_ratio, grid.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current value
+      description: Quote the current record or field value.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Proposed correction
+      description: Give the exact replacement value and any notes.
+    validations:
+      required: true
+  - type: textarea
+    id: citation
+    attributes:
+      label: Citation
+      description: Required. Give a verifiable source — Stephanus reference (e.g. Cratylus 427c), manuscript/edition siglum, page number, DOI, or stable URL, with a short quotation or summary.
+      placeholder: "e.g. Plato, Cratylus 427c; Burnet OCT; https://..."
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale and scope
+      description: Optional. Explain the reasoning, note whether this is attested or reconstructed, and mention any related records affected (for letters, signs using that letter).
+  - type: checkboxes
+    id: license
+    attributes:
+      label: License and conduct
+      options:
+        - label: I agree my contribution can be published under CC BY 4.0 in /data.
+          required: true

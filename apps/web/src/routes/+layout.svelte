@@ -121,6 +121,7 @@
 			<a href="/">Home</a>
 			<a href="/how-to-read">How to Read</a>
 			<a href="/about">About</a>
+			<a href="/about#data">Data</a>
 			<a href="/contact">Contact</a>
 			<a href="/careers">Careers</a>
 			<a href="/shipping">Shipping</a>

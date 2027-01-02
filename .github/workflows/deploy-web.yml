@@ -6,6 +6,8 @@ on:
     paths:
       - 'apps/web/**'
       - 'apps/shared/**'
+      - 'data/**'
+      - 'scripts/**'
       - '.github/workflows/deploy-web.yml'
   workflow_dispatch:
 

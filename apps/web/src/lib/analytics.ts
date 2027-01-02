@@ -26,6 +26,15 @@ export type AnalyticsProps = {
 	open_ms?: number;
 	visible_ms?: number;
 	active_ms?: number;
+	email?: string;
+	chart_type?: 'thema_mundi' | 'birth';
+	chart_summary?: string;
+	birth_date?: string;
+	birth_time?: string;
+	birth_place?: string;
+	birth_lat?: number;
+	birth_lon?: number;
+	birth_tz?: string;
 };
 
 export type AnalyticsEvent = { event: string } & AnalyticsProps;

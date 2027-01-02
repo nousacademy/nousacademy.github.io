@@ -1,5 +1,8 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
+
+const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 
 const buildDate = new Date().toISOString().slice(0, 10);
 
@@ -17,7 +20,7 @@ export default defineConfig({
 		host: '::',
 		// Allow importing apps/shared/sources.ts, the shared source registry.
 		fs: {
-			allow: ['.', '..']
+			allow: ['.', '..', repoRoot]
 		},
 		proxy: {
 			// Forward same-origin /api calls to the local Cloudflare Worker (apps/api)

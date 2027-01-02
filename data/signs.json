@@ -1,0 +1,245 @@
+{
+  "schema_version": "1.0.0",
+  "license": "CC BY 4.0",
+  "source": "https://github.com/nousacademy/nousacademy.github.io/tree/master/data",
+  "signs": [
+    {
+      "index": 0,
+      "sign": "Aries",
+      "glyph": "♈",
+      "greek_letter_pair": "ΑΒ",
+      "wedge_phrase": "House of the word",
+      "wedge_phrase_lines": [
+        "House",
+        "of the",
+        "word"
+      ],
+      "ruling_planet": "Mars",
+      "ruling_planet_key": "mars",
+      "element": "Fire",
+      "body_region": "Head and face",
+      "body_atlas_view": "Head atlas",
+      "body_atlas_path": "/human-body/head",
+      "qumran_light_ratio": "5:4",
+      "combined_meaning": "House of the word: Alpha — Largeness / greatness; Beta — Unassigned in 426c–427d; bilabial stop/plosive used in words like bainein (\"to step/go\") in broader etymological play rather than given an elementary-sound rule (working definition, open for discussion)."
+    },
+    {
+      "index": 1,
+      "sign": "Taurus",
+      "glyph": "♉",
+      "greek_letter_pair": "ΓΔ",
+      "wedge_phrase": "Gateway or form",
+      "wedge_phrase_lines": [
+        "Gateway",
+        "or form"
+      ],
+      "ruling_planet": "Venus",
+      "ruling_planet_key": "venus",
+      "element": "Earth",
+      "body_region": "Neck and throat",
+      "body_atlas_view": "Head atlas",
+      "body_atlas_path": "/human-body/head",
+      "qumran_light_ratio": "6:3",
+      "combined_meaning": "Gateway or form: Gamma — Arrest of the tongue's glide; imitates sticky, sweet, gluey things (glischron, gluku, gloiōdes); Delta — Compression and pressure of the tongue; imitates binding and rest."
+    },
+    {
+      "index": 2,
+      "sign": "Gemini",
+      "glyph": "♊",
+      "greek_letter_pair": "ΕΖ",
+      "wedge_phrase": "Animating duality",
+      "wedge_phrase_lines": [
+        "Animating",
+        "duality"
+      ],
+      "ruling_planet": "Mercury",
+      "ruling_planet_key": "mercury",
+      "element": "Air",
+      "body_region": "Shoulders, arms and hands",
+      "body_atlas_view": "Front atlas",
+      "body_atlas_path": "/human-body/front",
+      "qumran_light_ratio": "7:2",
+      "combined_meaning": "Animating duality: Epsilon — Omitted as an elementary sound in Cratylus 426c–427d, but famously paired in sacred temple tradition with the Delphic E (De E apud Delphos), read as ei (\"thou art\") in address to Apollo (working definition, open for discussion); Zeta — Breath, blowing, seething, agitation; grouped with phi, psi, and sigma."
+    },
+    {
+      "index": 3,
+      "sign": "Cancer",
+      "glyph": "♋",
+      "greek_letter_pair": "ΗΘ",
+      "wedge_phrase": "Moon reveals the sun",
+      "wedge_phrase_lines": [
+        "Moon",
+        "reveals",
+        "the sun"
+      ],
+      "ruling_planet": "Moon",
+      "ruling_planet_key": "moon",
+      "element": "Water",
+      "body_region": "Chest and stomach",
+      "body_atlas_view": "Front atlas",
+      "body_atlas_path": "/human-body/front",
+      "qumran_light_ratio": "8:1",
+      "combined_meaning": "Moon reveals the sun: Eta — Length / elongation; Theta — Unassigned in 426c–427d; aspirated dental sometimes linked in later/etymological riffs to theion (\"divine\") or thein (\"run\"), though not in Socrates's elementary list (working definition, open for discussion)."
+    },
+    {
+      "index": 4,
+      "sign": "Leo",
+      "glyph": "♌",
+      "greek_letter_pair": "ΙΚ",
+      "wedge_phrase": "Potentiality of creation",
+      "wedge_phrase_lines": [
+        "Potentiality",
+        "of",
+        "creation"
+      ],
+      "ruling_planet": "Sun",
+      "ruling_planet_key": "sun",
+      "element": "Fire",
+      "body_region": "Heart, spine and back",
+      "body_atlas_view": "Back atlas",
+      "body_atlas_path": "/human-body/back",
+      "qumran_light_ratio": "7:2",
+      "combined_meaning": "Potentiality of creation: Iota — Subtlety, fineness penetrating all; Kappa — Unassigned in 426c–427d; hard velar stop (analogous to Γ/γ's check, though Socrates assigns the stopping role to Γ/γ and binding to Δ/Τ) (working definition, open for discussion)."
+    },
+    {
+      "index": 5,
+      "sign": "Virgo",
+      "glyph": "♍",
+      "greek_letter_pair": "ΛΜ",
+      "wedge_phrase": "Return to the womb",
+      "wedge_phrase_lines": [
+        "Return",
+        "to the",
+        "womb"
+      ],
+      "ruling_planet": "Mercury",
+      "ruling_planet_key": "mercury",
+      "element": "Earth",
+      "body_region": "Abdomen and intestines",
+      "body_atlas_view": "Front atlas",
+      "body_atlas_path": "/human-body/front",
+      "qumran_light_ratio": "6:3",
+      "combined_meaning": "Return to the womb: Lambda — Smooth gliding / slippery movement (leia, olisthanein, liparon, kollōdes); Mu — Unassigned in 426c–427d (Socrates uses Ν/ν for inwardness rather than Μ/μ, though Μ/μ is labial/nasal) (working definition, open for discussion)."
+    },
+    {
+      "index": 6,
+      "sign": "Libra",
+      "glyph": "♎",
+      "greek_letter_pair": "ΝΞ",
+      "wedge_phrase": "Balancing the waters",
+      "wedge_phrase_lines": [
+        "Balancing",
+        "the",
+        "waters"
+      ],
+      "ruling_planet": "Venus",
+      "ruling_planet_key": "venus",
+      "element": "Air",
+      "body_region": "Kidneys and lower back",
+      "body_atlas_view": "Back atlas",
+      "body_atlas_path": "/human-body/back",
+      "qumran_light_ratio": "5:4",
+      "combined_meaning": "Balancing the waters: Nu — Inwardness / interiority (endon, entos); Xi — Unassigned in 426c–427d; double consonant (k+s) combining a stop and sibilant friction (working definition, open for discussion)."
+    },
+    {
+      "index": 7,
+      "sign": "Scorpio",
+      "glyph": "♏",
+      "greek_letter_pair": "ΟΠ",
+      "wedge_phrase": "Escape from the enclosure",
+      "wedge_phrase_lines": [
+        "Escape",
+        "from the",
+        "enclosure"
+      ],
+      "ruling_planet": "Mars",
+      "ruling_planet_key": "mars",
+      "element": "Water",
+      "body_region": "Reproductive organs",
+      "body_atlas_view": "Subtle atlas",
+      "body_atlas_path": "/human-body/subtle",
+      "qumran_light_ratio": "4:5",
+      "combined_meaning": "Escape from the enclosure: Omicron — Roundness / circularity (gongylon); Pi — Unassigned in 426c–427d; bilabial stop found in words of fullness/going (pan, poreuesthai) in wordplay, not a primary stoicheion rule (working definition, open for discussion)."
+    },
+    {
+      "index": 8,
+      "sign": "Sagittarius",
+      "glyph": "♐",
+      "greek_letter_pair": "ΡΣ",
+      "wedge_phrase": "Beginning of generation",
+      "wedge_phrase_lines": [
+        "Beginning",
+        "of",
+        "generation"
+      ],
+      "ruling_planet": "Jupiter",
+      "ruling_planet_key": "jupiter",
+      "element": "Fire",
+      "body_region": "Hips and thighs",
+      "body_atlas_view": "Front atlas",
+      "body_atlas_path": "/human-body/front",
+      "qumran_light_ratio": "3:6",
+      "combined_meaning": "Beginning of generation: Rho — Motion and agitation; the tongue is least at rest (rhein, rhoe, tromos, trechein); Sigma — Breath, blowing, seething, agitation; grouped with phi, psi, and zeta."
+    },
+    {
+      "index": 9,
+      "sign": "Capricorn",
+      "glyph": "♑",
+      "greek_letter_pair": "ΤΥ",
+      "wedge_phrase": "The vessel half-filled",
+      "wedge_phrase_lines": [
+        "The vessel",
+        "half-filled"
+      ],
+      "ruling_planet": "Saturn",
+      "ruling_planet_key": "saturn",
+      "element": "Earth",
+      "body_region": "Knees and bones",
+      "body_atlas_view": "Front atlas",
+      "body_atlas_path": "/human-body/front",
+      "qumran_light_ratio": "1:8",
+      "combined_meaning": "The vessel half-filled: Tau — Compression and pressure of the tongue; imitates binding and rest; Upsilon — Unassigned in 426c–427d; close/rounded front vowel in classical Attic/Ionian (working definition, open for discussion)."
+    },
+    {
+      "index": 10,
+      "sign": "Aquarius",
+      "glyph": "♒",
+      "greek_letter_pair": "ΦΧ",
+      "wedge_phrase": "Logos becomes form",
+      "wedge_phrase_lines": [
+        "Logos",
+        "becomes",
+        "form"
+      ],
+      "ruling_planet": "Saturn",
+      "ruling_planet_key": "saturn",
+      "element": "Air",
+      "body_region": "Ankles and circulation",
+      "body_atlas_view": "Front atlas",
+      "body_atlas_path": "/human-body/front",
+      "qumran_light_ratio": "2:7",
+      "combined_meaning": "Logos becomes form: Phi — Breath, blowing, seething, agitation; grouped with psi, sigma, and zeta; Chi — Unassigned in 426c–427d; aspirated velar fricative/stop in classical Greek (working definition, open for discussion)."
+    },
+    {
+      "index": 11,
+      "sign": "Pisces",
+      "glyph": "♓",
+      "greek_letter_pair": "ΨΩ",
+      "wedge_phrase": "Psyche returns to the waters",
+      "wedge_phrase_lines": [
+        "Psyche",
+        "returns",
+        "to the",
+        "waters"
+      ],
+      "ruling_planet": "Jupiter",
+      "ruling_planet_key": "jupiter",
+      "element": "Water",
+      "body_region": "Feet and lymph",
+      "body_atlas_view": "Front atlas",
+      "body_atlas_path": "/human-body/front",
+      "qumran_light_ratio": "4:5",
+      "combined_meaning": "Psyche returns to the waters: Psi — Breath, blowing, seething, agitation; grouped with phi, sigma, and zeta; Omega — Unassigned in 426c–427d (long o, whereas Socrates picks Ο/ο for roundness and Η/η for length) (working definition, open for discussion)."
+    }
+  ]
+}
